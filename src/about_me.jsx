@@ -2008,6 +2008,30 @@ function BrandMark() {
   );
 }
 
+const SUB_MAP = {
+  "\u2080": "0", "\u2081": "1", "\u2082": "2", "\u2083": "3", "\u2084": "4",
+  "\u2085": "5", "\u2086": "6", "\u2087": "7", "\u2088": "8", "\u2089": "9",
+  "\u208A": "+", "\u208B": "\u2212", "\u2093": "x",
+};
+
+function fmtSub(text) {
+  if (!text || !/[\u2080-\u208B\u2093]/.test(text)) return text;
+  return text
+    .split(/([\u2080-\u208B\u2093](?:[\u2080-\u208B\u2093.]*[\u2080-\u208B\u2093])?)/g)
+    .map((part, i) => {
+      if (!part) return null;
+      if (/^[\u2080-\u208B\u2093]/.test(part)) {
+        const ascii = part.replace(/[\u2080-\u208B\u2093]/g, (ch) => SUB_MAP[ch] || ch);
+        return (
+          <sub key={i} className="sbb-chem-sub">
+            {ascii}
+          </sub>
+        );
+      }
+      return part;
+    });
+}
+
 function isFirstAuthor(pub) {
   return pub.authors.startsWith("Rahman,");
 }
@@ -2283,7 +2307,7 @@ export default function AboutMeModule({ dark, onToggleDark }) {
                       >
                         <span className="sbb-wt-yr">{pub.year}</span>
                         <span>
-                          <span className="sbb-wt-title">{pub.title}</span>
+                          <span className="sbb-wt-title">{fmtSub(pub.title)}</span>
                           <span className="sbb-wt-meta">{pub.journal}</span>
                         </span>
                         <span className="sbb-wt-cit">
@@ -2572,7 +2596,7 @@ export default function AboutMeModule({ dark, onToggleDark }) {
                           <td className="sbb-c-id">{idx + 1}</td>
                           <td className="sbb-c-year">{pub.year}</td>
                           <td>
-                            <div className="sbb-row-title">{pub.title}</div>
+                            <div className="sbb-row-title">{fmtSub(pub.title)}</div>
                             <div className="sbb-row-authors">{pub.authors}</div>
                           </td>
                           <td>
@@ -2603,7 +2627,7 @@ export default function AboutMeModule({ dark, onToggleDark }) {
                               <div className="sbb-detail-grid">
                                 <div>
                                   <div className="sbb-detail-hd">Abstract</div>
-                                  <p className="sbb-detail-abs">{pub.abstract}</p>
+                                  <p className="sbb-detail-abs">{fmtSub(pub.abstract)}</p>
                                   <div className="sbb-detail-actions">
                                     {pub.link && (
                                       <a
@@ -2631,7 +2655,7 @@ export default function AboutMeModule({ dark, onToggleDark }) {
                                     <div className="sbb-detail-hd">Key contributions</div>
                                     <ul className="sbb-detail-list">
                                       {pub.highlights.map((h, i) => (
-                                        <li key={i}>{h}</li>
+                                        <li key={i}>{fmtSub(h)}</li>
                                       ))}
                                     </ul>
                                   </div>
@@ -2750,7 +2774,7 @@ export default function AboutMeModule({ dark, onToggleDark }) {
                       <td className="sbb-c-id">{i + 1}</td>
                       <td className="sbb-c-year">{conf.date}</td>
                       <td>
-                        <div className="sbb-row-title">{conf.title}</div>
+                        <div className="sbb-row-title">{fmtSub(conf.title)}</div>
                       </td>
                       <td className="sbb-sans sbb-muted" style={{ fontSize: 13.5, paddingTop: 15 }}>
                         {conf.venue}

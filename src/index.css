@@ -1839,6 +1839,17 @@ input[type="range"], input[type="checkbox"], progress { accent-color: var(--acce
 .sbb-tl-body { font-size: 17.5px; }
 .sbb-sw-sub { font-size: 17.5px; }
 .sbb-sw-meta { font-size: 13.5px; }
+.sbb-chem-sub {
+  font-family: inherit;
+  font-weight: inherit;
+  font-style: inherit;
+  font-size: 0.72em;
+  line-height: 0;
+  position: relative;
+  vertical-align: baseline;
+  bottom: -0.24em;
+}
+
 .sbb-footer { font-size: 13.5px; }
 
 .cs-rail button { font-size: 13.5px; }
