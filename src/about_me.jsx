@@ -27,6 +27,23 @@ const VALID_TABS = new Set(TABS.filter((t) => t.id !== "blog").map((t) => t.id))
 const PUBLICATIONS = [
   // 2026
   {
+    id: "defectleveldb-2026",
+    authors: "Rahman, Md Habibur, Yang, Y., Mannodi-Kanakkithodi, A.",
+    title: "A large language model mined database of defect levels in semiconductors",
+    journal: "arXiv:2612.14243",
+    year: "2026",
+    citations: 0,
+    topics: ["defects", "ml_ai"],
+    link: "https://arxiv.org/abs/2612.14243",
+    abstract: "Point defects can supply charge carriers or trap them in semiconductors. However, published defect levels are difficult to compare because studies use different calculation methods, band gaps, energy references, and defect labels. Here, we present DefectLevelDB, a database of 32,118 defect levels from 1,256 papers for 446 semiconductors, including 1,712 experimental levels. Each record links the reported energy to its reference band edge, band gap, calculation or measurement method, charge states, and the passage or table cell of the source from which it was read. We used Opus 5.0 to collect the levels from papers and published datasets, and four additional models, GPT Sol 6.1, Opus 5.5, Muse Spark 1.3, and Fable 5.2, to read every source again without seeing the stored values. A manual check of 130 levels named in 26 papers compared each record with its source. The records are released as data files and a searchable website for comparing calculated and measured levels, finding candidate defects for an experimental signal, and selecting dopants.",
+    highlights: [
+      "Presents DefectLevelDB with 32,118 defect levels from 1,256 papers across 446 semiconductors, including 1,712 experimental levels",
+      "Links each reported energy to its reference band edge, band gap, method, charge states, and exact source passage or table cell",
+      "Cross-verifies every source independently across five large language models alongside a manual audit of 130 levels from 26 papers",
+      "Releases data files and a searchable website for comparing calculated and measured defect levels and selecting dopants",
+    ],
+  },
+  {
     id: "defect-ff-2026",
     authors: "Rahman, Md Habibur, Biswas, M., Mannodi-Kanakkithodi, A.",
     title: "DeFecT-FF: a machine learning force field framework for high throughput defect modeling in CdTe-based solar cells",
@@ -1216,7 +1233,7 @@ function SolarCellDesignSchematic() {
           MLIP
         </text>
 
-        {/* Right: MLIP vs DFT parity plot */}
+        {/* Right: MLIP force parity plot (dense spindle cloud centered at F = 0) */}
         <g>
           <text
             x="1016"
@@ -1227,7 +1244,7 @@ function SolarCellDesignSchematic() {
             fontWeight="600"
             fill="var(--ink)"
           >
-            MLIP vs DFT parity
+            Force parity
           </text>
           <rect
             x="938"
@@ -1238,62 +1255,61 @@ function SolarCellDesignSchematic() {
             stroke="var(--ink)"
             strokeWidth="1.25"
           />
-          {[146, 170, 194].map((gy) => (
-            <line key={`hg${gy}`} x1="938" y1={gy} x2="1094" y2={gy} stroke="var(--rule)" strokeWidth="0.6" opacity="0.45" />
-          ))}
-          {[977, 1016, 1055].map((gx) => (
-            <line key={`vg${gx}`} x1={gx} y1="122" x2={gx} y2="218" stroke="var(--rule)" strokeWidth="0.6" opacity="0.45" />
-          ))}
+          {/* Subtle zero crosshairs and grid */}
+          <line x1="938" y1="170" x2="1094" y2="170" stroke="var(--rule)" strokeWidth="0.8" strokeDasharray="2.5 2" opacity="0.65" />
+          <line x1="1016" y1="122" x2="1016" y2="218" stroke="var(--rule)" strokeWidth="0.8" strokeDasharray="2.5 2" opacity="0.65" />
+          {/* Ideal parity diagonal */}
           <line
-            x1="942"
-            y1="215"
-            x2="1090"
-            y2="125"
+            x1="939"
+            y1="217"
+            x2="1093"
+            y2="123"
             stroke="var(--ink)"
             strokeWidth="1"
-            strokeDasharray="3 2"
             opacity="0.45"
           />
-          {/* Rich 5-charge scatter cloud (q=+2 to q=-2) */}
-          {[
-            [946, 213, "#2b5c8a"], [951, 209, "#b04a14"], [955, 207, "#2e7266"],
-            [960, 203, "#d08a22"], [964, 201, "#6f685c"], [969, 196, "#b04a14"],
-            [973, 197, "#2b5c8a"], [978, 191, "#2e7266"], [982, 192, "#d08a22"],
-            [987, 187, "#6f685c"], [991, 187, "#b04a14"], [996, 181, "#2b5c8a"],
-            [1000, 182, "#2e7266"], [1005, 176, "#d08a22"], [1009, 176, "#6f685c"],
-            [1014, 170, "#b04a14"], [1018, 171, "#2b5c8a"], [1023, 165, "#2e7266"],
-            [1027, 166, "#d08a22"], [1032, 160, "#6f685c"], [1036, 161, "#b04a14"],
-            [1041, 155, "#2b5c8a"], [1045, 155, "#2e7266"], [1050, 149, "#d08a22"],
-            [1054, 150, "#6f685c"], [1059, 144, "#b04a14"], [1063, 145, "#2b5c8a"],
-            [1068, 139, "#2e7266"], [1072, 139, "#d08a22"], [1077, 134, "#6f685c"],
-            [1081, 133, "#b04a14"], [1085, 129, "#2b5c8a"], [1089, 127, "#2e7266"],
-          ].map(([px, py, col], idx) => (
-            <circle
-              key={idx}
-              cx={px}
-              cy={py}
-              r="2.6"
-              fill={col}
-              opacity="0.9"
-            />
-          ))}
-          {/* Large readable 2-column charge-state legend */}
-          <g>
-            {[
-              { q: "q=+2", col: "#b04a14", x: 946, y: 137 },
-              { q: "q=+1", col: "#d08a22", x: 946, y: 153 },
-              { q: "q=0", col: "#6f685c", x: 946, y: 169 },
-              { q: "q=-1", col: "#2e7266", x: 996, y: 137 },
-              { q: "q=-2", col: "#2b5c8a", x: 996, y: 153 },
-            ].map((item) => (
-              <g key={item.q}>
-                <circle cx={item.x} cy={item.y - 4} r="3.2" fill={item.col} />
-                <text x={item.x + 6.5} y={item.y} fontFamily="var(--sans)" fontSize="12" fontWeight="600" fill="var(--ink)">
-                  {item.q}
-                </text>
-              </g>
-            ))}
-          </g>
+          {/* Deterministic dense spindle-shaped force parity cloud (widest near F=0, tight along diagonal tails) */}
+          {(() => {
+            const cols = ["#2b5c8a", "#b04a14", "#2e7266", "#d08a22", "#5a4a78"];
+            const pts = [];
+            let s = 1337;
+            const rand = () => {
+              s = (s * 16807) % 2147483647;
+              return (s - 1) / 2147483646;
+            };
+            const gauss = () => {
+              const u1 = Math.max(1e-6, rand());
+              const u2 = rand();
+              return Math.sqrt(-2 * Math.log(u1)) * Math.cos(2 * Math.PI * u2);
+            };
+            // 1. Mid-range scattered tails & outliers (background layers)
+            for (let i = 0; i < 95; i++) {
+              const u = Math.max(-0.92, Math.min(0.92, gauss() * 0.34));
+              const spread = 0.032 + 0.13 * Math.exp(-u * u * 5.5);
+              const v = Math.max(-0.94, Math.min(0.94, u + gauss() * spread));
+              const col = cols[(i % 4) + 1];
+              pts.push([1016 + u * 74, 170 - v * 44, col, 1.55, 0.42]);
+            }
+            // 2. Long diagonal tails reaching both corners tightly
+            for (let i = 0; i < 65; i++) {
+              const sign = i % 2 === 0 ? 1 : -1;
+              const mag = 0.32 + Math.pow(rand(), 1.35) * 0.63;
+              const u = sign * mag;
+              const v = Math.max(-0.95, Math.min(0.95, u + gauss() * (0.025 + 0.04 * (1 - mag))));
+              pts.push([1016 + u * 74, 170 - v * 44, "#2b5c8a", 1.5, 0.55]);
+            }
+            // 3. Dense spindle core centered at F = 0
+            for (let i = 0; i < 165; i++) {
+              const u = Math.max(-0.62, Math.min(0.62, gauss() * 0.21));
+              const spread = 0.024 + 0.095 * Math.exp(-u * u * 7.5);
+              const v = Math.max(-0.85, Math.min(0.85, u + gauss() * spread));
+              const col = i % 5 === 0 ? "#b04a14" : "#2b5c8a";
+              pts.push([1016 + u * 74, 170 - v * 44, col, 1.75, 0.58]);
+            }
+            return pts.map(([px, py, col, r, op], idx) => (
+              <circle key={idx} cx={px.toFixed(1)} cy={py.toFixed(1)} r={r} fill={col} opacity={op} />
+            ));
+          })()}
           {/* Axis labels */}
           <text
             x="924"
@@ -1304,7 +1320,7 @@ function SolarCellDesignSchematic() {
             fill="var(--ink)"
             transform="rotate(-90 924 170)"
           >
-            MLIP energy
+            MLIP force
           </text>
           <text
             x="1016"
@@ -1314,7 +1330,7 @@ function SolarCellDesignSchematic() {
             fontSize="12.5"
             fill="var(--muted)"
           >
-            Reference energy
+            Reference force
           </text>
         </g>
 
@@ -1546,8 +1562,10 @@ function SolarCellDesignSchematic() {
           />
           <line x1="864" y1="507" x2="1092" y2="507" stroke="var(--rule)" strokeWidth="1" strokeDasharray="3 2" />
           <line x1="864" y1="559" x2="1092" y2="559" stroke="var(--rule)" strokeWidth="1" strokeDasharray="3 2" />
-          <text x="859" y="511" textAnchor="end" fontFamily="var(--sans)" fontSize="10.8" fill="var(--muted)">Conduction</text>
-          <text x="859" y="563" textAnchor="end" fontFamily="var(--sans)" fontSize="10.8" fill="var(--muted)">Valence</text>
+          <text x="858" y="505" textAnchor="end" fontFamily="var(--sans)" fontSize="10.8" fill="var(--muted)">Conduction</text>
+          <text x="858" y="517" textAnchor="end" fontFamily="var(--sans)" fontSize="10.8" fill="var(--muted)">band</text>
+          <text x="858" y="555" textAnchor="end" fontFamily="var(--sans)" fontSize="10.8" fill="var(--muted)">Valence</text>
+          <text x="858" y="567" textAnchor="end" fontFamily="var(--sans)" fontSize="10.8" fill="var(--muted)">band</text>
 
           {[
             { name: "Si", cx: 893, levels: [520, 538, 548] },
