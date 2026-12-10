@@ -124,17 +124,16 @@ function BrandMark() {
       <rect x="3" y="3" width="94" height="94" rx="14" fill="#ffffff" stroke="#1b1a17" strokeWidth="5" />
       <text
         x="50"
-        y="62"
+        y="66"
         textAnchor="middle"
         fontFamily="var(--serif-display)"
-        fontSize="44"
+        fontSize="45"
         fontWeight="900"
         letterSpacing="-1"
         fill="#1b1a17"
       >
         HR
       </text>
-      <rect x="20" y="75" width="60" height="5.5" rx="2" fill="#b04a14" />
     </svg>
   );
 }

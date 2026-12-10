@@ -1091,8 +1091,9 @@ function SolarCellDesignSchematic() {
         </g>
 
         <text
-          x="24"
+          x="177"
           y="243"
+          textAnchor="middle"
           fontFamily="var(--sans)"
           fontSize="12.5"
           fill="var(--accent-ink)"
@@ -1334,8 +1335,9 @@ function SolarCellDesignSchematic() {
         </g>
 
         <text
-          x="750"
+          x="903"
           y="243"
+          textAnchor="middle"
           fontFamily="var(--sans)"
           fontSize="12.5"
           fill="var(--accent-ink)"
@@ -1404,11 +1406,11 @@ function SolarCellDesignSchematic() {
             y="397"
             textAnchor="middle"
             fontFamily="var(--sans)"
-            fontSize="10"
+            fontSize="9.5"
             fontWeight="600"
             fill="var(--ink)"
           >
-            Power under T, relative humidity, light &amp; bias
+            Power under temperature, relative humidity, light &amp; bias
           </text>
           {/* Plot area */}
           <rect
@@ -1477,8 +1479,9 @@ function SolarCellDesignSchematic() {
         </g>
 
         <text
-          x="24"
+          x="177"
           y="539"
+          textAnchor="middle"
           fontFamily="var(--sans)"
           fontSize="12.5"
           fill="var(--accent-ink)"
@@ -1616,8 +1619,9 @@ function SolarCellDesignSchematic() {
         </g>
 
         <text
-          x="750"
+          x="903"
           y="539"
+          textAnchor="middle"
           fontFamily="var(--sans)"
           fontSize="12.5"
           fill="var(--accent-ink)"
@@ -1662,19 +1666,30 @@ function SolarCellDesignSchematic() {
         {/* Incident sunlight + field stresses */}
         <text
           x="540"
-          y="71"
+          y="67"
           textAnchor="middle"
           fontFamily="var(--sans)"
           fontSize="10.5"
           fontWeight="600"
           fill="var(--accent)"
         >
-          Sunlight hν · T, relative humidity, bias
+          Sunlight hν
+        </text>
+        <text
+          x="540"
+          y="80"
+          textAnchor="middle"
+          fontFamily="var(--sans)"
+          fontSize="10"
+          fontWeight="600"
+          fill="var(--accent)"
+        >
+          Temperature, relative humidity &amp; bias
         </text>
         {[468, 506, 544, 582].map((rx) => (
           <path
             key={rx}
-            d={`M ${rx} 78 C ${rx - 5} 86 ${rx + 5} 94 ${rx} 102 C ${rx - 4} 108 ${rx + 4} 113 ${rx} 118 L ${rx} 122`}
+            d={`M ${rx} 86 C ${rx - 5} 93 ${rx + 5} 100 ${rx} 107 C ${rx - 4} 112 ${rx + 4} 116 ${rx} 120 L ${rx} 123`}
             fill="none"
             stroke="var(--accent)"
             strokeWidth="1.6"
@@ -1986,17 +2001,16 @@ function BrandMark() {
       <rect x="3" y="3" width="94" height="94" rx="14" fill="#ffffff" stroke="#1b1a17" strokeWidth="5" />
       <text
         x="50"
-        y="62"
+        y="66"
         textAnchor="middle"
         fontFamily="var(--serif-display)"
-        fontSize="44"
+        fontSize="45"
         fontWeight="900"
         letterSpacing="-1"
         fill="#1b1a17"
       >
         HR
       </text>
-      <rect x="20" y="75" width="60" height="5.5" rx="2" fill="#b04a14" />
     </svg>
   );
 }

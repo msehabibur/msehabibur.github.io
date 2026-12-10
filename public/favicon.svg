@@ -2,7 +2,7 @@
   <rect x="3" y="3" width="94" height="94" rx="14" fill="#ffffff" stroke="#1b1a17" stroke-width="5"/>
   <text
     x="50"
-    y="63"
+    y="67"
     text-anchor="middle"
     font-family="Georgia, 'Times New Roman', serif"
     font-size="48"
@@ -10,5 +10,4 @@
     letter-spacing="-1"
     fill="#1b1a17"
   >HR</text>
-  <rect x="20" y="76" width="60" height="5.5" rx="2" fill="#b04a14"/>
 </svg>
