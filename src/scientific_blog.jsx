@@ -188,7 +188,7 @@ export default function ScientificBlog() {
         <header className="sbb-header">
           <Link className="sbb-brand" to="/">
             <BrandMark />
-            <span>Md Habibur Rahman</span>
+            <span>Habibur Rahman</span>
           </Link>
           <div className="sbb-nav-wrap">
             <nav className="sbb-nav" aria-label="Main">
@@ -345,12 +345,12 @@ export default function ScientificBlog() {
           </div>
 
           <p className="sbb-outro">
-            Return to <Link to="/">Md Habibur Rahman</Link> for publications, research background, and open source nanoHUB tools.
+            Return to <Link to="/">Habibur Rahman</Link> for publications, research background, and open source tools.
           </p>
         </main>
 
         <footer className="sbb-footer">
-          <span>Md Habibur Rahman · Lawrence Berkeley National Laboratory</span>
+          <span>Habibur Rahman · Lawrence Berkeley National Laboratory</span>
           <span className="sbb-footer-links">
             <a href="mailto:mhrahman@lbl.gov">
               <Mail size={13} strokeWidth={1.8} />

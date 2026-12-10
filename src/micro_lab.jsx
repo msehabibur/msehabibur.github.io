@@ -21389,7 +21389,7 @@ export default function MicroLab({ initialModule = null, blogMode = false }) {
       {module === "synthesis" && <MaterialsSynthesisModule references={CHAPTER_REFERENCES["synthesis"] || []} />}
 
       <footer className="cs-credit">
-        Developed by Md Habibur Rahman · Lawrence Berkeley National Laboratory ·{" "}
+        Developed by Habibur Rahman · Lawrence Berkeley National Laboratory ·{" "}
         <a href="mailto:mhrahman@lbl.gov">mhrahman@lbl.gov</a>
       </footer>
     </div>

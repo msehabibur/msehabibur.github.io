@@ -1268,9 +1268,8 @@ function SolarCellDesignSchematic() {
             strokeWidth="1"
             opacity="0.45"
           />
-          {/* Deterministic dense spindle-shaped force parity cloud (widest near F=0, tight along diagonal tails) */}
+          {/* Deterministic dense single-color spindle force parity cloud (~760 points centered at F = 0) */}
           {(() => {
-            const cols = ["#2b5c8a", "#b04a14", "#2e7266", "#d08a22", "#5a4a78"];
             const pts = [];
             let s = 1337;
             const rand = () => {
@@ -1282,32 +1281,30 @@ function SolarCellDesignSchematic() {
               const u2 = rand();
               return Math.sqrt(-2 * Math.log(u1)) * Math.cos(2 * Math.PI * u2);
             };
-            // 1. Mid-range scattered tails & outliers (background layers)
-            for (let i = 0; i < 95; i++) {
+            // 1. Mid-range scattered halo & mild outliers
+            for (let i = 0; i < 180; i++) {
               const u = Math.max(-0.92, Math.min(0.92, gauss() * 0.34));
-              const spread = 0.032 + 0.13 * Math.exp(-u * u * 5.5);
+              const spread = 0.03 + 0.145 * Math.exp(-u * u * 5.2);
               const v = Math.max(-0.94, Math.min(0.94, u + gauss() * spread));
-              const col = cols[(i % 4) + 1];
-              pts.push([1016 + u * 74, 170 - v * 44, col, 1.55, 0.42]);
+              pts.push([1016 + u * 74, 170 - v * 44, 1.35, 0.24]);
             }
             // 2. Long diagonal tails reaching both corners tightly
-            for (let i = 0; i < 65; i++) {
+            for (let i = 0; i < 160; i++) {
               const sign = i % 2 === 0 ? 1 : -1;
-              const mag = 0.32 + Math.pow(rand(), 1.35) * 0.63;
+              const mag = 0.28 + Math.pow(rand(), 1.35) * 0.68;
               const u = sign * mag;
-              const v = Math.max(-0.95, Math.min(0.95, u + gauss() * (0.025 + 0.04 * (1 - mag))));
-              pts.push([1016 + u * 74, 170 - v * 44, "#2b5c8a", 1.5, 0.55]);
+              const v = Math.max(-0.95, Math.min(0.95, u + gauss() * (0.022 + 0.042 * (1 - mag))));
+              pts.push([1016 + u * 74, 170 - v * 44, 1.35, 0.42]);
             }
             // 3. Dense spindle core centered at F = 0
-            for (let i = 0; i < 165; i++) {
+            for (let i = 0; i < 420; i++) {
               const u = Math.max(-0.62, Math.min(0.62, gauss() * 0.21));
-              const spread = 0.024 + 0.095 * Math.exp(-u * u * 7.5);
-              const v = Math.max(-0.85, Math.min(0.85, u + gauss() * spread));
-              const col = i % 5 === 0 ? "#b04a14" : "#2b5c8a";
-              pts.push([1016 + u * 74, 170 - v * 44, col, 1.75, 0.58]);
+              const spread = 0.022 + 0.095 * Math.exp(-u * u * 7.2);
+              const v = Math.max(-0.88, Math.min(0.88, u + gauss() * spread));
+              pts.push([1016 + u * 74, 170 - v * 44, 1.45, 0.38]);
             }
-            return pts.map(([px, py, col, r, op], idx) => (
-              <circle key={idx} cx={px.toFixed(1)} cy={py.toFixed(1)} r={r} fill={col} opacity={op} />
+            return pts.map(([px, py, r, op], idx) => (
+              <circle key={idx} cx={px.toFixed(1)} cy={py.toFixed(1)} r={r} fill="var(--accent)" opacity={op} />
             ));
           })()}
           {/* Axis labels */}
@@ -2127,10 +2124,10 @@ export default function AboutMeModule({ dark, onToggleDark }) {
           type="button"
           className="sbb-brand"
           onClick={() => selectTab("overview")}
-          aria-label="Md Habibur Rahman, Overview"
+          aria-label="Habibur Rahman, Overview"
         >
           <BrandMark />
-          <span>Md Habibur Rahman</span>
+          <span>Habibur Rahman</span>
         </button>
 
         <div className="sbb-nav-wrap">
@@ -2177,11 +2174,11 @@ export default function AboutMeModule({ dark, onToggleDark }) {
                 <div className="sbb-identity">
                   <img
                     src="/habibur.jpeg?v=2"
-                    alt="Md Habibur Rahman"
+                    alt="Habibur Rahman"
                     className="sbb-portrait"
                   />
                   <div>
-                    <h1 className="sbb-lead-title">Md Habibur Rahman</h1>
+                    <h1 className="sbb-lead-title">Habibur Rahman</h1>
                     <p className="sbb-role">
                       Postdoctoral Researcher, Lawrence Berkeley National Laboratory
                     </p>
@@ -2943,7 +2940,7 @@ export default function AboutMeModule({ dark, onToggleDark }) {
 
       {/* Editorial footer (SBB .site-footer) */}
       <footer className="sbb-footer">
-        <span>Md Habibur Rahman · Lawrence Berkeley National Laboratory</span>
+        <span>Habibur Rahman · Lawrence Berkeley National Laboratory</span>
         <span className="sbb-footer-links">
           <a href="mailto:mhrahman@lbl.gov" title="mhrahman@lbl.gov">
             <Mail size={13} strokeWidth={1.8} />
