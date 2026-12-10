@@ -202,9 +202,14 @@ export const T = {
   bg: "var(--paper)", panel: "var(--panel)", surface: "var(--sunk)", border: "var(--line)",
   ink: "var(--ink)", muted: "var(--muted)", dim: "var(--line)",
   accent: ACCENT,
-  // Legacy aliases — all resolve to ACCENT (purple)
-  eo_e: ACCENT, eo_hole: ACCENT, eo_photon: ACCENT,
-  eo_valence: ACCENT, eo_core: ACCENT, eo_gap: ACCENT, eo_cond: ACCENT,
+  // Distinct theme-aware warm archival semantic tokens (WCAG AA in light & dark)
+  eo_e: CH.accent,
+  eo_hole: CH.indigo,
+  eo_photon: CH.amber,
+  eo_valence: CH.sage,
+  eo_core: CH.stone,
+  eo_gap: CH.rust,
+  eo_cond: CH.plum,
 };
 
 // ══════════════════════════════════════════════════════════════════════════════

@@ -18,22 +18,22 @@ const T = {
 };
 
 const C = {
-  glass:   "var(--ch-accent)",
-  tco:     "var(--ch-accent)",
-  cds:     "var(--ch-accent)",
-  cdte:    "var(--ch-accent)",
-  buffer:  "var(--ch-accent)",
-  contact: "var(--muted)",
+  glass:   "var(--ch-stone)",
+  tco:     "var(--ch-indigo)",
+  cds:     "var(--ch-amber)",
+  cdte:    "var(--ch-sage)",
+  buffer:  "var(--ch-plum)",
+  contact: "var(--ch-stone)",
   cu:      "var(--ch-amber)",
   defect:  "var(--ch-rust)",
   electron:"var(--ch-accent)",
-  hole:    "var(--ch-accent)",
-  moisture:"var(--ch-accent)",
-  crack:   "var(--ch-sage)",
-  healthy: "var(--ch-accent)",
+  hole:    "var(--ch-indigo)",
+  moisture:"var(--ch-indigo)",
+  crack:   "var(--ch-plum)",
+  healthy: "var(--ch-sage)",
   degrad:  "var(--ch-rust)",
   accent:  "var(--ch-accent)",
-  mitigation: "var(--ch-amber)"
+  mitigation: "var(--ch-sage)"
 };
 
 function Card({ children, style }) {
@@ -118,12 +118,12 @@ function HealthyDeviceSection() {
         <svg viewBox={`0 0 ${W} ${H}`} style={{ width: "100%", maxWidth: Math.round(W * 1.2), display: "block", margin: "0 auto", borderRadius: 8 }}>
           <rect width={W} height={H} fill={T.surface} rx={8} />
 
-          {/* Sun rays */}
+          {/* Sun rays (stop cleanly above r=9 photon circle so dashed line never crosses γ) */}
           {photons.map((p, i) => (
             <g key={i} opacity={p.opacity}>
-              <line x1={p.x} y1={0} x2={p.x} y2={p.y} stroke={C.cu} strokeWidth={2.5} strokeDasharray="6 4" />
+              {p.y > 11 && <line x1={p.x} y1={0} x2={p.x} y2={p.y - 10} stroke={C.cu} strokeWidth={2.5} strokeDasharray="6 4" />}
               <circle cx={p.x} cy={p.y} r={9} fill={C.cu} />
-              <text x={p.x} y={p.y + 4} textAnchor="middle" fontSize={11.5} fill="#fff" fontWeight={500}>γ</text>
+              <text x={p.x} y={p.y + 4} textAnchor="middle" fontSize={11.5} fill="var(--ch-on-accent)" fontWeight={500}>γ</text>
             </g>
           ))}
 
@@ -143,9 +143,9 @@ function HealthyDeviceSection() {
           {pairs.map((p, i) => p.vis > 0 && (
             <g key={i} opacity={p.vis}>
               <circle cx={p.cx} cy={p.ey} r={9.5} fill={C.electron} />
-              <text x={p.cx} y={p.ey + 4} textAnchor="middle" fontSize={11.5} fill="#fff" fontWeight={500}>e⁻</text>
+              <text x={p.cx} y={p.ey + 4} textAnchor="middle" fontSize={11.5} fill="var(--ch-on-accent)" fontWeight={500}>e⁻</text>
               <circle cx={p.cx} cy={p.hy} r={9.5} fill={C.hole} />
-              <text x={p.cx} y={p.hy + 4} textAnchor="middle" fontSize={11.5} fill="#fff" fontWeight={500}>h⁺</text>
+              <text x={p.cx} y={p.hy + 4} textAnchor="middle" fontSize={11.5} fill="var(--ch-on-accent)" fontWeight={500}>h⁺</text>
             </g>
           ))}
 
@@ -228,15 +228,15 @@ function CuMigrationSection() {
           {cuAtoms.map((a, i) => (
             <g key={i} opacity={a.opacity}>
               <circle cx={a.x} cy={a.y} r={11} fill={C.cu} stroke="var(--ch-accent)" strokeWidth={1} />
-              <text x={a.x} y={a.y + 4} textAnchor="middle" fontSize={11.5} fill="#fff" fontWeight={500}>Cu</text>
+              <text x={a.x} y={a.y + 4} textAnchor="middle" fontSize={11.5} fill="var(--ch-on-accent)" fontWeight={500}>Cu</text>
             </g>
           ))}
 
-          {/* Arrows showing drift direction */}
+          {/* Arrows showing drift direction (centered cleanly between Cu columns) */}
           {years > 0 && (
             <g opacity={0.7}>
               <defs><marker id="arrowCu" markerWidth="6" markerHeight="6" refX="5" refY="3" orient="auto"><path d="M0,0 L6,3 L0,6 Z" fill={C.cu} /></marker></defs>
-              {[264, 355, 446].map(x => (
+              {[264, 332, 400].map(x => (
                 <line key={x} x1={x} y1={188} x2={x} y2={92} stroke={C.cu} strokeWidth={1.5} markerEnd="url(#arrowCu)" strokeDasharray="4 3" />
               ))}
               <text x={122} y={128} textAnchor="middle" fontSize={12} fill={C.cu} fontWeight={500}>Cu⁺ drift under E-field</text>
@@ -416,8 +416,8 @@ function MoistureSection() {
             const y = 162 + phase * 0.48;
             return (
               <g key={i} opacity={phase < 145 ? 0.8 : 0.8 - (phase - 145) * 0.02}>
-                <ellipse cx={x} cy={Math.min(y, 240)} rx={17} ry={11} fill={C.moisture} opacity={0.75} />
-                <text x={x} y={Math.min(y, 240) + 4} textAnchor="middle" fontSize={11.5} fill="#fff" fontWeight={500}>H₂O</text>
+                <ellipse cx={x} cy={Math.min(y, 240)} rx={17} ry={11} fill={C.moisture} opacity={0.9} />
+                <text x={x} y={Math.min(y, 240) + 4} textAnchor="middle" fontSize={11.5} fill="var(--ch-on-accent)" fontWeight={500}>H₂O</text>
               </g>
             );
           })}

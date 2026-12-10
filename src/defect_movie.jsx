@@ -508,28 +508,39 @@ export default function DefectMovieModule() {
     case "crystal": {
       const reveal = ease(clamp01(t * 2));
       const pulsePhase = t * Math.PI * 4;
+      const atomR = 13;
       return (
         <svg viewBox={`0 0 ${W} ${H}`} style={{ width: "100%" }}>
           <rect width={W} height={H} fill={P.bg} />
-          {/* Bonds first */}
+          {/* Bonds terminated at atom radius so no line cuts through atom text */}
           {lattice.map((a, i) => {
             return lattice.filter((b, j) => {
               if (j <= i) return false;
               const dx = a.x - b.x, dy = a.y - b.y;
               return Math.sqrt(dx * dx + dy * dy) < SPACING * 1.15;
-            }).map((b, bi) => (
-              <line key={`b${i}-${bi}`} x1={a.x} y1={a.y} x2={b.x} y2={b.y}
-                stroke={P.dim} strokeWidth="1" opacity={reveal * 0.4} />
-            ));
+            }).map((b, bi) => {
+              const dx = b.x - a.x, dy = b.y - a.y;
+              const len = Math.sqrt(dx * dx + dy * dy) || 1;
+              const trim = atomR + 1.5;
+              const ux = dx / len, uy = dy / len;
+              return (
+                <line key={`b${i}-${bi}`}
+                  x1={a.x + ux * trim} y1={a.y + uy * trim}
+                  x2={b.x - ux * trim} y2={b.y - uy * trim}
+                  stroke={P.dim} strokeWidth="1" opacity={reveal * 0.4} />
+              );
+            });
           })}
           {/* Atoms */}
           {lattice.map((a, i) => {
             const delay = (a.r * 0.08 + a.c * 0.06);
             const op = ease(clamp01((t * 2 - delay)));
             const pulse = 1 + Math.sin(pulsePhase + i * 0.5) * 0.06;
+            const r = atomR * pulse;
             return (
               <g key={i} opacity={op}>
-                <circle cx={a.x} cy={a.y} r={13 * pulse} fill={a.color + "25"} stroke={a.color} strokeWidth="1.5" />
+                <circle cx={a.x} cy={a.y} r={r} fill={P.bg} />
+                <circle cx={a.x} cy={a.y} r={r} fill={a.color + "25"} stroke={a.color} strokeWidth="1.5" />
                 <text x={a.x} y={a.y + 4} textAnchor="middle" fill={a.color} fontSize="11.5" fontWeight="500">{a.elem}</text>
               </g>
             );
@@ -550,6 +561,20 @@ export default function DefectMovieModule() {
       const da = lattice[defectIdx];
       const rippleR = rippleT * 160;
       const labelOp = ease(clamp01((t - 0.6) * 3));
+      const atomR = 13;
+      const atomPos = lattice.map((a, i) => {
+        const isDefect = i === defectIdx;
+        const dist = Math.sqrt((a.x - da.x) ** 2 + (a.y - da.y) ** 2);
+        const isNeighbor = !isDefect && dist < SPACING * 1.2;
+        let dx = 0, dy = 0;
+        if (isNeighbor && shakeT > 0) {
+          const angle = Math.atan2(a.y - da.y, a.x - da.x);
+          const disp = ease(shakeT) * 5;
+          dx = Math.cos(angle) * disp;
+          dy = Math.sin(angle) * disp;
+        }
+        return { x: a.x + dx, y: a.y + dy, isDefect, isNeighbor };
+      });
       return (
         <svg viewBox={`0 0 ${W} ${H}`} style={{ width: "100%" }}>
           <rect width={W} height={H} fill={P.bg} />
@@ -558,16 +583,24 @@ export default function DefectMovieModule() {
             <circle cx={da.x} cy={da.y} r={rippleR} fill="none"
               stroke={P.defect} strokeWidth={2.5 * (1 - rippleT)} opacity={0.6 * (1 - rippleT)} />
           )}
-          {/* Bonds */}
+          {/* Bonds terminated at atom radius so no line cuts through atom text */}
           {lattice.map((a, i) => {
-            return lattice.filter((b, j) => {
-              if (j <= i) return false;
-              const dx = a.x - b.x, dy = a.y - b.y;
-              return Math.sqrt(dx * dx + dy * dy) < SPACING * 1.15;
-            }).map((b, bi) => {
-              const touchesDefect = i === defectIdx || lattice.indexOf(b) === defectIdx;
+            return lattice.map((b, j) => {
+              if (j <= i) return null;
+              const dx0 = a.x - b.x, dy0 = a.y - b.y;
+              if (Math.sqrt(dx0 * dx0 + dy0 * dy0) >= SPACING * 1.15) return null;
+              const touchesDefect = i === defectIdx || j === defectIdx;
+              const pa = atomPos[i], pb = atomPos[j];
+              const dx = pb.x - pa.x, dy = pb.y - pa.y;
+              const len = Math.sqrt(dx * dx + dy * dy) || 1;
+              const trimA = (i === defectIdx ? 16 : atomR + 1.5);
+              const trimB = (j === defectIdx ? 16 : atomR + 1.5);
+              if (len <= trimA + trimB) return null;
+              const ux = dx / len, uy = dy / len;
               return (
-                <line key={`b${i}-${bi}`} x1={a.x} y1={a.y} x2={b.x} y2={b.y}
+                <line key={`b${i}-${j}`}
+                  x1={pa.x + ux * trimA} y1={pa.y + uy * trimA}
+                  x2={pb.x - ux * trimB} y2={pb.y - uy * trimB}
                   stroke={touchesDefect ? P.defect + "40" : P.dim}
                   strokeWidth={touchesDefect ? 1.5 : 1}
                   opacity={touchesDefect ? (1 - removeT) * 0.6 : 0.4}
@@ -577,21 +610,13 @@ export default function DefectMovieModule() {
           })}
           {/* Atoms */}
           {lattice.map((a, i) => {
-            const isDefect = i === defectIdx;
-            const dist = Math.sqrt((a.x - da.x) ** 2 + (a.y - da.y) ** 2);
-            const isNeighbor = !isDefect && dist < SPACING * 1.2;
-            // Neighbor displacement (relaxation)
-            let dx = 0, dy = 0;
-            if (isNeighbor && shakeT > 0) {
-              const angle = Math.atan2(a.y - da.y, a.x - da.x);
-              const disp = ease(shakeT) * 5;
-              dx = Math.cos(angle) * disp;
-              dy = Math.sin(angle) * disp;
-            }
-            if (isDefect) {
+            const p = atomPos[i];
+            if (p.isDefect) {
+              const r = atomR + removeT * 6;
               return (
                 <g key={i} opacity={1 - removeT}>
-                  <circle cx={a.x} cy={a.y} r={13 + removeT * 6} fill={P.defect + "30"}
+                  <circle cx={a.x} cy={a.y} r={r} fill={P.bg} />
+                  <circle cx={a.x} cy={a.y} r={r} fill={P.defect + "30"}
                     stroke={P.defect} strokeWidth="2" strokeDasharray="3,2" />
                   <text x={a.x} y={a.y + 4} textAnchor="middle" fill={P.defect} fontSize="11.5" fontWeight="500">{a.elem}</text>
                 </g>
@@ -599,18 +624,19 @@ export default function DefectMovieModule() {
             }
             return (
               <g key={i}>
-                <circle cx={a.x + dx} cy={a.y + dy} r={13}
-                  fill={(isNeighbor ? a.color + "35" : a.color + "25")}
-                  stroke={isNeighbor ? P.defect + "80" : a.color} strokeWidth="1.5" />
-                <text x={a.x + dx} y={a.y + dy + 4} textAnchor="middle"
-                  fill={isNeighbor ? P.defect : a.color} fontSize="11.5" fontWeight="500">{a.elem}</text>
+                <circle cx={p.x} cy={p.y} r={atomR} fill={P.bg} />
+                <circle cx={p.x} cy={p.y} r={atomR}
+                  fill={(p.isNeighbor ? a.color + "35" : a.color + "25")}
+                  stroke={p.isNeighbor ? P.defect + "80" : a.color} strokeWidth="1.5" />
+                <text x={p.x} y={p.y + 4} textAnchor="middle"
+                  fill={p.isNeighbor ? P.defect : a.color} fontSize="11.5" fontWeight="500">{a.elem}</text>
               </g>
             );
           })}
           {/* Vacancy marker */}
           {removeT > 0.5 && (
             <g opacity={labelOp}>
-              <circle cx={da.x} cy={da.y} r={15} fill="none" stroke={P.defect}
+              <circle cx={da.x} cy={da.y} r={15} fill={P.bg} stroke={P.defect}
                 strokeWidth="2" strokeDasharray="4,3" />
               <text x={da.x} y={da.y + 4} textAnchor="middle" fill={P.defect} fontSize="12" fontWeight="500">V</text>
             </g>

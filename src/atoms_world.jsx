@@ -183,15 +183,15 @@ function AtomicModelsSection() {
  const renderSVG = () => {
  switch (model) {
  case 0: {
- const pulse = 1 + 0.06 * Math.sin(t * 2);
+ const pulse = 1 + 0.05 * Math.sin(t * 2);
  return (
- <svg viewBox="0 0 340 340" style={{ background: T.bg, borderRadius: 8, width: "100%", maxWidth: 460 }}>
- <circle cx={cx} cy={cy} r={60 * pulse} fill={T.eo_core} opacity={0.7} />
- <circle cx={cx} cy={cy} r={60 * pulse} fill="none" stroke={T.ink} strokeWidth={2} />
- <text x={cx} y={cy - 5} textAnchor="middle" fill="#fff" fontSize={13} fontFamily="monospace" fontWeight="500">Indivisible</text>
- <text x={cx} y={cy + 10} textAnchor="middle" fill="#fff" fontSize={13} fontFamily="monospace" fontWeight="500">Atom</text>
- <text x={cx} y={cy + 80} textAnchor="middle" fill={T.muted} fontSize={12} fontFamily="monospace">Dalton 1803</text>
- <text x={cx} y={cy + 95} textAnchor="middle" fill={T.muted} fontSize={13} fontFamily="monospace">"Atoms are solid, indivisible spheres"</text>
+ <svg viewBox="0 0 340 245" style={{ background: T.bg, borderRadius: 8, width: "100%", maxWidth: 460 }}>
+ <circle cx={cx} cy={96} r={72 * pulse} fill={T.eo_core} opacity={0.92} />
+ <circle cx={cx} cy={96} r={72 * pulse} fill="none" stroke={T.ink} strokeWidth={2} />
+ <text x={cx} y={91} textAnchor="middle" fill="var(--ch-on-accent)" fontSize={13.5} fontFamily="monospace" fontWeight="500">Indivisible</text>
+ <text x={cx} y={108} textAnchor="middle" fill="var(--ch-on-accent)" fontSize={13.5} fontFamily="monospace" fontWeight="500">Atom</text>
+ <text x={cx} y={202} textAnchor="middle" fill={T.muted} fontSize={12.5} fontFamily="monospace">Dalton 1803</text>
+ <text x={cx} y={224} textAnchor="middle" fill={T.muted} fontSize={13} fontFamily="monospace">"Atoms are solid, indivisible spheres"</text>
  </svg>
  );
  }
@@ -215,8 +215,8 @@ function AtomicModelsSection() {
  })}
  {electrons.map((e, i) => (
  <g key={i}>
- <circle cx={e.x} cy={e.y} r={6} fill={T.eo_hole} />
- <text x={e.x} y={e.y + 3.5} textAnchor="middle" fill="#fff" fontSize={13} fontFamily="monospace" fontWeight="500">−</text>
+ <circle cx={e.x} cy={e.y} r={7} fill={T.eo_hole} />
+ <text x={e.x} y={e.y + 4} textAnchor="middle" fill="var(--ch-on-accent)" fontSize={13} fontFamily="monospace" fontWeight="500">−</text>
  </g>
  ))}
  <text x={cx} y={cy + 90} textAnchor="middle" fill={T.muted} fontSize={12} fontFamily="monospace">"Plum Pudding" — Thomson 1897</text>
@@ -238,9 +238,9 @@ function AtomicModelsSection() {
  return (
  <svg viewBox="0 0 340 340" style={{ background: T.bg, borderRadius: 8, width: "100%", maxWidth: 460 }}>
  <circle cx={cx} cy={cy} r={100} fill="none" stroke={T.dim} strokeWidth={1} strokeDasharray="3,3" opacity={0.5} />
- <text x={cx + 75} y={cy - 75} textAnchor="middle" fill={T.dim} fontSize={13} fontFamily="monospace">mostly empty</text>
+ <text x={cx + 92} y={cy - 108} textAnchor="middle" fill={T.muted} fontSize={13} fontFamily="monospace">mostly empty</text>
  <circle cx={cx} cy={cy} r={8} fill={T.eo_gap} />
- <text x={cx} y={cy + 3} textAnchor="middle" fill="#fff" fontSize={12} fontFamily="monospace" fontWeight="500">+</text>
+ <text x={cx} y={cy + 3.5} textAnchor="middle" fill="var(--ch-on-accent)" fontSize={12} fontFamily="monospace" fontWeight="500">+</text>
  <text x={cx} y={cy + 22} textAnchor="middle" fill={T.eo_gap} fontSize={13} fontFamily="monospace">nucleus</text>
  {[...Array(5)].map((_, i) => {
  const ea = t * 0.4 + i * 1.26;
@@ -249,8 +249,8 @@ function AtomicModelsSection() {
  })}
  {alphas.map((a, i) => a.vis && (
  <g key={i}>
- <circle cx={a.x} cy={a.y} r={4} fill={T.eo_photon} />
- <text x={a.x} y={a.y + 3} textAnchor="middle" fill="#fff" fontSize={12} fontFamily="monospace">α</text>
+ <circle cx={a.x} cy={a.y} r={7} fill={T.eo_photon} />
+ <text x={a.x} y={a.y + 3.5} textAnchor="middle" fill="var(--ch-on-accent)" fontSize={12} fontFamily="monospace">α</text>
  </g>
  ))}
  <text x={20} y={cy - 50} textAnchor="start" fill={T.eo_photon} fontSize={13} fontFamily="monospace">α beam →</text>
@@ -304,9 +304,9 @@ function AtomicModelsSection() {
  </g>
  ))}
  <circle cx={bcx} cy={bcy} r={10} fill={T.eo_gap} />
- <text x={bcx} y={bcy + 3.5} textAnchor="middle" fill="#fff" fontSize={13} fontFamily="monospace" fontWeight="500">+</text>
- <circle cx={eX} cy={eY} r={7} fill={T.eo_e} />
- <text x={eX} y={eY + 3.5} textAnchor="middle" fill="#fff" fontSize={12} fontFamily="monospace">e⁻</text>
+ <text x={bcx} y={bcy + 3.5} textAnchor="middle" fill="var(--ch-on-accent)" fontSize={13} fontFamily="monospace" fontWeight="500">+</text>
+ <circle cx={eX} cy={eY} r={9} fill={T.eo_e} />
+ <text x={eX} y={eY + 3.5} textAnchor="middle" fill="var(--ch-on-accent)" fontSize={12} fontFamily="monospace">e⁻</text>
  {photonVis && (
  <g>
  {[...Array(5)].map((_, wi) => {
@@ -478,7 +478,7 @@ function AtomicModelsSection() {
  <circle key={i} cx={d.x} cy={d.y} r={1.8} fill={d.c} opacity={d.o * 0.8} />
  ))}
  <circle cx={cx} cy={cy} r={9} fill={T.ink} />
- <text x={cx} y={cy + 4} textAnchor="middle" fill="#fff" fontSize={11.5} fontWeight="500">Z</text>
+ <text x={cx} y={cy + 4} textAnchor="middle" fill={T.bg} fontSize={11.5} fontWeight="500">Z</text>
  <text x={cx} y={18} textAnchor="middle" fill={T.ink} fontSize={14} fontFamily="monospace" fontWeight="500">All Orbitals — Probability Clouds</text>
  {/* Color legend */}
  {[
@@ -1296,8 +1296,9 @@ function ElectronOriginsZnTeSection() {
  { label: "5p↓", baseX: teX - 64, baseY: atomY + 24 },
  ];
 
+ const svgH = stage === 0 ? 268 : 365;
  return (
- <svg viewBox="0 0 340 365" style={{ background: T.bg, borderRadius: 8, width: "100%", maxWidth: 460 }}>
+ <svg viewBox={`0 0 340 ${svgH}`} style={{ background: T.bg, borderRadius: 8, width: "100%", maxWidth: 460 }}>
  <text x={170} y={20} textAnchor="middle" fill={T.ink} fontSize={14} fontFamily="monospace" fontWeight="500">
  {stage === 0 ? "Isolated Atoms: Zn + Te" : "Bond Formation"}
  </text>
@@ -1315,8 +1316,8 @@ function ElectronOriginsZnTeSection() {
  const ey = lerp(e.baseY, atomY - 36 + i * 24, bp);
  return (
  <g key={`zv${i}`}>
- <circle cx={ex} cy={ey} r={8} fill={T.eo_e} opacity={0.85 + 0.15 * Math.sin(t + i)} />
- <text x={ex} y={ey + 3.5} textAnchor="middle" fill="#fff" fontSize={11.5} fontFamily="monospace">e⁻</text>
+ <circle cx={ex} cy={ey} r={9} fill={T.eo_e} opacity={0.94} />
+ <text x={ex} y={ey + 3.5} textAnchor="middle" fill="var(--ch-on-accent)" fontSize={11.5} fontFamily="monospace">e⁻</text>
  </g>
  );
  })}
@@ -1327,8 +1328,8 @@ function ElectronOriginsZnTeSection() {
  const ey = lerp(e.baseY, atomY - 36 + rowIdx * 24, bp);
  return (
  <g key={`tv${i}`}>
- <circle cx={ex} cy={ey} r={8} fill={T.eo_hole} opacity={0.85 + 0.15 * Math.sin(t + i)} />
- <text x={ex} y={ey + 3.5} textAnchor="middle" fill="#fff" fontSize={11.5} fontFamily="monospace">e⁻</text>
+ <circle cx={ex} cy={ey} r={9} fill={T.eo_hole} opacity={0.94} />
+ <text x={ex} y={ey + 3.5} textAnchor="middle" fill="var(--ch-on-accent)" fontSize={11.5} fontFamily="monospace">e⁻</text>
  </g>
  );
  })}
@@ -1352,7 +1353,7 @@ function ElectronOriginsZnTeSection() {
  {stage === 1 && bondProgress < 0.01 && (
  <g onClick={() => setBonding(true)} style={{ cursor: "pointer" }}>
  <rect x={120} y={290} width={100} height={26} rx={4} fill={T.eo_valence} />
- <text x={170} y={307} textAnchor="middle" fill="#fff" fontSize={12} fontFamily="monospace" fontWeight="500">Form Bond</text>
+ <text x={170} y={307} textAnchor="middle" fill="var(--ch-on-accent)" fontSize={12} fontFamily="monospace" fontWeight="500">Form Bond</text>
  </g>
  )}
 
@@ -1391,8 +1392,8 @@ function ElectronOriginsZnTeSection() {
  return (
  <g key={i}>
  <circle cx={ox + a.x} cy={oy + a.y} r={14 * pulse} fill={col} opacity={0.2} />
- <circle cx={ox + a.x} cy={oy + a.y} r={10 * pulse} fill={col} opacity={0.6} />
- <text x={ox + a.x} y={oy + a.y + 3.5} textAnchor="middle" fill="#fff" fontSize={12} fontFamily="monospace" fontWeight="500">{a.type}</text>
+ <circle cx={ox + a.x} cy={oy + a.y} r={11 * pulse} fill={col} opacity={0.92} />
+ <text x={ox + a.x} y={oy + a.y + 3.5} textAnchor="middle" fill="var(--ch-on-accent)" fontSize={12} fontFamily="monospace" fontWeight="500">{a.type}</text>
  </g>
  );
  })}
@@ -1868,7 +1869,7 @@ function WaveDualitySection() {
  <circle key="glow2" cx={gx} cy={gy} r={18} fill="var(--ch-accent)" opacity={0.05} />,
  <circle key="glow1" cx={gx} cy={gy} r={10} fill="var(--ch-accent)" opacity={0.12} />,
  <circle key="ghost" cx={gx} cy={gy} r={5} fill="var(--ch-accent)" opacity={0.45} />,
- <text key="psi" x={gx} y={gy - 14} textAnchor="middle" fontSize={13} fill="var(--ch-accent)" opacity={0.8}>ψ</text>,
+ <text key="psi" x={gx} y={gy - 14} textAnchor="middle" fontSize={13} fill="#f0a36c" opacity={1}>ψ</text>,
  );
  // Trail
  for (let k = 1; k <= 5; k++) {
@@ -2332,8 +2333,8 @@ function SchrodingerSection() {
  </text>
 
  {/* Nucleus */}
- <circle cx={cx} cy={cy} r={9} fill={T.eo_hole} />
- <text x={cx} y={cy + 4} textAnchor="middle" fill="#fff" fontSize={13} fontWeight="500">H{"⁺"}</text>
+ <circle cx={cx} cy={cy} r={12} fill={T.eo_hole} />
+ <text x={cx} y={cy + 4} textAnchor="middle" fill="var(--ch-on-accent)" fontSize={13} fontWeight="500">H{"⁺"}</text>
 
  {/* Orbital shells (dashed circles for reference) */}
  {[1, 2, 3, 4].map(n => {
@@ -3278,15 +3279,15 @@ function PeriodicTrendsSection() {
 
  const pc = propConfig[property];
 
+ const valNorm = (val) => Math.max(0, Math.min(1, (val - pc.min) / (pc.max - pc.min)));
+
  const valToColor = (val) => {
- let t = (val - pc.min) / (pc.max - pc.min);
- t = Math.max(0, Math.min(1, t));
- // one hue, pale to deep, so the scale reads with the rest of the site
- const r = Math.round(229 - t * (229 - 16));
- const g = Math.round(241 - t * (241 - 92));
- const b = Math.round(243 - t * (243 - 104));
- return `rgb(${r},${g},${b})`;
+ const t = valNorm(val);
+ const pct = t < 0.55 ? Math.round(6 + (t / 0.55) * 36) : Math.round(84 + ((t - 0.55) / 0.45) * 16);
+ return `color-mix(in srgb, var(--ch-accent) ${pct}%, var(--panel))`;
  };
+
+ const valTextColor = (val) => (valNorm(val) >= 0.55 ? "var(--ch-on-accent)" : T.ink);
 
  const cellW = 26, cellH = 24;
  const offsetX = 6, offsetY = 20;
@@ -3301,7 +3302,7 @@ function PeriodicTrendsSection() {
  <div style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 10 }}>
  {/* SVG */}
  <div style={{ flexShrink: 0, width: "100%" }}>
- <svg viewBox="0 0 340 320" style={{ background: T.surface, borderRadius: 8, border: `1px solid ${T.border}`, width: "100%", maxWidth: 460 }}>
+ <svg viewBox="0 0 340 246" style={{ background: T.surface, borderRadius: 8, border: `1px solid ${T.border}`, width: "100%", maxWidth: 460 }}>
  {/* Title */}
  <text x={170} y={14} fontSize={12} fill={T.muted} textAnchor="middle" fontWeight="500">
  {pc.label} Heatmap
@@ -3310,7 +3311,7 @@ function PeriodicTrendsSection() {
  {/* Column headers (group labels) */}
  {[0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11].map((c) => (
  <text key={`ch-${c}`} x={offsetX + c * cellW + cellW / 2} y={offsetY + 8}
- fontSize={12} fill={T.dim} textAnchor="middle">
+ fontSize={12} fill={T.muted} textAnchor="middle">
  {c <= 1 ? c + 1 : c + 11}
  </text>
  ))}
@@ -3329,7 +3330,7 @@ function PeriodicTrendsSection() {
  <rect x={x} y={y} width={cellW - 2} height={cellH - 2} rx={3}
  fill={color} stroke={isSel ? T.ink : T.border} strokeWidth={isSel ? 2 : 0.5} />
  <text x={x + (cellW - 2) / 2} y={y + (cellH - 2) / 2 + 1}
- fontSize={13} fill={T.ink} textAnchor="middle" dominantBaseline="middle"
+ fontSize={13} fill={valTextColor(val)} textAnchor="middle" dominantBaseline="middle"
  fontWeight={isSel ? "500" : "normal"}>
  {sym}
  </text>
@@ -3340,20 +3341,20 @@ function PeriodicTrendsSection() {
  {/* Color bar legend */}
  <defs>
  <linearGradient id="heatGrad" x1="0%" y1="0%" x2="100%" y2="0%">
- <stop offset="0%" stopColor="rgb(52,122,137)" />
- <stop offset="50%" stopColor="rgb(255,255,255)" />
- <stop offset="100%" stopColor="rgb(57,135,151)" />
+ <stop offset="0%" stopColor="color-mix(in srgb, var(--ch-accent) 6%, var(--panel))" />
+ <stop offset="50%" stopColor="color-mix(in srgb, var(--ch-accent) 42%, var(--panel))" />
+ <stop offset="100%" stopColor="var(--ch-accent)" />
  </linearGradient>
  </defs>
- <rect x={60} y={285} width={220} height={10} rx={3} fill="url(#heatGrad)" stroke={T.border} strokeWidth={0.5} />
- <text x={60} y={308} fontSize={13} fill={T.muted}>{pc.min.toFixed(1)}</text>
- <text x={280} y={308} fontSize={13} fill={T.muted} textAnchor="end">{pc.max.toFixed(1)}</text>
- <text x={170} y={308} fontSize={13} fill={T.muted} textAnchor="middle">{pc.unit}</text>
+ <rect x={60} y={208} width={220} height={12} rx={3} fill="url(#heatGrad)" stroke={T.border} strokeWidth={0.5} />
+ <text x={60} y={235} fontSize={13} fill={T.muted}>{pc.min.toFixed(1)}</text>
+ <text x={280} y={235} fontSize={13} fill={T.muted} textAnchor="end">{pc.max.toFixed(1)}</text>
+ <text x={170} y={235} fontSize={13} fill={T.muted} textAnchor="middle">{pc.unit}</text>
 
  {/* Trend arrows */}
  <g>
  <text x={310} y={offsetY + 30} fontSize={13} fill={T.eo_gap} textAnchor="middle">{"↓"}</text>
- <text x={170} y={offsetY + 168} fontSize={13} fill={T.eo_gap} textAnchor="middle">{"→"}</text>
+ <text x={170} y={194} fontSize={13} fill={T.eo_gap} textAnchor="middle">{"→"}</text>
  </g>
  </svg>
  </div>
@@ -3392,7 +3393,7 @@ function PeriodicTrendsSection() {
  background: valToColor(selData[pc.idx]),
  display: "flex", alignItems: "center", justifyContent: "center",
  border: `2px solid ${T.ink}`,
- fontSize: 18, fontWeight: "500", color: T.ink
+ fontSize: 18, fontWeight: "500", color: valTextColor(selData[pc.idx])
  }}>
  {selData[0]}
  </div>
@@ -3941,10 +3942,10 @@ function ChemicalBondingSection() {
  <ellipse cx={170} cy={120} rx={30 * pulse} ry={22 * pulse} fill={T.eo_e} opacity={0.3} stroke={T.eo_e} strokeWidth={1.5} strokeDasharray="4,3" />
  <circle cx={165 + 6 * Math.sin(frame * 0.1)} cy={115 + 4 * Math.cos(frame * 0.13)} r={4} fill={T.eo_e} opacity={0.7} />
  <circle cx={175 - 6 * Math.sin(frame * 0.1)} cy={125 - 4 * Math.cos(frame * 0.13)} r={4} fill={T.eo_e} opacity={0.7} />
- <circle cx={120} cy={120} r={28} fill={T.eo_valence} opacity={0.85} />
- <text x={120} y={125} textAnchor="middle" fontSize={12} fontWeight={500} fill="#fff">Si</text>
- <circle cx={220} cy={120} r={28} fill={T.eo_valence} opacity={0.85} />
- <text x={220} y={125} textAnchor="middle" fontSize={12} fontWeight={500} fill="#fff">Si</text>
+ <circle cx={120} cy={120} r={28} fill={T.eo_valence} opacity={0.94} />
+ <text x={120} y={125} textAnchor="middle" fontSize={12} fontWeight={500} fill="var(--ch-on-accent)">Si</text>
+ <circle cx={220} cy={120} r={28} fill={T.eo_valence} opacity={0.94} />
+ <text x={220} y={125} textAnchor="middle" fontSize={12} fontWeight={500} fill="var(--ch-on-accent)">Si</text>
  <text x={170} y={170} textAnchor="middle" fontSize={13} fill={T.muted}>Equal sharing</text>
  </>)}
 
@@ -3953,10 +3954,10 @@ function ChemicalBondingSection() {
  <ellipse cx={170 + cloudShift} cy={120} rx={cloudWidth * pulse} ry={25 * pulse} fill={T.eo_e} opacity={0.25} stroke={T.eo_e} strokeWidth={1.5} strokeDasharray="4,3" />
  <circle cx={175 + cloudShift + 5 * Math.sin(frame * 0.12)} cy={116 + 3 * Math.cos(frame * 0.15)} r={4} fill={T.eo_e} opacity={0.7} />
  <circle cx={168 + cloudShift - 4 * Math.sin(frame * 0.1)} cy={124 - 3 * Math.cos(frame * 0.12)} r={4} fill={T.eo_e} opacity={0.7} />
- <circle cx={110} cy={120} r={25} fill={T.eo_valence} opacity={0.85} />
- <text x={110} y={125} textAnchor="middle" fontSize={12} fontWeight={500} fill="#fff">Zn</text>
- <circle cx={230} cy={120} r={31} fill={T.eo_core} opacity={0.85} />
- <text x={230} y={125} textAnchor="middle" fontSize={12} fontWeight={500} fill="#fff">Te</text>
+ <circle cx={110} cy={120} r={25} fill={T.eo_valence} opacity={0.94} />
+ <text x={110} y={125} textAnchor="middle" fontSize={12} fontWeight={500} fill="var(--ch-on-accent)">Zn</text>
+ <circle cx={230} cy={120} r={31} fill={T.eo_core} opacity={0.94} />
+ <text x={230} y={125} textAnchor="middle" fontSize={12} fontWeight={500} fill="var(--ch-on-accent)">Te</text>
  <text x={110} y={92} textAnchor="middle" fontSize={13} fontWeight={500} fill={T.eo_hole}>{"δ+"}</text>
  <text x={230} y={86} textAnchor="middle" fontSize={13} fontWeight={500} fill={T.eo_e}>{"δ−"}</text>
  <line x1={140} y1={155} x2={200} y2={155} stroke={T.muted} strokeWidth={1.5} markerEnd="url(#arrowPolar)" />
@@ -3968,11 +3969,11 @@ function ChemicalBondingSection() {
  <line x1={140} y1={120} x2={190} y2={120} stroke={T.eo_gap} strokeWidth={2} strokeDasharray="6,3" markerEnd="url(#arrowIonic)" />
  <line x1={200} y1={120} x2={150} y2={120} stroke={T.eo_gap} strokeWidth={2} strokeDasharray="6,3" markerEnd="url(#arrowIonic)" />
  <text x={170} y={112} textAnchor="middle" fontSize={12} fill={T.eo_gap}>Coulomb</text>
- <circle cx={100} cy={120} r={20} fill={T.eo_hole} opacity={0.85} />
- <text x={100} y={125} textAnchor="middle" fontSize={12} fontWeight={500} fill="#fff">Na</text>
+ <circle cx={100} cy={120} r={20} fill={T.eo_hole} opacity={0.94} />
+ <text x={100} y={125} textAnchor="middle" fontSize={12} fontWeight={500} fill="var(--ch-on-accent)">Na</text>
  <text x={100} y={90} textAnchor="middle" fontSize={18} fontWeight={500} fill={T.eo_hole}>+</text>
- <circle cx={240} cy={120} r={36} fill={T.eo_e} opacity={0.75} />
- <text x={240} y={125} textAnchor="middle" fontSize={12} fontWeight={500} fill="#fff">Cl</text>
+ <circle cx={240} cy={120} r={36} fill={T.eo_e} opacity={0.92} />
+ <text x={240} y={125} textAnchor="middle" fontSize={12} fontWeight={500} fill="var(--ch-on-accent)">Cl</text>
  <text x={240} y={82} textAnchor="middle" fontSize={18} fontWeight={500} fill={T.eo_e}>{"−"}</text>
  <circle cx={240 + 10 * Math.sin(frame * 0.15)} cy={95 + 6 * Math.cos(frame * 0.2)} r={5 * pulse} fill={T.eo_e} opacity={0.6} />
  <text x={240 + 10 * Math.sin(frame * 0.15)} y={95 + 6 * Math.cos(frame * 0.2) - 8} textAnchor="middle" fontSize={12} fill={T.muted}>{"e⁻"}</text>
@@ -3987,8 +3988,8 @@ function ChemicalBondingSection() {
  <rect x={50} y={110} rx={12} ry={12} width={240} height={60} fill="none" stroke={T.eo_e} strokeWidth={1} strokeDasharray="4,3" opacity={0.4} />
  {metalAtoms.map((ax, i) => (
  <g key={i}>
- <circle cx={ax} cy={110} r={22} fill={T.eo_core} opacity={0.8} />
- <text x={ax} y={115} textAnchor="middle" fontSize={13} fontWeight={500} fill="#fff">Cu</text>
+ <circle cx={ax} cy={110} r={22} fill={T.eo_core} opacity={0.92} />
+ <text x={ax} y={115} textAnchor="middle" fontSize={13} fontWeight={500} fill="var(--ch-on-accent)">Cu</text>
  <text x={ax} y={90} textAnchor="middle" fontSize={12} fontWeight={500} fill={T.eo_core}>+</text>
  </g>
  ))}
@@ -4006,21 +4007,21 @@ function ChemicalBondingSection() {
  {bondType === "Van der Waals" && (() => {
  const dipoleShift = 3 * Math.sin(frame * 0.08);
  return (<>
- <circle cx={80} cy={115} r={20} fill={T.eo_valence} opacity={0.8} />
- <circle cx={120} cy={115} r={20} fill={T.eo_core} opacity={0.8} />
- <line x1={95} y1={115} x2={105} y2={115} stroke="#fff" strokeWidth={3} />
- <text x={80} y={119} textAnchor="middle" fontSize={13} fontWeight={500} fill="#fff">H</text>
- <text x={120} y={119} textAnchor="middle" fontSize={13} fontWeight={500} fill="#fff">Cl</text>
+ <circle cx={80} cy={115} r={20} fill={T.eo_valence} opacity={0.92} />
+ <circle cx={120} cy={115} r={20} fill={T.eo_core} opacity={0.92} />
+ <line x1={95} y1={115} x2={105} y2={115} stroke="var(--ch-on-accent)" strokeWidth={3} />
+ <text x={80} y={119} textAnchor="middle" fontSize={13} fontWeight={500} fill="var(--ch-on-accent)">H</text>
+ <text x={120} y={119} textAnchor="middle" fontSize={13} fontWeight={500} fill="var(--ch-on-accent)">Cl</text>
  <text x={80} y={95} textAnchor="middle" fontSize={12} fontWeight={500} fill={T.eo_hole} opacity={0.5 + 0.3 * Math.sin(frame * 0.08)}>{"δ+"}</text>
  <text x={120} y={95} textAnchor="middle" fontSize={12} fontWeight={500} fill={T.eo_e} opacity={0.5 + 0.3 * Math.sin(frame * 0.08)}>{"δ−"}</text>
  <ellipse cx={100 + dipoleShift} cy={115} rx={30 * pulse} ry={18 * pulse} fill={T.eo_e} opacity={0.1} stroke={T.eo_e} strokeWidth={0.8} strokeDasharray="3,3" />
  <line x1={142} y1={115} x2={198} y2={115} stroke={T.muted} strokeWidth={1.5} strokeDasharray="3,4" opacity={0.5 + 0.3 * Math.sin(frame * 0.06)} />
- <text x={170} y={108} textAnchor="middle" fontSize={12} fill={T.dim}>weak</text>
- <circle cx={220} cy={115} r={20} fill={T.eo_valence} opacity={0.8} />
- <circle cx={260} cy={115} r={20} fill={T.eo_core} opacity={0.8} />
- <line x1={235} y1={115} x2={245} y2={115} stroke="#fff" strokeWidth={3} />
- <text x={220} y={119} textAnchor="middle" fontSize={13} fontWeight={500} fill="#fff">H</text>
- <text x={260} y={119} textAnchor="middle" fontSize={13} fontWeight={500} fill="#fff">Cl</text>
+ <text x={170} y={108} textAnchor="middle" fontSize={12} fill={T.muted}>weak</text>
+ <circle cx={220} cy={115} r={20} fill={T.eo_valence} opacity={0.92} />
+ <circle cx={260} cy={115} r={20} fill={T.eo_core} opacity={0.92} />
+ <line x1={235} y1={115} x2={245} y2={115} stroke="var(--ch-on-accent)" strokeWidth={3} />
+ <text x={220} y={119} textAnchor="middle" fontSize={13} fontWeight={500} fill="var(--ch-on-accent)">H</text>
+ <text x={260} y={119} textAnchor="middle" fontSize={13} fontWeight={500} fill="var(--ch-on-accent)">Cl</text>
  <text x={220} y={95} textAnchor="middle" fontSize={12} fontWeight={500} fill={T.eo_e} opacity={0.5 + 0.3 * Math.sin(frame * 0.08)}>{"δ−"}</text>
  <text x={260} y={95} textAnchor="middle" fontSize={12} fontWeight={500} fill={T.eo_hole} opacity={0.5 + 0.3 * Math.sin(frame * 0.08)}>{"δ+"}</text>
  <ellipse cx={240 - dipoleShift} cy={115} rx={30 * pulse} ry={18 * pulse} fill={T.eo_e} opacity={0.1} stroke={T.eo_e} strokeWidth={0.8} strokeDasharray="3,3" />
@@ -4055,7 +4056,7 @@ function ChemicalBondingSection() {
  return <path d={pts.join(" ")} fill="none" stroke={T.eo_e} strokeWidth={2} />;
  })()}
 
- <text x={100} y={295} fontSize={13} fill={T.eo_gap}>
+ <text x={230} y={284} textAnchor="middle" fontSize={13} fill={T.eo_gap}>
  E<tspan baselineShift="sub" fontSize="0.72em">bond</tspan> = {bondEnergy.toFixed(1)} eV
  </text>
  </svg>
@@ -4428,12 +4429,13 @@ function HybridizationSection() {
  const lobeAngles = {
  sp: [0, 180],
  sp2: [0, 120, 240],
- sp3: [0, 109.5, 220, 330]
+ sp3: [0, 112, 225, 312]
  };
 
- const pulse = 0.95 + 0.05 * Math.sin(frame * 0.1);
- const ctrX = 170;
- const ctrY = 170;
+ const pulse = 0.96 + 0.04 * Math.sin(frame * 0.1);
+ const ctrX = 160;
+ const ctrY = 148;
+ const hybridLabel = hybridType === "sp2" ? "sp²" : hybridType === "sp3" ? "sp³" : "sp";
 
  return (
  <div style={{ display: "flex", flexDirection: "column", gap: 14, fontFamily: "var(--sans)", color: T.ink }}>
@@ -4442,38 +4444,44 @@ function HybridizationSection() {
  </AnalogyBox>
  <div style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 10 }}>
  <div style={{ flexShrink: 0, width: "100%" }}>
- <svg viewBox="0 0 340 340" style={{ background: T.surface, borderRadius: 8, border: `1px solid ${T.border}`, width: "100%", maxWidth: 460 }}>
- <text x={170} y={20} textAnchor="middle" fontSize={13} fontWeight={500} fill={T.ink}>
- {hybridType} Hybridization
+ <svg viewBox="0 0 320 295" style={{ background: T.surface, borderRadius: 8, border: `1px solid ${T.border}`, width: "100%", maxWidth: 440 }}>
+ <text x={160} y={20} textAnchor="middle" fontSize={13.5} fontWeight={500} fill={T.ink}>
+ {hybridLabel} Hybridization
  </text>
 
  {/* Unmixed orbitals (fade out during mixing) */}
- {drawSorbital(ctrX, ctrY, lerp(20, 5, mixT), lerp(0.4, 0, mixT))}
+ {drawSorbital(ctrX, ctrY, lerp(24, 5, mixT), lerp(0.4, 0, mixT))}
  {[90, 0, 180].slice(0, hybridType === "sp" ? 1 : hybridType === "sp2" ? 2 : 3).map((a, i) =>
- drawPorbital(ctrX, ctrY, a, 35, [T.eo_hole, T.eo_valence, T.eo_core][i], lerp(0.5, 0, mixT))
+ drawPorbital(ctrX, ctrY, a, 44, [T.eo_hole, T.eo_valence, T.eo_core][i], lerp(0.5, 0, mixT))
  )}
 
  {/* Hybrid lobes */}
  {lobeAngles[hybridType].map((angle, i) => {
  const rad = ((angle - 90) * Math.PI) / 180;
- const lobeLen = lerp(10, 55, mixT) * pulse;
- const ex = ctrX + Math.cos(rad) * lobeLen;
- const ey = ctrY + Math.sin(rad) * lobeLen;
+ const lobeLen = lerp(12, 80, mixT) * pulse;
+ const lx = ctrX + Math.cos(rad) * (lobeLen * 0.82);
+ const ly = ctrY + Math.sin(rad) * (lobeLen * 0.82);
+ const cxLobe = ctrX + Math.cos(rad) * (lobeLen * 0.52);
+ const cyLobe = ctrY + Math.sin(rad) * (lobeLen * 0.52);
+ const tx = ctrX + Math.cos(rad) * (lobeLen + 20);
+ const ty = ctrY + Math.sin(rad) * (lobeLen + 20) + 4;
  return (
  <g key={i} opacity={mixT}>
  <ellipse
- cx={lerp(ctrX, (ctrX + ex) / 2, mixT)}
- cy={lerp(ctrY, (ctrY + ey) / 2, mixT)}
- rx={lerp(3, 12, mixT)}
- ry={lerp(3, lobeLen * 0.7, mixT)}
+ cx={lerp(ctrX, cxLobe, mixT)}
+ cy={lerp(ctrY, cyLobe, mixT)}
+ rx={lerp(4, 18, mixT)}
+ ry={lerp(4, lobeLen * 0.46, mixT)}
  fill={data.colors[i]}
- opacity={0.35}
- transform={`rotate(${angle - 90}, ${lerp(ctrX, (ctrX + ex) / 2, mixT)}, ${lerp(ctrY, (ctrY + ey) / 2, mixT)})`}
+ opacity={0.28}
+ stroke={data.colors[i]}
+ strokeWidth={1.2}
+ transform={`rotate(${angle}, ${lerp(ctrX, cxLobe, mixT)}, ${lerp(ctrY, cyLobe, mixT)})`}
  />
- <line x1={ctrX} y1={ctrY} x2={ex} y2={ey} stroke={data.colors[i]} strokeWidth={2} opacity={0.6 * mixT} />
+ <line x1={ctrX} y1={ctrY} x2={lx} y2={ly} stroke={data.colors[i]} strokeWidth={2} opacity={0.7 * mixT} />
  {mixT > 0.8 && (
- <text x={ex + Math.cos(rad) * 12} y={ey + Math.sin(rad) * 12} textAnchor="middle" fontSize={13} fill={data.colors[i]}>
- {hybridType}
+ <text x={tx} y={ty} textAnchor="middle" fontSize={13} fontWeight={500} fill={data.colors[i]}>
+ {hybridLabel}
  </text>
  )}
  </g>
@@ -4481,17 +4489,17 @@ function HybridizationSection() {
  })}
 
  {/* Central atom */}
- <circle cx={ctrX} cy={ctrY} r={6} fill={T.ink} />
+ <circle cx={ctrX} cy={ctrY} r={7} fill={T.ink} />
 
  {/* Angle label */}
  {mixT > 0.8 && lobeAngles[hybridType].length >= 2 && (
- <text x={ctrX + 35} y={ctrY - 5} fontSize={12} fill={T.eo_gap} fontWeight={500}>
+ <text x={hybridType === "sp" ? ctrX + 38 : ctrX + 54} y={hybridType === "sp" ? ctrY + 4 : ctrY - 40} fontSize={12.5} fill={T.eo_gap} fontWeight={500}>
  {data.angle}
  </text>
  )}
 
  {/* Geometry label */}
- <text x={170} y={330} textAnchor="middle" fontSize={13} fill={T.muted}>
+ <text x={160} y={282} textAnchor="middle" fontSize={13} fill={T.muted}>
  Geometry: {data.geometry}
  </text>
  </svg>
@@ -5275,8 +5283,8 @@ function CrystalSymmetrySection() {
  const rx = x * cosA - z * sinA;
  const rz = x * sinA + z * cosA;
  const ry2 = y * cosB - rz * sinB;
- const px = 250 + rx * 85;
- const py = 255 - ry2 * 85;
+ const px = 168 + rx * 168;
+ const py = 172 - ry2 * 168;
  const depth = rz * cosB + y * sinB;
  return { px, py, depth };
  };
@@ -5333,8 +5341,8 @@ function CrystalSymmetrySection() {
  </AnalogyBox>
  <div style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 10 }}>
  <div style={{ flexShrink: 0, width: "100%" }}>
- <svg viewBox="0 0 500 500" style={{ background: T.surface, borderRadius: 8, border: `1px solid ${T.border}`, width: "100%", maxWidth: 560 }}>
- <text x={250} y={20} textAnchor="middle" fontSize={14} fontWeight={500} fill={T.ink}>
+ <svg viewBox="0 0 336 368" style={{ background: T.surface, borderRadius: 8, border: `1px solid ${T.border}`, width: "100%", maxWidth: 450 }}>
+ <text x={168} y={20} textAnchor="middle" fontSize={14} fontWeight={500} fill={T.ink}>
  {lattice} Structure
  </text>
 
@@ -5347,8 +5355,8 @@ function CrystalSymmetrySection() {
  x2={projEdgeCorners[b].px}
  y2={projEdgeCorners[b].py}
  stroke={T.border}
- strokeWidth={1}
- opacity={0.6}
+ strokeWidth={1.2}
+ opacity={0.65}
  />
  ))}
 
@@ -5361,8 +5369,8 @@ function CrystalSymmetrySection() {
  .sort((a, b) => a.depth - b.depth)
  .map((atom) => {
  const isAnion = atom.type === 0;
- const color = lattice === "Zincblende" ? (isAnion ? T.eo_e : T.eo_hole) : T.eo_e;
- const r = lerp(5, 10, (atom.depth + 1) / 2);
+ const color = lattice === "Zincblende" ? (isAnion ? T.eo_hole : T.eo_e) : (atom.type === 1 ? T.eo_hole : T.eo_e);
+ const r = lerp(7, 13, (atom.depth + 1) / 2);
  return (
  <circle
  key={atom.idx}
@@ -5370,15 +5378,15 @@ function CrystalSymmetrySection() {
  cy={atom.py}
  r={r}
  fill={color}
- opacity={lerp(0.4, 0.9, (atom.depth + 1) / 2)}
+ opacity={lerp(0.45, 0.92, (atom.depth + 1) / 2)}
  stroke={color}
- strokeWidth={1}
+ strokeWidth={1.2}
  />
  );
  })}
 
  {/* Lattice parameter labels */}
- <text x={250} y={470} textAnchor="middle" fontSize={14} fill={T.muted}>
+ <text x={168} y={332} textAnchor="middle" fontSize={13.5} fill={T.muted}>
  a = b = c{lattice === "Simple Cubic" ? "" : " | α=β=γ=90°"}
  </text>
 
@@ -5396,8 +5404,8 @@ function CrystalSymmetrySection() {
  x2={pb.px}
  y2={pb.py}
  stroke={T.eo_valence}
- strokeWidth={1.5}
- opacity={0.5}
+ strokeWidth={1.8}
+ opacity={0.65}
  strokeDasharray="3,2"
  />
  );
@@ -5408,22 +5416,23 @@ function CrystalSymmetrySection() {
  {/* Legend */}
  {lattice === "Zincblende" && (
  <>
- <circle cx={150} cy={485} r={8} fill={T.eo_e} />
- <text x={164} y={489} fontSize={13} fill={T.muted}>Anion (Te)</text>
- <circle cx={280} cy={485} r={8} fill={T.eo_hole} />
- <text x={294} y={489} fontSize={13} fill={T.muted}>Cation (Zn)</text>
+ <circle cx={72} cy={353} r={7} fill={T.eo_hole} />
+ <text x={85} y={357} fontSize={13} fill={T.muted}>Anion (Te)</text>
+ <circle cx={184} cy={353} r={7} fill={T.eo_e} />
+ <text x={197} y={357} fontSize={13} fill={T.muted}>Cation (Zn)</text>
  </>
  )}
  </svg>
 
- <div style={{ display: "flex", gap: 4, marginTop: 8, flexWrap: "wrap" }}>
+ <div style={{ display: "flex", gap: 8, marginTop: 10, flexWrap: "wrap", justifyContent: "center", width: "100%" }}>
  {Object.keys(latticeData).map((lt) => (
  <button
  key={lt}
  onClick={() => setLattice(lt)}
  style={{
- flex: 1,
- padding: "4px 2px",
+ flex: "1 1 110px",
+ minWidth: 0,
+ padding: "7px 12px",
  fontSize: 14,
  fontFamily: "monospace",
  fontWeight: lattice === lt ? 500 : 400,
@@ -5431,8 +5440,7 @@ function CrystalSymmetrySection() {
  color: lattice === lt ? "var(--ch-on-accent)" : T.ink,
  border: `1px solid ${lattice === lt ? T.eo_core : T.border}`,
  borderRadius: 4,
- cursor: "pointer",
- whiteSpace: "nowrap"
+ cursor: "pointer"
  }}
  >
  {lt}
@@ -6564,8 +6572,8 @@ function DensityOfStatesSection() {
  return () => clearInterval(id);
  }, []);
 
- const W = 340, H = 320;
- const marginL = 62, marginR = 20, marginT = 20, marginB = 40;
+ const W = 360, H = 344;
+ const marginL = 64, marginR = 22, marginT = 44, marginB = 42;
  const plotW = W - marginL - marginR;
  const plotH = H - marginT - marginB;
 
@@ -6692,55 +6700,51 @@ function DensityOfStatesSection() {
  <svg viewBox={`0 0 ${W} ${H}`} style={{ display: "block", width: "100%", maxWidth: 460, margin: "0 auto", background: T.surface, borderRadius: 6 }}>
  <rect x={marginL} y={eToY(Ec)} width={plotW} height={eToY(Ev) - eToY(Ec)}
  fill={T.eo_gap} opacity={0.1} />
- <text x={marginL + plotW / 2} y={(eToY(Ec) + eToY(Ev)) / 2 + 4}
+ <text x={marginL + plotW * 0.42} y={eToY(0.45)}
  textAnchor="middle" fontSize={12} fill={T.eo_gap} fontFamily="monospace">
  Band Gap
  </text>
 
  <path d={filledPath} fill={T.eo_valence} opacity={0.3} />
 
- <path d={"M" + dosToX(0).toFixed(1) + "," + eToY(Emin).toFixed(1) + dosPath.slice(1)}
+ <path d={"M" + dosToX(0).toFixed(1) + "," + eToY(Emin).toFixed(1) + "L" + dosPath.slice(1)}
  fill="none" stroke={T.eo_e} strokeWidth={2} />
- <path d={dosPath + "L" + dosToX(0).toFixed(1) + "," + eToY(Emax).toFixed(1) + "Z"}
+ <path d={"M" + dosToX(0).toFixed(1) + "," + eToY(Emin).toFixed(1) + "L" + dosPath.slice(1) + "L" + dosToX(0).toFixed(1) + "," + eToY(Emax).toFixed(1) + "Z"}
  fill={T.eo_e} opacity={0.08} />
 
  {/* Orbital-resolved DOS curves */}
- <path d={sOrbPath} fill="none" stroke="var(--ch-accent)" strokeWidth={1.3} opacity={0.85} />
- <path d={pOrbPath} fill="none" stroke="var(--ch-accent)" strokeWidth={1.3} opacity={0.85} />
- <path d={dOrbPath} fill="none" stroke="var(--ch-accent)" strokeWidth={1.3} opacity={0.85} />
+ <path d={sOrbPath} fill="none" stroke={T.eo_hole} strokeWidth={1.4} opacity={0.85} />
+ <path d={pOrbPath} fill="none" stroke={T.eo_valence} strokeWidth={1.4} opacity={0.85} />
+ <path d={dOrbPath} fill="none" stroke={T.eo_photon} strokeWidth={1.4} opacity={0.85} />
 
- {/* PDOS Legend */}
- <rect x={marginL + 4} y={marginT + 2} width={90} height={72} rx={3}
- fill={T.surface} stroke={T.border} strokeWidth={0.5} opacity={0.92} />
- <line x1={marginL + 8} y1={marginT + 14} x2={marginL + 22} y2={marginT + 14}
- stroke={T.eo_e} strokeWidth={2} />
- <text x={marginL + 25} y={marginT + 17} fontSize={13} fill={T.muted} fontFamily="monospace">Total</text>
- <line x1={marginL + 8} y1={marginT + 30} x2={marginL + 22} y2={marginT + 30}
- stroke="var(--ch-accent)" strokeWidth={1.3} />
- <text x={marginL + 25} y={marginT + 33} fontSize={13} fill="var(--ch-accent)" fontFamily="monospace">s-orb</text>
- <line x1={marginL + 8} y1={marginT + 46} x2={marginL + 22} y2={marginT + 46}
- stroke="var(--ch-accent)" strokeWidth={1.3} />
- <text x={marginL + 25} y={marginT + 49} fontSize={13} fill="var(--ch-accent)" fontFamily="monospace">p-orb</text>
- <line x1={marginL + 8} y1={marginT + 62} x2={marginL + 22} y2={marginT + 62}
- stroke="var(--ch-accent)" strokeWidth={1.3} />
- <text x={marginL + 25} y={marginT + 65} fontSize={13} fill="var(--ch-accent)" fontFamily="monospace">d-orb</text>
+ {/* Top horizontal PDOS Legend (cleanly above plot curves) */}
+ <rect x={16} y={8} width={328} height={26} rx={4}
+ fill={T.panel} stroke={T.border} strokeWidth={0.8} />
+ <line x1={24} y1={21} x2={38} y2={21} stroke={T.eo_e} strokeWidth={2} />
+ <text x={42} y={25} fontSize={12} fill={T.muted} fontFamily="monospace">Total</text>
+ <line x1={96} y1={21} x2={110} y2={21} stroke={T.eo_hole} strokeWidth={1.6} />
+ <text x={114} y={25} fontSize={12} fill={T.eo_hole} fontFamily="monospace">s-orb</text>
+ <line x1={174} y1={21} x2={188} y2={21} stroke={T.eo_valence} strokeWidth={1.6} />
+ <text x={192} y={25} fontSize={12} fill={T.eo_valence} fontFamily="monospace">p-orb</text>
+ <line x1={254} y1={21} x2={268} y2={21} stroke={T.eo_photon} strokeWidth={1.6} />
+ <text x={272} y={25} fontSize={12} fill={T.eo_photon} fontFamily="monospace">d-orb</text>
 
  <path d={fermiPath} fill="none" stroke={T.eo_photon} strokeWidth={1.5}
  strokeDasharray="4,3" opacity={0.8} />
 
  <line x1={marginL} y1={eToY(eFermiActual)} x2={marginL + plotW} y2={eToY(eFermiActual)}
  stroke={T.eo_hole} strokeWidth={2} strokeDasharray="6,4" />
- <text x={marginL + plotW - 2} y={eToY(eFermiActual) - 5}
+ <text x={marginL + plotW - 10} y={eFermiActual > Ev + 0.5 ? eToY(eFermiActual) + 15 : eToY(eFermiActual) - 9}
  textAnchor="end" fontSize={12} fill={T.eo_hole} fontFamily="monospace" fontWeight="500">E<tspan baselineShift="sub" fontSize="0.72em">F</tspan></text>
 
  <line x1={marginL} y1={eToY(Ev)} x2={marginL + plotW} y2={eToY(Ev)}
  stroke={T.eo_valence} strokeWidth={1} opacity={0.5} />
- <text x={marginL + plotW - 2} y={eToY(Ev) + 13} textAnchor="end"
+ <text x={marginL + plotW - 10} y={eToY(Ev) + 16} textAnchor="end"
  fontSize={12} fill={T.eo_valence} fontFamily="monospace">E<tspan baselineShift="sub" fontSize="0.72em">v</tspan></text>
 
  <line x1={marginL} y1={eToY(Ec)} x2={marginL + plotW} y2={eToY(Ec)}
  stroke={T.eo_cond} strokeWidth={1} opacity={0.5} />
- <text x={marginL + plotW - 2} y={eToY(Ec) - 4} textAnchor="end"
+ <text x={marginL + plotW - 10} y={eToY(Ec) - 8} textAnchor="end"
  fontSize={12} fill={T.eo_cond} fontFamily="monospace">E<tspan baselineShift="sub" fontSize="0.72em">c</tspan></text>
 
  <line x1={marginL} y1={marginT} x2={marginL} y2={H - marginB}
@@ -6748,14 +6752,14 @@ function DensityOfStatesSection() {
  <line x1={marginL} y1={H - marginB} x2={W - marginR} y2={H - marginB}
  stroke={T.border} strokeWidth={1} />
 
- <text x={16} y={H / 2} textAnchor="middle" fontSize={12} fill={T.muted}
- fontFamily="monospace" transform={`rotate(-90,16,${H / 2})`}>Energy (eV)</text>
- <text x={marginL + plotW / 2} y={H - 5} textAnchor="middle" fontSize={12}
+ <text x={14} y={marginT + plotH / 2} textAnchor="middle" fontSize={12} fill={T.muted}
+ fontFamily="monospace" transform={`rotate(-90,14,${marginT + plotH / 2})`}>Energy (eV)</text>
+ <text x={marginL + plotW / 2} y={H - 8} textAnchor="middle" fontSize={12}
  fill={T.muted} fontFamily="monospace">g(E)</text>
 
  {[Emin, 0, 2, Emax].map((e, i) => (
- <text key={i} x={marginL - 6} y={eToY(e) + 3} textAnchor="end"
- fontSize={13} fill={T.dim} fontFamily="monospace">{e.toFixed(1)}</text>
+ <text key={i} x={marginL - 8} y={eToY(e) + 4} textAnchor="end"
+ fontSize={12.5} fill={T.muted} fontFamily="monospace">{e.toFixed(1)}</text>
  ))}
 
  {temperature > 100 && (
@@ -7495,7 +7499,7 @@ function InsulatorExplorer() {
 
  {isBreakdown && (
  <text x={170} y={gapMid} textAnchor="middle" fill="var(--ch-accent)" fontSize={18} fontWeight="500" fontFamily="monospace">
- BREAKDOWN!
+ Breakdown!
  </text>
  )}
 
@@ -7701,15 +7705,18 @@ function MaterialClassesSection() {
  const cur = info[selected];
 
  // ── ANIMATED BAND DIAGRAM ──
- const W = 380, H = 280;
- const bandW = 180, bandL = (W - 180) / 2, bandR = bandL + 180;
- const bandH = 28;
- // Center the band diagram vertically: compute gap in pixels, then place symmetrically
- const gapPxRaw = selected === "metal" ? 0 : Math.min(100, sel.bandGap * 20);
- const centerY = H / 2 + 5; // vertical center (slightly below for title space)
- const VBtop = centerY + gapPxRaw / 2;
- const CBbot = centerY - gapPxRaw / 2;
+ const W = 380;
+ const bandW = selected === "metal" ? 250 : 220;
+ const bandL = selected === "metal" ? 65 : 54;
+ const bandR = bandL + bandW;
+ const bandH = selected === "metal" ? 52 : selected === "semiconductor" ? 38 : 34;
+ const gapPxRaw = selected === "metal" ? 0 : selected === "semiconductor" ? 64 : selected === "insulator" ? 84 : selected === "polymer" ? 78 : 100;
+ const CBtop = 52;
+ const CBbot = CBtop + bandH;
+ const VBtop = CBbot + gapPxRaw;
  const gapPx = VBtop - CBbot;
+ const hasFooterNote = selected === "metal" || selected === "polymer" || selected === "ceramic";
+ const H = VBtop + bandH + (hasFooterNote ? 54 : 32);
 
  // Systematic electrons: evenly spaced, drifting left-to-right in CB, oscillating in VB
  const nCB = selected === "metal" ? 6 : selected === "semiconductor" ? 2 : 0;
@@ -7717,30 +7724,30 @@ function MaterialClassesSection() {
  const electrons = [];
  // CB electrons: drift systematically left to right
  for (let i = 0; i < nCB; i++) {
- const t = (frame * 0.8 + i * (bandW / nCB)) % bandW;
- electrons.push({ x: bandL + t, y: CBbot - bandH / 2 + Math.sin(frame * 0.05 + i * 1.5) * 4, inCB: true });
+ const t = (frame * 0.8 + i * (bandW / nCB)) % (bandW - 22);
+ electrons.push({ x: bandL + 11 + t, y: CBtop + bandH / 2 + Math.sin(frame * 0.05 + i * 1.5) * 5, inCB: true });
  }
  // VB electrons: sit in evenly spaced positions, gently oscillating
  for (let i = 0; i < nVB; i++) {
  const baseX = bandL + (i + 0.5) * (bandW / nVB);
- electrons.push({ x: baseX + Math.sin(frame * 0.03 + i * 2) * 3, y: VBtop + bandH / 2 + Math.sin(frame * 0.04 + i) * 2, inCB: false });
+ electrons.push({ x: baseX + Math.sin(frame * 0.03 + i * 2) * 3, y: VBtop + bandH / 2 + Math.sin(frame * 0.04 + i) * 3, inCB: false });
  }
 
  // Animated polymer chain — centered in the gap between CB and VB
  const chainYCenter = (CBbot + VBtop) / 2;
- const chainAmplitude = gapPx > 30 ? Math.min(12, (gapPx - 20) / 3) : 6;
+ const chainAmplitude = gapPx > 30 ? Math.min(11, (gapPx - 24) / 3) : 6;
  const chainPts = selected === "polymer" ? Array.from({ length: 16 }, (_, i) => {
- const baseX = bandL + i * (bandW / 15);
+ const baseX = bandL + 8 + i * ((bandW - 16) / 15);
  const baseY = chainYCenter + Math.sin(i * 0.8 + frame * 0.06) * chainAmplitude + Math.cos(i * 1.3 + frame * 0.04) * (chainAmplitude * 0.4);
  return [baseX, baseY];
  }) : [];
 
- // Animated ceramic lattice — aligned between CB bottom edge and VB top edge
+ // Animated ceramic lattice — aligned cleanly inside the gap
  const ceramicAtoms = selected === "ceramic" ? (() => {
  const atoms = [];
- const latticeTop = CBbot + 4;
- const latticeBot = VBtop - 4;
- const nRows = 4, nCols = 6;
+ const latticeTop = CBbot + 16;
+ const latticeBot = VBtop - 16;
+ const nRows = 3, nCols = 6;
  const rowSpacing = (latticeBot - latticeTop) / (nRows - 1);
  const colSpacing = bandW / (nCols + 1);
  for (let row = 0; row < nRows; row++) {
@@ -7779,20 +7786,20 @@ function MaterialClassesSection() {
  <div style={{ flexShrink: 0, width: "100%" }}>
  <svg viewBox={`0 0 ${W} ${H}`} style={{ display: "block", width: "100%", maxWidth: 500, margin: "0 auto", background: T.surface, borderRadius: 10, border: `1.5px solid ${tint(sel.color, "33")}` }}>
  {/* Title */}
- <text x={W / 2} y={20} textAnchor="middle" fill={sel.color} fontSize={14} fontWeight="500">{sel.label} Band Structure</text>
+ <text x={W / 2} y={22} textAnchor="middle" fill={sel.color} fontSize={14} fontWeight="500">{sel.label} Band Structure</text>
 
  {/* Conduction band */}
- <rect x={bandL} y={CBbot - bandH} width={bandW} height={bandH} rx={4}
+ <rect x={bandL} y={CBtop} width={bandW} height={bandH} rx={4}
  fill={tint(T.eo_cond, "22")} stroke={T.eo_cond} strokeWidth={1.5} />
- <text x={W / 2} y={CBbot - bandH - 6} textAnchor="middle" fill={T.eo_cond} fontSize={12.5} fontWeight="500">Conduction Band (CBM)</text>
+ <text x={bandL + bandW / 2} y={CBtop - 8} textAnchor="middle" fill={T.eo_cond} fontSize={12.5} fontWeight="500">Conduction Band (CBM)</text>
 
  {/* Band gap label */}
  {gapPx > 10 && <>
  <rect x={bandL} y={CBbot} width={bandW} height={gapPx} fill={tint(T.accent, "08")} />
- <line x1={bandR + 8} y1={CBbot} x2={bandR + 8} y2={VBtop} stroke={T.accent} strokeWidth={1.5} />
- <line x1={bandR + 4} y1={CBbot} x2={bandR + 12} y2={CBbot} stroke={T.accent} strokeWidth={1} />
- <line x1={bandR + 4} y1={VBtop} x2={bandR + 12} y2={VBtop} stroke={T.accent} strokeWidth={1} />
- <text x={bandR + 16} y={(CBbot + VBtop) / 2 + 4} fill={T.accent} fontSize={12} fontWeight="500" textAnchor="start">
+ <line x1={bandR + 10} y1={CBbot} x2={bandR + 10} y2={VBtop} stroke={T.accent} strokeWidth={1.5} />
+ <line x1={bandR + 6} y1={CBbot} x2={bandR + 14} y2={CBbot} stroke={T.accent} strokeWidth={1} />
+ <line x1={bandR + 6} y1={VBtop} x2={bandR + 14} y2={VBtop} stroke={T.accent} strokeWidth={1} />
+ <text x={bandR + 18} y={(CBbot + VBtop) / 2 + 4} fill={T.accent} fontSize={12.5} fontWeight="500" textAnchor="start">
  {sel.bandGap} eV
  </text>
  </>}
@@ -7800,20 +7807,20 @@ function MaterialClassesSection() {
  {/* Valence band */}
  <rect x={bandL} y={VBtop} width={bandW} height={bandH} rx={4}
  fill={tint(T.eo_valence, "22")} stroke={T.eo_valence} strokeWidth={1.5} />
- <text x={W / 2} y={VBtop + bandH + 15} textAnchor="middle" fill={T.eo_valence} fontSize={12.5} fontWeight="500">Valence Band (VBM)</text>
+ <text x={bandL + bandW / 2} y={VBtop + bandH + 17} textAnchor="middle" fill={T.eo_valence} fontSize={12.5} fontWeight="500">Valence Band (VBM)</text>
 
  {/* Overlap indicator for metals */}
  {selected === "metal" && (
- <text x={W / 2} y={H - 10} textAnchor="middle" fill={T.eo_e} fontSize={12.5} fontWeight="500">
- Bands OVERLAP — No Gap
+ <text x={W / 2} y={H - 12} textAnchor="middle" fill={T.eo_e} fontSize={12.5} fontWeight="500">
+ Bands overlap — no gap
  </text>
  )}
 
  {/* Animated electrons — systematic placement */}
  {electrons.map((e, i) => (
  <g key={i}>
- <circle cx={e.x} cy={e.y} r={6} fill={e.inCB ? T.eo_e : T.eo_valence} opacity={0.9} />
- <text x={e.x} y={e.y + 3.5} textAnchor="middle" fill="white" fontSize={13} fontWeight="500">e⁻</text>
+ <circle cx={e.x} cy={e.y} r={9} fill={e.inCB ? T.eo_e : T.eo_valence} opacity={0.94} />
+ <text x={e.x} y={e.y + 3.5} textAnchor="middle" fill="var(--ch-on-accent)" fontSize={11.5} fontWeight="500">e⁻</text>
  </g>
  ))}
 
@@ -7821,19 +7828,19 @@ function MaterialClassesSection() {
  {selected === "semiconductor" && (
  <g>
  {/* Photon arrow exciting electron */}
- <line x1={150} y1={VBtop + 15} x2={150} y2={CBbot - 5}
+ <line x1={bandL + bandW * 0.44} y1={VBtop - 4} x2={bandL + bandW * 0.44} y2={CBbot + 4}
  stroke={T.eo_photon} strokeWidth={2} strokeDasharray="5 3" opacity={0.5 + 0.5 * Math.sin(frame * 0.1)}>
  <animate attributeName="opacity" values="0.3;0.9;0.3" dur="2s" repeatCount="indefinite" />
  </line>
- <text x={158} y={(CBbot + VBtop) / 2} fill={T.eo_photon} fontSize={13} fontWeight="500">hν ↑</text>
+ <text x={bandL + bandW * 0.44 + 10} y={(CBbot + VBtop) / 2 + 4} fill={T.eo_photon} fontSize={13} fontWeight="500">hν ↑</text>
  </g>
  )}
 
  {selected === "insulator" && (
  <g>
  {/* Big X showing electrons can't cross */}
- <text x={W / 2} y={(CBbot + VBtop) / 2 + 5} textAnchor="middle" fill={T.eo_gap} fontSize={20} fontWeight="500" opacity={0.4 + 0.3 * Math.sin(frame * 0.08)}>
- TOO Wide
+ <text x={bandL + bandW / 2} y={(CBbot + VBtop) / 2 + 5} textAnchor="middle" fill={T.eo_gap} fontSize={18} fontWeight="500" opacity={0.6 + 0.25 * Math.sin(frame * 0.08)}>
+ Too wide
  </text>
  </g>
  )}
@@ -8342,8 +8349,8 @@ function TwoDMaterialsSection() {
  // Hexagonal lattice drawing helper
  // 3D isometric projection
  const iso3d = (x, y, z) => ({
- px: 136 + (x - y) * 0.75,
- py: 108 + (x + y) * 0.43 - z * 0.9
+ px: 140 + (x - y) * 0.86,
+ py: 82 + (x + y) * 0.50 - z * 0.95
  });
 
  const drawHexLattice = () => {
@@ -8442,10 +8449,10 @@ function TwoDMaterialsSection() {
  });
  atoms.push(
  <g key="hbn-legend">
- <circle cx={84} cy={194} r={5} fill="var(--ch-accent)" />
- <text x={94} y={198} fontSize={12} fill={T.ink} fontWeight="500">B</text>
- <circle cx={154} cy={194} r={5} fill={T.panel} stroke="var(--ch-accent)" strokeWidth={1.8} />
- <text x={164} y={198} fontSize={12} fill={T.ink} fontWeight="500">N</text>
+ <circle cx={84} cy={150} r={5} fill="var(--ch-accent)" />
+ <text x={94} y={154} fontSize={12} fill={T.ink} fontWeight="500">B</text>
+ <circle cx={154} cy={150} r={5} fill={T.panel} stroke="var(--ch-accent)" strokeWidth={1.8} />
+ <text x={164} y={154} fontSize={12} fill={T.ink} fontWeight="500">N</text>
  </g>
  );
  } else if (selected === "blackP") {
@@ -8518,9 +8525,9 @@ function TwoDMaterialsSection() {
  </div>
 
  {viewMode === "structure" ? (
- <svg viewBox="0 0 280 230" style={{ width: "100%", background: `radial-gradient(ellipse at center, ${tint(mat.color, "08")} 0%, ${T.surface} 70%)`, borderRadius: 10, border: `1.5px solid ${tint(mat.color, "33")}` }}>
+ <svg viewBox="0 0 280 182" style={{ width: "100%", background: `radial-gradient(ellipse at center, ${tint(mat.color, "08")} 0%, ${T.surface} 70%)`, borderRadius: 10, border: `1.5px solid ${tint(mat.color, "33")}` }}>
  {drawHexLattice()}
- <text x={140} y={220} textAnchor="middle" fill={mat.color} fontSize={12.5} fontWeight="500" fontFamily="monospace">
+ <text x={140} y={172} textAnchor="middle" fill={mat.color} fontSize={12.5} fontWeight="500" fontFamily="monospace">
  {mat.label} — 3D Structure
  </text>
  </svg>
@@ -9334,9 +9341,9 @@ function ThermodynamicsSection() {
  <text x={xToSvg(0.11) + 42} y={yToSvg(Gval) + 26} textAnchor="middle"
  fontSize={13} fill={T.eo_cond} fontFamily="monospace">Reactants</text>
 
- <rect x={xToSvg(0.54)} y={yToSvg(Gprod) - 30} width={76} height={20}
+ <rect x={xToSvg(0.66)} y={Math.min(yToSvg(Gprod), yToSvg(landscape(0.5))) - 36} width={78} height={20}
  rx={3} fill={T.eo_valence} opacity={0.15} />
- <text x={xToSvg(0.54) + 38} y={yToSvg(Gprod) - 16} textAnchor="middle"
+ <text x={xToSvg(0.66) + 39} y={Math.min(yToSvg(Gprod), yToSvg(landscape(0.5))) - 22} textAnchor="middle"
  fontSize={13} fill={T.eo_valence} fontFamily="monospace">Products</text>
 
  <circle cx={ballSvgX} cy={ballSvgY} r={6}
@@ -10227,12 +10234,12 @@ function PhaseDiagramSection() {
  <path d={twoPhaseFill} fill={T.accent} opacity={0.1} />
 
  {/* Solid region label area */}
- <text x={mL + pW / 2} y={mT + 15} textAnchor="middle"
- fontSize={12} fill={T.accent} fontFamily="monospace" opacity={0.7}>Liquid</text>
- <text x={mL + pW * 0.5} y={toSY((liquidus(compX) + solidus(compX)) / 2)}
- textAnchor="middle" fontSize={12} fill={T.accent} fontFamily="monospace" opacity={0.6}>L + S</text>
+ <text x={mL + pW / 2} y={mT + 16} textAnchor="middle"
+ fontSize={12.5} fill={T.accent} fontFamily="monospace" fontWeight={500}>Liquid</text>
+ <text x={mL + pW * 0.5} y={toSY((liquidus(0.5) + solidus(0.5)) / 2) + 4}
+ textAnchor="middle" fontSize={12} fill={T.ink} fontFamily="monospace" fontWeight={500}>L + S</text>
  <text x={mL + pW / 2} y={H - mB - 15} textAnchor="middle"
- fontSize={12} fill={T.accent} fontFamily="monospace" opacity={0.7}>
+ fontSize={12.5} fill={T.accent} fontFamily="monospace" fontWeight={500}>
  Solid (FCC)
  </text>
 
@@ -10261,104 +10268,101 @@ function PhaseDiagramSection() {
 
  <text x={W / 2} y={H - 8} textAnchor="middle" fontSize={12.5} fill={T.muted}
  fontFamily="monospace">Composition (wt% Ni)</text>
- <text x={mL} y={H - mB + 16} textAnchor="start" fontSize={12} fill={T.dim}
+ <text x={mL} y={H - mB + 16} textAnchor="start" fontSize={12} fill={T.muted}
  fontFamily="monospace">0%</text>
- <text x={mL + pW} y={H - mB + 16} textAnchor="end" fontSize={12} fill={T.dim}
+ <text x={mL + pW} y={H - mB + 16} textAnchor="end" fontSize={12} fill={T.muted}
  fontFamily="monospace">100%</text>
 
  <text x={14} y={H / 2} textAnchor="middle" fontSize={12.5} fill={T.muted}
  fontFamily="monospace" transform={`rotate(-90,14,${H / 2})`}>Temperature (°C)</text>
  {[Tmin, 1100, 1300, Tmax].map((tv, i) => (
  <text key={i} x={mL - 6} y={toSY(tv) + 4} textAnchor="end"
- fontSize={12} fill={T.dim} fontFamily="monospace">{tv}</text>
+ fontSize={12} fill={T.muted} fontFamily="monospace">{tv}</text>
  ))}
 
- <text x={mL + 4} y={H - mB - 4} fontSize={12} fill={T.dim} fontFamily="monospace">Cu</text>
- <text x={mL + pW - 10} y={H - mB - 4} fontSize={12} fill={T.dim} fontFamily="monospace">Ni</text>
+ <text x={mL + 6} y={H - mB - 6} fontSize={12} fill={T.muted} fontFamily="monospace">Cu</text>
+ <text x={mL + pW - 6} y={H - mB - 6} textAnchor="end" fontSize={12} fill={T.muted} fontFamily="monospace">Ni</text>
  </svg>
 
  {/* Synthesis Reaction Animation — below phase diagram */}
  <div style={{ marginTop: 8, fontSize: 17, fontWeight: 500, color: T.accent, marginBottom: 4, textAlign: "center" }}>Cu-Ni Alloy — Solidification Process</div>
- <svg viewBox="0 0 400 180" style={{ width: "100%", maxWidth: Math.round(W * 1.25), background: T.surface, borderRadius: 6, border: `1px solid ${T.border}` }}>
+ <svg viewBox="0 0 400 192" style={{ width: "100%", maxWidth: Math.round(W * 1.25), background: T.surface, borderRadius: 6, border: `1px solid ${T.border}` }}>
  {(() => {
  const t = frame * 0.04;
  const cycle = t % 12;
  const stage = cycle < 2 ? 0 : cycle < 4 ? 1 : cycle < 7 ? 2 : cycle < 9 ? 3 : 4;
  const stageProgress = stage === 0 ? cycle / 2 : stage === 1 ? (cycle - 2) / 2 : stage === 2 ? (cycle - 4) / 3 : stage === 3 ? (cycle - 7) / 2 : (cycle - 9) / 3;
- const flaskX = 150, flaskY = 40, flaskW = 80, flaskH = 85;
- const neckW = 24, neckH = 22;
- const znX = 15, teX = 80, bottleY = 25;
- const temp = stage === 0 ? 300 : stage === 1 ? 300 + stageProgress * 200 : stage === 2 ? 500 + stageProgress * 500 : stage === 3 ? 1000 - stageProgress * 700 : 300;
- const tempColor = temp > 800 ? T.eo_gap : temp > 500 ? T.eo_photon : T.eo_cond;
- const znAtoms = [], teAtoms = [];
+ const flaskX = 132, flaskY = 52, flaskW = 92, flaskH = 82;
+ const neckW = 28, neckH = 16;
+ const temp = stage === 0 ? 300 : stage === 1 ? 300 + stageProgress * 400 : stage === 2 ? 700 + stageProgress * 800 : stage === 3 ? 1500 - stageProgress * 1200 : 300;
+ const tempColor = temp > 1000 ? T.eo_gap : temp > 600 ? T.eo_photon : T.eo_e;
+ const cuAtoms = [], niAtoms = [];
  if (stage >= 1) {
  for (let i = 0; i < 4; i++) {
- const ax = flaskX + 15 + (i % 2) * 25 + Math.sin(t + i) * (stage >= 2 ? 6 : 2);
- const ay = stage >= 2 ? flaskY + 40 + Math.sin(t * 2 + i * 1.5) * 10 : flaskY + 15 + Math.min(1, stageProgress * 2 + i * 0.15) * 50;
- znAtoms.push({ x: ax, y: ay });
+ const ax = flaskX + 18 + (i % 2) * 28 + Math.sin(t + i) * (stage >= 2 ? 5 : 2);
+ const ay = stage >= 2 ? flaskY + 34 + Math.sin(t * 2 + i * 1.5) * 9 : flaskY + 20 + Math.min(1, stageProgress * 1.6 + i * 0.15) * 38;
+ cuAtoms.push({ x: ax, y: ay });
  }
  for (let i = 0; i < 4; i++) {
- const ax = flaskX + 25 + (i % 2) * 25 + Math.cos(t + i * 2) * (stage >= 2 ? 6 : 2);
- const ay = stage >= 2 ? flaskY + 45 + Math.cos(t * 2 + i * 1.3) * 10 : flaskY + 20 + Math.min(1, stageProgress * 2 + i * 0.12) * 45;
- teAtoms.push({ x: ax, y: ay });
+ const ax = flaskX + 34 + (i % 2) * 28 + Math.cos(t + i * 2) * (stage >= 2 ? 5 : 2);
+ const ay = stage >= 2 ? flaskY + 46 + Math.cos(t * 2 + i * 1.3) * 9 : flaskY + 26 + Math.min(1, stageProgress * 1.6 + i * 0.12) * 36;
+ niAtoms.push({ x: ax, y: ay });
  }
  }
- const productX = 300, productY = 50;
+ const dishCx = 324, dishCy = 90;
  return <g>
  {/* Step labels */}
  {["Precursor", "Mix", "Heat", "Cool", "Product"].map((s, i) => (
- <text key={i} x={45 + i * 75} y={12} textAnchor="middle" fontSize={12} fontFamily="monospace"
- fill={stage === i ? T.eo_e : T.dim} fontWeight={stage === i ? 500 : 400}>{s}</text>
+ <text key={i} x={42 + i * 79} y={18} textAnchor="middle" fontSize={12} fontFamily="monospace"
+ fill={stage === i ? T.eo_e : T.muted} fontWeight={stage === i ? 600 : 400}>{s}</text>
  ))}
- {/* Zn bottle */}
- <rect x={znX} y={bottleY} width={30} height={40} rx={3} fill={tint(T.eo_cond, "25")} stroke={T.eo_cond} strokeWidth={1} />
- <text x={znX + 15} y={bottleY + 25} textAnchor="middle" fontSize={13} fill={T.eo_cond} fontWeight={500} fontFamily="monospace">Zn</text>
- {/* Te bottle */}
- <rect x={teX} y={bottleY} width={30} height={40} rx={3} fill={tint(T.eo_photon, "25")} stroke={T.eo_photon} strokeWidth={1} />
- <text x={teX + 15} y={bottleY + 25} textAnchor="middle" fontSize={13} fill={T.eo_photon} fontWeight={500} fontFamily="monospace">Te</text>
- {/* Arrows */}
- {stage >= 1 && <>
- <line x1={znX + 32} y1={bottleY + 18} x2={flaskX + 5} y2={flaskY + 8} stroke={T.eo_cond} strokeWidth={1} strokeDasharray="3,2" opacity={0.5} />
- <line x1={teX + 32} y1={bottleY + 18} x2={flaskX + 10} y2={flaskY + 12} stroke={T.eo_photon} strokeWidth={1} strokeDasharray="3,2" opacity={0.5} />
- </>}
- {/* Flask */}
+ {/* Stacked left precursors — clear channel to furnace */}
+ <rect x={16} y={36} width={44} height={34} rx={4} fill={tint(T.eo_e, "20")} stroke={T.eo_e} strokeWidth={1.2} />
+ <text x={38} y={58} textAnchor="middle" fontSize={13} fill={T.eo_e} fontWeight={500} fontFamily="monospace">Cu</text>
+ <rect x={16} y={88} width={44} height={34} rx={4} fill={tint(T.eo_hole, "20")} stroke={T.eo_hole} strokeWidth={1.2} />
+ <text x={38} y={110} textAnchor="middle" fontSize={13} fill={T.eo_hole} fontWeight={500} fontFamily="monospace">Ni</text>
+ {/* Clean feed lines routing through open gap (x=64..128) */}
+ <line x1={64} y1={53} x2={128} y2={68} stroke={T.eo_e} strokeWidth={1.4} strokeDasharray="4,3" opacity={stage >= 1 ? 0.85 : 0.4} />
+ <line x1={64} y1={105} x2={128} y2={98} stroke={T.eo_hole} strokeWidth={1.4} strokeDasharray="4,3" opacity={stage >= 1 ? 0.85 : 0.4} />
+ {/* Crucible / Flask */}
  <rect x={flaskX + (flaskW - neckW) / 2} y={flaskY - neckH} width={neckW} height={neckH} rx={2} fill="none" stroke={T.border} strokeWidth={1.5} />
- <path d={`M${flaskX + (flaskW - neckW) / 2},${flaskY} L${flaskX},${flaskY + 20} L${flaskX},${flaskY + flaskH} L${flaskX + flaskW},${flaskY + flaskH} L${flaskX + flaskW},${flaskY + 20} L${flaskX + (flaskW + neckW) / 2},${flaskY} Z`}
- fill={stage >= 2 ? (temp > 700 ? tint(T.eo_gap, "12") : tint(T.eo_photon, "08")) : T.surface} stroke={T.border} strokeWidth={1.5} />
+ <path d={`M${flaskX + (flaskW - neckW) / 2},${flaskY} L${flaskX},${flaskY + 18} L${flaskX},${flaskY + flaskH} L${flaskX + flaskW},${flaskY + flaskH} L${flaskX + flaskW},${flaskY + 18} L${flaskX + (flaskW + neckW) / 2},${flaskY} Z`}
+ fill={stage >= 2 ? (temp > 900 ? tint(T.eo_gap, "12") : tint(T.eo_photon, "08")) : T.surface} stroke={T.border} strokeWidth={1.5} />
  {/* Flames */}
  {stage === 2 && [0, 1, 2].map(i => {
- const fx = flaskX + 20 + i * 18;
- const fh = 10 + Math.sin(t * 4 + i * 2) * 4;
- return <ellipse key={i} cx={fx} cy={flaskY + flaskH + 5} rx={6} ry={fh} fill={T.eo_gap} opacity={0.35 + Math.sin(t * 3 + i) * 0.15} />;
+ const fx = flaskX + 22 + i * 24;
+ const fh = 9 + Math.sin(t * 4 + i * 2) * 3;
+ return <ellipse key={i} cx={fx} cy={flaskY + flaskH + 6} rx={6} ry={fh} fill={T.eo_gap} opacity={0.4 + Math.sin(t * 3 + i) * 0.15} />;
  })}
  {/* Atoms in flask */}
- {stage >= 1 && stage < 3 && znAtoms.map((a, i) => <circle key={`z${i}`} cx={a.x} cy={a.y} r={5} fill={T.eo_cond} opacity={0.8} />)}
- {stage >= 1 && stage < 3 && teAtoms.map((a, i) => <circle key={`t${i}`} cx={a.x} cy={a.y} r={5} fill={T.eo_photon} opacity={0.8} />)}
- {/* Bonding pairs */}
- {stage >= 2 && stageProgress > 0.5 && [...Array(3)].map((_, i) => {
- const px = flaskX + 15 + i * 22, py = flaskY + 42 + i * 10;
- const bond = Math.min(1, (stageProgress - 0.5) * 3);
- return <g key={`p${i}`}><circle cx={px} cy={py} r={4} fill={T.eo_cond} /><circle cx={px + 5 + (1 - bond) * 8} cy={py + 2} r={4} fill={T.eo_photon} />{bond > 0.5 && <line x1={px + 3} y1={py} x2={px + 6} y2={py + 1} stroke={T.ink} strokeWidth={1} />}</g>;
+ {stage >= 1 && stage < 3 && cuAtoms.map((a, i) => <circle key={`c${i}`} cx={a.x} cy={a.y} r={4.8} fill={T.eo_e} opacity={0.88} />)}
+ {stage >= 1 && stage < 3 && niAtoms.map((a, i) => <circle key={`n${i}`} cx={a.x} cy={a.y} r={4.8} fill={T.eo_hole} opacity={0.88} />)}
+ {/* Solidifying FCC clusters inside flask during stage 3-4 */}
+ {(stage === 0 || stage >= 3) && [0, 1, 2].map(i => {
+ const px = flaskX + 20 + i * 24, py = flaskY + 46 + (i % 2) * 16;
+ return <g key={`pr${i}`} opacity={stage === 0 ? 0.35 : 0.92}>
+ <circle cx={px} cy={py} r={4.5} fill={T.eo_e} />
+ <line x1={px + 4} y1={py} x2={px + 9} y2={py} stroke={T.muted} strokeWidth={1.2} />
+ <circle cx={px + 13} cy={py} r={4.5} fill={T.eo_hole} />
+ </g>;
  })}
- {/* Product pairs cooling */}
- {stage >= 3 && [0, 1, 2].map(i => {
- const px = flaskX + 15 + i * 22, py = flaskY + 45 + (i % 2) * 14;
- return <g key={`pr${i}`}><circle cx={px} cy={py} r={4} fill={T.eo_cond} /><line x1={px + 3} y1={py} x2={px + 7} y2={py} stroke={T.ink} strokeWidth={1} /><circle cx={px + 10} cy={py} r={4} fill={T.eo_photon} /></g>;
- })}
- {/* Arrow to product */}
- {stage >= 4 && <line x1={flaskX + flaskW + 5} y1={flaskY + 45} x2={productX - 10} y2={productY + 15} stroke={T.dim} strokeWidth={1} strokeDasharray="4,3" />}
- {/* Product dish */}
- <ellipse cx={productX + 30} cy={productY + 35} rx={35} ry={10} fill="none" stroke={T.border} strokeWidth={1} />
- <path d={`M${productX - 5},${productY + 35} Q${productX + 30},${productY + 55} ${productX + 65},${productY + 35}`} fill="none" stroke={T.border} strokeWidth={1} />
- {stage >= 4 && <>
- <ellipse cx={productX + 30} cy={productY + 30} rx={22} ry={6} fill={tint(T.eo_valence, "40")} />
- <text x={productX + 30} y={productY + 22} textAnchor="middle" fontSize={13} fill={T.eo_valence} fontWeight={500} fontFamily="monospace">ZnTe</text>
- </>}
+ {/* Flow arrow to product ingot */}
+ <line x1={flaskX + flaskW + 8} y1={88} x2={dishCx - 50} y2={88} stroke={T.muted} strokeWidth={1.4} strokeDasharray="4,3" />
+ {/* Product crucible dish — always populated with solidifying Cu-Ni FCC lattice */}
+ <text x={dishCx} y={56} textAnchor="middle" fontSize={12.5} fill={T.eo_valence} fontWeight={500} fontFamily="monospace">Cu-Ni (FCC)</text>
+ <ellipse cx={dishCx} cy={dishCy} rx={44} ry={14} fill={tint(T.eo_valence, "12")} stroke={T.border} strokeWidth={1.2} />
+ <path d={`M${dishCx - 44},${dishCy} Q${dishCx},${dishCy + 26} ${dishCx + 44},${dishCy}`} fill={tint(T.eo_valence, "10")} stroke={T.border} strokeWidth={1.2} />
+ {[-24, -12, 0, 12, 24].map((dx, i) => (
+ <g key={`ing${i}`} opacity={stage >= 4 ? 0.95 : 0.55}>
+ <circle cx={dishCx + dx} cy={dishCy - 1 + (i % 2) * 4} r={4.2} fill={i % 2 === 0 ? T.eo_e : T.eo_hole} />
+ {i < 4 && <circle cx={dishCx + dx + 6} cy={dishCy + 6 - (i % 2) * 3} r={4.2} fill={i % 2 === 0 ? T.eo_hole : T.eo_e} />}
+ </g>
+ ))}
  {/* Temp */}
- <rect x={275} y={120} width={70} height={20} rx={3} fill={tint(tempColor, "15")} stroke={tempColor} strokeWidth={1} />
- <text x={310} y={134} textAnchor="middle" fontSize={12} fill={tempColor} fontWeight={500} fontFamily="monospace">{temp.toFixed(0)} K</text>
+ <rect x={284} y={128} width={80} height={22} rx={4} fill={tint(tempColor, "14")} stroke={tempColor} strokeWidth={1.2} />
+ <text x={324} y={143} textAnchor="middle" fontSize={12.5} fill={tempColor} fontWeight={500} fontFamily="monospace">{temp.toFixed(0)} K</text>
  {/* Equation */}
- <text x={200} y={170} textAnchor="middle" fontSize={13} fill={T.ink} fontFamily="monospace" fontWeight={500}>Zn + Te → ZnTe</text>
+ <text x={200} y={178} textAnchor="middle" fontSize={13} fill={T.ink} fontFamily="monospace" fontWeight={500}>Cu + Ni → Cu-Ni solid solution</text>
  </g>;
  })()}
  </svg>
@@ -10625,26 +10629,26 @@ function PhaseDiagramSection() {
  <text x={308} y={205} fontSize={16} fontWeight={500} fill={T.ink}>Zn</text>
 
  {/* CZTS point — inside tetrahedron */}
- <circle cx={200} cy={230} r={20} fill={T.accent} opacity={0.85} />
- <text x={200} y={234} textAnchor="middle" fill="#fff" fontSize={12} fontWeight={500}>CZTS</text>
+ <circle cx={200} cy={230} r={20} fill={T.accent} opacity={0.95} />
+ <text x={200} y={234} textAnchor="middle" fill="var(--ch-on-accent)" fontSize={12} fontWeight={500}>CZTS</text>
 
- {/* Secondary phases as smaller dots */}
+ {/* Secondary phases as smaller dots — positioned cleanly off dashed edges */}
  {[
- { x: 130, y: 195, label: "CuS" },
- { x: 260, y: 115, label: "ZnS" },
- { x: 300, y: 260, label: "SnS₂" },
- { x: 160, y: 275, label: "Cu₂S" },
- { x: 240, y: 290, label: "Cu₂SnS₃" },
+ { x: 130, y: 195, label: "CuS", align: "start", dx: 10 },
+ { x: 232, y: 128, label: "ZnS", align: "end", dx: -10 },
+ { x: 286, y: 266, label: "SnS₂", align: "end", dx: -10 },
+ { x: 168, y: 326, label: "Cu₂S", align: "start", dx: 10 },
+ { x: 258, y: 316, label: "Cu₂SnS₃", align: "start", dx: 10 },
  ].map((p, i) => (
  <g key={i}>
- <circle cx={p.x} cy={p.y} r={6} fill={T.muted} opacity={0.5} />
- <text x={p.x + 10} y={p.y + 5} fontSize={12.5} fill={T.muted} fontWeight={500}>{p.label}</text>
+ <circle cx={p.x} cy={p.y} r={6} fill={T.muted} opacity={0.7} />
+ <text x={p.x + p.dx} y={p.y + 4} textAnchor={p.align} fontSize={12.5} fill={T.muted} fontWeight={500}>{p.label}</text>
  </g>
  ))}
 
  {/* Tie lines from CZTS to competing phases */}
- {[[130,195],[260,115],[300,260],[160,275],[240,290]].map(([x,y], i) => (
- <line key={i} x1={200} y1={230} x2={x} y2={y} stroke={T.accent} strokeWidth={0.8} opacity={0.25} />
+ {[[130,195],[232,128],[286,266],[168,326],[258,316]].map(([x,y], i) => (
+ <line key={i} x1={200} y1={230} x2={x} y2={y} stroke={T.accent} strokeWidth={0.8} opacity={0.22} />
  ))}
 
  <text x={220} y={405} textAnchor="middle" fontSize={12} fill={T.muted}>
@@ -10803,8 +10807,8 @@ function PhaseDiagramSection() {
  if (p.type === "corner") {
  return (
  <g key={`c${i}`}>
- <circle cx={p.px} cy={p.py} r={12} fill={T.accent} opacity={0.92} />
- <text x={p.px} y={p.py + 4} textAnchor="middle" fill="#fff" fontSize={12} fontWeight={500}>{p.label}</text>
+ <circle cx={p.px} cy={p.py} r={12} fill={T.accent} opacity={0.95} />
+ <text x={p.px} y={p.py + 4} textAnchor="middle" fill="var(--ch-on-accent)" fontSize={12} fontWeight={500}>{p.label}</text>
  </g>
  );
  }
@@ -10902,7 +10906,7 @@ function ChemicalPotentialSection() {
  }, []);
 
  const W = 400, H = 340;
- const mL = 55, mR = 25, mT = 25, mB = 50;
+ const mL = 55, mR = 25, mT = 25, mB = 56;
  const pW = W - mL - mR;
  const pH_ = H - mT - mB;
 
@@ -10923,10 +10927,9 @@ function ChemicalPotentialSection() {
  const boundaryMin = -2.8;
  const stablePoly = [
  { a: -0.2, b: dHf + 0.2 },
- { a: -0.5, b: dHf + 0.5 },
- { a: dHf / 2, b: dHf / 2 },
- { a: dHf + 0.5, b: -0.5 },
  { a: dHf + 0.2, b: -0.2 },
+ { a: dHf + 0.02, b: -0.38 },
+ { a: -0.38, b: dHf + 0.02 },
  ];
 
  const polyPath = stablePoly.map((p, i) =>
@@ -10974,7 +10977,7 @@ function ChemicalPotentialSection() {
 
  <line x1={toSX(0)} y1={toSY(dHf)} x2={toSX(dHf)} y2={toSY(0)}
  stroke={T.eo_core} strokeWidth={1.5} strokeDasharray="6,4" />
- <text x={toSX(dHf / 2) - 4} y={toSY(dHf / 2) - 8}
+ <text x={toSX(-0.12)} y={toSY(-0.48)} textAnchor="end"
  fontSize={13} fill={T.eo_core} fontFamily="monospace">
  μ<tspan baselineShift="sub" fontSize="0.72em">A</tspan> + μ<tspan baselineShift="sub" fontSize="0.72em">B</tspan> = ΔH<tspan baselineShift="sub" fontSize="0.72em">f</tspan>
  </text>
@@ -10983,15 +10986,15 @@ function ChemicalPotentialSection() {
  const next = stablePoly[(i + 1) % stablePoly.length];
  return (
  <line key={i} x1={toSX(p.a)} y1={toSY(p.b)} x2={toSX(next.a)} y2={toSY(next.b)}
- stroke={T.eo_valence} strokeWidth={2} />
+ stroke={T.eo_valence} strokeWidth={1.8} />
  );
  })}
 
- <text x={toSX(-0.3)} y={toSY(-0.3) + 15} fontSize={13} fill={T.eo_cond}
+ <text x={toSX(-0.45)} y={toSY(-2.72)} textAnchor="middle" fontSize={13} fill={T.eo_cond}
  fontFamily="monospace">A-rich</text>
- <text x={toSX(dHf + 0.3)} y={toSY(dHf + 0.3) - 20} fontSize={13} fill={T.eo_gap}
+ <text x={toSX(-1.55)} y={toSY(-0.22)} textAnchor="middle" fontSize={13} fill={T.eo_gap}
  fontFamily="monospace">B-rich</text>
- <text x={toSX(dHf / 2) - 15} y={toSY(dHf / 2) + 15} fontSize={13}
+ <text x={toSX(-1.95)} y={toSY(-1.72)} textAnchor="middle" fontSize={13}
  fill={T.eo_valence} fontFamily="monospace" fontWeight={500}>Stable</text>
 
  <circle cx={ptX} cy={ptY} r={7} fill={regionColor} opacity={pulse}
@@ -11001,7 +11004,7 @@ function ChemicalPotentialSection() {
  <line x1={mL} y1={mT} x2={mL} y2={H - mB} stroke={T.border} strokeWidth={1} />
  <line x1={mL} y1={H - mB} x2={W - mR} y2={H - mB} stroke={T.border} strokeWidth={1} />
 
- <text x={W / 2} y={H - 8} textAnchor="middle" fontSize={13} fill={T.muted}
+ <text x={W / 2} y={H - 10} textAnchor="middle" fontSize={13} fill={T.muted}
  fontFamily="monospace">μ<tspan baselineShift="sub" fontSize="0.72em">A</tspan> (eV)</text>
  <text x={14} y={H / 2} textAnchor="middle" fontSize={13} fill={T.muted}
  fontFamily="monospace" transform={`rotate(-90,14,${H / 2})`}>μ<tspan baselineShift="sub" fontSize="0.72em">B</tspan> (eV)</text>
@@ -11009,9 +11012,9 @@ function ChemicalPotentialSection() {
  {[-3, -2, -1, 0].map((v, i) => (
  <g key={i}>
  <text x={toSX(v)} y={H - mB + 18} textAnchor="middle"
- fontSize={13} fill={T.dim} fontFamily="monospace">{v}</text>
+ fontSize={13} fill={T.muted} fontFamily="monospace">{v}</text>
  <text x={mL - 8} y={toSY(v) + 4} textAnchor="end"
- fontSize={13} fill={T.dim} fontFamily="monospace">{v}</text>
+ fontSize={13} fill={T.muted} fontFamily="monospace">{v}</text>
  </g>
  ))}
  </svg>
@@ -11019,13 +11022,13 @@ function ChemicalPotentialSection() {
  {/* MBE Growth Animation — below stability polygon */}
  <div style={{ marginTop: 8, fontSize: 17, fontWeight: 500, color: T.accent, marginBottom: 4, textAlign: "center" }}>MBE Thin Film Growth</div>
  <div style={{ display: "flex", justifyContent: "center" }}>
- <svg viewBox="0 0 400 170" style={{ width: "100%", maxWidth: 500, background: T.surface, borderRadius: 6, border: `1px solid ${T.border}` }}>
+ <svg viewBox="0 0 400 168" style={{ width: "100%", maxWidth: 500, background: T.surface, borderRadius: 6, border: `1px solid ${T.border}` }}>
  {(() => {
  const t = frame * 0.05;
- const chX = 20, chY = 15, chW = 170, chH = 110;
- const subY = chY + chH - 18;
- const srcAx = chX + 20, srcBx = chX + chW - 60;
- const srcY = chY + chH - 38;
+ const chX = 16, chY = 20, chW = 180, chH = 136;
+ const subY = chY + 20;
+ const srcAx = chX + 18, srcBx = chX + chW - 58;
+ const srcY = chY + chH - 28;
  const isARich = muA > -0.8 || muB < -2.0;
  const isBRich = muB > -0.8 || muA < -2.0;
  const isBalanced = !isARich && !isBRich;
@@ -11036,57 +11039,59 @@ function ChemicalPotentialSection() {
  return <g>
  {/* Chamber */}
  <rect x={chX} y={chY} width={chW} height={chH} rx={5} fill={"color-mix(in srgb, var(--ink) 2%, transparent)"} stroke={T.border} strokeWidth={1.5} />
- <text x={chX + chW / 2} y={chY - 3} textAnchor="middle" fontSize={12} fill={T.muted} fontFamily="monospace">MBE Chamber</text>
- {/* Source A */}
- <path d={`M${srcAx},${srcY + 16} L${srcAx},${srcY} L${srcAx + 30},${srcY} L${srcAx + 30},${srcY + 16}`} fill={tint(T.eo_cond, "25")} stroke={T.eo_cond} strokeWidth={1} />
- <text x={srcAx + 15} y={srcY + 11} textAnchor="middle" fontSize={12} fill={T.eo_cond} fontWeight={500} fontFamily="monospace">Cu</text>
- <ellipse cx={srcAx + 15} cy={srcY + 18} rx={13} ry={3} fill={T.eo_gap} opacity={0.1 + aFrac * 0.35} />
- {/* Source B */}
- <path d={`M${srcBx},${srcY + 16} L${srcBx},${srcY} L${srcBx + 30},${srcY} L${srcBx + 30},${srcY + 16}`} fill={tint(T.eo_photon, "25")} stroke={T.eo_photon} strokeWidth={1} />
- <text x={srcBx + 15} y={srcY + 11} textAnchor="middle" fontSize={12} fill={T.eo_photon} fontWeight={500} fontFamily="monospace">Zn</text>
- <ellipse cx={srcBx + 15} cy={srcY + 18} rx={13} ry={3} fill={T.eo_gap} opacity={0.1 + bFrac * 0.35} />
- {/* Substrate */}
- <rect x={chX + 30} y={subY} width={chW - 60} height={6} rx={2} fill={T.eo_core} />
- <text x={chX + chW / 2} y={subY + 16} textAnchor="middle" fontSize={12} fill={T.eo_core} fontFamily="monospace">Substrate</text>
- {/* Film */}
- <rect x={chX + 32} y={subY - 4} width={chW - 64} height={4} rx={1} fill={isBalanced ? T.eo_valence : isARich ? tint(T.eo_cond, "80") : tint(T.eo_photon, "80")} />
- {/* A atoms */}
+ <text x={chX + chW / 2} y={14} textAnchor="middle" fontSize={12} fill={T.muted} fontFamily="monospace">MBE Chamber</text>
+ {/* Heated Substrate at top of chamber */}
+ <text x={chX + chW / 2} y={subY - 4} textAnchor="middle" fontSize={12} fill={T.eo_core} fontFamily="monospace">Substrate</text>
+ <rect x={chX + 24} y={subY} width={chW - 48} height={7} rx={2} fill={T.eo_core} />
+ {/* Growing epitaxial film on underside of substrate */}
+ <rect x={chX + 26} y={subY + 7} width={chW - 52} height={5} rx={1} fill={isBalanced ? T.eo_valence : isARich ? tint(T.eo_e, "80") : tint(T.eo_hole, "80")} />
+ {/* Effusion Source A (Cu) at bottom left */}
+ <rect x={srcAx} y={srcY} width={40} height={20} rx={3} fill={tint(T.eo_e, "22")} stroke={T.eo_e} strokeWidth={1.2} />
+ <text x={srcAx + 20} y={srcY + 14} textAnchor="middle" fontSize={12} fill={T.eo_e} fontWeight={500} fontFamily="monospace">Cu</text>
+ {/* Effusion Source B (Zn) at bottom right */}
+ <rect x={srcBx} y={srcY} width={40} height={20} rx={3} fill={tint(T.eo_hole, "22")} stroke={T.eo_hole} strokeWidth={1.2} />
+ <text x={srcBx + 20} y={srcY + 14} textAnchor="middle" fontSize={12} fill={T.eo_hole} fontWeight={500} fontFamily="monospace">Zn</text>
+ {/* Cu atoms traveling upward cleanly inside flux corridor (y = 58..118) */}
  {[...Array(nA)].map((_, i) => {
  const p = ((t * 0.8 + i * 1.2) % 4) / 4;
- const ax = srcAx + 10 + Math.sin(i * 2.3) * 8 + (chX + 50 + (i % 3) * 18 - srcAx - 10) * p;
- const ay = srcY - 3 - p * (srcY - subY - 10);
- return <circle key={`a${i}`} cx={ax} cy={ay} r={3.5} fill={T.eo_cond} opacity={0.7 - p * 0.3} />;
+ const startX = srcAx + 20 + Math.sin(i * 2.3) * 6;
+ const endX = chX + 42 + (i % 3) * 22;
+ const ax = startX + (endX - startX) * p;
+ const ay = (srcY - 8) - p * ((srcY - 8) - (subY + 20));
+ return <circle key={`a${i}`} cx={ax} cy={ay} r={3.5} fill={T.eo_e} opacity={0.85 - p * 0.3} />;
  })}
- {/* B atoms */}
+ {/* Zn atoms traveling upward cleanly inside flux corridor (y = 58..118) */}
  {[...Array(nB)].map((_, i) => {
  const p = ((t * 0.7 + i * 1.4 + 0.5) % 4) / 4;
- const bx = srcBx + 10 + Math.sin(i * 1.7) * 8 + (chX + 55 + (i % 3) * 16 - srcBx - 10) * p;
- const by = srcY - 3 - p * (srcY - subY - 10);
- return <circle key={`b${i}`} cx={bx} cy={by} r={3.5} fill={T.eo_photon} opacity={0.7 - p * 0.3} />;
+ const startX = srcBx + 20 + Math.sin(i * 1.7) * 6;
+ const endX = chX + 90 + (i % 3) * 22;
+ const bx = startX + (endX - startX) * p;
+ const by = (srcY - 8) - p * ((srcY - 8) - (subY + 20));
+ return <circle key={`b${i}`} cx={bx} cy={by} r={3.5} fill={T.eo_hole} opacity={0.85 - p * 0.3} />;
  })}
  {/* Right info panel */}
- <text x={220} y={28} fontSize={12} fill={T.ink} fontWeight={500} fontFamily="monospace">Growth Conditions</text>
- <text x={220} y={48} fontSize={12} fill={T.eo_cond} fontFamily="monospace">Cu flux:</text>
- <rect x={280} y={38} width={Math.max(4, aFrac * 100)} height={12} rx={2} fill={T.eo_cond} opacity={0.7} />
- <text x={220} y={68} fontSize={12} fill={T.eo_photon} fontFamily="monospace">Zn flux:</text>
- <rect x={280} y={58} width={Math.max(4, bFrac * 100)} height={12} rx={2} fill={T.eo_photon} opacity={0.7} />
- <text x={220} y={90} fontSize={12} fill={T.muted} fontFamily="monospace">T<tspan baselineShift="sub" fontSize="0.72em">sub</tspan>: 600 K</text>
- <rect x={215} y={100} width={170} height={22} rx={5}
- fill={isBalanced ? tint(T.eo_valence, "18") : isARich ? tint(T.eo_cond, "18") : tint(T.eo_photon, "18")}
- stroke={isBalanced ? T.eo_valence : isARich ? T.eo_cond : T.eo_photon} strokeWidth={1} />
- <text x={300} y={115} textAnchor="middle" fontSize={12}
- fill={isBalanced ? T.eo_valence : isARich ? T.eo_cond : T.eo_photon}
+ <text x={214} y={30} fontSize={12.5} fill={T.ink} fontWeight={500} fontFamily="monospace">Growth Conditions</text>
+ <text x={214} y={52} fontSize={12} fill={T.eo_e} fontFamily="monospace">Cu flux:</text>
+ <rect x={280} y={42} width={Math.max(4, aFrac * 102)} height={12} rx={2} fill={T.eo_e} opacity={0.78} />
+ <text x={214} y={74} fontSize={12} fill={T.eo_hole} fontFamily="monospace">Zn flux:</text>
+ <rect x={280} y={64} width={Math.max(4, bFrac * 102)} height={12} rx={2} fill={T.eo_hole} opacity={0.78} />
+ <text x={214} y={96} fontSize={12} fill={T.muted} fontFamily="monospace">T<tspan baselineShift="sub" fontSize="0.72em">sub</tspan>: 600 K</text>
+ <rect x={212} y={106} width={174} height={24} rx={5}
+ fill={isBalanced ? tint(T.eo_valence, "18") : isARich ? tint(T.eo_e, "18") : tint(T.eo_hole, "18")}
+ stroke={isBalanced ? T.eo_valence : isARich ? T.eo_e : T.eo_hole} strokeWidth={1.2} />
+ <text x={299} y={122} textAnchor="middle" fontSize={12}
+ fill={isBalanced ? T.eo_valence : isARich ? T.eo_e : T.eo_hole}
  fontWeight={500} fontFamily="monospace">
  {isARich ? <>Cu-rich → V<tspan baselineShift="sub" fontSize="0.72em">Zn</tspan></> : isBRich ? <>Zn-rich → V<tspan baselineShift="sub" fontSize="0.72em">Cu</tspan> (p)</> : "Balanced → CuZn"}
  </text>
- <text x={300} y={135} textAnchor="middle" fontSize={12} fill={T.muted} fontFamily="monospace">
+ <text x={299} y={144} textAnchor="middle" fontSize={12} fill={T.muted} fontFamily="monospace">
  {isBalanced ? "Best quality!" : isARich ? "Secondary phases" : "p-type doping"}
  </text>
  {/* Legend */}
- <circle cx={220} cy={155} r={3} fill={T.eo_cond} />
- <text x={228} y={158} fontSize={12} fill={T.muted} fontFamily="monospace">Cu</text>
- <circle cx={260} cy={155} r={3} fill={T.eo_photon} />
- <text x={268} y={158} fontSize={12} fill={T.muted} fontFamily="monospace">Zn</text>
+ <circle cx={218} cy={159} r={3.5} fill={T.eo_e} />
+ <text x={227} y={163} fontSize={12} fill={T.muted} fontFamily="monospace">Cu</text>
+ <circle cx={264} cy={159} r={3.5} fill={T.eo_hole} />
+ <text x={273} y={163} fontSize={12} fill={T.muted} fontFamily="monospace">Zn</text>
  </g>;
  })()}
  </svg>

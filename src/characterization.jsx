@@ -180,19 +180,19 @@ function XRDSection() {
         </div>
 
         {/* SVG Animation */}
-        <svg viewBox="0 0 480 265" style={{ width: "100%", background: T.surface, borderRadius: 8, border: `1px solid ${T.border}` }}>
+        <svg viewBox="0 0 480 220" style={{ width: "100%", background: T.surface, borderRadius: 8, border: `1px solid ${T.border}` }}>
           {/* Crystal planes */}
           {[0, 1, 2].map(i => (
             <g key={i}>
-              <line x1={90} y1={115 + i * 52} x2={440} y2={115 + i * 52} stroke={tint(C.struct, "44")} strokeWidth={1} strokeDasharray="4,4" />
+              <line x1={88} y1={80 + i * 48} x2={444} y2={80 + i * 48} stroke={tint(C.struct, "44")} strokeWidth={1} strokeDasharray="4,4" />
               {[0, 1, 2, 3, 4, 5, 6].map(j => (
-                <circle key={j} cx={115 + j * 48} cy={115 + i * 52} r={5} fill={tint(C.struct, "66")} stroke={C.struct} strokeWidth={1} />
+                <circle key={j} cx={105 + j * 52} cy={80 + i * 48} r={5} fill={tint(C.struct, "66")} stroke={C.struct} strokeWidth={1} />
               ))}
               {i < 2 && (
-                <text x={42} y={145 + i * 52} fontSize={13} fill={T.muted} textAnchor="middle">d</text>
+                <text x={42} y={108 + i * 48} fontSize={13} fill={T.muted} textAnchor="middle">d</text>
               )}
               {i < 2 && (
-                <line x1={62} y1={118 + i * 52} x2={62} y2={164 + i * 52} stroke={C.accent} strokeWidth={1.2} markerEnd="url(#arrow)" />
+                <line x1={62} y1={84 + i * 48} x2={62} y2={124 + i * 48} stroke={C.accent} strokeWidth={1.2} markerEnd="url(#arrow)" />
               )}
             </g>
           ))}
@@ -208,10 +208,15 @@ function XRDSection() {
           {valid && (() => {
             const angle = theta;
             const hitX = 240;
-            const hitY = 115;
-            const beamLen = 115;
+            const hitY = 80;
+            const beamLen = Math.min(142, (hitY - 26) / Math.max(0.2, Math.sin(angle)));
             const sx = hitX - beamLen * Math.cos(angle);
             const sy = hitY - beamLen * Math.sin(angle);
+            const rx = hitX + beamLen * Math.cos(angle);
+            const ry = hitY - beamLen * Math.sin(angle);
+            const arcR = Math.min(76, beamLen * 0.56);
+            const halfA = angle / 2;
+            const lblR = Math.min(beamLen * 0.82, Math.max(arcR + 18, 12.5 / Math.max(0.11, Math.sin(halfA))));
             const phase = wavePhase;
             return (
               <g>
@@ -220,65 +225,59 @@ function XRDSection() {
                   const frac = ((phase + i * 0.25) % 1.0);
                   const wx = sx + (hitX - sx) * frac;
                   const wy = sy + (hitY - sy) * frac;
-                  const perpX = -Math.sin(angle) * 8;
-                  const perpY = Math.cos(angle) * 8;
+                  const perpX = -Math.sin(angle) * 6;
+                  const perpY = Math.cos(angle) * 6;
                   return (
                     <line key={`in${i}`} x1={wx - perpX} y1={wy - perpY} x2={wx + perpX} y2={wy + perpY}
-                      stroke={C.struct} strokeWidth={1.5} opacity={0.4 + 0.4 * (1 - frac)} />
+                      stroke={C.struct} strokeWidth={1.4} opacity={0.4 + 0.4 * (1 - frac)} />
                   );
                 })}
                 <line x1={sx} y1={sy} x2={hitX} y2={hitY} stroke={C.struct} strokeWidth={1.5} />
-                <text x={Math.max(26, sx - 4)} y={Math.max(22, sy - 9)} fontSize={12.5} fill={C.struct} fontWeight={500}>X-ray</text>
+                <text x={Math.max(26, sx - 6)} y={Math.max(18, sy - 9)} fontSize={12.5} fill={C.struct} fontWeight={500}>X-ray</text>
 
                 {/* Reflected beam */}
-                {(() => {
-                  const rx = hitX + beamLen * Math.cos(angle);
-                  const ry = hitY - beamLen * Math.sin(angle);
-                  return (
-                    <g>
-                      <line x1={hitX} y1={hitY} x2={rx} y2={ry} stroke={C.accent} strokeWidth={1.5} />
-                      {[0, 1, 2, 3].map(i => {
-                        const frac = ((phase + i * 0.25) % 1.0);
-                        const wx = hitX + (rx - hitX) * frac;
-                        const wy = hitY + (ry - hitY) * frac;
-                        const perpX = Math.sin(angle) * 8;
-                        const perpY = Math.cos(angle) * 8;
-                        return (
-                          <line key={`out${i}`} x1={wx - perpX} y1={wy - perpY} x2={wx + perpX} y2={wy + perpY}
-                            stroke={C.accent} strokeWidth={1.5} opacity={0.4 + 0.4 * (1 - frac)} />
-                        );
-                      })}
-                      <text x={Math.min(416, rx)} y={Math.max(22, ry - 9)} textAnchor="middle" fontSize={12.5} fill={C.accent} fontWeight={500}>Diffracted</text>
-                    </g>
-                  );
-                })()}
+                <g>
+                  <line x1={hitX} y1={hitY} x2={rx} y2={ry} stroke={C.accent} strokeWidth={1.5} />
+                  {[0, 1, 2].map(i => {
+                    const frac = 0.1 + ((phase + i * 0.33) % 1.0) * 0.42;
+                    const wx = hitX + (rx - hitX) * frac;
+                    const wy = hitY + (ry - hitY) * frac;
+                    const perpX = Math.sin(angle) * 6;
+                    const perpY = Math.cos(angle) * 6;
+                    return (
+                      <line key={`out${i}`} x1={wx - perpX} y1={wy - perpY} x2={wx + perpX} y2={wy + perpY}
+                        stroke={C.accent} strokeWidth={1.4} opacity={0.45 + 0.35 * (1 - frac)} />
+                    );
+                  })}
+                  <text x={Math.min(416, rx)} y={Math.max(18, ry - 9)} textAnchor="middle" fontSize={12.5} fill={C.accent} fontWeight={500}>Diffracted</text>
+                </g>
 
                 {/* 2nd plane reflection */}
                 {(() => {
                   const hit2X = 240 + d * 8;
-                  const hit2Y = 167;
+                  const hit2Y = 128;
                   const sx2 = hit2X - beamLen * Math.cos(angle);
                   const sy2 = hit2Y - beamLen * Math.sin(angle);
                   return (
-                    <line x1={sx2} y1={sy2} x2={hit2X} y2={hit2Y} stroke={C.struct} strokeWidth={0.8} opacity={0.4} strokeDasharray="3,3" />
+                    <line x1={sx2} y1={sy2} x2={hit2X} y2={hit2Y} stroke={C.struct} strokeWidth={0.8} opacity={0.35} strokeDasharray="3,3" />
                   );
                 })()}
 
                 {/* Angle arc */}
-                <path d={`M ${hitX + 38} ${hitY} A 38 38 0 0 0 ${hitX + 38 * Math.cos(angle)} ${hitY - 38 * Math.sin(angle)}`}
+                <path d={`M ${hitX + arcR} ${hitY} A ${arcR} ${arcR} 0 0 0 ${hitX + arcR * Math.cos(angle)} ${hitY - arcR * Math.sin(angle)}`}
                   fill="none" stroke={C.accent} strokeWidth={1.2} />
-                <text x={hitX + 46} y={hitY - 9} fontSize={13} fill={C.accent}>θ</text>
+                <text x={hitX + lblR * Math.cos(halfA)} y={hitY - lblR * Math.sin(halfA) + 4} textAnchor="middle" fontSize={12.5} fill={C.accent} fontWeight={500}>θ</text>
               </g>
             );
           })()}
 
           {!valid && (
-            <text x={240} y={58} textAnchor="middle" fontSize={14} fill={T.eo_gap}>
+            <text x={240} y={44} textAnchor="middle" fontSize={14} fill={T.eo_gap}>
               nλ {">"} 2d: no diffraction possible
             </text>
           )}
 
-          <text x={240} y={252} textAnchor="middle" fontSize={12.5} fill={T.muted}>
+          <text x={240} y={207} textAnchor="middle" fontSize={12.5} fill={T.muted}>
             Bragg diffraction from crystal planes (d = {d.toFixed(2)} Å)
           </text>
         </svg>
@@ -353,23 +352,23 @@ function XRDSection() {
           {/* Diffraction peaks */}
           {xrdMaterials[xrdPreset].peaks.map((pk, i, arr) => {
             const x = 62 + (pk.twoTheta - 15) / 85 * 450;
-            const peakH = (pk.intensity / 100) * 136;
+            const peakH = (pk.intensity / 100) * 122;
             const w = 5.5;
             const matCol = xrdMaterials[xrdPreset].color;
             if (x < 62 || x > 512) return null;
             const prev = i > 0 ? arr[i - 1] : null;
             const prevX = prev ? 62 + (prev.twoTheta - 15) / 85 * 450 : -999;
-            const prevH = prev ? (prev.intensity / 100) * 136 : 0;
+            const prevH = prev ? (prev.intensity / 100) * 122 : 0;
             const closeToPrev = prev && (x - prevX) < 44 && Math.abs(peakH - prevH) < 34;
             const lift = closeToPrev ? 34 : 0;
-            const lblY = Math.max(66, 222 - peakH - 10 - lift);
+            const lblY = Math.max(68, 222 - peakH - 12 - lift);
             return (
               <g key={i}>
                 {/* Peak shape (Gaussian-like) */}
                 <path d={`M${x - w * 2.5} 222 Q${x - w} ${222 - peakH * 0.3} ${x} ${222 - peakH} Q${x + w} ${222 - peakH * 0.3} ${x + w * 2.5} 222`}
                   fill={tint(matCol, "33")} stroke={matCol} strokeWidth={1.5} />
                 {lift > 0 && (
-                  <line x1={x} y1={222 - peakH - 2} x2={x} y2={lblY + 4} stroke={tint(matCol, "66")} strokeWidth={0.8} strokeDasharray="2,2" />
+                  <line x1={x} y1={222 - peakH - 2} x2={x} y2={lblY + 5} stroke={tint(matCol, "66")} strokeWidth={0.8} strokeDasharray="2,2" />
                 )}
                 {/* hkl label */}
                 <text x={x} y={lblY} textAnchor="middle" fontSize={11.5} fill={matCol} fontWeight={500}>{pk.hkl}</text>
@@ -382,7 +381,7 @@ function XRDSection() {
           {/* Animated scan line */}
           {(() => {
             const scanX = 62 + (animFrame / 120) * 450;
-            return <line x1={scanX} y1={42} x2={scanX} y2={222} stroke={tint(C.accent, "44")} strokeWidth={1} />;
+            return <line x1={scanX} y1={42} x2={scanX} y2={222} stroke={C.accent} strokeWidth={1} opacity={0.24} strokeDasharray="3,3" />;
           })()}
 
           <text x={270} y={22} textAnchor="middle" fontSize={14} fill={xrdMaterials[xrdPreset].color} fontWeight={500}>
@@ -713,7 +712,7 @@ function EBSDSection() {
   const grains = useMemo(() => {
     const seeds = [];
     for (let i = 0; i < 12; i++) {
-      seeds.push({ x: 68 + (i % 4) * 92 + (Math.sin(i * 3.7) * 16), y: 66 + Math.floor(i / 4) * 66 + (Math.cos(i * 2.3) * 12), col: grainColors[i % grainColors.length], euler: [Math.floor(Math.random() * 360), Math.floor(Math.random() * 90), Math.floor(Math.random() * 360)] });
+      seeds.push({ x: 68 + (i % 4) * 92 + (Math.sin(i * 3.7) * 16), y: 66 + Math.floor(i / 4) * 66 + (Math.cos(i * 2.3) * 12), col: grainColors[i % grainColors.length], euler: [(i * 73 + 28) % 360, (i * 29 + 14) % 90, (i * 53 + 19) % 360] });
     }
     return seeds;
   }, [grainColors]);
@@ -761,15 +760,20 @@ function EBSDSection() {
             );
           })}
 
-          {/* Grain boundaries (high-angle) */}
+          {/* Grain boundaries (perpendicular bisectors between adjacent grains) */}
           {grains.map((g1, i) =>
             grains.slice(i + 1).map((g2, j) => {
               const dist = Math.sqrt((g1.x - g2.x) ** 2 + (g1.y - g2.y) ** 2);
               const angleDiff = Math.abs(g1.euler[0] - g2.euler[0]) % 180;
               if (dist < 105 && angleDiff > misor) {
+                const mx = (g1.x + g2.x) / 2;
+                const my = (g1.y + g2.y) / 2;
+                const px = -(g2.y - g1.y) / dist;
+                const py = (g2.x - g1.x) / dist;
+                const half = 15;
                 return (
-                  <line key={`${i}-${j}`} x1={g1.x} y1={g1.y} x2={g2.x} y2={g2.y}
-                    stroke={T.ink} strokeWidth={angleDiff > 40 ? 2 : 1} opacity={0.35}
+                  <line key={`${i}-${j}`} x1={mx - px * half} y1={my - py * half} x2={mx + px * half} y2={my + py * half}
+                    stroke={T.ink} strokeWidth={angleDiff > 40 ? 2 : 1.1} opacity={0.48}
                     strokeDasharray={angleDiff < 30 ? "3,3" : "none"} />
                 );
               }
@@ -780,10 +784,10 @@ function EBSDSection() {
           {/* Scanning beam indicator */}
           {(() => {
             const scanX = 64 + (animFrame % 50) * 6.0;
-            const scanY = 58 + Math.floor((animFrame % 100) / 50) * 86;
+            const scanY = 98 + Math.floor((animFrame % 100) / 50) * 64;
             return (
               <g>
-                <line x1={scanX} y1={24} x2={scanX} y2={scanY} stroke={C.struct} strokeWidth={1.2} opacity={0.65} />
+                <line x1={scanX} y1={24} x2={scanX} y2={scanY} stroke={C.struct} strokeWidth={1.2} opacity={0.25} strokeDasharray="3,3" />
                 <circle cx={scanX} cy={scanY} r={3.5} fill={C.struct} opacity={0.85}>
                   <animate attributeName="r" values="2.5;4.5;2.5" dur="0.5s" repeatCount="indefinite" />
                 </circle>
@@ -1172,27 +1176,34 @@ function TEMDiffractionSection() {
           <g transform="translate(365, 148)">
             <circle cx={0} cy={0} r={108} fill="#161411" stroke={T.border} strokeWidth={1.2} />
             {/* Reciprocal lattice spots */}
-            {[-3, -2, -1, 0, 1, 2, 3].map(h =>
-              [-3, -2, -1, 0, 1, 2, 3].map(k => {
-                const rr = Math.sqrt(h * h + k * k);
-                if (rr > 3.2) return null;
-                const spotR = rr * R * 0.18;
-                if (spotR > 98) return null;
-                const spotX = h * R * 0.18;
-                const spotY = k * R * 0.18;
-                const intensity = Math.max(0.25, 1 - rr * 0.2);
-                const pulse = 1 + 0.15 * Math.sin(animFrame * 0.08 + h + k);
-                const size = h === 0 && k === 0 ? 5.5 : 3.2 * pulse * intensity;
-                return (
-                  <circle key={`${h}${k}`} cx={spotX} cy={spotY} r={size}
-                    fill={h === 0 && k === 0 ? "#ffffff" : "#e5b554"}
-                    opacity={intensity} />
-                );
-              })
-            )}
-            {/* R measurement */}
-            <line x1={0} y1={0} x2={Math.min(92, Math.max(24, R * 0.18))} y2={0} stroke="#9aa6d6" strokeWidth={1.2} strokeDasharray="3,2" />
-            <text x={Math.min(46, Math.max(16, R * 0.09))} y={-10} textAnchor="middle" fontSize={12} fill="#f1ece0" fontWeight={500}>R</text>
+            {(() => {
+              const spotStep = Math.max(25, Math.min(31, R * 0.54));
+              return (
+                <>
+                  {[-3, -2, -1, 0, 1, 2, 3].map(h =>
+                    [-3, -2, -1, 0, 1, 2, 3].map(k => {
+                      const rr = Math.sqrt(h * h + k * k);
+                      if (rr > 3.2) return null;
+                      const spotR = rr * spotStep;
+                      if (spotR > 98) return null;
+                      const spotX = h * spotStep;
+                      const spotY = k * spotStep;
+                      const intensity = Math.max(0.25, 1 - rr * 0.2);
+                      const pulse = 1 + 0.15 * Math.sin(animFrame * 0.08 + h + k);
+                      const size = h === 0 && k === 0 ? 5.2 : 3.2 * pulse * intensity;
+                      return (
+                        <circle key={`${h}${k}`} cx={spotX} cy={spotY} r={size}
+                          fill={h === 0 && k === 0 ? "#ffffff" : "#e5b554"}
+                          opacity={intensity} />
+                      );
+                    })
+                  )}
+                  {/* R measurement */}
+                  <line x1={7} y1={0} x2={spotStep - 5} y2={0} stroke="#9aa6d6" strokeWidth={1.2} strokeDasharray="3,2" />
+                  <text x={spotStep / 2} y={-8} textAnchor="middle" fontSize={11.5} fill="#f1ece0" fontWeight={500}>R</text>
+                </>
+              );
+            })()}
           </g>
 
           <text x={260} y={294} textAnchor="middle" fontSize={13} fill={T.muted}>
@@ -1567,8 +1578,8 @@ function XPSSection() {
           {/* Atom model */}
           <g transform="translate(115, 198)">
             {/* Nucleus */}
-            <circle cx={0} cy={0} r={14} fill={tint(C.surface, "44")} stroke={C.surface} strokeWidth={1.5} />
-            <text x={0} y={5} textAnchor="middle" fontSize={13} fill={C.surface} fontWeight={500}>+</text>
+            <circle cx={0} cy={0} r={14} fill={tint(C.surface, "14")} stroke={C.surface} strokeWidth={1.5} />
+            <text x={0} y={5} textAnchor="middle" fontSize={13} fill={T.ink} fontWeight={500}>+</text>
             {/* Core shell */}
             <circle cx={0} cy={0} r={34} fill="none" stroke={tint(C.surface, "44")} strokeWidth={1.2} strokeDasharray="3,3" />
             <text x={38} y={-24} fontSize={11.5} fill={T.muted}>1s (core)</text>
@@ -2248,7 +2259,7 @@ function AESSection() {
             ].map((s, i) => (
               <g key={i} transform={`translate(${38 + i * 86}, 0)`}>
                 <circle cx={0} cy={18} r={16} fill={s.active ? C.surface : T.surface} stroke={C.surface} strokeWidth={1.6} />
-                <text x={0} y={23} textAnchor="middle" fontSize={13} fill={s.active ? "#fff" : C.surface} fontWeight={500}>{s.n}</text>
+                <text x={0} y={23} textAnchor="middle" fontSize={13} fill={s.active ? "var(--ch-on-accent)" : C.surface} fontWeight={500}>{s.n}</text>
                 <text x={0} y={50} textAnchor="middle" fontSize={11.5} fill={s.active ? C.surface : T.muted} fontWeight={s.active ? 500 : 400}>{s.label}</text>
               </g>
             ))}
@@ -2907,8 +2918,8 @@ function EDSSection() {
           {/* Atom with shells */}
           <text x={112} y={24} textAnchor="middle" fontSize={13.5} fill={C.surface} fontWeight={500}>X-ray Emission</text>
           <g transform="translate(112, 165)">
-            <circle cx={0} cy={0} r={19} fill={tint(C.surface, "44")} stroke={C.surface} strokeWidth={1.2} />
-            <text x={0} y={4} textAnchor="middle" fontSize={11.5} fill={C.surface} fontWeight={500}>Z={zElement}</text>
+            <circle cx={0} cy={0} r={19} fill={tint(C.surface, "14")} stroke={C.surface} strokeWidth={1.2} />
+            <text x={0} y={4} textAnchor="middle" fontSize={11.5} fill={T.ink} fontWeight={500}>Z={zElement}</text>
             {/* K shell */}
             <circle cx={0} cy={0} r={36} fill="none" stroke={tint(C.surface, "66")} strokeWidth={1.1} />
             <text x={32} y={-24} fontSize={11.5} fill={T.muted}>K</text>
@@ -3378,7 +3389,7 @@ function XANESSection() {
             {/* Animated scanning line */}
             {(() => {
               const scanX = 42 + (animFrame / 120) * 426;
-              return <line x1={scanX} y1={20} x2={scanX} y2={132} stroke={C.accent} strokeWidth={0.8} opacity={0.5} />;
+              return <line x1={scanX} y1={20} x2={scanX} y2={132} stroke={C.accent} strokeWidth={0.8} opacity={0.25} strokeDasharray="3,3" />;
             })()}
           </g>
 
@@ -3388,8 +3399,8 @@ function XANESSection() {
             return (
               <g transform="translate(150, 260)">
                 {/* Central absorbing atom */}
-                <circle cx={0} cy={0} r={16} fill={tint(C.spec, "44")} stroke={C.spec} strokeWidth={1.5} />
-                <text x={0} y={4} textAnchor="middle" fontSize={11} fill={C.spec} fontWeight={500}>abs.</text>
+                <circle cx={0} cy={0} r={16} fill={tint(C.spec, "14")} stroke={C.spec} strokeWidth={1.5} />
+                <text x={0} y={4} textAnchor="middle" fontSize={11} fill={T.ink} fontWeight={500}>abs.</text>
                 {/* Neighbor atoms */}
                 {Array.from({ length: N }, (_, i) => {
                   const angle = (i * 2 * Math.PI) / N;
@@ -3397,8 +3408,8 @@ function XANESSection() {
                   const ny = rad * Math.sin(angle);
                   return (
                     <g key={i}>
-                      <circle cx={nx} cy={ny} r={11} fill={tint(C.accent, "44")} stroke={C.accent} strokeWidth={1.2} />
-                      <text x={nx} y={ny + 4} textAnchor="middle" fontSize={11} fill={C.accent}>nb</text>
+                      <circle cx={nx} cy={ny} r={11} fill={tint(C.accent, "14")} stroke={C.accent} strokeWidth={1.2} />
+                      <text x={nx} y={ny + 4} textAnchor="middle" fontSize={11} fill={T.ink}>nb</text>
                     </g>
                   );
                 })}
@@ -4616,7 +4627,10 @@ function PLSection() {
             const defFwhm = 0.08 + plTempDemo * 0.0002;
             const defInt = 0.3 * Math.exp(-plTempDemo * 0.002);
             if (defX < 56 || defX > 512) return null;
-            const lblX = Math.max(110, Math.min(300, defX));
+            const placeLeft = defX > 152;
+            const lblX = placeLeft ? defX - 18 : defX + 20;
+            const lblAnchor = placeLeft ? "end" : "start";
+            const lblY = Math.max(96, Math.min(176, 220 - defInt * 144 - 22));
             return (
               <g>
                 <path d={Array.from({ length: 60 }, (_, i) => {
@@ -4626,7 +4640,7 @@ function PLSection() {
                   const y = 220 - gauss * 144;
                   return (i === 0 ? "M" : "L") + `${x},${y}`;
                 }).join(" ")} fill={tint(C.adv, "22")} stroke={C.adv} strokeWidth={1.3} />
-                <text x={lblX} y={Math.min(208, 220 - defInt * 144 - 10)} textAnchor="middle" fontSize={11} fill={C.adv} fontWeight={500}>Defect: {defE.toFixed(2)} eV</text>
+                <text x={lblX} y={lblY} textAnchor={lblAnchor} fontSize={11} fill={C.adv} fontWeight={500}>Defect: {defE.toFixed(2)} eV</text>
               </g>
             );
           })()}
@@ -4978,8 +4992,8 @@ function UVVisSection() {
               );
             })()}
 
-            <text x={248} y={32} textAnchor="end" fontSize={11.5} fill={T.muted}>n = {n}</text>
-            <text x={248} y={48} textAnchor="end" fontSize={11.5} fill={T.muted}>{isDirect ? "direct" : "indirect"}</text>
+            <text x={48} y={32} textAnchor="start" fontSize={11.5} fill={T.muted}>n = {n}</text>
+            <text x={48} y={48} textAnchor="start" fontSize={11.5} fill={T.muted}>{isDirect ? "direct" : "indirect"}</text>
           </g>
 
           {/* Toggle direct/indirect */}
@@ -5101,12 +5115,14 @@ function UVVisSection() {
           {/* Bandgap marker */}
           {(() => {
             const bgx = 56 + (bg - 0.5) / 5.0 * 456;
-            const lblX = Math.max(96, Math.min(472, bgx));
+            const placeLeft = bgx > 136;
+            const lblX = placeLeft ? bgx - 10 : bgx + 12;
+            const lblAnchor = placeLeft ? "end" : "start";
             return (
               <g>
                 <line x1={bgx} y1={228} x2={bgx} y2={42} stroke={tint(C.adv, "44")} strokeWidth={1} strokeDasharray="4,4" />
                 <circle cx={bgx} cy={228} r={5} fill={C.adv} />
-                <text x={lblX} y={216} textAnchor="middle" fontSize={12} fill={C.adv} fontWeight={500}>{svgFx(`E_g = ${bg} eV`)}</text>
+                <text x={lblX} y={214} textAnchor={lblAnchor} fontSize={12} fill={C.adv} fontWeight={500}>{svgFx(`E_g = ${bg} eV`)}</text>
               </g>
             );
           })()}
@@ -5471,7 +5487,7 @@ function SEMSection() {
 
                 {/* SE emission zone */}
                 <ellipse cx={0} cy={6} rx={10} ry={6} fill={tint(C.spec, "22")} stroke={C.spec} strokeWidth={0.9} />
-                <text x={-32} y={10} fontSize={11.5} fill={C.spec} fontWeight={500}>SE</text>
+                <text x={Math.max(36, rx + 8)} y={-4} textAnchor="start" fontSize={11.5} fill={C.spec} fontWeight={500}>SE</text>
 
                 {/* BSE emission zone */}
                 <ellipse cx={0} cy={18} rx={18} ry={12} fill={tint(C.accent, "11")} stroke={C.accent} strokeWidth={0.7} />
@@ -5495,8 +5511,8 @@ function SEMSection() {
           {(() => {
             const scanX = 104 + (animFrame % 50) * 4.4;
             return (
-              <line x1={scanX} y1={174} x2={scanX} y2={208} stroke={C.micro} strokeWidth={1.2} opacity={0.65}>
-                <animate attributeName="opacity" values="0.8;0.3;0.8" dur="0.3s" repeatCount="indefinite" />
+              <line x1={scanX} y1={174} x2={scanX} y2={208} stroke={C.micro} strokeWidth={1.2} opacity={0.25} strokeDasharray="3,3">
+                <animate attributeName="opacity" values="0.28;0.12;0.28" dur="0.3s" repeatCount="indefinite" />
               </line>
             );
           })()}
@@ -8264,15 +8280,16 @@ function APTSection() {
           <div>
             <div style={{ fontSize: 14.5, color: T.muted, fontWeight: 500, marginBottom: 6 }}>3D Atom Map</div>
             <svg viewBox="0 0 340 305" style={{ width: "100%", maxWidth: 430, background: T.panel, borderRadius: 8, border: `1px solid ${T.border}` }}>
-              <rect x={20} y={14} width={300} height={240} fill={T.surface} stroke={T.border} strokeWidth={1} rx={4} />
+              <text x={170} y={18} textAnchor="middle" fontSize={12.5} fill={C.accent} fontWeight={500}>Slice depth: z = {aptSlicePos}%</text>
+              <rect x={20} y={28} width={300} height={226} fill={T.surface} stroke={T.border} strokeWidth={1} rx={4} />
               {/* Atoms */}
               {(() => {
                 const atoms = [];
                 for (let i = 0; i < 120; i++) {
                   const x = 30 + Math.abs(i * 47 + Math.sin(i * 3.7) * 40) % 280;
-                  const y = 24 + Math.abs(i * 31 + Math.cos(i * 2.1) * 28) % 220;
+                  const y = 38 + Math.abs(i * 31 + Math.cos(i * 2.1) * 28) % 206;
                   const depthZ = (i * 17) % 100;
-                  const isCu = (depthZ > 30 && depthZ < 70) && (x > 110 && x < 230) && (y > 70 && y < 185);
+                  const isCu = (depthZ > 30 && depthZ < 70) && (x > 110 && x < 230) && (y > 80 && y < 190);
                   const isC = depthZ > 45 && depthZ < 55 && !isCu;
                   const type = isCu ? "Cu" : isC ? "C" : "Fe";
                   atoms.push({ x, y, depthZ, type });
@@ -8291,9 +8308,8 @@ function APTSection() {
                 );
               })}
               {/* Slice indicator */}
-              <line x1={20} y1={14 + aptSlicePos * 2.4} x2={320} y2={14 + aptSlicePos * 2.4}
+              <line x1={20} y1={28 + aptSlicePos * 2.26} x2={320} y2={28 + aptSlicePos * 2.26}
                 stroke={C.accent} strokeWidth={1.3} strokeDasharray="4,4" opacity={0.75} />
-              <text x={312} y={Math.max(30, 8 + aptSlicePos * 2.4)} textAnchor="end" fontSize={12} fill={C.accent} fontWeight={500}>z = {aptSlicePos}%</text>
               {/* Legend */}
               <g transform="translate(46, 282)">
                 {aptShowFe && <><circle cx={6} cy={-4} r={3.5} fill={C.adv} /><text x={15} y={0} fontSize={12.5} fill={T.muted}>Fe</text></>}
@@ -8343,7 +8359,7 @@ function APTSection() {
                 }).join(" ")} fill="none" stroke={C.accent} strokeWidth={1.8} />
               )}
               {/* Slice position marker */}
-              <line x1={50 + (aptSlicePos / 100) * 268} y1={56} x2={50 + (aptSlicePos / 100) * 268} y2={250}
+              <line x1={50 + (aptSlicePos / 100) * 268} y1={84} x2={50 + (aptSlicePos / 100) * 268} y2={250}
                 stroke={tint(C.accent, "66")} strokeWidth={1.2} strokeDasharray="3,3" />
               {/* Legend row above curves */}
               <g transform="translate(76, 48)">
@@ -8352,9 +8368,9 @@ function APTSection() {
                 {aptShowC && <><line x1={142} y1={-4} x2={160} y2={-4} stroke={C.accent} strokeWidth={2.2} /><text x={166} y={0} fontSize={12} fill={C.accent} fontWeight={500}>C</text></>}
               </g>
               {/* Region labels */}
-              <text x={86} y={118} textAnchor="middle" fontSize={11.5} fill={T.muted}>matrix</text>
-              <text x={184} y={118} textAnchor="middle" fontSize={11.5} fill={C.micro} fontWeight={500}>Cu precip.</text>
-              <text x={282} y={118} textAnchor="middle" fontSize={11.5} fill={T.muted}>matrix</text>
+              <text x={86} y={72} textAnchor="middle" fontSize={11.5} fill={T.muted}>matrix</text>
+              <text x={184} y={72} textAnchor="middle" fontSize={11.5} fill={C.micro} fontWeight={500}>Cu precip.</text>
+              <text x={282} y={72} textAnchor="middle" fontSize={11.5} fill={T.muted}>matrix</text>
             </svg>
           </div>
         </div>

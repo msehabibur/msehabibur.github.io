@@ -1771,8 +1771,23 @@ img {
   .cs-pop { left: 10px; }
 }
 
-/* Preserved MicroLab stage rules (EAGLE_NOTES.md 2026-08-27) */
-.cs-stage div[style*="grid-template-columns: 1fr 1fr"]:not([style*="1fr 1fr 1fr"]) {
+/* Preserved MicroLab stage rules (EAGLE_NOTES.md 2026-08-27) — keep compact 2x2 ResultBox/metric 1fr 1fr grids 2-col; collapse only SVG or wide-prose 1fr 1fr grids */
+@media (min-width: 769px) {
+  .cs-stage div[style*="grid-template-columns: 1fr 1fr"]:not([style*="1fr 1fr 1fr"]) {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  }
+}
+.cs-stage div[style*="grid-template-columns: 1fr 1fr"]:not([style*="1fr 1fr 1fr"]):has(
+  > svg,
+  > div > svg,
+  p,
+  div[style*="line-height: 1.7"],
+  div[style*="line-height: 1.8"],
+  div[style*="line-height: 1.9"],
+  div[style*="line-height: 2;"],
+  div[style*="line-height: 2.0"],
+  div[style$="line-height: 2"]
+) {
   grid-template-columns: minmax(0, 1fr) !important;
 }
 .cs-stage div[style*="flex: 0 0 280px"],
@@ -1795,8 +1810,29 @@ img {
 .cs-stage div[style*="display: flex"]:not([style*="flex-direction: column"]):not([style*="flex-direction: row-reverse"]) {
   flex-wrap: wrap !important;
 }
+.cs-stage div[style*="display: flex"]:not([style*="flex-direction: column"]):not([style*="align-items"]):has(> div ~ div) {
+  align-items: flex-start;
+}
+.cs-stage div[style*="display: flex"] > div {
+  min-width: 0;
+  max-width: 100%;
+}
+.cs-stage div[style*="display: flex"]:not([style*="flex-direction: column"]):has(> button) {
+  flex-wrap: wrap !important;
+  max-width: 100% !important;
+  min-width: 0;
+}
+.cs-stage div[style*="display: flex"]:not([style*="flex-direction: column"]) > button {
+  max-width: 100%;
+  min-width: 0;
+  white-space: normal !important;
+}
+.cs-stage div[style*="display: flex"]:not([style*="flex-direction: column"]) > button[style*="flex: 1"] {
+  flex: 1 1 auto !important;
+}
 .cs-stage { --sunk: var(--paper); }
 .cs-stage svg:not(.lucide) { max-width: 100%; height: auto; }
+.cs-stage svg :is(text, tspan)[fill="var(--line)"] { fill: var(--muted); }
 .cs-stage svg[viewBox]:not(.lucide),
 .cs-stage svg[style*="background"]:not(.lucide) {
   display: block;
@@ -1915,6 +1951,28 @@ input[type="range"], input[type="checkbox"], progress { accent-color: var(--acce
 .cs-aside ol li > span,
 .cs-stage div[style*="display: grid"][style*="grid-template-columns"]:not([style*="grid-template-columns: 1fr 1fr;"]):not([style$="grid-template-columns: 1fr 1fr"]):not([style*="grid-template-columns: 1fr;"]):not([style$="grid-template-columns: 1fr"]):not([style*="grid-template-columns: minmax(0, 1fr)"]) > :not(button),
 .cs-stage div[style*="display: grid"][style*="grid-template-columns"]:not([style*="grid-template-columns: 1fr 1fr;"]):not([style$="grid-template-columns: 1fr 1fr"]):not([style*="grid-template-columns: 1fr;"]):not([style$="grid-template-columns: 1fr"]):not([style*="grid-template-columns: minmax(0, 1fr)"]) :is(p, li, div[style*="line-height:"], span[style*="line-height:"]),
+.cs-stage div[style*="display: grid"][style*="grid-template-columns: 1fr 1fr"]:not([style*="1fr 1fr 1fr"]):not(:has(
+  > svg,
+  > div > svg,
+  p,
+  div[style*="line-height: 1.7"],
+  div[style*="line-height: 1.8"],
+  div[style*="line-height: 1.9"],
+  div[style*="line-height: 2;"],
+  div[style*="line-height: 2.0"],
+  div[style$="line-height: 2"]
+)) > :not(button),
+.cs-stage div[style*="display: grid"][style*="grid-template-columns: 1fr 1fr"]:not([style*="1fr 1fr 1fr"]):not(:has(
+  > svg,
+  > div > svg,
+  p,
+  div[style*="line-height: 1.7"],
+  div[style*="line-height: 1.8"],
+  div[style*="line-height: 1.9"],
+  div[style*="line-height: 2;"],
+  div[style*="line-height: 2.0"],
+  div[style$="line-height: 2"]
+)) :is(p, li, div[style*="line-height:"], span[style*="line-height:"]),
 .cs-stage div[style*="display: flex"][style*="justify-content: space-between"],
 .cs-stage div[style*="display: flex"][style*="justify-content: space-between"] :is(div, p, li, span),
 .cs-stage div[style*="display: flex"]:not([style*="flex-direction: column"]):not(:has(
@@ -1976,7 +2034,13 @@ input[type="range"], input[type="checkbox"], progress { accent-color: var(--acce
 .cs-stage button {
   text-align: center;
 }
-.cs-stage div[style*="text-align: center"] > div[style*="monospace"]:not([style*="line-height:"]) {
+.cs-stage div[style*="text-align: center"] > div:is(
+  [style*="monospace"],
+  [style*="IBM Plex Mono"],
+  [style*="Courier"],
+  [style*="Consolas"],
+  [style*="var(--mono)"]
+):not([style*="line-height:"]) {
   text-align: center;
 }
 

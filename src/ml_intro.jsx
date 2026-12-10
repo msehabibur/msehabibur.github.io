@@ -712,9 +712,9 @@ function CrossValidationSection() {
                     return (
                       <g key={di}>
                         <rect x={cx} y={rowY} width={cellW - 2} height={rowH} rx={3}
-                          fill={isTest ? tint(foldColors[fi], "55") : T.panel}
+                          fill={isTest ? tint(foldColors[fi], "22") : T.panel}
                           stroke={isTest ? foldColors[fi] : T.border} strokeWidth={isTest ? 1.5 : 0.7} />
-                        <text x={cx + (cellW - 2) / 2} y={rowY + rowH / 2 + 4} textAnchor="middle" fontSize={11.5} fill={isTest ? foldColors[fi] : T.muted} fontWeight={isTest ? 500 : 400}>
+                        <text x={cx + (cellW - 2) / 2} y={rowY + rowH / 2 + 4} textAnchor="middle" fontSize={11.5} fill={isTest ? T.ink : T.muted} fontWeight={isTest ? 600 : 400}>
                           {isTest ? "Test" : "train"}
                         </text>
                       </g>
@@ -732,7 +732,7 @@ function CrossValidationSection() {
                 {d.id}
               </text>
             ))}
-            <rect x={36} y={251} width={12} height={10} rx={2} fill={tint(C, "55")} stroke={C} strokeWidth={1} />
+            <rect x={36} y={251} width={12} height={10} rx={2} fill={tint(C, "22")} stroke={C} strokeWidth={1.2} />
             <text x={54} y={261} fontSize={12} fill={T.muted}>Test fold</text>
             <rect x={144} y={251} width={12} height={10} rx={2} fill={T.panel} stroke={T.border} strokeWidth={0.7} />
             <text x={162} y={261} fontSize={12} fill={T.muted}>Train fold</text>
@@ -820,12 +820,12 @@ function DecisionTreeSection() {
   const sx = (v) => 58 + (v - enMin) / (enMax - enMin) * (svgW - 80);
   const sy = (v) => 204 - (v - bgMin) / (bgMax - bgMin) * 172;
   const dtLabels = [
-    { lx: 112, ly: 178, anc: "middle" }, // Si
-    { lx: 248, ly: 180, anc: "start" },  // Ge
-    { lx: 248, ly: 118, anc: "start" },  // GaAs
-    { lx: 112, ly: 120, anc: "middle" }, // CdTe
-    { lx: 416, ly: 63, anc: "end" },     // ZnO
-    { lx: 248, ly: 148, anc: "start" },  // InP
+    { lx: 118, ly: 185, anc: "middle" }, // Si
+    { lx: 244, ly: 182, anc: "start" },  // Ge
+    { lx: 244, ly: 98,  anc: "start" },  // GaAs (well above rightPred line & right of split)
+    { lx: 118, ly: 115, anc: "middle" }, // CdTe
+    { lx: 416, ly: 63,  anc: "end" },    // ZnO
+    { lx: 244, ly: 148, anc: "start" },  // InP
   ];
 
   return (
@@ -874,9 +874,14 @@ function DecisionTreeSection() {
             {materials.map((m, i) => {
               const lp = dtLabels[i];
               const cx = sx(m.en), cy = sy(m.bg);
+              const tx = lp.anc === "start" ? lp.lx - 6 : lp.anc === "end" ? lp.lx + 6 : lp.lx;
+              const ty = lp.anc === "middle" ? (lp.ly > cy ? lp.ly - 13 : lp.ly + 4) : lp.ly - 4;
+              const dx = tx - cx, dy = ty - cy;
+              const dist = Math.hypot(dx, dy) || 1;
+              const sx1 = cx + (dx / dist) * 7, sy1 = cy + (dy / dist) * 7;
               return (
                 <g key={i}>
-                  <line x1={cx} y1={cy} x2={lp.anc === "start" ? lp.lx - 4 : lp.anc === "end" ? lp.lx + 4 : lp.lx} y2={lp.ly - 4} stroke={T.dim} strokeWidth={0.8} opacity={0.7} />
+                  <line x1={sx1} y1={sy1} x2={tx} y2={ty} stroke={T.dim} strokeWidth={0.8} opacity={0.7} />
                   <circle cx={cx} cy={cy} r={6}
                     fill={m.en <= splitThreshold ? "color-mix(in srgb, var(--ch-amber) 20%, transparent)" : "color-mix(in srgb, var(--ch-sage) 20%, transparent)"}
                     stroke={m.en <= splitThreshold ? "var(--ch-amber)" : "var(--ch-sage)"} strokeWidth={1.5} />
@@ -2313,20 +2318,20 @@ function PropertyPredictionSection() {
             {/* Data points */}
             {predicted.map((p, i) => {
               const offsets = [
-                { dx: 10, dy: -8 },   // Si
-                { dx: 10, dy: 14 },   // Ge — below to avoid InP
+                { dx: -24, dy: -8 },  // Si — upper left clear of InP
+                { dx: 10, dy: 14 },   // Ge — below right
                 { dx: 10, dy: 14 },   // GaAs — below right to clear CdTe
                 { dx: -40, dy: -8 },  // CdTe — upper left to clear GaAs
                 { dx: -35, dy: -8 },  // ZnO — left to avoid GaN
-                { dx: -34, dy: 14 },  // InP — lower left to clear GaAs
+                { dx: 10, dy: 30 },   // InP — open lower right, clear of Si & GaAs
                 { dx: 10, dy: -8 },   // GaN
                 { dx: -30, dy: 14 },  // AlAs — lower left
               ];
               const off = offsets[i] || { dx: 10, dy: -8 };
               return (
                 <g key={i}>
-                  <circle cx={sx(p.actual)} cy={sy(p.pred)} r={6} fill={tint(C, "44")} stroke={C} strokeWidth={1.5} />
-                  <text x={sx(p.actual) + off.dx} y={sy(p.pred) + off.dy} fontSize={12} fill={C} fontWeight={500}>{p.name}</text>
+                  <circle cx={sx(p.actual)} cy={sy(p.pred)} r={6} fill={tint(C, "1c")} stroke={C} strokeWidth={1.5} />
+                  <text x={sx(p.actual) + off.dx} y={sy(p.pred) + off.dy} fontSize={12} fill={T.ink} fontWeight={500}>{p.name}</text>
                 </g>
               );
             })}
@@ -2931,12 +2936,20 @@ function ActiveLearningSection() {
               return <line key={`pr${i}`} x1={sx(x1)} y1={sy(predict(x1))} x2={sx(x2)} y2={sy(predict(x2))} stroke={C} strokeWidth={2} />;
             })}
             {/* Known points */}
-            {known.map((p, i) => (
-              <g key={i}>
-                <circle cx={sx(p.x)} cy={sy(p.y)} r={5} fill={tint(C, "44")} stroke={C} strokeWidth={2} />
-                <text x={sx(p.x)} y={sy(p.y) - 8} textAnchor="middle" fontSize={12} fill={C} fontWeight={500}>{p.x}%→{p.y}</text>
-              </g>
-            ))}
+            {known.map((p, i) => {
+              const px = sx(p.x), py = sy(p.y);
+              let lx = px, ly = py - 12, anc = "middle";
+              if (p.x === 0) { lx = px + 10; ly = py + 18; anc = "start"; }
+              else if (p.x <= 6) { lx = px + 8; ly = py - 10; anc = "start"; }
+              else if (p.x <= 14) { lx = px + 12; ly = py - 12; anc = "start"; }
+              else if (p.x > 85) { lx = px - 8; ly = py - 12; anc = "end"; }
+              return (
+                <g key={i}>
+                  <circle cx={px} cy={py} r={5} fill={tint(C, "44")} stroke={C} strokeWidth={2} />
+                  <text x={lx} y={ly} textAnchor={anc} fontSize={12} fill={C} fontWeight={500}>{p.x}%→{p.y}</text>
+                </g>
+              );
+            })}
             {/* Suggested next point */}
             <circle cx={sx(bestCandidate.x)} cy={sy(predict(bestCandidate.x))} r={6}
               fill="color-mix(in srgb, var(--ch-sage) 27%, transparent)" stroke="var(--ch-sage)" strokeWidth={2} />
@@ -3034,7 +3047,7 @@ function DataPipelineSection() {
   ];
 
   const cur = stages[stage];
-  const svgW = 500, svgH = 250;
+  const svgW = 500, svgH = 204;
 
   return (
     <Card color={C} title="ML Data Pipeline" formula="Data → Clean → Feature → Split → Train → Evaluate">
@@ -3200,17 +3213,21 @@ function HyperparamSection() {
               const y = 25 + i * cellH;
               const maxErr = Math.max(...errorGrid.flat());
               const norm = (err - minError) / (maxErr - minError);
-              // one hue, pale to deep, matching the rest of the site
-              const r = Math.floor(229 - norm * (229 - 16));
-              const g = Math.floor(241 - norm * (241 - 92));
+              // Warm archival ramp: low error (pale) -> high error (deep accent), cr >= 4.8 in light & dark
+              const isDarkCell = norm >= 0.55;
+              const pct = isDarkCell
+                ? Math.round(84 + ((norm - 0.55) / 0.45) * 16)
+                : Math.round(10 + (norm / 0.55) * 30);
+              const cellFill = `color-mix(in srgb, var(--ch-accent) ${pct}%, var(--panel))`;
+              const cellInk = isDarkCell ? "var(--ch-on-accent)" : T.ink;
               const isBest = i === bestPos.i && j === bestPos.j;
               const isCurrent = i === lrIdx && j === hsIdx;
               return (
                 <g key={`${i}${j}`} onClick={() => { setLrIdx(i); setHsIdx(j); }} style={{ cursor: "pointer" }}>
                   <rect x={x} y={y} width={cellW - 4} height={cellH - 4} rx={4}
-                    fill={`rgb(${r},${g},${Math.floor(243 - norm * (243 - 104))})`} opacity={0.7}
-                    stroke={isCurrent ? "#fff" : isBest ? M.accent : "transparent"} strokeWidth={isCurrent ? 3 : isBest ? 2 : 0} />
-                  <text x={x + cellW / 2 - 2} y={y + cellH / 2 + 1} textAnchor="middle" fontSize={12} fill="#fff" fontWeight={500}>
+                    fill={cellFill}
+                    stroke={isCurrent ? T.ink : isBest ? "var(--ch-sage)" : T.border} strokeWidth={isCurrent ? 2.5 : isBest ? 2 : 0.7} />
+                  <text x={x + cellW / 2 - 2} y={y + cellH / 2 + 1} textAnchor="middle" fontSize={12} fill={cellInk} fontWeight={500}>
                     {err.toFixed(3)}
                   </text>
                 </g>

@@ -26,14 +26,14 @@ const T = {
   dn5: "var(--ch-accent)",
   dn6: "var(--ch-rust)",
 
-  // Electron Origins accents
+  // Electron Origins accents (distinct theme-aware warm archival tokens)
   eo_e:       "var(--ch-accent-2)",
   eo_hole:    "var(--ch-rust)",
-  eo_photon:  "var(--ch-accent)",
+  eo_photon:  "var(--ch-amber)",
   eo_valence: "var(--ch-sage)",
   eo_core:    "var(--ch-stone)",
-  eo_gap:     "var(--ch-accent-2)",
-  eo_cond:    "var(--ch-accent-2)",
+  eo_gap:     "var(--ch-plum)",
+  eo_cond:    "var(--ch-indigo)",
 
   // Convex Hull accents
   ch_main:   "var(--ch-accent-2)",
@@ -192,8 +192,10 @@ function AtomSection() {
   ];
 
   const a = atoms[selAtom];
-  const cx = 190, cy = 180;
-  const radii = [38, 62, 90, 122, 158];
+  const cx = 166, cy = 180;
+  const radii = [34, 56, 82, 110, 140];
+  const labelAnchorAngles = [-55, -35, 0, 32, 50];
+  const labelYs = [72, 126, 180, 234, 288];
 
   return (
     <div>
@@ -215,9 +217,9 @@ function AtomSection() {
       </div>
 
       {/* Bohr model SVG */}
-      <svg viewBox="0 0 440 380" style={{ width: "100%", maxWidth: 520, display: "block", margin: "0 auto" }}>
-        <rect width={440} height={380} fill={T.bg} rx={12} />
-        <g transform="translate(30, 10)">
+      <svg viewBox="0 0 460 360" style={{ width: "100%", maxWidth: 540, display: "block", margin: "0 auto" }}>
+        <rect width={460} height={360} fill={T.bg} rx={12} />
+        <g>
         {a.shells.map((_, i) => (
           <circle key={i} cx={cx} cy={cy} r={radii[i]}
             fill="none" stroke={i === a.shells.length - 1 ? tint(a.color, "55") : T.dim}
@@ -247,19 +249,21 @@ function AtomSection() {
           });
         })}
         {a.shells.map((_, i) => {
-          const pos = [
-            { x: cx + 26, y: cy - 30, anc: "start" },
-            { x: cx - 44, y: cy - 52, anc: "end" },
-            { x: cx + 68, y: cy - 72, anc: "start" },
-            { x: cx - 90, y: cy + 96, anc: "end" },
-            { x: cx + 118, y: cy + 122, anc: "start" },
-          ][i] || { x: cx + radii[i] + 4, y: cy - 4, anc: "start" };
+          const rad = (labelAnchorAngles[i] * Math.PI) / 180;
+          const sx1 = cx + radii[i] * Math.cos(rad);
+          const sy1 = cy + radii[i] * Math.sin(rad);
+          const ly = labelYs[i];
+          const isVal = i === a.shells.length - 1;
           return (
-            <text key={i} x={pos.x} y={pos.y} textAnchor={pos.anc}
-              fill={i === a.shells.length - 1 ? a.color : T.muted}
-              fontSize={i === a.shells.length - 1 ? 12.5 : 11.5} fontWeight={i === a.shells.length - 1 ? 500 : 400}>
-              {a.labels[i]}
-            </text>
+            <g key={i}>
+              <polyline points={`${sx1.toFixed(1)},${sy1.toFixed(1)} 318,${ly} 334,${ly}`}
+                fill="none" stroke={isVal ? tint(a.color, "88") : T.border} strokeWidth={isVal ? 1.2 : 0.9} />
+              <text x={342} y={ly + 4} textAnchor="start"
+                fill={isVal ? a.color : T.muted}
+                fontSize={isVal ? 12.5 : 11.5} fontWeight={isVal ? 500 : 400}>
+                {a.labels[i]}
+              </text>
+            </g>
           );
         })}
         </g>
@@ -664,17 +668,18 @@ function BandSection() {
 
     // ── Act 0: isolated atoms ──────────────────────────────────────────────
     if (act === 0) {
-      const pulse = 0.7 + 0.3 * Math.sin(frame * 0.07);
+      const orbitPulse = 1.0 + 0.08 * Math.sin(frame * 0.07);
+      const atomY = H - 56;
       // Cd atom + 5s level
       const cdX = W * 0.28;
       els.push(
-        <circle key="cd" cx={cdX} cy={H - 52} r={26} fill={tint(T.eo_cond, "33")} stroke={T.eo_cond} strokeWidth={2} />,
-        <text key="cdl" x={cdX} y={H - 54} textAnchor="middle" fontSize={14} fontWeight="500" fill={T.eo_cond}>Cd</text>,
-        <text key="cds" x={cdX} y={H - 38} textAnchor="middle" fontSize={11.5} fill={T.muted}>5s²</text>,
-        // orbital glow
+        <circle key="cd" cx={cdX} cy={atomY} r={26} fill={tint(T.eo_cond, "33")} stroke={T.eo_cond} strokeWidth={2} />,
+        <text key="cdl" x={cdX} y={atomY - 2} textAnchor="middle" fontSize={14} fontWeight="500" fill={T.eo_cond}>Cd</text>,
+        <text key="cds" x={cdX} y={atomY + 14} textAnchor="middle" fontSize={11.5} fill={T.muted}>5s²</text>,
+        // orbital glow strictly outside atom circle
         ...Array.from({ length: 6 }, (_, i) => {
           const a = (i / 6) * Math.PI * 2 + frame * 0.03;
-          return <circle key={`co${i}`} cx={cdX + Math.cos(a) * 32 * pulse} cy={(H - 52) + Math.sin(a) * 16 * pulse} r={2.5} fill={T.eo_cond} opacity={0.5} />;
+          return <circle key={`co${i}`} cx={cdX + Math.cos(a) * 37 * orbitPulse} cy={atomY + Math.sin(a) * 34 * orbitPulse} r={2.5} fill={T.eo_cond} opacity={0.55} />;
         }),
         // energy level line
         <line key="cdlvl" x1={cdX - 48} y1={yCB} x2={cdX + 48} y2={yCB}
@@ -684,12 +689,12 @@ function BandSection() {
       // Te atom + 5p level
       const teX = W * 0.66;
       els.push(
-        <circle key="te" cx={teX} cy={H - 52} r={28} fill={tint(T.eo_valence, "33")} stroke={T.eo_valence} strokeWidth={2} />,
-        <text key="tel" x={teX} y={H - 54} textAnchor="middle" fontSize={14} fontWeight="500" fill={T.eo_valence}>Te</text>,
-        <text key="tes" x={teX} y={H - 38} textAnchor="middle" fontSize={11.5} fill={T.muted}>5p⁴</text>,
+        <circle key="te" cx={teX} cy={atomY} r={28} fill={tint(T.eo_valence, "33")} stroke={T.eo_valence} strokeWidth={2} />,
+        <text key="tel" x={teX} y={atomY - 2} textAnchor="middle" fontSize={14} fontWeight="500" fill={T.eo_valence}>Te</text>,
+        <text key="tes" x={teX} y={atomY + 14} textAnchor="middle" fontSize={11.5} fill={T.muted}>5p⁴</text>,
         ...Array.from({ length: 8 }, (_, i) => {
           const a = (i / 8) * Math.PI * 2 - frame * 0.03;
-          return <circle key={`to${i}`} cx={teX + Math.cos(a) * 36 * pulse} cy={(H - 52) + Math.sin(a) * 18 * pulse} r={2.5} fill={T.eo_valence} opacity={0.5} />;
+          return <circle key={`to${i}`} cx={teX + Math.cos(a) * 40 * orbitPulse} cy={atomY + Math.sin(a) * 36 * orbitPulse} r={2.5} fill={T.eo_valence} opacity={0.55} />;
         }),
         <line key="telvl" x1={teX - 48} y1={yVB} x2={teX + 48} y2={yVB}
           stroke={T.eo_valence} strokeWidth={2.5} />,
@@ -716,9 +721,9 @@ function BandSection() {
         // bond
         <line key="bond" x1={W * 0.38 + 22} y1={H - 54} x2={W * 0.58 - 24} y2={H - 54}
           stroke={T.eo_e} strokeWidth={2.5} opacity={bondPulse} />,
-        // animated bond electrons
+        // animated bond electrons (strictly between atom edges)
         ...[0, 1].map(i => {
-          const bx = W * 0.43 + ((frame * 1.2 + i * 40) % 68);
+          const bx = W * 0.38 + 28 + ((frame * 1.1 + i * 31) % 62);
           return <circle key={`be${i}`} cx={bx} cy={H - 54} r={3} fill={T.eo_e} opacity={0.8} />;
         }),
       );
@@ -839,10 +844,11 @@ function BandSection() {
         <text key="gaplbl2" x={xR + 20} y={(gapTop + gapBot) / 2 + 4} fontSize={11.5} fill={T.eo_gap}>band gap</text>,
         <text key="gapdirect" x={xR + 20} y={(gapTop + gapBot) / 2 + 20} fontSize={11.5} fill={T.muted}>direct at Γ</text>,
       );
-      // Animated electrons drifting in VB
-      for (let i = 0; i < 14; i++) {
-        const ex = xL + 8 + ((i * 30 + frame * 0.7) % (bW - 16));
-        const ey = yVB - 14 + Math.sin(frame * 0.06 + i * 0.8) * 11;
+      // Animated electrons drifting in right half of VB (clear of band labels)
+      for (let i = 0; i < 10; i++) {
+        const span = bW - 210;
+        const ex = xL + 198 + ((i * (span / 10) + frame * 0.6) % span);
+        const ey = yVB - 12 + Math.sin(frame * 0.06 + i * 0.8) * 10;
         els.push(
           <circle key={`ve${i}`} cx={ex} cy={ey} r={3} fill={T.eo_valence} opacity={0.7} />
         );
@@ -932,7 +938,7 @@ function BandSection() {
             <text x={(20 + BW - 52) / 2} y={(CBbot + VBtop) / 2 - 8} textAnchor="middle" fill={T.eo_gap} fontSize={12.5} fontWeight="500">1.44 eV (direct at Γ)</text>
             <path d={`M 114,${CBbot} Q 184,${CBbot - 26} 254,${CBbot}`} fill="none" stroke={T.eo_cond} strokeWidth={1.5} opacity={0.5} />
             <path d={`M 114,${VBtop} Q 184,${VBtop + 26} 254,${VBtop}`} fill="none" stroke={T.eo_valence} strokeWidth={1.5} opacity={0.5} />
-            <text x={184} y={CBbot - 10} textAnchor="middle" fill={T.muted} fontSize={12}>Γ</text>
+            <text x={184} y={CBbot + 16} textAnchor="middle" fill={T.muted} fontSize={12}>Γ</text>
             {Array.from({ length: totalExcited }, (_, i) => {
               const isLight = i >= thermalExcited;
               const ex = 48 + i * 32;
@@ -2305,42 +2311,48 @@ function DefectThermoSection() {
     <div>
     <div style={{ display: "flex", flexDirection: "column", gap: 16 }}>
       <div>
-        <svg viewBox="0 0 420 310" style={{ display: "block", background: T.bg, borderRadius: 8, width: "100%", maxWidth: 520, margin: "0 auto" }}>
-          <text x={210} y={26} textAnchor="middle" fill={T.ink} fontSize={14} fontWeight="500">Defect Formation — Thermal Activation</text>
+        <svg viewBox="0 0 420 236" style={{ display: "block", background: T.bg, borderRadius: 8, width: "100%", maxWidth: 520, margin: "0 auto" }}>
+          <text x={210} y={24} textAnchor="middle" fill={T.ink} fontSize={14} fontWeight="500">Defect Formation — Thermal Activation</text>
 
-          {/* Energy landscape curve */}
-          <path d={`M 24,214 ${Array.from({length: 7}, (_, i) => {
-            const x = 34 + i * 50;
-            const wellY = 214;
-            const barrierY = 214 - Math.max(14, EfVCd * 60);
-            return `Q ${x + 12},${wellY} ${x + 25},${barrierY} Q ${x + 38},${wellY} ${x + 50},${wellY}`;
-          }).join(" ")}`} fill="none" stroke={T.eo_core} strokeWidth={2} />
-
-          {/* Atoms sitting in wells, vibrating */}
-          {Array.from({length: 7}, (_, i) => {
-            const x = 59 + i * 50;
-            const vibration = Math.sin(frame * 0.1 + i * 2) * 3;
-            const isEscaping = i === 3 && Math.sin(frame * 0.015) > 0.7;
-            const escapeY = isEscaping ? -Math.abs(Math.sin(frame * 0.015) - 0.7) * 80 : 0;
+          {/* Energy landscape curve (wells at x=84,134,184,234,284,334; peaks at x=59,109,159,209,259,309,359) */}
+          {(() => {
+            const wellY = 160;
+            const barrierY = Math.max(58, wellY - Math.max(24, EfVCd * 54));
             return (
-              <g key={i}>
-                <circle cx={x + vibration} cy={208 + escapeY} r={12}
-                  fill={isEscaping ? tint(T.eo_gap, "cc") : tint(T.eo_valence, "cc")}
-                  stroke={isEscaping ? T.eo_gap : T.eo_valence} strokeWidth={1.2} />
-                <text x={x + vibration} y={212 + escapeY} textAnchor="middle" fill="#fff" fontSize={11.5} fontWeight="500">
-                  {i === 3 ? (isEscaping ? "V" : "Cd") : (i % 2 === 0 ? "Cd" : "Te")}
-                </text>
-              </g>
-            );
-          })}
+              <>
+                <path d={`M 24,${wellY} ${Array.from({length: 7}, (_, i) => {
+                  const x = 34 + i * 50;
+                  return `Q ${x + 12},${wellY} ${x + 25},${barrierY} Q ${x + 38},${wellY} ${x + 50},${wellY}`;
+                }).join(" ")}`} fill="none" stroke={T.eo_core} strokeWidth={2} />
 
-          {/* E_f label */}
-          <line x1={209} y1={214} x2={209} y2={214 - EfVCd * 60} stroke={T.eo_gap} strokeWidth={1.2} strokeDasharray="3,2" />
-          <text x={209} y={Math.min(108, 198 - EfVCd * 60)} textAnchor="middle" fill={T.eo_gap} fontSize={12.5} fontWeight="500">E<tspan baselineShift="sub" fontSize="0.72em">f</tspan> = {EfVCd.toFixed(2)} eV</text>
+                {/* Atoms sitting cleanly inside the 6 potential wells */}
+                {Array.from({length: 6}, (_, i) => {
+                  const x = 84 + i * 50;
+                  const vibration = Math.sin(frame * 0.1 + i * 2) * 2.5;
+                  const isEscaping = i === 2 && Math.sin(frame * 0.015) > 0.7;
+                  const escapeY = isEscaping ? -Math.abs(Math.sin(frame * 0.015) - 0.7) * 56 : 0;
+                  return (
+                    <g key={i}>
+                      <circle cx={x + vibration} cy={wellY - 18 + escapeY} r={12}
+                        fill={isEscaping ? T.eo_gap : (i % 2 === 0 ? T.eo_valence : T.eo_cond)}
+                        stroke={T.bg} strokeWidth={1.2} />
+                      <text x={x + vibration} y={wellY - 14 + escapeY} textAnchor="middle" fill="var(--ch-on-accent)" fontSize={11.5} fontWeight="500">
+                        {i === 2 ? (isEscaping ? "V" : "Cd") : (i % 2 === 0 ? "Cd" : "Te")}
+                      </text>
+                    </g>
+                  );
+                })}
+
+                {/* E_f barrier height line at central peak x=209 (cleanly between well atoms at x=184 and x=234) */}
+                <line x1={209} y1={wellY} x2={209} y2={barrierY + 3} stroke={T.eo_gap} strokeWidth={1.4} strokeDasharray="3,2" />
+                <text x={209} y={barrierY - 12} textAnchor="middle" fill={T.eo_gap} fontSize={12.5} fontWeight="500">E<tspan baselineShift="sub" fontSize="0.72em">f</tspan> = {EfVCd.toFixed(2)} eV</text>
+              </>
+            );
+          })()}
 
           {/* Temperature arrow */}
-          <text x={210} y={266} textAnchor="middle" fill={T.eo_core} fontSize={12.5}>T = {Tgrowth}°C — kT = {(kB * TK).toFixed(3)} eV</text>
-          <text x={210} y={292} textAnchor="middle" fill={T.muted} fontSize={12}>Higher T → more atoms escape → more defects</text>
+          <text x={210} y={198} textAnchor="middle" fill={T.eo_core} fontSize={12.5}>T = {Tgrowth}°C — kT = {(kB * TK).toFixed(3)} eV</text>
+          <text x={210} y={222} textAnchor="middle" fill={T.muted} fontSize={12}>Higher T → more atoms escape → more defects</text>
         </svg>
       </div>
       <div>
@@ -2483,20 +2495,20 @@ function IVCurveSection() {
           {/* J-V curve */}
           <path d={ivPath} fill="none" stroke={T.eo_e}  strokeWidth={2.5} />
 
-          {/* Voc line */}
+          {/* Voc line & label (placed to the right of Voc, completely clear of Vmpp dashed line) */}
           <line x1={xV(Voc)} y1={yJ(0)} x2={xV(Voc)} y2={H - mB - 38} stroke={T.eo_hole} strokeWidth={1.5} strokeDasharray="5,3" />
-          <text x={xV(Voc) - 6} y={H - mB - 26} textAnchor="end" fontSize={12} fontWeight="500" fill={T.eo_hole}>Voc</text>
-          <text x={xV(Voc) - 6} y={H - mB - 10} textAnchor="end" fontSize={11.5} fill={T.eo_hole}>{Voc.toFixed(3)} V</text>
+          <text x={Voc < 0.94 ? xV(Voc) + 8 : xV(Voc) - 8} y={H - mB - 26} textAnchor={Voc < 0.94 ? "start" : "end"} fontSize={12} fontWeight="500" fill={T.eo_hole}>Voc</text>
+          <text x={Voc < 0.94 ? xV(Voc) + 8 : xV(Voc) - 8} y={H - mB - 10} textAnchor={Voc < 0.94 ? "start" : "end"} fontSize={11.5} fill={T.eo_hole}>{Voc.toFixed(3)} V</text>
 
           {/* Jsc line */}
           <line x1={mL} y1={yJ(Jsc)} x2={W - mR} y2={yJ(Jsc)} stroke={T.eo_cond} strokeWidth={1.5} strokeDasharray="5,3" />
           <text x={mL + 8} y={yJ(Jsc) - 7} textAnchor="start" fontSize={12} fontWeight="500" fill={T.eo_cond}>Jsc</text>
 
-          {/* MPP dot + cross-hairs */}
+          {/* MPP dot + cross-hairs (label sits cleanly inside MPP box below-left of dot, clear of both lines) */}
           <line x1={xV(Vmpp)} y1={yJ(Jmpp)} x2={xV(Vmpp)} y2={H - mB} stroke={T.eo_photon} strokeWidth={1} strokeDasharray="3,3" opacity={0.6} />
           <line x1={mL}       y1={yJ(Jmpp)} x2={xV(Vmpp)} y2={yJ(Jmpp)} stroke={T.eo_photon} strokeWidth={1} strokeDasharray="3,3" opacity={0.6} />
           <circle cx={xV(Vmpp)} cy={yJ(Jmpp)} r={5.5} fill={T.eo_photon} />
-          <text x={xV(Vmpp) + 10} y={yJ(Jmpp) - 8} fontSize={12} fill={T.eo_photon} fontWeight="500">MPP</text>
+          <text x={xV(Vmpp) - 10} y={yJ(Jmpp) + 20} textAnchor="end" fontSize={12} fill={T.eo_photon} fontWeight="500">MPP</text>
 
           {/* Tick labels */}
           {[0.2, 0.4, 0.6, 0.8, 1.0].map(v => (
@@ -2649,24 +2661,24 @@ function MacroSection() {
         <svg viewBox="0 0 380 140" style={{ display: "block", marginTop: 10, width: "100%", maxWidth: 460, marginLeft: "auto", marginRight: "auto" }}>
           <rect width={380} height={140} fill={T.bg} rx={8} />
           <text x={190} y={22} textAnchor="middle" fill={T.muted} fontSize={13} fontWeight="500">Carrier flow through crystal</text>
-          {/* Moving electrons */}
+          {/* Moving electrons in top & bottom lanes (clear of central trap row at y=74) */}
           {Array.from({length: 8}, (_, i) => {
             const speed = 0.8 + (i % 3) * 0.3;
             const x = ((frame * speed + i * 47) % 380);
-            const y = 48 + (i % 3) * 26;
+            const y = i % 2 === 0 ? 44 : 102;
             const hitDefect = defects > 0 && i < defects && Math.sin(frame * 0.02 + i) > 0.8;
             return (
               <g key={i}>
-                {!hitDefect && <circle cx={x} cy={y} r={4.5} fill={T.eo_e} opacity={0.75} />}
-                {hitDefect && <circle cx={x} cy={y} r={7} fill={T.eo_gap} opacity={0.5 + 0.3 * Math.sin(frame * 0.1)} />}
+                {!hitDefect && <circle cx={x} cy={y} r={4.5} fill={T.eo_e} opacity={0.8} />}
+                {hitDefect && <circle cx={x} cy={y} r={6} fill={T.eo_hole} opacity={0.7} />}
               </g>
             );
           })}
-          {/* Defect traps */}
+          {/* Defect traps (opaque fill with var(--ch-on-accent) for high contrast in light & dark) */}
           {Array.from({length: Math.min(defects, 5)}, (_, i) => (
             <g key={`trap${i}`}>
-              <circle cx={64 + i * 64} cy={74} r={12} fill="none" stroke={T.eo_gap} strokeWidth={1.6} strokeDasharray="3,2" />
-              <text x={64 + i * 64} y={78} textAnchor="middle" fill={T.eo_gap} fontSize={12} fontWeight="500">V</text>
+              <circle cx={64 + i * 64} cy={74} r={12} fill={T.eo_gap} stroke={T.eo_gap} strokeWidth={1.6} />
+              <text x={64 + i * 64} y={78} textAnchor="middle" fill="var(--ch-on-accent)" fontSize={12} fontWeight="500">V</text>
             </g>
           ))}
           <text x={190} y={128} textAnchor="middle" fill={T.muted} fontSize={12}>
@@ -2776,14 +2788,14 @@ function SolarCellDeviceSection() {
     return () => clearInterval(id);
   }, []);
 
-  // Device layer stack (top to bottom as rendered)
+  // Device layer stack (top to bottom as rendered — distinct theme-aware colors)
   const layers = [
     {
       id: "glass",
       name: "Glass Substrate",
       formula: "SiO\u2082 (soda-lime glass)",
       thickness: "~3 mm",
-      color: "var(--ch-accent-2)",
+      color: "var(--ch-stone)",
       h: 34,
       role: "Structural support and environmental protection",
       detail: "Transparent soda-lime glass lets sunlight through while protecting the cell from moisture, oxygen, and mechanical damage. Must have low iron content to maximize transmission in the solar spectrum.",
@@ -2795,7 +2807,7 @@ function SolarCellDeviceSection() {
       name: "TCO (Front Contact)",
       formula: "SnO\u2082:F (FTO) or ITO",
       thickness: "~200-500 nm",
-      color: "var(--ch-accent-2)",
+      color: "var(--ch-indigo)",
       h: 28,
       role: "Transparent conducting oxide \u2014 lets light in, collects electrons",
       detail: "Fluorine-doped tin oxide (FTO) or indium tin oxide (ITO). Must be simultaneously transparent (Eg > 3.5 eV) and conductive (\u03C1 ~ 10\u207B\u2074 \u03A9\u00B7cm). Acts as the n-side contact, collecting photogenerated electrons from the CdS window layer.",
@@ -2807,7 +2819,7 @@ function SolarCellDeviceSection() {
       name: "CdS Window Layer",
       formula: "CdS (n-type)",
       thickness: "~50-80 nm",
-      color: "var(--ch-accent-2)",
+      color: "var(--ch-amber)",
       h: 26,
       role: "n-type partner for the p-n junction \u2014 forms the heterojunction with CdTe",
       detail: "Cadmium sulfide is an n-type semiconductor (with a 2.4 eV band gap). It forms the p-n heterojunction with CdTe. Must be thin enough to minimize parasitic absorption (photons absorbed here are lost). Deposited by chemical bath deposition (CBD). The CdS/CdTe interface is where the built-in electric field is strongest.",
@@ -2831,7 +2843,7 @@ function SolarCellDeviceSection() {
       name: "ZnTe Back Buffer",
       formula: "ZnTe:Cu (p\u207A-type)",
       thickness: "~50-100 nm",
-      color: "var(--ch-accent-2)",
+      color: "var(--ch-plum)",
       h: 28,
       role: "Reduces back-contact barrier \u2014 prevents voltage loss at the rear",
       detail: "ZnTe (with a 2.26 eV band gap) doped with Cu creates a p\u207A layer that reduces the Schottky barrier between CdTe and the metal back contact. Without it, a blocking contact forms that opposes current flow (rollover in J-V curves). The Cu diffuses slightly into CdTe, creating beneficial Cu_Cd shallow acceptors near the back surface. Too much Cu causes deep traps \u2014 careful control is essential.",
@@ -2853,7 +2865,7 @@ function SolarCellDeviceSection() {
   ];
 
   const svgW = 680, svgH = 380;
-  const stackX = 64, stackW = 228;
+  const stackX = 56, stackW = 244;
   let stackY = 38;
 
   // Pre-calculate layer positions
@@ -2864,24 +2876,24 @@ function SolarCellDeviceSection() {
   });
   const totalH = stackY;
 
-  // Photon paths (from sun down into layers)
+  // Photon paths (dedicated left illumination column, clear of right-aligned layer text)
   const photons = useMemo(() => {
-    return Array.from({ length: 12 }, (_, i) => ({
+    return Array.from({ length: 9 }, (_, i) => ({
       id: i,
-      x: stackX + 34 + (i % 5) * 40,
+      x: stackX + 12 + (i % 3) * 12,
       speed: 0.6 + (i % 3) * 0.25,
       delay: i * 18,
-      absorbed: i < 9, // most get absorbed in CdTe
-      absorbLayer: i < 1 ? 2 : 3, // first one in CdS, rest in CdTe
-      color: ["var(--ch-accent)", "var(--ch-sage)", "var(--ch-indigo)", "var(--ch-plum)", "var(--ch-stone)"][i % 5]
+      absorbed: i < 7,
+      absorbLayer: i < 1 ? 2 : 3,
+      color: ["var(--ch-amber)", "var(--ch-accent)", "var(--ch-rust)"][i % 3]
     }));
   }, []);
 
-  // Electron-hole pairs generated
+  // Electron-hole pairs generated (kept in left illumination strip, clear of labels at stackX+56)
   const carriers = useMemo(() => {
-    return Array.from({ length: 8 }, (_, i) => ({
+    return Array.from({ length: 6 }, (_, i) => ({
       id: i,
-      baseX: stackX + 46 + (i % 4) * 46
+      baseX: stackX + 16 + (i % 3) * 10
     }));
   }, []);
 
@@ -2910,49 +2922,47 @@ function SolarCellDeviceSection() {
               {"\u2600\uFE0F"} Sunlight (AM1.5)
             </text>
 
-            {/* Sun rays coming down */}
-            {showPhotons && photons.map(p => {
-              const cycleLen = 120;
-              const t = ((frame * p.speed + p.delay) % cycleLen) / cycleLen;
-              const absY = layerPositions[p.absorbLayer].y + layerPositions[p.absorbLayer].h * 0.5;
-              const startY = 26;
-              const endY = p.absorbed ? absY : totalH + 10;
-              const y = startY + t * (endY - startY);
-              const opacity = sunIntensity * (p.absorbed && y > absY - 5 ? Math.max(0, 1 - (y - absY + 5) / 8) : 0.8);
-
-              if (y > endY) return null;
-              return (
-                <g key={`ph${p.id}`} filter="url(#photonGlow)">
-                  <line x1={p.x} y1={y - 8} x2={p.x} y2={y} stroke={p.color} strokeWidth={2} opacity={opacity * 0.7} />
-                  <circle cx={p.x} cy={y} r={2.5} fill={p.color} opacity={opacity} />
-                </g>
-              );
-            })}
-
-            {/* Layer stack */}
+            {/* Layer stack (opaque theme fills with var(--ch-on-accent) labels shifted right of photon column) */}
             {layerPositions.map((l, i) => {
               const isSelected = selectedLayer === l.id;
               const hoverScale = isSelected ? 2 : 0;
               return (
                 <g key={l.id} onClick={() => setSelectedLayer(selectedLayer === l.id ? null : l.id)} style={{ cursor: "pointer" }}>
                   <rect x={stackX - hoverScale} y={l.y} width={stackW + hoverScale * 2} height={l.h}
-                    fill={l.color} opacity={isSelected ? 0.95 : 0.78}
-                    stroke={isSelected ? T.ink : l.color} strokeWidth={isSelected ? 2 : 0.5}
+                    fill={l.color} opacity={1}
+                    stroke={isSelected ? T.ink : T.bg} strokeWidth={isSelected ? 2 : 0.8}
                     rx={i === 0 ? 6 : 0}
                   />
-                  {/* Layer label inside */}
-                  <text x={stackX + stackW / 2} y={l.yMid + (l.h > 40 ? -6 : 4)} textAnchor="middle"
-                    fontSize={l.h > 40 ? 13.5 : 12} fontWeight={500} fill="#fff"
-                    style={{ textShadow: "0 1px 3px rgba(0,0,0,0.5)" }}>
+                  {/* Layer label inside (right of photon/carrier strip) */}
+                  <text x={stackX + 56} y={l.yMid + (l.h > 40 ? -6 : 4)} textAnchor="start"
+                    fontSize={l.h > 40 ? 13.5 : 12} fontWeight={500} fill="var(--ch-on-accent)">
                     {l.name}
                   </text>
                   {l.h > 40 && (
-                    <text x={stackX + stackW / 2} y={l.yMid + 14} textAnchor="middle"
-                      fontSize={12} fill="#ffffffdd"
-                      style={{ textShadow: "0 1px 2px rgba(0,0,0,0.4)" }}>
+                    <text x={stackX + 56} y={l.yMid + 14} textAnchor="start"
+                      fontSize={12} fill="var(--ch-on-accent)" opacity={0.9}>
                       {l.thickness}
                     </text>
                   )}
+                </g>
+              );
+            })}
+
+            {/* Sun rays coming down (rendered over left illumination column, clear of labels at stackX+56) */}
+            {showPhotons && photons.map(p => {
+              const cycleLen = 120;
+              const t = ((frame * p.speed + p.delay) % cycleLen) / cycleLen;
+              const absY = layerPositions[p.absorbLayer].y + layerPositions[p.absorbLayer].h * 0.5;
+              const startY = 36;
+              const endY = p.absorbed ? absY : totalH + 6;
+              const y = startY + t * (endY - startY);
+              const opacity = sunIntensity * (p.absorbed && y > absY - 5 ? Math.max(0, 1 - (y - absY + 5) / 8) : 0.9);
+
+              if (y > endY) return null;
+              return (
+                <g key={`ph${p.id}`} filter="url(#photonGlow)">
+                  <line x1={p.x} y1={Math.max(startY, y - 9)} x2={p.x} y2={y} stroke="var(--ch-on-accent)" strokeWidth={2} opacity={opacity * 0.85} />
+                  <circle cx={p.x} cy={y} r={2.8} fill="var(--ch-on-accent)" stroke={p.color} strokeWidth={0.8} opacity={opacity} />
                 </g>
               );
             })}
@@ -3009,10 +3019,10 @@ function SolarCellDeviceSection() {
             {(() => {
               const bx = 370, bw = 290, bh = 224, by = 44;
               const bandLayers = [
-                { name: "TCO", w: 44, ecTop: 0.15, evBot: 0.85, color: "var(--ch-accent-2)" },
-                { name: "CdS", w: 46, ecTop: 0.22, evBot: 0.70, color: "var(--ch-accent-2)" },
+                { name: "TCO", w: 44, ecTop: 0.15, evBot: 0.85, color: "var(--ch-indigo)" },
+                { name: "CdS", w: 46, ecTop: 0.22, evBot: 0.70, color: "var(--ch-amber)" },
                 { name: "CdTe", w: 108, ecTop: 0.35, evBot: 0.55, color: "var(--ch-sage)" },
-                { name: "ZnTe", w: 46, ecTop: 0.25, evBot: 0.68, color: "var(--ch-accent-2)" },
+                { name: "ZnTe", w: 46, ecTop: 0.25, evBot: 0.68, color: "var(--ch-plum)" },
                 { name: "Metal", w: 46, ecTop: 0.45, evBot: 0.45, color: "var(--ch-accent-2)" },
               ];
               let bxOff = 0;
@@ -3078,9 +3088,11 @@ function SolarCellDeviceSection() {
               );
             })()}
 
-            {/* External circuit */}
+            {/* External circuit (wires terminate cleanly at Load box edges) */}
             <g opacity={sunIntensity * 0.7}>
-              <path d={`M${stackX - 18},${layerPositions[1].y} L${stackX - 18},${totalH + 35} L${stackX + stackW + 18},${totalH + 35} L${stackX + stackW + 18},${layerPositions[5].y + layerPositions[5].h}`}
+              <path d={`M${stackX - 18},${layerPositions[1].y} L${stackX - 18},${totalH + 35} L${stackX + stackW / 2 - 36},${totalH + 35}`}
+                fill="none" stroke={T.muted} strokeWidth={1.5} strokeDasharray="4,3" />
+              <path d={`M${stackX + stackW / 2 + 36},${totalH + 35} L${stackX + stackW + 18},${totalH + 35} L${stackX + stackW + 18},${layerPositions[5].y + layerPositions[5].h}`}
                 fill="none" stroke={T.muted} strokeWidth={1.5} strokeDasharray="4,3" />
               <rect x={stackX + stackW / 2 - 36} y={totalH + 22} width={72} height={26} rx={5}
                 fill={T.surface} stroke={T.muted} strokeWidth={1} />
@@ -3677,10 +3689,23 @@ function DopingModule({ initialTab }) {
     els.push(
       <text key="gap" x={bX + bW2 / 2} y={(Ec + Ev) / 2 + 16} textAnchor="middle" fontSize={12.5} fill={T.muted}>1.44 eV gap</text>,
     );
-    // Donor level
+    // Donor level (segmented strictly between ionized donor circles so dashed line never crosses '+')
+    const nCount = Math.min(5, 2 + dopingLevel);
+    const donorXs = Array.from({ length: nCount }, (_, i) => bX + 42 + i * ((bW2 - 84) / Math.max(1, nCount - 1)));
+    const donorSegs = [];
+    let segStart = bX + 20;
+    for (const dx of donorXs) {
+      if (dx - 11 > segStart) donorSegs.push([segStart, dx - 11]);
+      segStart = dx + 11;
+    }
+    if (bX + bW2 - 20 > segStart) donorSegs.push([segStart, bX + bW2 - 20]);
+    donorSegs.forEach(([sx1, sx2], si) => {
+      els.push(
+        <line key={`ed${si}`} x1={sx1} y1={EdY} x2={sx2} y2={EdY}
+          stroke={dop.color} strokeWidth={1.5} strokeDasharray="6,4" />
+      );
+    });
     els.push(
-      <line key="ed" x1={bX + 24} y1={EdY} x2={bX + bW2 - 24} y2={EdY}
-        stroke={dop.color} strokeWidth={1.5} strokeDasharray="6,4" />,
       <text key="edt" x={bX + bW2 + 8} y={EdY + 4} fontSize={12} fill={dop.color} fontWeight="500">E<tspan baselineShift="sub" fontSize="0.72em">d</tspan></text>,
     );
     // Fermi level
@@ -3690,18 +3715,17 @@ function DopingModule({ initialTab }) {
       <text key="eft" x={bX + bW2 + 8} y={EfY + 4} fontSize={12} fill={CN.fermi} fontWeight="500">E<tspan baselineShift="sub" fontSize="0.72em">F</tspan></text>,
     );
     // Animated electrons in CB (uniform drift speed so labels never collide)
-    const nCount = Math.min(5, 2 + dopingLevel);
     for (let i = 0; i < nCount; i++) {
       const cx = bX + 14 + ((i * ((bW2 - 28) / nCount) + frame * 0.7) % (bW2 - 28));
       const cy = Ec + 13 + Math.sin(frame * 0.08 + i * 1.2) * 2;
       els.push(
-        <circle key={`e${i}`} cx={cx} cy={cy} r={9} fill={CN.e} opacity={0.92} />,
-        <text key={`et${i}`} x={cx} y={cy + 4} textAnchor="middle" fontSize={11.5} fill="#fff" fontWeight="500">e⁻</text>,
+        <circle key={`e${i}`} cx={cx} cy={cy} r={9} fill={CN.e} opacity={0.95} />,
+        <text key={`et${i}`} x={cx} y={cy + 4} textAnchor="middle" fontSize={11.5} fill="var(--ch-on-accent)" fontWeight="500">e⁻</text>,
       );
     }
     // Ionized donors (fixed)
     for (let i = 0; i < nCount; i++) {
-      const x = bX + 42 + i * ((bW2 - 84) / Math.max(1, nCount - 1));
+      const x = donorXs[i];
       els.push(
         <circle key={`d${i}`} cx={x} cy={EdY} r={9} fill={tint(dop.color, "22")} stroke={dop.color} strokeWidth={1.5} />,
         <text key={`dt${i}`} x={x} y={EdY + 4} textAnchor="middle" fontSize={12} fill={dop.color} fontWeight="500">+</text>,
@@ -3720,6 +3744,15 @@ function DopingModule({ initialTab }) {
     const EaY = Ev - Eg * 0.14;
     const dop = pDopants[selP];
     const els = [];
+    const pCount = Math.min(5, 2 + dopingLevel);
+    const accXs = Array.from({ length: pCount }, (_, i) => bX + 42 + i * ((bW2 - 84) / Math.max(1, pCount - 1)));
+    const accSegs = [];
+    let aStart = bX + 20;
+    for (const ax of accXs) {
+      if (ax - 11 > aStart) accSegs.push([aStart, ax - 11]);
+      aStart = ax + 11;
+    }
+    if (bX + bW2 - 20 > aStart) accSegs.push([aStart, bX + bW2 - 20]);
     els.push(
       <rect key="cbr" x={bX} y={Ec} width={bW2} height={Eg * 0.12} fill={tint(CP.e, "22")} />,
       <line key="cbl" x1={bX} y1={Ec} x2={bX + bW2} y2={Ec} stroke={CP.e} strokeWidth={2.5} />,
@@ -3728,15 +3761,16 @@ function DopingModule({ initialTab }) {
       <line key="vbl" x1={bX} y1={Ev} x2={bX + bW2} y2={Ev} stroke={CP.band} strokeWidth={2.5} />,
       <text key="vbt" x={bX + bW2 + 8} y={Ev + 4} fontSize={12.5} fill={CP.band} fontWeight="500">E<tspan baselineShift="sub" fontSize="0.72em">v</tspan></text>,
       <text key="gap" x={bX + bW2 / 2} y={(Ec + Ev) / 2 - 14} textAnchor="middle" fontSize={12.5} fill={T.muted}>1.44 eV gap</text>,
-      <line key="ea" x1={bX + 24} y1={EaY} x2={bX + bW2 - 24} y2={EaY}
-        stroke={dop.color} strokeWidth={1.5} strokeDasharray="6,4" />,
+      ...accSegs.map(([sx1, sx2], si) => (
+        <line key={`ea${si}`} x1={sx1} y1={EaY} x2={sx2} y2={EaY}
+          stroke={dop.color} strokeWidth={1.5} strokeDasharray="6,4" />
+      )),
       <text key="eat" x={bX + bW2 + 8} y={EaY + 4} fontSize={12} fill={dop.color} fontWeight="500">E<tspan baselineShift="sub" fontSize="0.72em">a</tspan></text>,
       <line key="ef" x1={bX} y1={EfY} x2={bX + bW2} y2={EfY}
         stroke={CP.fermi} strokeWidth={1.5} strokeDasharray="3,3" />,
       <text key="eft" x={bX + bW2 + 8} y={EfY + 4} fontSize={12} fill={CP.fermi} fontWeight="500">E<tspan baselineShift="sub" fontSize="0.72em">F</tspan></text>,
     );
     // Animated holes in VB (uniform drift speed so labels never collide)
-    const pCount = Math.min(5, 2 + dopingLevel);
     for (let i = 0; i < pCount; i++) {
       const cx = bX + 14 + (((bW2 - 28) - i * ((bW2 - 28) / pCount) - frame * 0.6 + (bW2 - 28) * 10) % (bW2 - 28));
       const cy = Ev - 13 + Math.sin(frame * 0.07 + i * 1.4) * 2;
@@ -3748,7 +3782,7 @@ function DopingModule({ initialTab }) {
     }
     // Ionized acceptors (fixed)
     for (let i = 0; i < pCount; i++) {
-      const x = bX + 42 + i * ((bW2 - 84) / Math.max(1, pCount - 1));
+      const x = accXs[i];
       els.push(
         <circle key={`a${i}`} cx={x} cy={EaY} r={9} fill={tint(dop.color, "22")} stroke={dop.color} strokeWidth={1.5} />,
         <text key={`at${i}`} x={x} y={EaY + 4} textAnchor="middle" fontSize={12} fill={dop.color} fontWeight="500">−</text>,
@@ -3833,8 +3867,8 @@ function DopingModule({ initialTab }) {
       const ex = nLeft + 22 + ((i * (span / 4) + frame * 0.45) % span);
       const ey = bandYtop + bending + 18 + Math.sin(frame * 0.06 + i * 1.1) * 5;
       els.push(
-        <circle key={`ne${i}`} cx={ex} cy={ey} r={8.5} fill={CN.e} opacity={0.88} />,
-        <text key={`net${i}`} x={ex} y={ey + 4} textAnchor="middle" fontSize={11.5} fill="#fff" fontWeight="500">e⁻</text>,
+        <circle key={`ne${i}`} cx={ex} cy={ey} r={8.5} fill={CN.e} opacity={0.95} />,
+        <text key={`net${i}`} x={ex} y={ey + 4} textAnchor="middle" fontSize={11.5} fill="var(--ch-on-accent)" fontWeight="500">e⁻</text>,
       );
     }
 

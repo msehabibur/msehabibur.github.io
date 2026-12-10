@@ -126,12 +126,12 @@ function SecBZ() {
       examples: "Cu, Al, Si, CdTe, GaAs",
       bz: "Truncated Octahedron",
       points: [
-        { label: "Γ", x: 150, y: 150, desc: "Zone center (0,0,0)" },
-        { label: "X", x: 260, y: 150, desc: "Face center (1,0,0)·π/a" },
-        { label: "L", x: 85, y: 60, desc: "Body diagonal (½,½,½)·2π/a" },
-        { label: "W", x: 225, y: 80, desc: "Edge midpoint (1,½,0)·π/a" },
-        { label: "K", x: 220, y: 210, desc: "Hexagonal face edge" },
-        { label: "U", x: 245, y: 130, desc: "Between X and W" },
+        { label: "Γ", x: 150, y: 142, dx: -16, dy: 18, anchor: "end", desc: "Zone center (0,0,0)" },
+        { label: "X", x: 256, y: 142, dx: 15, dy: 5, anchor: "start", desc: "Face center (1,0,0)·π/a" },
+        { label: "L", x: 85, y: 52, dx: -12, dy: -10, anchor: "end", desc: "Body diagonal (½,½,½)·2π/a" },
+        { label: "W", x: 222, y: 72, dx: 0, dy: -16, anchor: "middle", desc: "Edge midpoint (1,½,0)·π/a" },
+        { label: "K", x: 218, y: 202, dx: 0, dy: 24, anchor: "middle", desc: "Hexagonal face edge" },
+        { label: "U", x: 242, y: 114, dx: 15, dy: 4, anchor: "start", desc: "Between X and W" },
       ],
       path: "Γ → X → W → K → Γ → L → U → W → L → K",
       edges: [[0,1],[1,3],[3,4],[4,0],[0,2],[2,5],[5,3],[3,2],[2,4]]
@@ -141,10 +141,10 @@ function SecBZ() {
       examples: "Fe, W, Cr, V, Na",
       bz: "Rhombic Dodecahedron",
       points: [
-        { label: "Γ", x: 150, y: 150, desc: "Zone center (0,0,0)" },
-        { label: "H", x: 260, y: 90, desc: "Corner point (1,0,0)·π/a" },
-        { label: "P", x: 100, y: 65, desc: "Edge center (½,½,½)·π/a" },
-        { label: "N", x: 230, y: 200, desc: "Face center (½,½,0)·π/a" },
+        { label: "Γ", x: 150, y: 142, dx: -16, dy: 14, anchor: "end", desc: "Zone center (0,0,0)" },
+        { label: "H", x: 256, y: 82, dx: 14, dy: -8, anchor: "start", desc: "Corner point (1,0,0)·π/a" },
+        { label: "P", x: 100, y: 58, dx: -12, dy: -10, anchor: "end", desc: "Edge center (½,½,½)·π/a" },
+        { label: "N", x: 228, y: 194, dx: 0, dy: 24, anchor: "middle", desc: "Face center (½,½,0)·π/a" },
       ],
       path: "Γ → H → N → Γ → P → H → P → N",
       edges: [[0,1],[1,3],[3,0],[0,2],[2,1],[2,3]]
@@ -154,12 +154,12 @@ function SecBZ() {
       examples: "Ti, Zn, CdS, GaN, hBN",
       bz: "Hexagonal Prism",
       points: [
-        { label: "Γ", x: 150, y: 150, desc: "Zone center (0,0,0)" },
-        { label: "M", x: 260, y: 150, desc: "Edge midpoint" },
-        { label: "K", x: 225, y: 80, desc: "Hexagonal corner" },
-        { label: "A", x: 150, y: 250, desc: "Top center (0,0,½)·2π/c" },
-        { label: "L", x: 260, y: 250, desc: "Top edge midpoint" },
-        { label: "H", x: 225, y: 220, desc: "Top hexagonal corner" },
+        { label: "Γ", x: 148, y: 118, dx: -16, dy: 5, anchor: "end", desc: "Zone center (0,0,0)" },
+        { label: "M", x: 254, y: 118, dx: 14, dy: 5, anchor: "start", desc: "Edge midpoint" },
+        { label: "K", x: 222, y: 52, dx: 0, dy: -14, anchor: "middle", desc: "Hexagonal corner" },
+        { label: "A", x: 148, y: 212, dx: -16, dy: 6, anchor: "end", desc: "Top center (0,0,½)·2π/c" },
+        { label: "L", x: 254, y: 212, dx: 14, dy: 6, anchor: "start", desc: "Top edge midpoint" },
+        { label: "H", x: 222, y: 184, dx: -14, dy: 18, anchor: "end", desc: "Top hexagonal corner" },
       ],
       path: "Γ → M → K → Γ → A → L → H → A | L → M | K → H",
       edges: [[0,1],[1,2],[2,0],[0,3],[3,4],[4,5],[5,3],[1,4],[2,5]]
@@ -259,26 +259,32 @@ function SecBZ() {
         <div style={{ fontSize: 14.5, fontWeight: 500, color: T.main, marginBottom: 4 }}>{L.name}</div>
         <div style={{ fontSize: 13, color: T.muted, marginBottom: 12 }}>Examples: {L.examples}</div>
 
-        <svg viewBox="0 0 300 300" style={{
+        <svg viewBox="0 0 300 248" style={{
           width: "100%", maxWidth: 380, margin: "0 auto", display: "block",
           background: tint(T.main, "05"), borderRadius: 12, border: `1px solid ${tint(T.main, "15")}`
         }}>
           {/* BZ boundary shape */}
           <polygon points={L.points.filter((_, i) => i > 0).map(p => `${p.x},${p.y}`).join(" ")}
             fill={tint(T.main, "08")} stroke={tint(T.main, "30")} strokeWidth={1.5} />
-          {/* Edges */}
-          {L.edges.map(([a, b], i) => (
-            <line key={i} x1={L.points[a].x} y1={L.points[a].y}
-              x2={L.points[b].x} y2={L.points[b].y}
-              stroke={tint(T.main, "40")} strokeWidth={1} strokeDasharray="4,4" />
-          ))}
+          {/* Edges (shortened to stop cleanly at vertex circles) */}
+          {L.edges.map(([a, b], i) => {
+            const pa = L.points[a], pb = L.points[b];
+            const dx = pb.x - pa.x, dy = pb.y - pa.y, len = Math.hypot(dx, dy) || 1;
+            const pad = 10;
+            return (
+              <line key={i}
+                x1={pa.x + (dx / len) * pad} y1={pa.y + (dy / len) * pad}
+                x2={pb.x - (dx / len) * pad} y2={pb.y - (dy / len) * pad}
+                stroke={tint(T.main, "40")} strokeWidth={1} strokeDasharray="4,4" />
+            );
+          })}
           {/* Points */}
           {L.points.map((p, i) => (
             <g key={i} onClick={() => setHlPt(i)} style={{ cursor: "pointer" }}>
-              <circle cx={p.x} cy={p.y} r={hlPt === i ? 12 : 8}
+              <circle cx={p.x} cy={p.y} r={hlPt === i ? 11 : 8}
                 fill={i === 0 ? T.warn : hlPt === i ? T.main : T.eqn}
-                opacity={hlPt === i ? 1 : 0.8} />
-              <text x={p.x} y={p.y - 15} textAnchor="middle" fontSize={13}
+                opacity={hlPt === i ? 1 : 0.85} />
+              <text x={p.x + (p.dx || 0)} y={p.y + (p.dy || -15)} textAnchor={p.anchor || "middle"} fontSize={13}
                 fontWeight={500} fill={i === 0 ? T.warn : T.eqn}>
                 {p.label}
               </text>
@@ -1384,11 +1390,11 @@ function SecEdiff() {
 
       <Card title="EDIFFG — Ionic Convergence" color={T.accent}>
         <div style={{ fontSize: 14.5, lineHeight: 1.8, color: T.ink, marginBottom: 10 }}>
-          <strong style={{ color: T.accent }}>EDIFFG {"<"} 0:</strong> converge on <em>forces</em> (recommended) — |ediffg| = max force (eV/Å)<br />
+          <strong style={{ color: T.accent }}>EDIFFG {"<"} 0:</strong> converge on <em>forces</em> (recommended) — |EDIFFG| = max force (eV/Å)<br />
           <strong style={{ color: T.accent }}>EDIFFG {">"} 0:</strong> converge on <em>energy change</em> — less reliable
         </div>
 
-        <SliderRow label="Ediffg" value={ediffg} min={-0.1} max={-0.005} step={0.005}
+        <SliderRow label="EDIFFG" value={ediffg} min={-0.1} max={-0.005} step={0.005}
           onChange={setEdiffg} color={T.accent} unit=" eV/Å"
           desc={Math.abs(ediffg) <= 0.01 ? "Tight — good for defect calculations" :
                 Math.abs(ediffg) <= 0.03 ? "Standard — OK for most relaxations" :
@@ -1696,7 +1702,7 @@ function SecLreal() {
 
       <Card title="Numerical Impact" color={T.eqn}>
         <div style={mathBlock}>
-          <span style={{ color: T.eqn, fontWeight: 500 }}>8-atom Si cell (small — lreal matters!):</span><br /><br />
+          <span style={{ color: T.eqn, fontWeight: 500 }}>8-atom Si cell (small — LREAL matters!):</span><br /><br />
           {"  LREAL = .FALSE.: E = -43.3847 eV  (exact)"}<br />
           {"  LREAL = Auto:    E = -43.3812 eV  (real-space)"}<br />
           {"  Error: "}<span style={{ color: T.warn, fontWeight: 500 }}>{"3.5 meV/atom"}</span><br />
@@ -1706,7 +1712,7 @@ function SecLreal() {
           {"  LREAL = Auto:    E = -347.074 eV, time = 3.1 min/SCF"}<br />
           {"  Error: "}<span style={{ color: T.basis, fontWeight: 500 }}>{"0.03 meV/atom — negligible"}</span><br />
           {"  Speedup: "}<span style={{ color: T.basis, fontWeight: 500 }}>{"2.6×"}</span><br /><br />
-          <span style={{ color: T.eqn, fontWeight: 500 }}>216-atom CdTe supercell (large — lreal essential):</span><br /><br />
+          <span style={{ color: T.eqn, fontWeight: 500 }}>216-atom CdTe supercell (large — LREAL essential):</span><br /><br />
           {"  LREAL = .FALSE.: 12 min/SCF step"}<br />
           {"  LREAL = Auto:    4 min/SCF step"}<br />
           {"  Error: 0.2 meV/atom"}<br />
@@ -2111,7 +2117,7 @@ function SecCdTeWalkthrough() {
             V<sub>eff</sub>(<strong>r</strong>) = V<sub>ext</sub>(<strong>r</strong>) + V<sub>H</sub>(<strong>r</strong>) + V<sub>xc</sub>(<strong>r</strong>)
           </div>
           <div style={{ fontSize: 14, color: T.ink, lineHeight: 1.8 }}>
-            <strong style={{ color: T.accent }}>V<sub>ext</sub>(<strong>r</strong>)</strong> — PAW pseudopotential (read from potcar, not computed)<br /><br />
+            <strong style={{ color: T.accent }}>V<sub>ext</sub>(<strong>r</strong>)</strong> — PAW pseudopotential (read from POTCAR, not computed)<br /><br />
             <strong style={{ color: T.accent }}>V<sub>H</sub>(<strong>r</strong>)</strong> — Hartree potential (e⁻–e⁻ Coulomb):<br />
             &nbsp;&nbsp;FFT: n⁰(<strong>r</strong>) → ñ⁰(<strong>G</strong>)<br />
             &nbsp;&nbsp;<span style={{ fontFamily: "'IBM Plex Mono', ui-monospace, monospace", fontSize: 13 }}>Ṽ<sub>H</sub>(<strong>G</strong>) = <sup>4π ñ⁰(<strong>G</strong>)</sup>&frasl;<sub>|<strong>G</strong>|²</sub></span> &nbsp;for each of 1,233 <strong>G</strong>-vectors<br />
