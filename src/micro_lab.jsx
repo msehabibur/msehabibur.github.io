@@ -6674,28 +6674,44 @@ function DFTFAQSection() {
           <span style={{ color: D.xc }}>Correlation: E<sub>c</sub> = E<sub>exact</sub> − E<sub>HF</sub></span><br />
           <span style={{ color: T.muted }}>(remaining many-body effects, ~10% of E<sub>xc</sub> but chemically important)</span>
         </div>
-        <FAQGraph width={440} height={192}>
-          <text x={220} y={20} textAnchor="middle" fontSize={14} fill={D.accent} fontWeight="500">Exchange-Correlation Hole Around an Electron</text>
-          {/* Electron at center */}
-          <circle cx={220} cy={98} r={12} fill={D.main} />
-          <text x={220} y={102} textAnchor="middle" fontSize={12} fill="var(--ch-on-accent)" fontWeight="500">e⁻</text>
-          {/* Exchange hole (same spin depletion) */}
-          <circle cx={220} cy={98} r={42} fill="none" stroke={D.accent} strokeWidth={2} strokeDasharray="6,3" />
-          <circle cx={220} cy={98} r={62} fill="none" stroke={D.accent} strokeWidth={1} strokeDasharray="4,4" opacity={0.4} />
-          {/* Other electrons pushed away */}
-          {[45, 100, 155, 210, 265, 320].map((a, i) => {
+        <FAQGraph width={560} height={240}>
+          <text x={280} y={20} textAnchor="middle" fontSize={14} fill={D.accent} fontWeight="500">Exchange-Correlation Hole Around an Electron</text>
+          {/* Shaded depleted XC hole (centered at x=156, y=126) */}
+          <circle cx={156} cy={126} r={58} fill={tint(D.accent, "0c")} stroke={D.accent} strokeWidth={1.2} strokeDasharray="4,4" opacity={0.7} />
+          <circle cx={156} cy={126} r={40} fill={tint(D.accent, "16")} stroke={D.accent} strokeWidth={2} strokeDasharray="6,3" />
+          {/* Reference electron at center */}
+          <circle cx={156} cy={126} r={14} fill={D.main} />
+          <text x={156} y={130} textAnchor="middle" fontSize={12} fill="var(--ch-on-accent)" fontWeight="500">e⁻↑</text>
+          {/* Surrounding electrons strictly OUTSIDE the depleted XC hole (true circular radii) */}
+          {[
+            { a: 18,  r: 76, same: false },
+            { a: 74,  r: 86, same: true  },
+            { a: 136, r: 78, same: false },
+            { a: 196, r: 86, same: true  },
+            { a: 254, r: 78, same: false },
+            { a: 312, r: 86, same: true  },
+          ].map(({ a, r, same }, i) => {
             const rad = (a * Math.PI) / 180;
-            const r = 64 + (i % 2) * 24;
-            const ex = 220 + r * Math.cos(rad);
-            const ey = 98 + r * Math.sin(rad) * 0.62;
+            const ex = 156 + r * Math.cos(rad);
+            const ey = 126 + r * Math.sin(rad);
             return (
               <g key={i}>
-                <circle cx={ex} cy={ey} r={12} fill={i < 3 ? D.main : D.warn} opacity={0.85} />
-                <text x={ex} y={ey + 4} textAnchor="middle" fontSize={12} fill="var(--ch-on-accent)" fontWeight="500">e⁻</text>
+                <circle cx={ex} cy={ey} r={13} fill={same ? D.main : D.xc} />
+                <text x={ex} y={ey + 4} textAnchor="middle" fontSize={11.5} fill="var(--ch-on-accent)" fontWeight="500">{same ? "e⁻↑" : "e⁻↓"}</text>
               </g>
             );
           })}
-          <text x={220} y={178} textAnchor="middle" fontSize={12} fill={D.accent}>Exchange hole: depleted region around each electron</text>
+          {/* Clean right-hand legend */}
+          <g transform="translate(290, 68)">
+            <circle cx={10} cy={10} r={8} fill={D.main} />
+            <text x={26} y={14} fontSize={12} fill={T.ink}>Same spin (e⁻↑): Pauli exclusion</text>
+            <circle cx={10} cy={40} r={8} fill={D.xc} />
+            <text x={26} y={44} fontSize={12} fill={T.ink}>Opposite spin (e⁻↓): correlation</text>
+            <circle cx={10} cy={72} r={8} fill={tint(D.accent, "16")} stroke={D.accent} strokeWidth={1.6} strokeDasharray="3,2" />
+            <text x={26} y={76} fontSize={12} fill={T.ink}>Depleted XC hole (no other e⁻)</text>
+            <text x={26} y={102} fontSize={11.5} fill={T.muted}>Other electrons stay outside the</text>
+            <text x={26} y={118} fontSize={11.5} fill={T.muted}>dashed zone, lowering repulsion.</text>
+          </g>
         </FAQGraph>
       </FAQAccordion>
 
@@ -6711,7 +6727,7 @@ function DFTFAQSection() {
           Standard DFT scales as O(N³) with electrons. ~100 atoms is routine, ~1,000 feasible, beyond that you need MLFF or classical potentials.
         </div>
         <div style={mathBlock}>
-          <span style={{ color: D.main, fontWeight: 500 }}>Cost ∝ N³_electrons × N<sub>kpoint</sub>s × N<sub>SCF</sub></span><br /><br />
+          <span style={{ color: D.main, fontWeight: 500 }}>Cost ∝ N<sup>3</sup><sub>electrons</sub> × N<sub>kpoints</sub> × N<sub>SCF</sub></span><br /><br />
           <span style={{ color: T.muted }}>PBE: ~100 atoms in minutes, ~1000 in hours</span><br />
           <span style={{ color: D.warm }}>HSE06: 10-100× more expensive (exact exchange)</span><br />
           <span style={{ color: D.xc }}>GW: 1000× more (many-body perturbation)</span>
@@ -6757,9 +6773,9 @@ function DFTFAQSection() {
           The nucleus is ~10⁻¹⁵ m, the electron cloud ~10⁻¹⁰ m. That’s a factor of 100,000. If the nucleus were a marble, the atom would be a football stadium. DFT computes this cloud.
         </div>
         <div style={mathBlock}>
-          <span style={{ color: D.eqn, fontWeight: 500 }}>r<sub>nucleu</sub>s ≈ 10⁻¹⁵ m = 1 fm</span><br />
+          <span style={{ color: D.eqn, fontWeight: 500 }}>r<sub>nucleus</sub> ≈ 10⁻¹⁵ m = 1 fm</span><br />
           <span style={{ color: D.eqn }}>r<sub>atom</sub> ≈ 10⁻¹⁰ m = 1 Å</span><br /><br />
-          <span style={{ color: D.accent }}>Ratio: r<sub>atom</sub> / r<sub>nucleu</sub>s ≈ 100,000</span><br />
+          <span style={{ color: D.accent }}>Ratio: r<sub>atom</sub> / r<sub>nucleus</sub> ≈ 100,000</span><br />
           <span style={{ color: T.muted }}>Volume ratio: (10⁵)³ = 10¹⁵ → atom is 99.9999999999999% empty!</span>
         </div>
       </FAQAccordion>
