@@ -1998,7 +1998,7 @@ function BrandMark() {
       aria-hidden="true"
       focusable="false"
     >
-      <rect x="3" y="3" width="94" height="94" rx="14" fill="#ffffff" stroke="#1b1a17" strokeWidth="5" />
+      <rect x="3" y="3" width="94" height="94" rx="14" fill="#ffffff" stroke="#cfc7b5" strokeWidth="3.5" />
       <text
         x="50"
         y="66"
