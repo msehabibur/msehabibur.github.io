@@ -1993,7 +1993,7 @@ function BatchDemo() {
             We concatenate all atoms into one flat list. The <b>batch vector</b> tracks ownership.
             NH₃ atom indices are <b>shifted</b> by +{molA.atoms.length} (the number of H₂O atoms) so they don't collide.
           </div>
-          <div style={{ display: "grid", gridTemplateColumns: "40px 60px 80px 40px 60px", gap: "3px 8px", fontFamily: "monospace", fontSize: 11, marginBottom: 6 }}>
+          <div style={{ display: "grid", gridTemplateColumns: "0.7fr 0.9fr 1.4fr 0.8fr 1fr", gap: "3px 8px", fontFamily: "monospace", fontSize: 11, marginBottom: 6 }}>
             <span style={{ color: T.muted, fontWeight: 500 }}>Idx</span>
             <span style={{ color: T.muted, fontWeight: 500 }}>Atom</span>
             <span style={{ color: T.muted, fontWeight: 500 }}>Original</span>
@@ -2791,7 +2791,7 @@ function SecEquivariance() {
   const [showType, setShowType] = useState("invariant");
   return (
     <div style={{ display: "flex", flexDirection: "column", gap: 14 }}>
-      <div style={{ background: "#fafbfb", border: "1.5px solid #98bec533", borderRadius: 10, padding: "12px 16px" }}>
+      <div style={{ background: "var(--paper-2)", border: "1.5px solid #98bec533", borderRadius: 10, padding: "12px 16px" }}>
         <div style={{ fontSize: 12, fontWeight: 500, color: "#317583", marginBottom: 4 }}>Simple Analogy</div>
         <div style={{ fontSize: 12, lineHeight: 1.8, color: T.ink }}>
           Imagine spinning a globe. The names of cities (energy) stay the same no matter how you rotate it — that is <strong>invariance</strong>. But the compass needle (force) rotates along with the globe — that is <strong>equivariance</strong>. A good MLFF must get both right: the energy should not change when you rotate a crystal, but the forces must rotate with it.
@@ -2939,7 +2939,7 @@ function SecLongRange() {
   const [method, setMethod] = useState("ewald");
   return (
     <div style={{ display: "flex", flexDirection: "column", gap: 14 }}>
-      <div style={{ background: "#fafbfb", border: "1.5px solid #98bec533", borderRadius: 10, padding: "12px 16px" }}>
+      <div style={{ background: "var(--paper-2)", border: "1.5px solid #98bec533", borderRadius: 10, padding: "12px 16px" }}>
         <div style={{ fontSize: 12, fontWeight: 500, color: "#317583", marginBottom: 4 }}>Simple Analogy</div>
         <div style={{ fontSize: 12, lineHeight: 1.8, color: T.ink }}>
           Think of a classroom where students whisper to their neighbors (short-range). An MLFF with a local cutoff is like only hearing whispers within arm{"'"}s reach. But in an ionic crystal, atoms shout across the entire room via Coulomb forces (long-range). If you only listen to whispers, you miss the shouting — and your energy predictions for NaCl, TiO₂, and perovskites will be systematically wrong.
@@ -3118,7 +3118,7 @@ function SecUncertainty() {
   const [mcSample, setMcSample] = useState(5);
   return (
     <div style={{ display: "flex", flexDirection: "column", gap: 14 }}>
-      <div style={{ background: "#fafbfb", border: "1.5px solid #98bec533", borderRadius: 10, padding: "12px 16px" }}>
+      <div style={{ background: "var(--paper-2)", border: "1.5px solid #98bec533", borderRadius: 10, padding: "12px 16px" }}>
         <div style={{ fontSize: 12, fontWeight: 500, color: "#317583", marginBottom: 4 }}>Simple Analogy</div>
         <div style={{ fontSize: 12, lineHeight: 1.8, color: T.ink }}>
           Imagine a weather forecast that says {"\""}72°F tomorrow{"\""} with no uncertainty. Is that reliable? Now compare {"\""}72 ± 2°F{"\""} (very confident) vs. {"\""}72 ± 15°F{"\""} (very uncertain). MC Dropout works like asking 20 different meteorologists the same question — if they all agree, you are confident. If they disagree wildly, something is off. The spread of their answers IS the uncertainty.
@@ -3257,7 +3257,7 @@ function SecDefectNet() {
   const [layer, setLayer] = useState("overview");
   return (
     <div style={{ display: "flex", flexDirection: "column", gap: 14 }}>
-      <div style={{ background: "#fafbfb", border: "1.5px solid #98bec533", borderRadius: 10, padding: "12px 16px" }}>
+      <div style={{ background: "var(--paper-2)", border: "1.5px solid #98bec533", borderRadius: 10, padding: "12px 16px" }}>
         <div style={{ fontSize: 12, fontWeight: 500, color: "#317583", marginBottom: 4 }}>Simple Analogy</div>
         <div style={{ fontSize: 12, lineHeight: 1.8, color: T.ink }}>
           Think of DefectNet like a specialized medical scanner built for one job: finding tumors. A general-purpose MRI can image any body part, but a dedicated breast cancer AI trained on thousands of mammograms beats it every time for that specific task. Similarly, general MLFFs (M3GNet, CHGNet) work for any material, but DefectNet is purpose-built for point defects in semiconductors — it knows about charge states, handles both HSE and PBE functionals, and uses dual-path forces to get the physics right where it matters most.
@@ -3474,7 +3474,7 @@ const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 
 // ── SVG PLOT ─────────────────────────────────────────────────────────────────
 function Plot({ data, xMin, xMax, yMin, yMax, color, markerX, width=340, height=180, xLabel="", yLabel="", extra=[] }) {
-  const pad = { l:44, r:12, t:12, b:30 };
+  const pad = { l:44, r:22, t:12, b:30 };
   const W = width - pad.l - pad.r;
   const H = height - pad.t - pad.b;
 
@@ -3601,7 +3601,7 @@ function BondSection() {
 
   return (
     <Card color={T.ff_bond} title="Bond (Harmonic)" formula="U = ½ kᵦ(r − r₀)²">
-      <div style={{ background: "#fafbfb", border: "1.5px solid #98bec533", borderRadius: 10, padding: "12px 16px", marginBottom: 14 }}>
+      <div style={{ background: "var(--paper-2)", border: "1.5px solid #98bec533", borderRadius: 10, padding: "12px 16px", marginBottom: 14 }}>
         <div style={{ fontSize: 12, fontWeight: 500, color: "#317583", marginBottom: 4 }}>Simple Analogy</div>
         <div style={{ fontSize: 12, lineHeight: 1.8, color: T.ink }}>
           Imagine two balls connected by a spring. Push them together or pull them apart — the spring always fights back toward its natural length. The stiffer the spring (higher k), the harder it resists. That is exactly what the <strong>harmonic bond potential</strong> does: it treats every chemical bond as a tiny spring. Stretch a C–C bond beyond its resting length and it pulls back; compress it and it pushes out. The catch? A real spring can snap, but this formula says the energy rises forever — the bond never breaks.
@@ -3675,7 +3675,7 @@ function AngleSection() {
 
   return (
     <Card color={T.ff_angle} title="Angle (Harmonic)" formula="U = ½ kθ(θ − θ₀)²">
-      <div style={{ background: "#fafbfb", border: "1.5px solid #98bec533", borderRadius: 10, padding: "12px 16px", marginBottom: 14 }}>
+      <div style={{ background: "var(--paper-2)", border: "1.5px solid #98bec533", borderRadius: 10, padding: "12px 16px", marginBottom: 14 }}>
         <div style={{ fontSize: 12, fontWeight: 500, color: "#317583", marginBottom: 4 }}>Simple Analogy</div>
         <div style={{ fontSize: 12, lineHeight: 1.8, color: T.ink }}>
           Think of a door hinge with a built-in return spring. Open the door past its resting angle and the spring pulls it back; push it the other way and it resists equally. The <strong>angle potential</strong> works the same way: three atoms form a hinge, and the middle atom is the pivot. A stiff hinge (high kθ) means the molecule is rigid like diamond; a loose hinge means it is floppy like a polymer chain. The formula is identical to the bond spring — just swap distance for angle.
@@ -3700,7 +3700,7 @@ function AngleSection() {
             <text x={ax1} y={ay1+4} textAnchor="middle" fill={T.ff_vdw} fontSize={11} fontWeight="500">Te</text>
             <circle cx={ax2} cy={ay2} r={13} fill={T.ff_vdw+"33"} stroke={T.ff_vdw} strokeWidth={2}/>
             <text x={ax2} y={ay2+4} textAnchor="middle" fill={T.ff_vdw} fontSize={11} fontWeight="500">Te</text>
-            <text x={cx+40} y={cy-12} fill={T.gold} fontSize={13} fontWeight="500">θ={theta.toFixed(1)}°</text>
+            <text x={200} y={32} fill={T.gold} fontSize={13} fontWeight="500">θ={theta.toFixed(1)}°</text>
             {/* Equilibrium dashed */}
             <line x1={cx} y1={cy} x2={cx+r1*Math.cos(ang1+toRad(theta0))} y2={cy+r1*Math.sin(ang1+toRad(theta0))}
               stroke={T.dim} strokeWidth={1.5} strokeDasharray="5 3"/>
@@ -3788,7 +3788,7 @@ function VdwSection() {
 
   return (
     <Card color={T.ff_vdw} title="van der Waals (Lennard-Jones 12-6)" formula="U = 4ε[(σ/r)¹² − (σ/r)⁶]">
-      <div style={{ background: "#fafbfb", border: "1.5px solid #98bec533", borderRadius: 10, padding: "12px 16px", marginBottom: 14 }}>
+      <div style={{ background: "var(--paper-2)", border: "1.5px solid #98bec533", borderRadius: 10, padding: "12px 16px", marginBottom: 14 }}>
         <div style={{ fontSize: 12, fontWeight: 500, color: "#317583", marginBottom: 4 }}>Simple Analogy</div>
         <div style={{ fontSize: 12, lineHeight: 1.8, color: T.ink }}>
           Imagine two people on a dance floor. From far away they gently attract each other (want to socialize). As they get close there is a comfortable personal-space distance where both are happiest — that is the <strong>energy minimum</strong> (σ). But if you shove them even closer, they push back hard because nobody likes their personal bubble invaded. The <strong>Lennard-Jones potential</strong> captures exactly this: gentle long-range attraction (London dispersion, the r⁶ term) and violent short-range repulsion when electron clouds overlap (the r¹² wall).
@@ -3869,7 +3869,7 @@ function CoulombSection() {
 
   return (
     <Card color={T.ff_coul} title="Coulomb (Electrostatic)" formula="U = qᵢqⱼ / (4πε₀ rᵢⱼ)">
-      <div style={{ background: "#fafbfb", border: "1.5px solid #98bec533", borderRadius: 10, padding: "12px 16px", marginBottom: 14 }}>
+      <div style={{ background: "var(--paper-2)", border: "1.5px solid #98bec533", borderRadius: 10, padding: "12px 16px", marginBottom: 14 }}>
         <div style={{ fontSize: 12, fontWeight: 500, color: "#317583", marginBottom: 4 }}>Simple Analogy</div>
         <div style={{ fontSize: 12, lineHeight: 1.8, color: T.ink }}>
           Think of two magnets. Opposite poles snap together from across the table; same poles push each other away. <strong>Coulomb’s law</strong> is the atomic version: positive meets negative → attraction (Na⁺ and Cl⁻ in table salt). Positive meets positive → repulsion. The key difference from van der Waals? This force is like someone <strong>shouting</strong> across a room (1/r, slow decay) rather than whispering to a neighbor (1/r⁶, fast decay). Even atoms 100 Å apart still feel the Coulomb pull, which is why ionic crystals are so strongly bound.
@@ -3974,7 +3974,7 @@ function DihedralSection() {
 
   return (
     <Card color={T.ff_dih} title="Dihedral (Torsion)" formula="U = Σₙ kₙ[1 + cos(nϕ − δₙ)]">
-      <div style={{ background: "#fafbfb", border: "1.5px solid #98bec533", borderRadius: 10, padding: "12px 16px", marginBottom: 14 }}>
+      <div style={{ background: "var(--paper-2)", border: "1.5px solid #98bec533", borderRadius: 10, padding: "12px 16px", marginBottom: 14 }}>
         <div style={{ fontSize: 12, fontWeight: 500, color: "#317583", marginBottom: 4 }}>Simple Analogy</div>
         <div style={{ fontSize: 12, lineHeight: 1.8, color: T.ink }}>
           Picture a revolving door with notches. As you spin it, the door clicks into preferred positions (staggered) and resists stopping at awkward positions (eclipsed). The <strong>dihedral potential</strong> does the same for four atoms in a chain: it creates energy hills and valleys as one end rotates relative to the other around the central bond. The number of “notches” per full rotation is n — for a C–C bond n=3 gives three comfortable staggered positions and three uncomfortable eclipsed positions per 360°.
@@ -4008,18 +4008,18 @@ function DihedralSection() {
             <circle cx={265} cy={70} r={30} fill="none" stroke={T.dim} strokeWidth={1} strokeDasharray="3 3"/>
             {/* C2 at centre (black dot) */}
             <circle cx={265} cy={70} r={8} fill={T.ff_dih+"55"} stroke={T.ff_dih} strokeWidth={2}/>
-            {/* C1 rotated by phi */}
-            <line x1={265} y1={70} x2={265+35*Math.cos(Math.PI/2+phiR)} y2={70+35*Math.sin(Math.PI/2+phiR)}
+            {/* C1 rotated by phi (front bond, r=24 so eclipsed C1/C4 never collide) */}
+            <line x1={265} y1={70} x2={265+24*Math.cos(Math.PI/2+phiR)} y2={70+24*Math.sin(Math.PI/2+phiR)}
               stroke={T.ff_vdw} strokeWidth={2}/>
-            <circle cx={265+35*Math.cos(Math.PI/2+phiR)} cy={70+35*Math.sin(Math.PI/2+phiR)}
-              r={10} fill={T.ff_vdw+"44"} stroke={T.ff_vdw} strokeWidth={1.5}/>
-            <text x={265+35*Math.cos(Math.PI/2+phiR)} y={70+35*Math.sin(Math.PI/2+phiR)+4}
-              textAnchor="middle" fill={T.ff_vdw} fontSize={9}>C1</text>
-            {/* C4 fixed at bottom */}
-            <line x1={265} y1={70} x2={265} y2={70+35}
+            <circle cx={265+24*Math.cos(Math.PI/2+phiR)} cy={70+24*Math.sin(Math.PI/2+phiR)}
+              r={9} fill={T.ff_vdw+"44"} stroke={T.ff_vdw} strokeWidth={1.5}/>
+            <text x={265+24*Math.cos(Math.PI/2+phiR)} y={70+24*Math.sin(Math.PI/2+phiR)+3.5}
+              textAnchor="middle" fill={T.ff_vdw} fontSize={8.5}>C1</text>
+            {/* C4 fixed at bottom (back bond, r=44) */}
+            <line x1={265} y1={70} x2={265} y2={70+44}
               stroke={T.ff_vdw} strokeWidth={2}/>
-            <circle cx={265} cy={70+35} r={10} fill={T.ff_vdw+"44"} stroke={T.ff_vdw} strokeWidth={1.5}/>
-            <text x={265} y={70+35+4} textAnchor="middle" fill={T.ff_vdw} fontSize={9}>C4</text>
+            <circle cx={265} cy={70+44} r={9} fill={T.ff_vdw+"44"} stroke={T.ff_vdw} strokeWidth={1.5}/>
+            <text x={265} y={70+44+3.5} textAnchor="middle" fill={T.ff_vdw} fontSize={8.5}>C4</text>
             {/* angle arc */}
             <text x={265+18} y={70-8} fill={T.gold} fontSize={10} fontWeight="500">ϕ={phi.toFixed(0)}°</text>
           </svg>
@@ -4105,7 +4105,7 @@ function MorseSection() {
 
   return (
     <Card color={T.ff_morse} title="Morse Potential (Anharmonic Bond)" formula="U = Dₑ[1 − e^{−a(r−r₀)}]²">
-      <div style={{ background: "#fafbfb", border: "1.5px solid #98bec533", borderRadius: 10, padding: "12px 16px", marginBottom: 14 }}>
+      <div style={{ background: "var(--paper-2)", border: "1.5px solid #98bec533", borderRadius: 10, padding: "12px 16px", marginBottom: 14 }}>
         <div style={{ fontSize: 12, fontWeight: 500, color: "#317583", marginBottom: 4 }}>Simple Analogy</div>
         <div style={{ fontSize: 12, lineHeight: 1.8, color: T.ink }}>
           Imagine stretching a rubber band. A little stretch — it snaps back easily (like the harmonic spring). But keep pulling and eventually it <strong>snaps</strong>: the bond breaks and costs a fixed amount of energy (Dₑ). Compressing it is much harder — like trying to squeeze two bowling balls together. The <strong>Morse potential</strong> captures this real-world asymmetry: compression is a steep wall, stretching is a gentle slope that flattens out when the bond breaks. Unlike the harmonic spring, Morse knows that bonds can actually break — the energy plateaus at Dₑ instead of rising to infinity.
@@ -4223,7 +4223,7 @@ function FittingSection() {
 
   return (
     <Card color={T.ff_fit} title="Fitting Empirical Force Fields" formula="min Σᵢ [U_LJ(rᵢ; ε,σ) − E_DFT(rᵢ)]²">
-      <div style={{ background: "#fafbfb", border: "1.5px solid #98bec533", borderRadius: 10, padding: "12px 16px", marginBottom: 14 }}>
+      <div style={{ background: "var(--paper-2)", border: "1.5px solid #98bec533", borderRadius: 10, padding: "12px 16px", marginBottom: 14 }}>
         <div style={{ fontSize: 12, fontWeight: 500, color: "#317583", marginBottom: 4 }}>Simple Analogy</div>
         <div style={{ fontSize: 12, lineHeight: 1.8, color: T.ink }}>
           Imagine fitting a curved ruler to a set of dots on a graph. You can slide the ruler up/down (ε) and stretch it left/right (σ), but its <strong>shape is fixed</strong> — it is always the same S-curve. If the dots actually follow that shape, great — you get a perfect fit. But if the real data has a bump or kink the ruler cannot bend to match, no amount of sliding will fix it. That is the fundamental limitation of empirical force field fitting: the <strong>functional form is chosen by humans</strong>, and the optimizer can only adjust the knobs (parameters) within that rigid template.
@@ -4342,7 +4342,7 @@ function MLFFSection() {
   const trainPts = Array.from({ length: 201 }, (_, i) => [i, loss(i)]);
 
   // SVG coords for training curve
-  const tcW = 360, tcH = 100;
+  const tcW = 360, tcH = 114;
   const tcPad = { l: 40, r: 10, t: 8, b: 22 };
   const tcWW = tcW - tcPad.l - tcPad.r, tcHH = tcH - tcPad.t - tcPad.b;
   const tcToX = x => tcPad.l + (x / 200) * tcWW;
@@ -4359,7 +4359,7 @@ function MLFFSection() {
 
   return (
     <Card color={T.ff_mlff} title="Machine Learning Force Fields (MLFF)" formula="E = NN(descriptors({rᵢ}))   F = −∂E/∂rᵢ">
-      <div style={{ background: "#fafbfb", border: "1.5px solid #98bec533", borderRadius: 10, padding: "12px 16px", marginBottom: 14 }}>
+      <div style={{ background: "var(--paper-2)", border: "1.5px solid #98bec533", borderRadius: 10, padding: "12px 16px", marginBottom: 14 }}>
         <div style={{ fontSize: 12, fontWeight: 500, color: "#317583", marginBottom: 4 }}>Simple Analogy</div>
         <div style={{ fontSize: 12, lineHeight: 1.8, color: T.ink }}>
           If empirical force fields are like fitting data with a <strong>pre-shaped ruler</strong>, MLFFs are like giving an artist a <strong>flexible spline</strong> that can bend into any shape. The neural network has no fixed formula — it learns the energy surface from thousands of DFT examples, automatically discovering complex patterns that no human-designed equation could capture. The trade-off? The artist needs to see many examples to learn (thousands of DFT calculations), and drawing with a spline is slower than stamping with a ruler (10–100× slower than classical FF). But the result is near-DFT accuracy at a fraction of DFT’s computational cost.
@@ -4430,9 +4430,9 @@ function MLFFSection() {
               <line x1={tcPad.l} y1={tcPad.t} x2={tcPad.l} y2={tcPad.t + tcHH} stroke={T.dim} strokeWidth={1} />
               <line x1={tcPad.l} y1={tcPad.t + tcHH} x2={tcPad.l + tcWW} y2={tcPad.t + tcHH} stroke={T.dim} strokeWidth={1} />
               {[0, 50, 100, 150, 200].map(v => (
-                <text key={v} x={tcToX(v)} y={tcH - 4} textAnchor="middle" fill={T.muted} fontSize={8}>{v}</text>
+                <text key={v} x={tcToX(v)} y={tcPad.t + tcHH + 11} textAnchor="middle" fill={T.muted} fontSize={8}>{v}</text>
               ))}
-              <text x={tcPad.l + tcWW / 2} y={tcH} textAnchor="middle" fill={T.muted} fontSize={8}>epoch</text>
+              <text x={tcPad.l + tcWW / 2} y={tcH - 2} textAnchor="middle" fill={T.muted} fontSize={8.5}>epoch</text>
               <text x={8} y={tcPad.t + tcHH / 2} textAnchor="middle" fill={T.muted} fontSize={8}
                 transform={`rotate(-90, 8, ${tcPad.t + tcHH / 2})`}>loss</text>
               <polyline points={tcPtsStr} fill="none" stroke={T.ff_mlff} strokeWidth={2} />
@@ -4566,7 +4566,7 @@ function EAMSection() {
 
   return (
     <Card color={T.eo_core} title="Embedded Atom Method (EAM)" formula="E_total = Σᵢ F(ρ̄ᵢ) + ½ Σᵢ Σⱼ≠ᵢ φ(rᵢⱼ)">
-      <div style={{ background: "#fafbfb", border: "1.5px solid #98bec533", borderRadius: 10, padding: "12px 16px", marginBottom: 14 }}>
+      <div style={{ background: "var(--paper-2)", border: "1.5px solid #98bec533", borderRadius: 10, padding: "12px 16px", marginBottom: 14 }}>
         <div style={{ fontSize: 12, fontWeight: 500, color: "#317583", marginBottom: 4 }}>Simple Analogy</div>
         <div style={{ fontSize: 12, lineHeight: 1.8, color: T.ink }}>
           Imagine you are at a crowded party. Standing alone in a corner feels lonely (high energy). Walking into a group of 12 friends feels great (low energy). But notice: the happiness boost from friend #2 is huge, while friend #12 barely adds anything — <strong>diminishing returns</strong>. That is exactly how EAM works for metals: each atom is “embedded” in the electron cloud of its neighbors. More neighbors = more stable, but with a square-root law (√ρ) so the benefit of each additional neighbor shrinks. This is why a surface atom (fewer neighbors) pulls inward to get closer to more friends — surface relaxation.
@@ -4598,7 +4598,7 @@ function EAMSection() {
       </div>
 
       {/* ── WHY EAM IS MANY-BODY ── */}
-      <div style={{ background:"#f0f4f5", border:`1px solid ${T.eo_core}`, borderRadius:8, padding:14, marginBottom:16 }}>
+      <div style={{ background:"var(--paper-2)", border:`1px solid ${T.eo_core}`, borderRadius:8, padding:14, marginBottom:16 }}>
         <div style={{ fontSize:12, fontWeight:500, color:T.eo_core, marginBottom:8 }}>Why eam is Many-Body (Not Just Pairs)</div>
         <div style={{ fontSize:10, color:T.ink, lineHeight:1.8, marginBottom:10 }}>
           <strong>The key insight:</strong> In a pair potential (like Lennard-Jones), each bond has the same energy regardless of environment.
@@ -4773,7 +4773,7 @@ function ReaxFFSection() {
 
   return (
     <Card color={T.eo_e} title="ReaxFF (Reactive Force Field)" formula="E_system = E_bond + E_over + E_under + E_lp + E_val + E_tor + E_vdW + E_Coul">
-      <div style={{ background: "#fafbfb", border: "1.5px solid #98bec533", borderRadius: 10, padding: "12px 16px", marginBottom: 14 }}>
+      <div style={{ background: "var(--paper-2)", border: "1.5px solid #98bec533", borderRadius: 10, padding: "12px 16px", marginBottom: 14 }}>
         <div style={{ fontSize: 12, fontWeight: 500, color: "#317583", marginBottom: 4 }}>Simple Analogy</div>
         <div style={{ fontSize: 12, lineHeight: 1.8, color: T.ink }}>
           Classical force fields are like <strong>Lego instructions</strong> — fixed connections that never change. ReaxFF is like <strong>magnetic building blocks</strong>: pieces snap together and pull apart dynamically based on how close they are. The secret is <strong>bond order</strong>, a smooth number from 0 (no bond) to 3 (triple bond) that updates every timestep based on distance. Bring two atoms close → bond order rises → bond forms. Pull them apart → bond order falls to zero → bond breaks. No predefined topology needed. This lets ReaxFF simulate chemical reactions — combustion, corrosion, explosions — that would be impossible with fixed-bond force fields.
@@ -4806,7 +4806,7 @@ function ReaxFFSection() {
       </div>
 
       {/* ── BOND ORDER EXPLANATION ── */}
-      <div style={{ background:"#f0f4f5", border:`1px solid ${T.eo_e}`, borderRadius:8, padding:14, marginBottom:16 }}>
+      <div style={{ background:"var(--paper-2)", border:`1px solid ${T.eo_e}`, borderRadius:8, padding:14, marginBottom:16 }}>
         <div style={{ fontSize:12, fontWeight:500, color:T.eo_e, marginBottom:8 }}>What is Bond Order (BO)?</div>
         <div style={{ fontSize:10, color:T.ink, lineHeight:1.8, marginBottom:8 }}>
           Bond Order is a continuous number that measures how strong a chemical bond is:
@@ -4940,7 +4940,7 @@ function ReaxFFTrainingSection() {
 
   return (
     <Card color={T.eo_cond} title="ReaxFF Training" formula="min Σᵢ wᵢ [E_ReaxFF − E_DFT]²">
-      <div style={{ background: "#fafbfb", border: "1.5px solid #98bec533", borderRadius: 10, padding: "12px 16px", marginBottom: 14 }}>
+      <div style={{ background: "var(--paper-2)", border: "1.5px solid #98bec533", borderRadius: 10, padding: "12px 16px", marginBottom: 14 }}>
         <div style={{ fontSize: 12, fontWeight: 500, color: "#317583", marginBottom: 4 }}>Simple Analogy</div>
         <div style={{ fontSize: 12, lineHeight: 1.8, color: T.ink }}>
           Training ReaxFF is like <strong>tuning a piano with 1000 strings</strong>. Each string (parameter) affects the sound (energy prediction). You play a reference piece (DFT data) and compare it to what the piano produces — every wrong note is an error. The optimizer tightens and loosens strings until the piano sounds as close as possible to the reference. The tricky part? Tightening one string can detune three others (parameter correlation). And if you only practice classical music (hydrocarbons), the piano will sound terrible playing jazz (ionic crystals) — that is the <strong>transferability problem</strong>.
@@ -4970,7 +4970,7 @@ function ReaxFFTrainingSection() {
       </div>
 
       {/* ── WHAT TRAINING DATA IS NEEDED ── */}
-      <div style={{ background:"#f0f4f5", border:`1px solid ${T.eo_cond}`, borderRadius:8, padding:14, marginBottom:16 }}>
+      <div style={{ background:"var(--paper-2)", border:`1px solid ${T.eo_cond}`, borderRadius:8, padding:14, marginBottom:16 }}>
         <div style={{ fontSize:12, fontWeight:500, color:T.eo_cond, marginBottom:8 }}>DFT Training Data — What You Need to Generate</div>
         <div style={{ fontSize:10, color:T.ink, lineHeight:1.8, marginBottom:10 }}>
           ReaxFF training requires a comprehensive set of DFT calculations that sample all the bonding situations the force field will encounter.
@@ -5035,7 +5035,7 @@ function ReaxFFTrainingSection() {
       </div>
 
       {/* ── PARAMETER CATEGORIES ── */}
-      <div style={{ background:"#f7f9fa", border:`1px solid #317583`, borderRadius:8, padding:14, marginBottom:16 }}>
+      <div style={{ background:"var(--paper-2)", border:`1px solid #317583`, borderRadius:8, padding:14, marginBottom:16 }}>
         <div style={{ fontSize:12, fontWeight:500, color:"#317583", marginBottom:8 }}>ReaxFF Parameters — What Gets Optimized</div>
         <div style={{ fontSize:10, color:T.ink, lineHeight:1.8, marginBottom:8 }}>
           A typical ReaxFF force field has <strong>500-3000+ parameters</strong> organized into categories:
@@ -5154,7 +5154,7 @@ function ReaxFFTrainingSection() {
 
           {/* ── TOOLS ── */}
           <div style={{ marginTop:10, fontSize:10, color:T.muted, lineHeight:1.8,
-            background:"#f0f4f5", padding:10, borderRadius:8, border:`1px solid ${T.eo_cond}` }}>
+            background:"var(--paper-2)", padding:10, borderRadius:8, border:`1px solid ${T.eo_cond}` }}>
             <strong style={{color:T.eo_cond}}>Available Training Tools:</strong>
             <br/><span style={{color:T.ink}}>Paratec/trainReaxFF:</span> Original van Duin single-parameter parabolic search (Fortran). The oldest and most widely used.
             <br/><span style={{color:T.ink}}>GARFfield:</span> Genetic algorithm-based fitting by Mueller et al. Good for large parameter spaces. Parallelizable.
@@ -5311,7 +5311,7 @@ function SNAPMTPACESection() {
       </div>
 
       {/* Per-tab analogy */}
-      <div style={{ background: "#fafbfb", border: "1.5px solid #98bec533", borderRadius: 10, padding: "12px 16px", marginBottom: 14 }}>
+      <div style={{ background: "var(--paper-2)", border: "1.5px solid #98bec533", borderRadius: 10, padding: "12px 16px", marginBottom: 14 }}>
         <div style={{ fontSize: 12, fontWeight: 500, color: "#317583", marginBottom: 4 }}>Simple Analogy</div>
         <div style={{ fontSize: 12, lineHeight: 1.8, color: T.ink }}>
           {activeTab === "snap" && (<>
@@ -5688,7 +5688,7 @@ function CompareSection() {
 
   return (
     <div style={{ background:T.panel, border:`1.5px solid ${T.border}`, borderRadius:10, padding:18 }}>
-      <div style={{ background: "#fafbfb", border: "1.5px solid #98bec533", borderRadius: 10, padding: "12px 16px", marginBottom: 14 }}>
+      <div style={{ background: "var(--paper-2)", border: "1.5px solid #98bec533", borderRadius: 10, padding: "12px 16px", marginBottom: 14 }}>
         <div style={{ fontSize: 12, fontWeight: 500, color: "#317583", marginBottom: 4 }}>Simple Analogy</div>
         <div style={{ fontSize: 12, lineHeight: 1.8, color: T.ink }}>
           Building a force field is like assembling a <strong>toolkit for a mechanic</strong>. Bond stretching is the wrench (handles pull/push along a shaft). Angle bending is the protractor (measures and resists bending). vdW is the bumper (keeps non-touching parts from colliding). Coulomb is the magnet (long-range pull or push). Dihedral is the ratchet (controls rotation). Morse is the upgraded wrench that knows when a bolt snaps. No single tool does everything — you need the whole toolkit together. And if you need to handle something exotic (like a chemical reaction), you upgrade to the power-tool version: ReaxFF or MLFF.
@@ -5921,7 +5921,7 @@ const Sup = ({ children }) => <sup style={{ fontSize: "0.65em", verticalAlign: "
 const hl = (text, color) => <span style={{ color, fontWeight: 500 }}>{text}</span>;
 
 const DFT_ANALOGY_BOX = ({ text }) => (
-  <div style={{ background: "#fafbfb", border: "1.5px solid #98bec533", borderRadius: 10, padding: "12px 16px", marginBottom: 14 }}>
+  <div style={{ background: "var(--paper-2)", border: "1.5px solid #98bec533", borderRadius: 10, padding: "12px 16px", marginBottom: 14 }}>
     <div style={{ fontSize: 12, fontWeight: 500, color: "#317583", marginBottom: 4 }}> Simple Analogy</div>
     <div style={{ fontSize: 12, lineHeight: 1.7, color: T.ink }}>{text}</div>
   </div>
@@ -5940,7 +5940,7 @@ const DFT_BLOCKS = [
 
 function FAQGraph({ children, height }) {
   return (
-    <svg viewBox={`0 0 400 ${height || 140}`} style={{ width: "100%", maxWidth: 460, display: "block", margin: "10px auto 0", background: "#fafafa", borderRadius: 10, border: "1px solid #e9f0f2" }}>
+    <svg viewBox={`0 0 400 ${height || 140}`} style={{ width: "100%", maxWidth: 460, display: "block", margin: "10px auto 0", background: "var(--paper-2)", borderRadius: 10, border: "1px solid #e9f0f2" }}>
       {children}
     </svg>
   );
@@ -6047,11 +6047,11 @@ function DFTFAQSection() {
       {/* 2. What is an orbital */}
       <FAQAccordion title={"Q2. What actually is an electron orbital?"} color={D.eqn} isOpen={openQ === "Q2"} onClick={() => toggle("Q2")}>
           <div style={{ display: "flex", flexDirection: "column", gap: 8, marginBottom: 12 }}>
-          <div style={{ background: "#f8fafa", border: "1.5px solid #a4c5cc30", borderRadius: 10, padding: "12px 16px", marginBottom: 10 }}>
+          <div style={{ background: "var(--paper-2)", border: "1.5px solid #a4c5cc30", borderRadius: 10, padding: "12px 16px", marginBottom: 10 }}>
             <div style={{ fontSize: 11, fontWeight: 500, color: "#1a5a66", marginBottom: 4 }}>Simple English</div>
             <div style={{ fontSize: 12, lineHeight: 1.8, color: T.ink }}>An orbital is just a map showing where an electron is most likely to be found. It's not a path or orbit. Think of spraying perfume — the orbital shows where the scent is strongest. Different orbitals (s, p, d) have different shapes. An orbital is like a rain probability map: it doesn't tell you where the next raindrop will fall, but shows where rain is most likely. Denser shading = higher probability of finding the electron.</div>
           </div>
-          <div style={{ background: "#f8fafa", border: "1.5px solid #a4c5cc30", borderRadius: 10, padding: "12px 16px", marginBottom: 10 }}>
+          <div style={{ background: "var(--paper-2)", border: "1.5px solid #a4c5cc30", borderRadius: 10, padding: "12px 16px", marginBottom: 10 }}>
             <div style={{ fontSize: 11, fontWeight: 500, color: "#1a5a66", marginBottom: 4 }}>Simple English</div>
             <div style={{ fontSize: 12, lineHeight: 1.8, color: T.ink }}>Think of it like a ball on a hill: the electron wants to roll toward the nucleus (attraction), but quantum mechanics says the closer it gets, the more it bounces around (kinetic energy). It finds a sweet spot where these balance — that's the atom's size.</div>
           </div>
@@ -6145,11 +6145,11 @@ function DFTFAQSection() {
       {/* 4. What is a wavefunction */}
       <FAQAccordion title={"Q4. What is a wavefunction, really?"} color={D.xc} isOpen={openQ === "Q4"} onClick={() => toggle("Q4")}>
           <div style={{ display: "flex", flexDirection: "column", gap: 8, marginBottom: 12 }}>
-          <div style={{ background: "#f8fafa", border: "1.5px solid #a4c5cc30", borderRadius: 10, padding: "12px 16px", marginBottom: 10 }}>
+          <div style={{ background: "var(--paper-2)", border: "1.5px solid #a4c5cc30", borderRadius: 10, padding: "12px 16px", marginBottom: 10 }}>
             <div style={{ fontSize: 11, fontWeight: 500, color: "#1a5a66", marginBottom: 4 }}>Simple English</div>
             <div style={{ fontSize: 12, lineHeight: 1.8, color: T.ink }}>It's a mathematical description of a quantum particle. The key idea: square it (|Ψ|²) and you get the probability of finding the particle at that spot. DFT's big insight is that you don't even need the full wavefunction — just the total electron density (how much charge is at each point) is enough. Like a musical note: the wavefunction is the sound wave (can be positive or negative), while |Ψ|² is the loudness (always positive). You hear loudness, but the wave carries the full information.</div>
           </div>
-          <div style={{ background: "#f8fafa", border: "1.5px solid #a4c5cc30", borderRadius: 10, padding: "12px 16px", marginBottom: 10 }}>
+          <div style={{ background: "var(--paper-2)", border: "1.5px solid #a4c5cc30", borderRadius: 10, padding: "12px 16px", marginBottom: 10 }}>
             <div style={{ fontSize: 11, fontWeight: 500, color: "#1a5a66", marginBottom: 4 }}>Simple English</div>
             <div style={{ fontSize: 12, lineHeight: 1.8, color: T.ink }}>With 1 electron, the math is simple. With 2, it gets hard. With 100, it's impossible — you'd need more numbers than atoms in the universe. Every electron pushes on every other electron, and they all move at once. That's why we need tricks like DFT.</div>
           </div>
@@ -6208,7 +6208,7 @@ function DFTFAQSection() {
       {/* 5. Electron spin */}
       <FAQAccordion title={"Q5. What is electron spin and why does it matter?"} color={D.basis} isOpen={openQ === "Q5"} onClick={() => toggle("Q5")}>
           <div style={{ display: "flex", flexDirection: "column", gap: 8, marginBottom: 12 }}>
-          <div style={{ background: "#f8fafa", border: "1.5px solid #a4c5cc30", borderRadius: 10, padding: "12px 16px", marginBottom: 10 }}>
+          <div style={{ background: "var(--paper-2)", border: "1.5px solid #a4c5cc30", borderRadius: 10, padding: "12px 16px", marginBottom: 10 }}>
             <div style={{ fontSize: 11, fontWeight: 500, color: "#1a5a66", marginBottom: 4 }}>Simple English</div>
             <div style={{ fontSize: 12, lineHeight: 1.8, color: T.ink }}>Every electron spins like a tiny top — either 'up' or 'down'. Two electrons can share the same orbital only if they spin in opposite directions. This is why atoms have structure: electrons are forced into higher energy levels once lower ones are full. Like seats on a bus: each seat (orbital) holds exactly 2 people, but they must face opposite directions (↑ and ↓ spin). Once a seat is full, the next person must take a higher-energy seat further back.</div>
           </div>
@@ -6247,7 +6247,7 @@ function DFTFAQSection() {
       {/* 6. Band gaps */}
       <FAQAccordion title={"Q6. Why does DFT underestimate band gaps?"} color={D.warm} isOpen={openQ === "Q6"} onClick={() => toggle("Q6")}>
           <div style={{ display: "flex", flexDirection: "column", gap: 8, marginBottom: 12 }}>
-          <div style={{ background: "#f8fafa", border: "1.5px solid #a4c5cc30", borderRadius: 10, padding: "12px 16px", marginBottom: 10 }}>
+          <div style={{ background: "var(--paper-2)", border: "1.5px solid #a4c5cc30", borderRadius: 10, padding: "12px 16px", marginBottom: 10 }}>
             <div style={{ fontSize: 11, fontWeight: 500, color: "#1a5a66", marginBottom: 4 }}>Simple English</div>
             <div style={{ fontSize: 12, lineHeight: 1.8, color: T.ink }}>DFT's approximations have a built-in error that makes band gaps too small. It's like a ruler that always measures 30% short. The error comes from 'self-interaction' — electrons partially repelling themselves in the calculation. Better methods (HSE06, GW) fix this. Like measuring a doorway with a bent ruler: DFT's approximate exchange-correlation systematically bends the ruler, making every gap look smaller. HSE06 straightens the ruler with exact exchange.</div>
           </div>
@@ -6295,7 +6295,7 @@ function DFTFAQSection() {
       {/* 6b. Ground state but band gaps? */}
       <FAQAccordion title={"Q7. DFT is for ground states — so why do we calculate band gaps?"} color={D.eqn} isOpen={openQ === "Q7"} onClick={() => toggle("Q7")}>
           <div style={{ display: "flex", flexDirection: "column", gap: 8, marginBottom: 12 }}>
-          <div style={{ background: "#f8fafa", border: "1.5px solid #a4c5cc30", borderRadius: 10, padding: "12px 16px", marginBottom: 10 }}>
+          <div style={{ background: "var(--paper-2)", border: "1.5px solid #a4c5cc30", borderRadius: 10, padding: "12px 16px", marginBottom: 10 }}>
             <div style={{ fontSize: 11, fontWeight: 500, color: "#1a5a66", marginBottom: 4 }}>Simple English</div>
             <div style={{ fontSize: 12, lineHeight: 1.8, color: T.ink }}>Strictly speaking, DFT is only guaranteed to give you ground-state properties (total energy, density). Band gaps are about adding or removing electrons — that's an excited-state thing. But DFT eigenvalues give useful estimates, and corrections (HSE06, GW) make them accurate. Like appraising a house: DFT knows the exact value of the house you own (ground state). The cost to buy the next house (excited state) isn't guaranteed, but the neighbourhood price (KS eigenvalues) gives a useful estimate.</div>
           </div>
@@ -6368,7 +6368,7 @@ function DFTFAQSection() {
 
       <FAQAccordion title={"Q8. What is an eigenvalue? What are Kohn-Sham eigenvalues?"} color={D.basis} isOpen={openQ === "Q8"} onClick={() => toggle("Q8")}>
           <div style={{ display: "flex", flexDirection: "column", gap: 8, marginBottom: 12 }}>
-          <div style={{ background: "#f8fafa", border: "1.5px solid #a4c5cc30", borderRadius: 10, padding: "12px 16px", marginBottom: 10 }}>
+          <div style={{ background: "var(--paper-2)", border: "1.5px solid #a4c5cc30", borderRadius: 10, padding: "12px 16px", marginBottom: 10 }}>
             <div style={{ fontSize: 11, fontWeight: 500, color: "#1a5a66", marginBottom: 4 }}>Simple English</div>
             <div style={{ fontSize: 12, lineHeight: 1.8, color: T.ink }}>An eigenvalue is just a special number that pops out when you apply a mathematical operation to a function and get the same function back, multiplied by that number. In DFT, eigenvalues are the energies of the Kohn-Sham orbitals — but they're energies of a fake system, not the real one. Like a bell: when struck, it vibrates at specific natural frequencies (eigenvalues). You can't make a bell ring at arbitrary frequencies — only its characteristic ones. Energy eigenvalues are the 'natural frequencies' of quantum systems.</div>
           </div>
@@ -6437,7 +6437,7 @@ function DFTFAQSection() {
 
       <FAQAccordion title={"Q9. What is a quasiparticle?"} color={D.xc} isOpen={openQ === "Q9"} onClick={() => toggle("Q9")}>
           <div style={{ display: "flex", flexDirection: "column", gap: 8, marginBottom: 12 }}>
-          <div style={{ background: "#f8fafa", border: "1.5px solid #a4c5cc30", borderRadius: 10, padding: "12px 16px", marginBottom: 10 }}>
+          <div style={{ background: "var(--paper-2)", border: "1.5px solid #a4c5cc30", borderRadius: 10, padding: "12px 16px", marginBottom: 10 }}>
             <div style={{ fontSize: 11, fontWeight: 500, color: "#1a5a66", marginBottom: 4 }}>Simple English</div>
             <div style={{ fontSize: 12, lineHeight: 1.8, color: T.ink }}>When you add an electron to a solid, it doesn't just sit there — nearby electrons rearrange around it, creating a 'screening cloud'. The electron plus its cloud acts as one entity called a quasiparticle. It behaves like a particle but with different mass and energy than a bare electron. Like a running back in football: the player (electron) plus the pocket of blockers around him (screening cloud) move as one unit. The 'quasiparticle' is the player + entourage, with different effective speed (mass) than the bare player.</div>
           </div>
@@ -6476,7 +6476,7 @@ function DFTFAQSection() {
 
       <FAQAccordion title={"Q10. The GW Approximation — getting band gaps right"} color={D.accent} isOpen={openQ === "Q10"} onClick={() => toggle("Q10")}>
           <div style={{ display: "flex", flexDirection: "column", gap: 8, marginBottom: 12 }}>
-          <div style={{ background: "#f8fafa", border: "1.5px solid #a4c5cc30", borderRadius: 10, padding: "12px 16px", marginBottom: 10 }}>
+          <div style={{ background: "var(--paper-2)", border: "1.5px solid #a4c5cc30", borderRadius: 10, padding: "12px 16px", marginBottom: 10 }}>
             <div style={{ fontSize: 11, fontWeight: 500, color: "#1a5a66", marginBottom: 4 }}>Simple English</div>
             <div style={{ fontSize: 12, lineHeight: 1.8, color: T.ink }}>GW is a method that fixes DFT's band gap problem by computing how electrons screen each other. G describes how an electron travels through the solid, W describes how the other electrons react. Together, GW gives accurate band gaps but costs ~1000× more than basic DFT. Like upgrading from AM to FM radio: DFT (AM) gives you the song but with static. GW (FM) computes the exact screening environment, removing the static to give crisp quasiparticle energies.</div>
           </div>
@@ -6528,7 +6528,7 @@ function DFTFAQSection() {
 
       <FAQAccordion title={"Q11. The derivative discontinuity — why LDA/GGA gaps are wrong"} color={D.warn} isOpen={openQ === "Q11"} onClick={() => toggle("Q11")}>
           <div style={{ display: "flex", flexDirection: "column", gap: 8, marginBottom: 12 }}>
-          <div style={{ background: "#f8fafa", border: "1.5px solid #a4c5cc30", borderRadius: 10, padding: "12px 16px", marginBottom: 10 }}>
+          <div style={{ background: "var(--paper-2)", border: "1.5px solid #a4c5cc30", borderRadius: 10, padding: "12px 16px", marginBottom: 10 }}>
             <div style={{ fontSize: 11, fontWeight: 500, color: "#1a5a66", marginBottom: 4 }}>Simple English</div>
             <div style={{ fontSize: 12, lineHeight: 1.8, color: T.ink }}>When you add one more electron to a system, the exchange-correlation potential should jump suddenly (a 'discontinuity'). Standard DFT functionals (LDA, GGA) are too smooth — they miss this jump, which is exactly why they underestimate band gaps. Like a turnstile that should click when the Nth person passes: the exact XC potential 'clicks' (jumps) when the electron count crosses an integer. LDA/GGA turnstiles are smooth — they don't click, so they miscount (underestimate the gap).</div>
           </div>
@@ -6583,7 +6583,7 @@ function DFTFAQSection() {
       {/* 7. Exchange and correlation */}
       <FAQAccordion title={"Q12. What is exchange and correlation in plain English?"} color={D.accent} isOpen={openQ === "Q12"} onClick={() => toggle("Q12")}>
           <div style={{ display: "flex", flexDirection: "column", gap: 8, marginBottom: 12 }}>
-          <div style={{ background: "#f8fafa", border: "1.5px solid #a4c5cc30", borderRadius: 10, padding: "12px 16px", marginBottom: 10 }}>
+          <div style={{ background: "var(--paper-2)", border: "1.5px solid #a4c5cc30", borderRadius: 10, padding: "12px 16px", marginBottom: 10 }}>
             <div style={{ fontSize: 11, fontWeight: 500, color: "#1a5a66", marginBottom: 4 }}>Simple English</div>
             <div style={{ fontSize: 12, lineHeight: 1.8, color: T.ink }}>Exchange: same-spin electrons avoid each other (like people who don't want to sit next to someone wearing the same outfit). Correlation: all electrons dodge each other because of charge repulsion. Together, these quantum effects reduce the total electron-electron repulsion. Exchange: like same-gender bathroom rules — same-spin electrons avoid each other's space (Pauli exclusion), lowering repulsion. Correlation: all electrons dynamically dodge each other, like dancers avoiding collisions on a crowded floor.</div>
           </div>
@@ -6626,7 +6626,7 @@ function DFTFAQSection() {
       {/* 8. System size */}
       <FAQAccordion title={"Q13. How big a system can DFT handle?"} color={D.main} isOpen={openQ === "Q13"} onClick={() => toggle("Q13")}>
           <div style={{ display: "flex", flexDirection: "column", gap: 8, marginBottom: 12 }}>
-          <div style={{ background: "#f8fafa", border: "1.5px solid #a4c5cc30", borderRadius: 10, padding: "12px 16px", marginBottom: 10 }}>
+          <div style={{ background: "var(--paper-2)", border: "1.5px solid #a4c5cc30", borderRadius: 10, padding: "12px 16px", marginBottom: 10 }}>
             <div style={{ fontSize: 11, fontWeight: 500, color: "#1a5a66", marginBottom: 4 }}>Simple English</div>
             <div style={{ fontSize: 12, lineHeight: 1.8, color: T.ink }}>PBE-DFT can handle about 100-1000 atoms on a modern computer. HSE06 handles ~100 atoms. Beyond that, you need machine learning force fields or simpler methods. The cost grows as the cube of the number of atoms — double the atoms, 8× the compute time. Like building with lego: 100 bricks (atoms) takes minutes. 1,000 takes hours. 10,000 takes days. Beyond that, you need prefab modules (machine-learned potentials) instead of brick-by-brick (DFT).</div>
           </div>
@@ -6673,7 +6673,7 @@ function DFTFAQSection() {
       {/* 9. Atoms empty space */}
       <FAQAccordion title={"Q14. Why are atoms mostly empty space?"} color={D.eqn} isOpen={openQ === "Q14"} onClick={() => toggle("Q14")}>
           <div style={{ display: "flex", flexDirection: "column", gap: 8, marginBottom: 12 }}>
-          <div style={{ background: "#f8fafa", border: "1.5px solid #a4c5cc30", borderRadius: 10, padding: "12px 16px", marginBottom: 10 }}>
+          <div style={{ background: "var(--paper-2)", border: "1.5px solid #a4c5cc30", borderRadius: 10, padding: "12px 16px", marginBottom: 10 }}>
             <div style={{ fontSize: 11, fontWeight: 500, color: "#1a5a66", marginBottom: 4 }}>Simple English</div>
             <div style={{ fontSize: 12, lineHeight: 1.8, color: T.ink }}>A nucleus is incredibly tiny — if it were a marble, the atom would be a football stadium. The space between is filled with the electron probability cloud. It's not truly 'empty' — it's where the electron density lives, and that's exactly what DFT calculates. If the nucleus were a marble at the center of a football stadium, the nearest electron would be in the upper deck. Everything in between is the quantum probability cloud that DFT computes.</div>
           </div>
@@ -6692,7 +6692,7 @@ function DFTFAQSection() {
       {/* 10. Metal vs insulator */}
       <FAQAccordion title={"Q15. What is the difference between a metal and an insulator?"} color={D.basis} isOpen={openQ === "Q15"} onClick={() => toggle("Q15")}>
           <div style={{ display: "flex", flexDirection: "column", gap: 8, marginBottom: 12 }}>
-          <div style={{ background: "#f8fafa", border: "1.5px solid #a4c5cc30", borderRadius: 10, padding: "12px 16px", marginBottom: 10 }}>
+          <div style={{ background: "var(--paper-2)", border: "1.5px solid #a4c5cc30", borderRadius: 10, padding: "12px 16px", marginBottom: 10 }}>
             <div style={{ fontSize: 11, fontWeight: 500, color: "#1a5a66", marginBottom: 4 }}>Simple English</div>
             <div style={{ fontSize: 12, lineHeight: 1.8, color: T.ink }}>Metal: electrons flow freely (no gap between filled and empty energy levels). Insulator: big gap blocks electron flow. Semiconductor: small gap that electrons can jump across with a little energy (heat, light). DFT calculates these energy levels and gaps. Metal = open highway (electrons flow freely). Semiconductor = toll road (need a bit of energy to enter). Insulator = brick wall (electrons can't get through without enormous energy).</div>
           </div>
@@ -6752,7 +6752,7 @@ function DFTFAQSection() {
       {/* 11. Element properties */}
       <FAQAccordion title={"Q16. Why do different elements have different properties?"} color={D.warm} isOpen={openQ === "Q16"} onClick={() => toggle("Q16")}>
           <div style={{ display: "flex", flexDirection: "column", gap: 8, marginBottom: 12 }}>
-          <div style={{ background: "#f8fafa", border: "1.5px solid #a4c5cc30", borderRadius: 10, padding: "12px 16px", marginBottom: 10 }}>
+          <div style={{ background: "var(--paper-2)", border: "1.5px solid #a4c5cc30", borderRadius: 10, padding: "12px 16px", marginBottom: 10 }}>
             <div style={{ fontSize: 11, fontWeight: 500, color: "#1a5a66", marginBottom: 4 }}>Simple English</div>
             <div style={{ fontSize: 12, lineHeight: 1.8, color: T.ink }}>Each element has a different number of electrons filling orbitals in a specific order. The outermost electrons (valence) determine chemistry. Na has 1 valence electron (reactive metal), Si has 4 (semiconductor), Ar has a full shell (inert gas). Like a parking garage: electrons fill levels from bottom up. Na has 1 car on the top floor (reactive metal). Si has 4 (semiconductor). Ar's top floor is completely full (noble gas — inert). The top-floor arrangement dictates everything.</div>
           </div>
@@ -6772,7 +6772,7 @@ function DFTFAQSection() {
       {/* 12. Crystal periodicity */}
       <FAQAccordion title={"Q17. What is a crystal, and why does periodicity matter for DFT?"} color={D.xc} isOpen={openQ === "Q17"} onClick={() => toggle("Q17")}>
           <div style={{ display: "flex", flexDirection: "column", gap: 8, marginBottom: 12 }}>
-          <div style={{ background: "#f8fafa", border: "1.5px solid #a4c5cc30", borderRadius: 10, padding: "12px 16px", marginBottom: 10 }}>
+          <div style={{ background: "var(--paper-2)", border: "1.5px solid #a4c5cc30", borderRadius: 10, padding: "12px 16px", marginBottom: 10 }}>
             <div style={{ fontSize: 11, fontWeight: 500, color: "#1a5a66", marginBottom: 4 }}>Simple English</div>
             <div style={{ fontSize: 12, lineHeight: 1.8, color: T.ink }}>A crystal is atoms arranged in a repeating pattern, like tiles on a floor. The huge advantage: you only need to calculate one tile (unit cell) and the pattern repeats forever. This makes DFT calculations on crystals enormously cheaper than on random arrangements. Like wallpaper: you only need to design one tile, then repeat it infinitely. DFT exploits this — solve one unit cell, and Bloch's theorem gives you the entire infinite crystal for free.</div>
           </div>
@@ -6805,11 +6805,11 @@ function DFTFAQSection() {
       {/* 14. Phonons */}
       <FAQAccordion title={"Q19. What is a phonon and why should I care?"} color={D.main} isOpen={openQ === "Q19"} onClick={() => toggle("Q19")}>
           <div style={{ display: "flex", flexDirection: "column", gap: 8, marginBottom: 12 }}>
-          <div style={{ background: "#f8fafa", border: "1.5px solid #a4c5cc30", borderRadius: 10, padding: "12px 16px", marginBottom: 10 }}>
+          <div style={{ background: "var(--paper-2)", border: "1.5px solid #a4c5cc30", borderRadius: 10, padding: "12px 16px", marginBottom: 10 }}>
             <div style={{ fontSize: 11, fontWeight: 500, color: "#1a5a66", marginBottom: 4 }}>Simple English</div>
             <div style={{ fontSize: 12, lineHeight: 1.8, color: T.ink }}>A phonon is atoms vibrating in a crystal — like a wave passing through a chain of connected balls. Phonons carry heat, determine if a structure is stable, and affect superconductivity. If DFT finds imaginary phonon frequencies, the structure will collapse. Like vibrations in a bell: atoms in a crystal jiggle at specific frequencies (phonons). The vibration pattern tells you if the structure is stable (real frequencies) or unstable (imaginary = will collapse).</div>
           </div>
-          <div style={{ background: "#f8fafa", border: "1.5px solid #a4c5cc30", borderRadius: 10, padding: "12px 16px", marginBottom: 10 }}>
+          <div style={{ background: "var(--paper-2)", border: "1.5px solid #a4c5cc30", borderRadius: 10, padding: "12px 16px", marginBottom: 10 }}>
             <div style={{ fontSize: 11, fontWeight: 500, color: "#1a5a66", marginBottom: 4 }}>Simple English</div>
             <div style={{ fontSize: 12, lineHeight: 1.8, color: T.ink }}>Yes! You can build any crystal structure on a computer, run DFT, and predict its properties before making it in a lab. The Materials Project database has computed data for over 150,000 materials, many predicted before they were ever synthesized.</div>
           </div>
@@ -6863,7 +6863,7 @@ function DFTFAQSection() {
       {/* 15. Pseudopotential */}
       <FAQAccordion title={"Q20. What is a pseudopotential and why do we need one?"} color={D.eqn} isOpen={openQ === "Q20"} onClick={() => toggle("Q20")}>
           <div style={{ display: "flex", flexDirection: "column", gap: 8, marginBottom: 12 }}>
-          <div style={{ background: "#f8fafa", border: "1.5px solid #a4c5cc30", borderRadius: 10, padding: "12px 16px", marginBottom: 10 }}>
+          <div style={{ background: "var(--paper-2)", border: "1.5px solid #a4c5cc30", borderRadius: 10, padding: "12px 16px", marginBottom: 10 }}>
             <div style={{ fontSize: 11, fontWeight: 500, color: "#1a5a66", marginBottom: 4 }}>Simple English</div>
             <div style={{ fontSize: 12, lineHeight: 1.8, color: T.ink }}>Core electrons (inner shells) barely participate in chemistry but are expensive to compute because they oscillate wildly near the nucleus. A pseudopotential replaces them with a smooth approximation, cutting computation by 100× while barely affecting accuracy. Like CliffsNotes for a novel: core electrons are the predictable backstory (1s, 2s of heavy atoms). The pseudopotential summarizes them so you only read the exciting chapters (valence electrons).</div>
           </div>
@@ -6930,11 +6930,11 @@ function DFTFAQSection() {
       {/* A2. v-representability */}
       <FAQAccordion title={"Q22. What is v-representability and why does it matter?"} color={D.xc} isOpen={openQ === "Q22"} onClick={() => toggle("Q22")}>
           <div style={{ display: "flex", flexDirection: "column", gap: 8, marginBottom: 12 }}>
-          <div style={{ background: "#f8fafa", border: "1.5px solid #a4c5cc30", borderRadius: 10, padding: "12px 16px", marginBottom: 10 }}>
+          <div style={{ background: "var(--paper-2)", border: "1.5px solid #a4c5cc30", borderRadius: 10, padding: "12px 16px", marginBottom: 10 }}>
             <div style={{ fontSize: 11, fontWeight: 500, color: "#1a5a66", marginBottom: 4 }}>Simple English</div>
             <div style={{ fontSize: 12, lineHeight: 1.8, color: T.ink }}>A technical question about whether every possible electron density can actually come from some real physical system. Levy's constrained search sidesteps this by minimising over all wavefunctions that produce a given density, without asking if a matching potential exists. Like asking: can every possible height map (density) correspond to a real landscape (potential)? Some theoretical density profiles might not come from any physical potential — a subtle mathematical trap.</div>
           </div>
-          <div style={{ background: "#f8fafa", border: "1.5px solid #a4c5cc30", borderRadius: 10, padding: "12px 16px", marginBottom: 10 }}>
+          <div style={{ background: "var(--paper-2)", border: "1.5px solid #a4c5cc30", borderRadius: 10, padding: "12px 16px", marginBottom: 10 }}>
             <div style={{ fontSize: 11, fontWeight: 500, color: "#1a5a66", marginBottom: 4 }}>Simple English</div>
             <div style={{ fontSize: 12, lineHeight: 1.8, color: T.ink }}>In Hartree-Fock theory, the orbital energy exactly equals the cost to remove that electron. In DFT, this is not exactly true — KS eigenvalues are mathematical tools, not true removal energies. Only the homo energy of the exact functional equals the ionization energy.</div>
           </div>
@@ -6958,7 +6958,7 @@ function DFTFAQSection() {
       {/* A3. DFT vs wavefunction methods */}
       <FAQAccordion title={"Q23. When should you use wavefunction methods instead of DFT?"} color={D.basis} isOpen={openQ === "Q23"} onClick={() => toggle("Q23")}>
           <div style={{ display: "flex", flexDirection: "column", gap: 8, marginBottom: 12 }}>
-          <div style={{ background: "#f8fafa", border: "1.5px solid #a4c5cc30", borderRadius: 10, padding: "12px 16px", marginBottom: 10 }}>
+          <div style={{ background: "var(--paper-2)", border: "1.5px solid #a4c5cc30", borderRadius: 10, padding: "12px 16px", marginBottom: 10 }}>
             <div style={{ fontSize: 11, fontWeight: 500, color: "#1a5a66", marginBottom: 4 }}>Simple English</div>
             <div style={{ fontSize: 12, lineHeight: 1.8, color: T.ink }}>DFT is great for most materials. But for some problems you need more expensive wavefunction methods: ccsd(T) for chemical accuracy (~1 kcal/mol), casscf for bond-breaking and diradicals, dmrg for strongly correlated systems. DFT is a Swiss Army knife — great for most jobs. But for precision surgery (chemical accuracy), you need a scalpel (ccsd(T)). For tangled systems (strong correlation), you need specialized tools (casscf/dmrg).</div>
           </div>
@@ -6987,7 +6987,7 @@ function DFTFAQSection() {
       {/* A4. Charge transfer */}
       <FAQAccordion title={"Q24. Why does DFT struggle with charge-transfer states?"} color={D.warm} isOpen={openQ === "Q24"} onClick={() => toggle("Q24")}>
           <div style={{ display: "flex", flexDirection: "column", gap: 8, marginBottom: 12 }}>
-          <div style={{ background: "#f8fafa", border: "1.5px solid #a4c5cc30", borderRadius: 10, padding: "12px 16px", marginBottom: 10 }}>
+          <div style={{ background: "var(--paper-2)", border: "1.5px solid #a4c5cc30", borderRadius: 10, padding: "12px 16px", marginBottom: 10 }}>
             <div style={{ fontSize: 11, fontWeight: 500, color: "#1a5a66", marginBottom: 4 }}>Simple English</div>
             <div style={{ fontSize: 12, lineHeight: 1.8, color: T.ink }}>When an electron jumps from one molecule to another (charge transfer), the energy depends on the distance between them (−1/R). Standard DFT can't see this distance dependence because its exchange is local. Range-separated hybrid functionals fix this. Like sending mail: the cost depends on distance. LDA/GGA charge the same postage regardless of distance (local). Real charge-transfer costs depend on donor-acceptor separation (−1/R). Range-separated hybrids fix the postage.</div>
           </div>
@@ -7029,11 +7029,11 @@ function DFTFAQSection() {
       {/* A6. Strongly correlated */}
       <FAQAccordion title={"Q26. What are strongly correlated systems and why does DFT fail?"} color={D.warn} isOpen={openQ === "Q26"} onClick={() => toggle("Q26")}>
           <div style={{ display: "flex", flexDirection: "column", gap: 8, marginBottom: 12 }}>
-          <div style={{ background: "#f8fafa", border: "1.5px solid #a4c5cc30", borderRadius: 10, padding: "12px 16px", marginBottom: 10 }}>
+          <div style={{ background: "var(--paper-2)", border: "1.5px solid #a4c5cc30", borderRadius: 10, padding: "12px 16px", marginBottom: 10 }}>
             <div style={{ fontSize: 11, fontWeight: 500, color: "#1a5a66", marginBottom: 4 }}>Simple English</div>
             <div style={{ fontSize: 12, lineHeight: 1.8, color: T.ink }}>In some materials (like iron oxide), electrons are so strongly interacting that they can't be treated as independent particles anymore. DFT's trick of replacing interacting electrons with non-interacting ones breaks down. You need methods like DFT+U or dmft. Like a traffic jam: when cars (electrons) are sparse, they move independently (DFT works). In a jam (strong correlation), every car's movement depends on all others simultaneously — the independent-particle picture collapses.</div>
           </div>
-          <div style={{ background: "#f8fafa", border: "1.5px solid #a4c5cc30", borderRadius: 10, padding: "12px 16px", marginBottom: 10 }}>
+          <div style={{ background: "var(--paper-2)", border: "1.5px solid #a4c5cc30", borderRadius: 10, padding: "12px 16px", marginBottom: 10 }}>
             <div style={{ fontSize: 11, fontWeight: 500, color: "#1a5a66", marginBottom: 4 }}>Simple English</div>
             <div style={{ fontSize: 12, lineHeight: 1.8, color: T.ink }}>Van der Waals forces are weak attractions between molecules caused by synchronized electron fluctuations. Standard DFT is 'nearsighted' — it only looks at the local density and misses these long-range attractions. Add-on corrections (DFT-D3) fix this.</div>
           </div>
@@ -7076,11 +7076,11 @@ function DFTFAQSection() {
       {/* A8. Hellmann-Feynman */}
       <FAQAccordion title={"Q28. What is the Hellmann-Feynman theorem and why do forces matter?"} color={D.basis} isOpen={openQ === "Q28"} onClick={() => toggle("Q28")}>
           <div style={{ display: "flex", flexDirection: "column", gap: 8, marginBottom: 12 }}>
-          <div style={{ background: "#f8fafa", border: "1.5px solid #a4c5cc30", borderRadius: 10, padding: "12px 16px", marginBottom: 10 }}>
+          <div style={{ background: "var(--paper-2)", border: "1.5px solid #a4c5cc30", borderRadius: 10, padding: "12px 16px", marginBottom: 10 }}>
             <div style={{ fontSize: 11, fontWeight: 500, color: "#1a5a66", marginBottom: 4 }}>Simple English</div>
             <div style={{ fontSize: 12, lineHeight: 1.8, color: T.ink }}>Forces on atoms in DFT come from a simple classical formula: the electron density pulls/pushes nuclei electrostatically. Forces = 0 means equilibrium structure. Forces drive structure relaxation, molecular dynamics, and phonon calculations. Like a charged ball in an electric field: you don't need to know the ball's internal structure — just the external field and the charge distribution. Similarly, nuclear forces depend only on electron density and nuclear positions.</div>
           </div>
-          <div style={{ background: "#f8fafa", border: "1.5px solid #a4c5cc30", borderRadius: 10, padding: "12px 16px", marginBottom: 10 }}>
+          <div style={{ background: "var(--paper-2)", border: "1.5px solid #a4c5cc30", borderRadius: 10, padding: "12px 16px", marginBottom: 10 }}>
             <div style={{ fontSize: 11, fontWeight: 500, color: "#1a5a66", marginBottom: 4 }}>Simple English</div>
             <div style={{ fontSize: 12, lineHeight: 1.8, color: T.ink }}>Janak's theorem says the orbital energy equals the rate of energy change when you partially fill or empty that orbital. It connects KS eigenvalues to ionization energies. If the energy varies linearly with filling (it should), then ε<sub>HOMO</sub> = −IP exactly.</div>
           </div>
@@ -7104,7 +7104,7 @@ function DFTFAQSection() {
       {/* A9. Brillouin zone sampling */}
       <FAQAccordion title={"Q29. Why do we need k-point sampling and how does it affect results?"} color={D.main} isOpen={openQ === "Q29"} onClick={() => toggle("Q29")}>
           <div style={{ display: "flex", flexDirection: "column", gap: 8, marginBottom: 12 }}>
-          <div style={{ background: "#f8fafa", border: "1.5px solid #a4c5cc30", borderRadius: 10, padding: "12px 16px", marginBottom: 10 }}>
+          <div style={{ background: "var(--paper-2)", border: "1.5px solid #a4c5cc30", borderRadius: 10, padding: "12px 16px", marginBottom: 10 }}>
             <div style={{ fontSize: 11, fontWeight: 500, color: "#1a5a66", marginBottom: 4 }}>Simple English</div>
             <div style={{ fontSize: 12, lineHeight: 1.8, color: T.ink }}>In a crystal, you need to sample electron states at different k-points (crystal momenta) across the Brillouin zone. Too few k-points = wrong energies. Metals need dense sampling (complex Fermi surface), semiconductors need less. Always test convergence. Like polling voters: you can't ask everyone in the Brillouin zone, so you sample at representative k-points. Too few samples = biased results. More k-points = more accurate but slower, like a larger poll.</div>
           </div>
@@ -7128,7 +7128,7 @@ function DFTFAQSection() {
       {/* A10. DFT+TDDFT */}
       <FAQAccordion title={"Q30. What is TDDFT and when do you need it?"} color={D.xc} isOpen={openQ === "Q30"} onClick={() => toggle("Q30")}>
           <div style={{ display: "flex", flexDirection: "column", gap: 8, marginBottom: 12 }}>
-          <div style={{ background: "#f8fafa", border: "1.5px solid #a4c5cc30", borderRadius: 10, padding: "12px 16px", marginBottom: 10 }}>
+          <div style={{ background: "var(--paper-2)", border: "1.5px solid #a4c5cc30", borderRadius: 10, padding: "12px 16px", marginBottom: 10 }}>
             <div style={{ fontSize: 11, fontWeight: 500, color: "#1a5a66", marginBottom: 4 }}>Simple English</div>
             <div style={{ fontSize: 12, lineHeight: 1.8, color: T.ink }}>Regular DFT gives you a snapshot (ground state). tddft gives you a movie — how the electron density responds to light over time. It predicts absorption spectra, excitation energies, and optical properties. Think: DFT tells you what the material looks like; tddft tells you what colour it is. DFT is a photograph (ground state snapshot). tddft is a video — it captures how the electron density evolves in time when hit by light, giving you absorption spectra and excitation energies.</div>
           </div>
@@ -7152,7 +7152,7 @@ function DFTFAQSection() {
       {/* A11. Convergence */}
       <FAQAccordion title={"Q31. What convergence tests are essential before trusting DFT results?"} color={D.accent} isOpen={openQ === "Q31"} onClick={() => toggle("Q31")}>
           <div style={{ display: "flex", flexDirection: "column", gap: 8, marginBottom: 12 }}>
-          <div style={{ background: "#f8fafa", border: "1.5px solid #a4c5cc30", borderRadius: 10, padding: "12px 16px", marginBottom: 10 }}>
+          <div style={{ background: "var(--paper-2)", border: "1.5px solid #a4c5cc30", borderRadius: 10, padding: "12px 16px", marginBottom: 10 }}>
             <div style={{ fontSize: 11, fontWeight: 500, color: "#1a5a66", marginBottom: 4 }}>Simple English</div>
             <div style={{ fontSize: 12, lineHeight: 1.8, color: T.ink }}>Every DFT calculation has numerical knobs (energy cutoff, k-mesh, SCF tolerance) that must be tightened until results stop changing. Reporting unconverged results is like publishing a blurry photo as evidence — scientifically unacceptable. Like calibrating a microscope: you must adjust focus (E<sub>cut</sub>), zoom (k-mesh), and exposure (SCF tolerance) until the image stops changing. Publishing uncoverged results is like publishing a blurry photo as 'evidence'.</div>
           </div>
@@ -7184,7 +7184,7 @@ function DFTFAQSection() {
       {/* A12. Spin-orbit coupling */}
       <FAQAccordion title={"Q32. What is spin-orbit coupling and when do you need it?"} color={D.warm} isOpen={openQ === "Q32"} onClick={() => toggle("Q32")}>
           <div style={{ display: "flex", flexDirection: "column", gap: 8, marginBottom: 12 }}>
-          <div style={{ background: "#f8fafa", border: "1.5px solid #a4c5cc30", borderRadius: 10, padding: "12px 16px", marginBottom: 10 }}>
+          <div style={{ background: "var(--paper-2)", border: "1.5px solid #a4c5cc30", borderRadius: 10, padding: "12px 16px", marginBottom: 10 }}>
             <div style={{ fontSize: 11, fontWeight: 500, color: "#1a5a66", marginBottom: 4 }}>Simple English</div>
             <div style={{ fontSize: 12, lineHeight: 1.8, color: T.ink }}>In heavy atoms (Pb, Bi, W), an electron's spin interacts strongly with its orbital motion — this is spin-orbit coupling. It scales as Z⁴ (atomic number to the 4th power). It's crucial for topological insulators, magnetic anisotropy, and halide perovskites. Like a spinning top in a magnetic field: the top's spin axis precesses around the field direction. Similarly, an electron's spin interacts with the magnetic field created by its own orbital motion around the nucleus.</div>
           </div>
@@ -7217,7 +7217,7 @@ function DFTFAQSection() {
       {/* A13. DFT limitations summary */}
       <FAQAccordion title={"Q33. What are the fundamental limitations of DFT?"} color={D.warn} isOpen={openQ === "Q33"} onClick={() => toggle("Q33")}>
           <div style={{ display: "flex", flexDirection: "column", gap: 8, marginBottom: 12 }}>
-          <div style={{ background: "#f8fafa", border: "1.5px solid #a4c5cc30", borderRadius: 10, padding: "12px 16px", marginBottom: 10 }}>
+          <div style={{ background: "var(--paper-2)", border: "1.5px solid #a4c5cc30", borderRadius: 10, padding: "12px 16px", marginBottom: 10 }}>
             <div style={{ fontSize: 11, fontWeight: 500, color: "#1a5a66", marginBottom: 4 }}>Simple English</div>
             <div style={{ fontSize: 12, lineHeight: 1.8, color: T.ink }}>DFT has clear limits: gaps too small (fix: HSE/GW), no van der Waals (fix: DFT-D3), self-interaction error (fix: hybrid/DFT+U), can't do strong correlation (fix: dmft), T=0 only (fix: DFT-MD). Knowing these limits is as important as knowing what DFT can do. Every map has limits: DFT is an incredibly detailed city map but it can't show you the weather (excited states), air quality (strong correlation), or the view from a satellite (long-range dispersion). You need different tools for different questions.</div>
           </div>
@@ -7248,7 +7248,7 @@ function DFTFAQSection() {
       {/* Q34. Optical properties */}
       <FAQAccordion title={"Q34. How does DFT calculate optical properties (dielectric function, absorption)?"} color={D.xc} isOpen={openQ === "Q34"} onClick={() => toggle("Q34")}>
           <div style={{ display: "flex", flexDirection: "column", gap: 8, marginBottom: 12 }}>
-          <div style={{ background: "#f8fafa", border: "1.5px solid #a4c5cc30", borderRadius: 10, padding: "12px 16px", marginBottom: 10 }}>
+          <div style={{ background: "var(--paper-2)", border: "1.5px solid #a4c5cc30", borderRadius: 10, padding: "12px 16px", marginBottom: 10 }}>
             <div style={{ fontSize: 11, fontWeight: 500, color: "#1a5a66", marginBottom: 4 }}>Simple English</div>
             <div style={{ fontSize: 12, lineHeight: 1.8, color: T.ink }}>DFT calculates how a material absorbs light by computing the dielectric function ε(ω). The imaginary part tells you which wavelengths are absorbed (and how strongly), the real part tells you refraction. From these you get the absorption coefficient, reflectivity, and refractive index. Like shining a flashlight through coloured glass: the glass absorbs certain wavelengths (colours) and transmits others. The dielectric function tells you exactly which wavelengths get absorbed and how strongly — it is the optical fingerprint of the material.</div>
           </div>
@@ -7296,7 +7296,7 @@ function DFTFAQSection() {
       {/* Q35. SLME */}
       <FAQAccordion title={"Q35. What is SLME and how do you calculate solar cell efficiency from DFT?"} color={D.accent} isOpen={openQ === "Q35"} onClick={() => toggle("Q35")}>
           <div style={{ display: "flex", flexDirection: "column", gap: 8, marginBottom: 12 }}>
-          <div style={{ background: "#f8fafa", border: "1.5px solid #a4c5cc30", borderRadius: 10, padding: "12px 16px", marginBottom: 10 }}>
+          <div style={{ background: "var(--paper-2)", border: "1.5px solid #a4c5cc30", borderRadius: 10, padding: "12px 16px", marginBottom: 10 }}>
             <div style={{ fontSize: 11, fontWeight: 500, color: "#1a5a66", marginBottom: 4 }}>Simple English</div>
             <div style={{ fontSize: 12, lineHeight: 1.8, color: T.ink }}>Slme predicts how good a material would be as a solar cell. It uses the DFT-computed band gap and absorption spectrum to calculate the maximum efficiency. Unlike the simple Shockley-Queisser limit (which only uses the gap), slme accounts for how strongly the material actually absorbs light. Like rating a sponge by how much water it can absorb and squeeze out: slme rates a solar cell material by how much sunlight it absorbs (from ε₂) and how much useful electrical energy it can deliver (from the band gap). A perfect sponge absorbs everything — real materials have thickness-dependent losses.</div>
           </div>
@@ -7385,7 +7385,7 @@ function DFTFAQSection() {
           <div style={{ display: "flex", flexDirection: "column", gap: 8, marginBottom: 12 }}>
             <div style={{ display: "flex", gap: 10, background: D.main + "06", borderRadius: 8, padding: "8px 12px", border: "1px solid " + D.main + "12" }}><span style={{ fontSize: 11, lineHeight: 1.7, color: T.ink }}>Like a radio tower: the signal (Coulomb interaction) reaches infinitely far, getting weaker with distance but never truly zero. DFT must sum this infinite-range interaction carefully — you can't just cut it off at some radius.</span></div>
           </div>
-          <div style={{ background: "#f8fafa", border: "1.5px solid #a4c5cc30", borderRadius: 10, padding: "12px 16px", marginBottom: 10 }}>
+          <div style={{ background: "var(--paper-2)", border: "1.5px solid #a4c5cc30", borderRadius: 10, padding: "12px 16px", marginBottom: 10 }}>
             <div style={{ fontSize: 11, fontWeight: 500, color: "#1a5a66", marginBottom: 4 }}>Simple English</div>
             <div style={{ fontSize: 12, lineHeight: 1.8, color: T.ink }}>The Coulomb interaction (charge-charge repulsion/attraction) reaches infinitely far. In a periodic crystal, every electron interacts with every other electron in every copy of the unit cell — that's an infinite sum. DFT handles this using Ewald summation, which splits the sum into a short-range part (computed in real space) and a long-range part (computed in reciprocal space using Fourier transforms). For van der Waals (dispersion), DFT needs add-on corrections because standard functionals are nearsighted.</div>
           </div>
@@ -7487,7 +7487,7 @@ function DFTFAQSection() {
           <div style={{ display: "flex", flexDirection: "column", gap: 8, marginBottom: 12 }}>
             <div style={{ display: "flex", gap: 10, background: D.xc + "06", borderRadius: 8, padding: "8px 12px", border: "1px solid " + D.xc + "12" }}><span style={{ fontSize: 11, lineHeight: 1.7, color: T.ink }}>Think of making scrambled eggs: v<sub>H</sub> (Hartree) is the pan — it's always there in both KS-DFT and HF. The 'exact exchange' HSE06 adds is a specific spice (how you handle the quantum avoidance between electrons). PBE uses pre-made spice mix (approximate). HSE06 replaces 25% of that mix with freshly ground spice (exact, from HF theory). The pan (v<sub>H</sub>) stays the same.</span></div>
           </div>
-          <div style={{ background: "#f8fafa", border: "1.5px solid #a4c5cc30", borderRadius: 10, padding: "12px 16px", marginBottom: 10 }}>
+          <div style={{ background: "var(--paper-2)", border: "1.5px solid #a4c5cc30", borderRadius: 10, padding: "12px 16px", marginBottom: 10 }}>
             <div style={{ fontSize: 11, fontWeight: 500, color: "#1a5a66", marginBottom: 4 }}>Simple English</div>
             <div style={{ fontSize: 12, lineHeight: 1.8, color: T.ink }}>This is a really common confusion! The Hartree potential v_H and exact exchange E_x^HF are completely different things. v_H is the classical Coulomb repulsion of the electron cloud with itself — it's in BOTH regular DFT and HSE06 (nothing changes). The 'exact exchange' that HSE06 adds comes from the EXCHANGE part of the potential, which is about quantum mechanical avoidance between same-spin electrons. In regular PBE, this exchange is approximated. In HSE06, 25% of that approximation is replaced with the exact formula from Hartree-Fock theory.</div>
           </div>
@@ -7599,7 +7599,7 @@ function DFTFAQSection() {
           <div style={{ display: "flex", flexDirection: "column", gap: 8, marginBottom: 12 }}>
             <div style={{ display: "flex", gap: 10, background: D.warm + "06", borderRadius: 8, padding: "8px 12px", border: "1px solid " + D.warm + "12" }}><span style={{ fontSize: 11, lineHeight: 1.7, color: T.ink }}>Imagine a stadium with assigned seats. Classical avoidance = 'don't sit on someone's lap' (charge repulsion, handled by v<sub>H</sub>). Exchange = 'identical twins refuse to sit next to each other' (Pauli, quantum). Correlation = 'even non-twins shift apart slightly because they don't like being close' (dynamic quantum dodging). Three separate effects!</span></div>
           </div>
-          <div style={{ background: "#f8fafa", border: "1.5px solid #a4c5cc30", borderRadius: 10, padding: "12px 16px", marginBottom: 10 }}>
+          <div style={{ background: "var(--paper-2)", border: "1.5px solid #a4c5cc30", borderRadius: 10, padding: "12px 16px", marginBottom: 10 }}>
             <div style={{ fontSize: 11, fontWeight: 500, color: "#1a5a66", marginBottom: 4 }}>Simple English</div>
             <div style={{ fontSize: 12, lineHeight: 1.8, color: T.ink }}>Yes, electrons DO repel each other classically via Coulomb's law, and the Hartree term v_H captures this. But v_H treats electrons as a smooth, average charge cloud — it doesn't know that electrons are discrete particles that actively dodge each other in real time. Exchange and correlation capture the EXTRA avoidance that the classical average misses. v_H says "the average traffic density here is 50 cars/km, so expect some resistance." Exchange and correlation say "but actually, there's a specific car right in front of you that you need to dodge right now."</div>
           </div>
@@ -7711,7 +7711,7 @@ function DFTManyBodySection() {
 
         {/* Labeled Schrodinger Equation */}
         <div style={{
-          background: "#f8fafa", border: `2px solid ${D.eqn}30`,
+          background: "var(--paper-2)", border: `2px solid ${D.eqn}30`,
           borderRadius: 12, padding: "24px 20px", position: "relative"
         }}>
           <div style={{ textAlign: "center", fontSize: 11, fontWeight: 500, color: D.main, marginBottom: 18, letterSpacing: 2, textTransform: "none" }}>
@@ -10255,7 +10255,7 @@ function BrillouinZoneAnalogy() {
   const s = steps[step];
 
   return (
-    <div style={{ background: "#fafbfb", border: "1.5px solid #98bec533", borderRadius: 10, padding: "16px 18px", marginBottom: 14 }}>
+    <div style={{ background: "var(--paper-2)", border: "1.5px solid #98bec533", borderRadius: 10, padding: "16px 18px", marginBottom: 14 }}>
       <div style={{ fontSize: 13, fontWeight: 500, color: "#317583", marginBottom: 10 }}> Simple Analogy — What is the Brillouin Zone?</div>
 
       {/* Step tabs */}
@@ -10279,7 +10279,7 @@ function BrillouinZoneAnalogy() {
           <div style={{ fontSize: 12, lineHeight: 1.9, color: T.ink, marginBottom: 12 }}>
             You already understand <strong>unit cells</strong>: in a crystal like Si, one small box of atoms repeats forever in all directions. Instead of tracking billions of atoms, you only need <strong>one box</strong>.
           </div>
-          <svg viewBox="0 0 400 120" style={{ width: "100%", maxWidth: 420, display: "block", background: "#fff", borderRadius: 10, border: "1px solid #e9f0f2" }}>
+          <svg viewBox="0 0 400 120" style={{ width: "100%", maxWidth: 420, display: "block", background: "var(--panel)", borderRadius: 10, border: "1px solid #e9f0f2" }}>
             {/* Grid of unit cells */}
             {[0,1,2,3,4].map(i => (
               <g key={i}>
@@ -10296,7 +10296,7 @@ function BrillouinZoneAnalogy() {
             <text x={52 + 0 * 75} y={105} textAnchor="middle" fontSize={9} fill="#9cc0c7">repeat</text>
             <text x={52 + 4 * 75} y={105} textAnchor="middle" fontSize={9} fill="#9cc0c7">repeat</text>
           </svg>
-          <div style={{ marginTop: 10, background: "#f2f6f7", borderRadius: 8, padding: "10px 14px", border: "1px solid #398a9a22" }}>
+          <div style={{ marginTop: 10, background: "var(--paper-2)", borderRadius: 8, padding: "10px 14px", border: "1px solid #398a9a22" }}>
             <div style={{ fontSize: 12, lineHeight: 1.7, color: T.ink }}>
               <strong style={{ color: "#398a9a" }}>Key idea:</strong> Because the crystal repeats, you only study <strong>one box</strong> (the unit cell). Everything outside is just a copy.
             </div>
@@ -10311,7 +10311,7 @@ function BrillouinZoneAnalogy() {
             Electrons in a crystal are <strong>waves</strong>. Each wave has a direction and wavelength described by a vector <strong>k</strong>. Just like atom positions repeat, <strong>electron wave behaviors also repeat</strong>. The <strong>Brillouin Zone</strong> is the one box in k-space that contains all unique wave behaviors.
           </div>
           <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 12 }}>
-            <div style={{ background: "#f2f6f7", borderRadius: 10, padding: "14px", border: "1.5px solid #398a9a22", textAlign: "center" }}>
+            <div style={{ background: "var(--paper-2)", borderRadius: 10, padding: "14px", border: "1.5px solid #398a9a22", textAlign: "center" }}>
               <div style={{ fontSize: 13, fontWeight: 500, color: "#398a9a", marginBottom: 8 }}>Real Space</div>
               <div style={{ fontSize: 12, color: T.ink, lineHeight: 1.7 }}>
                 Atoms repeat every <strong>a</strong> angstroms<br/>
@@ -10319,7 +10319,7 @@ function BrillouinZoneAnalogy() {
                 Contains: <strong>atom positions</strong>
               </div>
             </div>
-            <div style={{ background: "#f7f9fa", borderRadius: 10, padding: "14px", border: "1.5px solid #50a1b122", textAlign: "center" }}>
+            <div style={{ background: "var(--paper-2)", borderRadius: 10, padding: "14px", border: "1.5px solid #50a1b122", textAlign: "center" }}>
               <div style={{ fontSize: 13, fontWeight: 500, color: "#1a5a66", marginBottom: 8 }}>k-Space (Momentum Space)</div>
               <div style={{ fontSize: 12, color: T.ink, lineHeight: 1.7 }}>
                 Wave behaviors repeat every <strong>2π/a</strong><br/>
@@ -10328,7 +10328,7 @@ function BrillouinZoneAnalogy() {
               </div>
             </div>
           </div>
-          <div style={{ marginTop: 10, background: "#f0f4f5", borderRadius: 8, padding: "10px 14px", border: "1px solid #98bec522" }}>
+          <div style={{ marginTop: 10, background: "var(--paper-2)", borderRadius: 8, padding: "10px 14px", border: "1px solid #98bec522" }}>
             <div style={{ fontSize: 12, lineHeight: 1.7, color: T.ink }}>
               <strong style={{ color: "#317583" }}>Think of it this way:</strong> Unit cell is the smallest box for <em>where atoms are</em>. Brillouin Zone is the smallest box for <em>how electrons behave</em>. Same idea, different space.
             </div>
@@ -10362,7 +10362,7 @@ function BrillouinZoneAnalogy() {
             ))}
           </div>
 
-          <div style={{ marginTop: 10, background: "#f0f4f5", borderRadius: 8, padding: "10px 14px", border: "1px solid #98bec522" }}>
+          <div style={{ marginTop: 10, background: "var(--paper-2)", borderRadius: 8, padding: "10px 14px", border: "1px solid #98bec522" }}>
             <div style={{ fontSize: 12, lineHeight: 1.7, color: T.ink }}>
               <strong style={{ color: "#317583" }}>Room analogy:</strong> The BZ is a room. <strong>Γ</strong> is the center of the room. <strong>X</strong> is the middle of a wall. <strong>M</strong> is where two walls meet at the floor. <strong>K</strong> is a corner where three walls meet. <strong>L</strong> is the middle of a slanted wall. Each location tells you something different about how electrons behave.
             </div>
@@ -10377,7 +10377,7 @@ function BrillouinZoneAnalogy() {
             A <strong>band structure</strong> plot is what you get when you walk through the BZ room along a path (Γ → X → M → Γ) and measure the electron energy at each step.
           </div>
 
-          <svg viewBox="0 0 400 180" style={{ width: "100%", maxWidth: 420, display: "block", background: "#fff", borderRadius: 10, border: "1px solid #e9f0f2" }}>
+          <svg viewBox="0 0 400 180" style={{ width: "100%", maxWidth: 420, display: "block", background: "var(--panel)", borderRadius: 10, border: "1px solid #e9f0f2" }}>
             {/* Axes */}
             <line x1={50} y1={160} x2={370} y2={160} stroke="#d0dfe2" strokeWidth={1.5} />
             <line x1={50} y1={20} x2={50} y2={160} stroke="#d0dfe2" strokeWidth={1.5} />
@@ -10405,7 +10405,7 @@ function BrillouinZoneAnalogy() {
           </svg>
 
           <div style={{ marginTop: 10, display: "grid", gridTemplateColumns: "1fr 1fr", gap: 8 }}>
-            <div style={{ background: "#f2f6f7", borderRadius: 8, padding: "10px 14px", border: "1px solid #398a9a22" }}>
+            <div style={{ background: "var(--paper-2)", borderRadius: 8, padding: "10px 14px", border: "1px solid #398a9a22" }}>
               <div style={{ fontSize: 11, fontWeight: 500, color: "#398a9a", marginBottom: 4 }}>What you learn from the walk:</div>
               <div style={{ fontSize: 11, lineHeight: 1.7, color: T.ink }}>
                 • Where the bandgap is smallest<br/>
@@ -10413,7 +10413,7 @@ function BrillouinZoneAnalogy() {
                 • How heavy/light the electrons are (curve shape)
               </div>
             </div>
-            <div style={{ background: "#f0f4f5", borderRadius: 8, padding: "10px 14px", border: "1px solid #98bec522" }}>
+            <div style={{ background: "var(--paper-2)", borderRadius: 8, padding: "10px 14px", border: "1px solid #98bec522" }}>
               <div style={{ fontSize: 11, fontWeight: 500, color: "#317583", marginBottom: 4 }}>Kpoints = Resolution</div>
               <div style={{ fontSize: 11, lineHeight: 1.7, color: T.ink }}>
                 KPOINTS is how many steps you take on this walk.<br/>
@@ -12353,7 +12353,7 @@ function MDPracticeSection() {
 function MDExample16Section() {
   return (
       <div style={{ display: "flex", flexDirection: "column", gap: 14 }}>
-        <div style={{ background: "#fafbfb", border: "1.5px solid #98bec533", borderRadius: 10, padding: "12px 16px", marginBottom: 14 }}>
+        <div style={{ background: "var(--paper-2)", border: "1.5px solid #98bec533", borderRadius: 10, padding: "12px 16px", marginBottom: 14 }}>
           <div style={{ fontSize: 12, fontWeight: 500, color: "#317583", marginBottom: 4 }}> Simple Analogy</div>
           <div style={{ fontSize: 12, lineHeight: 1.8, color: T.ink }}>
             Here we walk through a complete MD simulation of 16 copper atoms in an FCC box: set up initial positions on the lattice, assign random velocities matching 300 K, compute forces from the EAM potential, integrate with Velocity Verlet, equilibrate for 1000 steps, then analyze the radial distribution function. Every number is real.
@@ -12879,7 +12879,7 @@ Direct
 function MDMovieSection() {
   return (
       <div style={{ display: "flex", flexDirection: "column", gap: 14 }}>
-        <div style={{ background: "#fafbfb", border: "1.5px solid #98bec533", borderRadius: 10, padding: "12px 16px", marginBottom: 14 }}>
+        <div style={{ background: "var(--paper-2)", border: "1.5px solid #98bec533", borderRadius: 10, padding: "12px 16px", marginBottom: 14 }}>
           <div style={{ fontSize: 12, fontWeight: 500, color: "#317583", marginBottom: 4 }}> Simple Analogy</div>
           <div style={{ fontSize: 12, lineHeight: 1.8, color: T.ink }}>
             Watch atoms in action — this animated visualization shows the full MD workflow: initialization, force computation, integration, and property extraction, all playing out frame by frame with real atomic trajectories.
@@ -12901,7 +12901,7 @@ function MDFAQSection() {
 
   return (
     <div style={{ display: "flex", flexDirection: "column", gap: 6 }}>
-      <div style={{ background: "#fafbfb", border: "1.5px solid #98bec533", borderRadius: 10, padding: "12px 16px", marginBottom: 14 }}>
+      <div style={{ background: "var(--paper-2)", border: "1.5px solid #98bec533", borderRadius: 10, padding: "12px 16px", marginBottom: 14 }}>
         <div style={{ fontSize: 12, fontWeight: 500, color: "#317583", marginBottom: 4 }}> Big Questions</div>
         <div style={{ fontSize: 12, lineHeight: 1.8, color: T.ink }}>
           40+ deep questions that probe real understanding of Molecular Dynamics. These are the questions a thesis committee would ask. If you can answer them all, you truly understand MD.
@@ -13935,7 +13935,7 @@ const CHHullPlot = ({ showAbove = false, highlightPoint = null }) => {
 function CHOverviewSection() {
   return (
     <div style={{ display: "flex", flexDirection: "column", gap: 14 }}>
-      <div style={{ background: "#fafbfb", border: "1.5px solid #98bec533", borderRadius: 10, padding: "12px 16px" }}>
+      <div style={{ background: "var(--paper-2)", border: "1.5px solid #98bec533", borderRadius: 10, padding: "12px 16px" }}>
         <div style={{ fontSize: 12, fontWeight: 500, color: "#317583", marginBottom: 4 }}>Simple Analogy</div>
         <div style={{ fontSize: 12, lineHeight: 1.8, color: T.ink }}>
           A computational phase diagram is like a GPS map for materials scientists. Just as a GPS map shows all the roads, cities, and terrain so you can plan the best route, a phase diagram maps all possible compounds that can form from a set of elements and shows which ones are stable under different conditions. Without this map, synthesizing a new material is like driving blindfolded.
@@ -14048,7 +14048,7 @@ function CHOverviewSection() {
 function CHIntroSection() {
   return (
       <div style={{ display: "flex", flexDirection: "column", gap: 14 }}>
-        <div style={{ background: "#fafbfb", border: "1.5px solid #98bec533", borderRadius: 10, padding: "12px 16px" }}>
+        <div style={{ background: "var(--paper-2)", border: "1.5px solid #98bec533", borderRadius: 10, padding: "12px 16px" }}>
           <div style={{ fontSize: 12, fontWeight: 500, color: "#317583", marginBottom: 4 }}>Simple Analogy</div>
           <div style={{ fontSize: 12, lineHeight: 1.8, color: T.ink }}>
             Imagine you want to find which recipes for a cake use the least energy to bake. You list every recipe (compound) and plot their baking energy. The <strong>convex hull</strong> is like drawing a string tightly around the lowest-energy recipes — any recipe above the string wastes energy and the cake will fall apart into the simpler, lower-energy recipes below it.
@@ -14104,7 +14104,7 @@ function CHIntroSection() {
 function CHSetupSection() {
   return (
       <div style={{ display: "flex", flexDirection: "column", gap: 14 }}>
-        <div style={{ background: "#fafbfb", border: "1.5px solid #98bec533", borderRadius: 10, padding: "12px 16px" }}>
+        <div style={{ background: "var(--paper-2)", border: "1.5px solid #98bec533", borderRadius: 10, padding: "12px 16px" }}>
           <div style={{ fontSize: 12, fontWeight: 500, color: "#317583", marginBottom: 4 }}>Simple Analogy</div>
           <div style={{ fontSize: 12, lineHeight: 1.8, color: T.ink }}>
             Before comparing cake recipes, you need the raw ingredient costs. DFT total energies are like the total grocery bill for each recipe — but different recipes use different amounts of ingredients. You can{"'"}t compare a recipe for 12 cupcakes with one for a single layer cake without normalizing to {"'"}cost per serving.{"'"} That{"'"}s why we convert to formation energy per atom.
@@ -14159,7 +14159,7 @@ function CHSetupSection() {
 function CHFormSection() {
   return (
       <div style={{ display: "flex", flexDirection: "column", gap: 14 }}>
-        <div style={{ background: "#fafbfb", border: "1.5px solid #98bec533", borderRadius: 10, padding: "12px 16px" }}>
+        <div style={{ background: "var(--paper-2)", border: "1.5px solid #98bec533", borderRadius: 10, padding: "12px 16px" }}>
           <div style={{ fontSize: 12, fontWeight: 500, color: "#317583", marginBottom: 4 }}>Simple Analogy</div>
           <div style={{ fontSize: 12, lineHeight: 1.8, color: T.ink }}>
             Formation energy is like asking: {"'"}How much cheaper is this cake compared to just eating the raw flour and sugar separately?{"'"} You subtract the cost of raw ingredients (pure elements) from the total cost (compound energy). If the result is negative, the cake is worth making — the combined product is more stable than the raw parts.
@@ -14263,7 +14263,7 @@ function CHFormSection() {
 function CHHullSection() {
   return (
       <div style={{ display: "flex", flexDirection: "column", gap: 14 }}>
-        <div style={{ background: "#fafbfb", border: "1.5px solid #98bec533", borderRadius: 10, padding: "12px 16px" }}>
+        <div style={{ background: "var(--paper-2)", border: "1.5px solid #98bec533", borderRadius: 10, padding: "12px 16px" }}>
           <div style={{ fontSize: 12, fontWeight: 500, color: "#317583", marginBottom: 4 }}>Simple Analogy</div>
           <div style={{ fontSize: 12, lineHeight: 1.8, color: T.ink }}>
             Building the convex hull is like stretching a rubber band under all the data points on a plot. The rubber band snaps tight to the lowest points — those are the stable phases. Any point the rubber band doesn{"'"}t touch is floating above it — those compounds are unstable and will decompose into the phases the band does touch.
@@ -14315,7 +14315,7 @@ function CHHullSection() {
 function CHAboveSection() {
   return (
       <div style={{ display: "flex", flexDirection: "column", gap: 14 }}>
-        <div style={{ background: "#fafbfb", border: "1.5px solid #98bec533", borderRadius: 10, padding: "12px 16px" }}>
+        <div style={{ background: "var(--paper-2)", border: "1.5px solid #98bec533", borderRadius: 10, padding: "12px 16px" }}>
           <div style={{ fontSize: 12, fontWeight: 500, color: "#317583", marginBottom: 4 }}>Simple Analogy</div>
           <div style={{ fontSize: 12, lineHeight: 1.8, color: T.ink }}>
             Energy above hull is like measuring how high a ball sits above the valley floor. A ball ON the floor (on the hull) stays put — it{"'"}s stable. A ball perched on a ledge above the floor (above the hull) will eventually roll down. The higher it sits, the stronger the driving force to decompose into the stable valley-floor phases.
@@ -14385,7 +14385,7 @@ function CHAboveSection() {
 function CHResultsSection() {
   return (
       <div style={{ display: "flex", flexDirection: "column", gap: 14 }}>
-        <div style={{ background: "#fafbfb", border: "1.5px solid #98bec533", borderRadius: 10, padding: "12px 16px" }}>
+        <div style={{ background: "var(--paper-2)", border: "1.5px solid #98bec533", borderRadius: 10, padding: "12px 16px" }}>
           <div style={{ fontSize: 12, fontWeight: 500, color: "#317583", marginBottom: 4 }}>Simple Analogy</div>
           <div style={{ fontSize: 12, lineHeight: 1.8, color: T.ink }}>
             The final results table is like a scoreboard after a tournament. Each compound gets rated: ON the hull = winner (thermodynamically stable, will exist in nature). ABOVE the hull = eliminated (will decompose into winners). The energy above hull tells you how badly each loser lost — small gaps mean they might survive with a bit of luck (kinetic trapping).
@@ -14473,7 +14473,7 @@ function CHResultsSection() {
 function CHThermoSection() {
   return (
       <div style={{ display: "flex", flexDirection: "column", gap: 14 }}>
-        <div style={{ background: "#fafbfb", border: "1.5px solid #98bec533", borderRadius: 10, padding: "12px 16px" }}>
+        <div style={{ background: "var(--paper-2)", border: "1.5px solid #98bec533", borderRadius: 10, padding: "12px 16px" }}>
           <div style={{ fontSize: 12, fontWeight: 500, color: "#317583", marginBottom: 4 }}>Simple Analogy</div>
           <div style={{ fontSize: 12, lineHeight: 1.8, color: T.ink }}>
             The 0 K hull is like a frozen lake — the surface is rigid and only the lowest-energy phases sit on it. Heating up (adding temperature) is like thawing the lake — the surface becomes flexible. Entropy (disorder) acts like waves that can lift previously submerged phases to the surface. Some compounds that were unstable at 0 K become stable at high temperature because their atoms vibrate more freely (higher entropy).
@@ -14612,7 +14612,7 @@ function CHThermoSection() {
 function CHChemPotSection() {
   return (
       <div style={{ display: "flex", flexDirection: "column", gap: 14 }}>
-        <div style={{ background: "#fafbfb", border: "1.5px solid #98bec533", borderRadius: 10, padding: "12px 16px" }}>
+        <div style={{ background: "var(--paper-2)", border: "1.5px solid #98bec533", borderRadius: 10, padding: "12px 16px" }}>
           <div style={{ fontSize: 12, fontWeight: 500, color: "#317583", marginBottom: 4 }}>Simple Analogy</div>
           <div style={{ fontSize: 12, lineHeight: 1.8, color: T.ink }}>
             Chemical potential is like the price of individual ingredients at the grocery store. If copper is cheap (Cu-rich conditions, high {'μ'}_Cu), you get compounds with lots of copper. If sulfur is cheap (S-rich), sulfur-heavy phases win. By adjusting these {"'"}prices{"'"} (partial pressures in the lab), experimentalists control which phase actually grows — it{"'"}s the bridge between the theoretical hull and the real experiment.
@@ -14777,7 +14777,7 @@ function CHChemPotSection() {
 function CHChemDiagramSection() {
   return (
     <div style={{ display: "flex", flexDirection: "column", gap: 14 }}>
-      <div style={{ background: "#fafbfb", border: "1.5px solid #98bec533", borderRadius: 10, padding: "12px 16px" }}>
+      <div style={{ background: "var(--paper-2)", border: "1.5px solid #98bec533", borderRadius: 10, padding: "12px 16px" }}>
         <div style={{ fontSize: 12, fontWeight: 500, color: "#317583", marginBottom: 4 }}>Simple Analogy</div>
         <div style={{ fontSize: 12, lineHeight: 1.8, color: T.ink }}>
           A chemical potential diagram is like a weather map for crystal growth. Just as a weather map shows where it rains, snows, or stays dry based on temperature and humidity, a chemical potential diagram shows which crystal phase forms based on how much of each element is available. The axes are the {"\""}prices{"\""} of each element, and each colored region is a different phase that {"\""}wins{"\""} at those conditions.
@@ -15160,7 +15160,7 @@ function CHCZTSSection() {
   const r = regions[selectedRegion];
   return (
     <div style={{ display: "flex", flexDirection: "column", gap: 14 }}>
-      <div style={{ background: "#fafbfb", border: "1.5px solid #98bec533", borderRadius: 10, padding: "12px 16px" }}>
+      <div style={{ background: "var(--paper-2)", border: "1.5px solid #98bec533", borderRadius: 10, padding: "12px 16px" }}>
         <div style={{ fontSize: 12, fontWeight: 500, color: "#317583", marginBottom: 4 }}>Simple Analogy</div>
         <div style={{ fontSize: 12, lineHeight: 1.8, color: T.ink }}>
           Making CZTS is like baking a soufflé — the recipe needs exactly the right proportions and conditions. Too much butter (Cu-rich) and it collapses into Cu₂S. Too much flour (Zn-rich) and you get a dry ZnS brick. The chemical potential diagram shows you the tiny sweet spot where the perfect soufflé (CZTS) forms.
@@ -15409,7 +15409,7 @@ function CHChemConstructSection() {
 
   return (
     <div style={{ display: "flex", flexDirection: "column", gap: 14 }}>
-      <div style={{ background: "#fafbfb", border: "1.5px solid #98bec533", borderRadius: 10, padding: "12px 16px" }}>
+      <div style={{ background: "var(--paper-2)", border: "1.5px solid #98bec533", borderRadius: 10, padding: "12px 16px" }}>
         <div style={{ fontSize: 12, fontWeight: 500, color: "#317583", marginBottom: 4 }}>Simple Analogy</div>
         <div style={{ fontSize: 12, lineHeight: 1.8, color: T.ink }}>
           Constructing a chemical potential diagram is like drawing a zoning map for a city. Each ordinance (stability constraint) draws a boundary line. The final map is the intersection of all boundaries — each zone represents where a particular phase {"\""}wins{"\""} the competition. You draw one line at a time, and the zones emerge naturally.
@@ -15876,7 +15876,7 @@ function CHKineticsSection() {
 
   return (
     <div style={{ display: "flex", flexDirection: "column", gap: 14 }}>
-      <div style={{ background: "#fafbfb", border: "1.5px solid #98bec533", borderRadius: 10, padding: "12px 16px" }}>
+      <div style={{ background: "var(--paper-2)", border: "1.5px solid #98bec533", borderRadius: 10, padding: "12px 16px" }}>
         <div style={{ fontSize: 12, fontWeight: 500, color: "#317583", marginBottom: 4 }}>Simple Analogy</div>
         <div style={{ fontSize: 12, lineHeight: 1.8, color: T.ink }}>
           Thermodynamics is like a <strong>map showing which valleys exist</strong> — it tells you the lowest-energy states. But kinetics is about <strong>how high the mountains are between valleys</strong>. A ball (your system) can get stuck in a shallow valley (metastable phase like Cu₂S) if the mountain pass to the deeper valley (CZTS) is higher. Heating gives the ball more energy to hop over barriers. Cu₂S forms first (lower barrier, E_a = 0.55 eV), but given enough time and temperature, the system finds the deepest valley — CZTS (ΔG = -3.47 eV, the most stable phase).
@@ -15909,8 +15909,8 @@ function CHKineticsSection() {
               <text x={lp.l + 0.35 * lWW + 6} y={lp.t + lHH / 2 - ph.ea * (lHH / 5) / 2}
                 fill={ph.color} fontSize={9} fontWeight={500}>E_a = {ph.ea} eV</text>
               {/* Product level annotation */}
-              <text x={lp.l + lWW - 4} y={lp.t + lHH / 2 - ph.dG * (lHH / 5) + 12}
-                textAnchor="end" fill={ph.color} fontSize={8}>ΔG = {ph.dG} eV</text>
+              <text x={lp.l + lWW - 4} y={lp.t + lHH / 2 - ph.dG * (lHH / 5) - 6}
+                textAnchor="end" fill={ph.color} fontSize={8.5} fontWeight={500}>ΔG = {ph.dG} eV</text>
               {/* Thermal energy line */}
               <line x1={lp.l + 0.35 * lWW - 15} y1={lp.t + lHH / 2 - kT * (lHH / 5)}
                 x2={lp.l + 0.35 * lWW + 15} y2={lp.t + lHH / 2 - kT * (lHH / 5)}
@@ -16253,7 +16253,7 @@ function CHBigQuestionsSection() {
 
   return (
     <div style={{ display: "flex", flexDirection: "column", gap: 6 }}>
-      <div style={{ background: "#fafbfb", border: "1.5px solid #98bec533", borderRadius: 10, padding: "12px 16px", marginBottom: 14 }}>
+      <div style={{ background: "var(--paper-2)", border: "1.5px solid #98bec533", borderRadius: 10, padding: "12px 16px", marginBottom: 14 }}>
         <div style={{ fontSize: 12, fontWeight: 500, color: "#317583", marginBottom: 4 }}> Big Questions</div>
         <div style={{ fontSize: 12, lineHeight: 1.8, color: T.ink }}>
           40+ deep questions about phase diagrams, convex hulls, thermodynamics, and chemical potentials.
@@ -17041,7 +17041,7 @@ const CH_SECTIONS = [
 function CHTempHullSection() {
   return (
     <div style={{ display: "flex", flexDirection: "column", gap: 14 }}>
-      <div style={{ background: "#fafbfb", border: "1.5px solid #98bec533", borderRadius: 10, padding: "12px 16px" }}>
+      <div style={{ background: "var(--paper-2)", border: "1.5px solid #98bec533", borderRadius: 10, padding: "12px 16px" }}>
         <div style={{ fontSize: 12, fontWeight: 500, color: "#317583", marginBottom: 4 }}>Simple Analogy</div>
         <div style={{ fontSize: 12, lineHeight: 1.8, color: T.ink }}>
           The 0 K convex hull is like a frozen lake — only the lowest-energy structures sit on the rigid ice surface. Heating up is like thawing: the surface becomes flexible. Entropy (disorder) acts like waves that can lift previously sunken phases to the surface. Some compounds unstable at 0 K become stable at high temperature because their atoms vibrate more freely (higher vibrational entropy) or can mix randomly (configurational entropy).
@@ -17188,7 +17188,7 @@ function CHTempHullSection() {
 function CHChemPotExptSection() {
   return (
     <div style={{ display: "flex", flexDirection: "column", gap: 14 }}>
-      <div style={{ background: "#fafbfb", border: "1.5px solid #98bec533", borderRadius: 10, padding: "12px 16px" }}>
+      <div style={{ background: "var(--paper-2)", border: "1.5px solid #98bec533", borderRadius: 10, padding: "12px 16px" }}>
         <div style={{ fontSize: 12, fontWeight: 500, color: "#317583", marginBottom: 4 }}>Simple Analogy</div>
         <div style={{ fontSize: 12, lineHeight: 1.8, color: T.ink }}>
           Chemical potentials in DFT are like coordinates on a map. But the map uses abstract units. To actually GO somewhere (do an experiment), you need to convert those coordinates to GPS readings (temperature and pressure). This section is the GPS converter — it translates abstract chemical potential values into real lab conditions you can set on your furnace and gas flow controllers.
@@ -18625,7 +18625,7 @@ function GibbsBalanceSection() {
             </div>
           </div>
 
-          <div style={{ marginTop:10, fontSize:10, color:T.muted, lineHeight:1.8, background:"#f0f4f5", padding:10, borderRadius:8, border:`1px solid ${T.eo_core}` }}>
+          <div style={{ marginTop:10, fontSize:10, color:T.muted, lineHeight:1.8, background:"var(--paper-2)", padding:10, borderRadius:8, border:`1px solid ${T.eo_core}` }}>
             <strong style={{color:T.eo_core}}>Key insight:</strong> Even a defect with g<sub>f</sub> = 2 eV has concentration ~10<sup>−5</sup> at 1000 K.
             At the melting point of many semiconductors (1500-2000 K), defect concentrations reach 0.01-1%.
             This is why <strong>"defect-free" crystals don't exist at finite temperature</strong> — they are thermodynamically
@@ -18690,14 +18690,14 @@ function EqConcentrationSection() {
       <div style={{ display:"flex", gap:18, flexWrap:"wrap" }}>
         <div style={{ flex:"0 0 350px" }}>
           <div style={{ fontSize:11, fontWeight:500, color:T.eo_e, marginBottom:4 }}>log₁₀(c<sub>eq</sub>) vs Temperature</div>
-          <svg viewBox="0 0 340 220" style={{ display:"block", background:T.surface, borderRadius:8, border:`1px solid ${T.border}`, width:"100%", maxWidth:340 }}>
+          <svg viewBox="0 0 340 228" style={{ display:"block", background:T.surface, borderRadius:8, border:`1px solid ${T.border}`, width:"100%", maxWidth:340 }}>
             <line x1={50} y1={10} x2={50} y2={190} stroke={T.dim} strokeWidth={1}/>
             <line x1={50} y1={190} x2={330} y2={190} stroke={T.dim} strokeWidth={1}/>
-            <text x={190} y={210} textAnchor="middle" fill={T.muted} fontSize={10}>T (K)</text>
+            <text x={190} y={221} textAnchor="middle" fill={T.muted} fontSize={10}>T (K)</text>
             <text x={12} y={100} textAnchor="middle" fill={T.muted} fontSize={10} transform="rotate(-90, 12, 100)">log₁₀(c_eq)</text>
             {[500,1000,1500,2000].map(t=>{
               const sx = 50 + ((t-200)/1800)*280;
-              return <g key={t}><line x1={sx} y1={190} x2={sx} y2={194} stroke={T.dim}/><text x={sx} y={205} textAnchor="middle" fill={T.muted} fontSize={8}>{t}</text></g>;
+              return <g key={t}><line x1={sx} y1={190} x2={sx} y2={194} stroke={T.dim}/><text x={sx} y={204} textAnchor="middle" fill={T.muted} fontSize={8}>{t}</text></g>;
             })}
             {[-20,-15,-10,-5,0].map(v=>{
               const sy = 10 + ((0-v)/25)*180;
@@ -18735,7 +18735,7 @@ function EqConcentrationSection() {
             <ResultBox label="c_eq" value={ceq_full.toExponential(2)} color={T.eo_e} sub="site fraction"/>
             <ResultBox label="[c]" value={`${concCm3.toExponential(1)} cm⁻³`} color={T.ink} sub="volumetric"/>
           </div>
-          <div style={{ marginTop:10, fontSize:10, color:T.muted, lineHeight:1.8, background:"#f0f4f5", padding:10, borderRadius:8, border:`1px solid ${T.eo_e}` }}>
+          <div style={{ marginTop:10, fontSize:10, color:T.muted, lineHeight:1.8, background:"var(--paper-2)", padding:10, borderRadius:8, border:`1px solid ${T.eo_e}` }}>
             <strong style={{color:T.eo_e}}>Effect of entropy:</strong> Setting s<sub>f</sub> = 5 k<sub>B</sub> increases c<sub>eq</sub> by
             exp(5) ≈ 150×. At 10 k<sub>B</sub>, the increase is exp(10) ≈ 22,000×.
             Neglecting formation entropy can underestimate defect concentrations by orders of magnitude,
@@ -18854,7 +18854,7 @@ function ConfigEntropySection() {
             <ResultBox label="−TS at 1000K" value={`${(-Sconf*1000*1000).toFixed(1)} meV`} color={T.eo_gap}/>
           </div>
 
-          <div style={{ marginTop:10, fontSize:14, color:T.muted, lineHeight:1.8, background:"#f2f5f6", padding:10, borderRadius:8, border:`1px solid ${T.eo_valence}`, fontFamily:'"Arial Narrow", "Archivo Narrow", "Roboto Condensed", Arial, sans-serif' }}>
+          <div style={{ marginTop:10, fontSize:14, color:T.muted, lineHeight:1.8, background:"var(--paper-2)", padding:10, borderRadius:8, border:`1px solid ${T.eo_valence}`, fontFamily:'"Arial Narrow", "Archivo Narrow", "Roboto Condensed", Arial, sans-serif' }}>
             <strong style={{color:T.eo_valence}}>Physical meaning:</strong> ln(W) = {lnW.toFixed(1)} means the system
             can access 10<sup>{(lnW/Math.log(10)).toFixed(0)}</sup> distinct microstates. Nature favors states with more
             microstates — this is the second law of thermodynamics at work. Even though each individual arrangement
@@ -19022,24 +19022,25 @@ function ElectronicEntropySection() {
           <text x={50} y={121} fill={T.eo_e} fontSize={9} fontFamily="monospace" fontWeight="500">VB</text>
           {/* Degenerate defect levels in the gap */}
           {Array.from({length:ge},(_,i)=>{
-            const levelY = 55 + (i - (ge-1)/2) * (ge > 1 ? 30/(ge-1||1) : 0);
-            const levelX = 120 + i * (200/(ge||1));
+            const levelY = 72;
+            const span = Math.min(210, (ge - 1) * 52);
+            const levelX = ge === 1 ? 215 : 215 - span / 2 + (i * span) / (ge - 1);
             // Electron blinking between levels
             const activeLevel = Math.floor((t * 1.5) % ge);
             const isActive = i === activeLevel;
             return (
               <g key={i}>
-                <line x1={levelX-20} y1={levelY} x2={levelX+20} y2={levelY} stroke={T.eo_cond} strokeWidth={2}/>
-                <text x={levelX+25} y={levelY+4} fill={T.muted} fontSize={8} fontFamily="monospace">ε<tspan fontSize={6}>{i+1}</tspan></text>
+                <line x1={levelX-16} y1={levelY} x2={levelX+16} y2={levelY} stroke={T.eo_cond} strokeWidth={2}/>
+                <text x={levelX} y={levelY+13} textAnchor="middle" fill={T.muted} fontSize={8} fontFamily="monospace">ε<tspan fontSize={6}>{i+1}</tspan></text>
                 {isActive && <circle cx={levelX} cy={levelY-7} r={4} fill={T.eo_gap}/>}
-                {isActive && <text x={levelX} y={levelY-4} textAnchor="middle" fill="#fff" fontSize={5} fontWeight="500">e⁻</text>}
+                {isActive && <text x={levelX} y={levelY-4.5} textAnchor="middle" fill="#fff" fontSize={5} fontWeight="500">e⁻</text>}
               </g>
             );
           })}
-          <text x={80} y={72} fill={T.eo_cond} fontSize={9} fontFamily="monospace" fontWeight="500">Defect levels</text>
-          <text x={280} y={90} fill={T.muted} fontSize={8} fontFamily="monospace">e⁻ hops between {ge} states</text>
+          <text x={40} y={75} fill={T.eo_cond} fontSize={9} fontFamily="monospace" fontWeight="500">Defect levels</text>
+          <text x={215} y={98} textAnchor="middle" fill={T.muted} fontSize={8} fontFamily="monospace">e⁻ hops between {ge} states</text>
           {/* Arrow showing same energy */}
-          {ge > 1 && <text x={200} y={46} textAnchor="middle" fill={T.eo_photon} fontSize={8} fontFamily="monospace">← same energy (degenerate) →</text>}
+          {ge > 1 && <text x={215} y={48} textAnchor="middle" fill={T.eo_photon} fontSize={8} fontFamily="monospace">← same energy (degenerate) →</text>}
         </svg>
       </div>
 
@@ -19077,7 +19078,7 @@ function ElectronicEntropySection() {
             <ResultBox label="−TS" value={`${(-TSelec*1000).toFixed(0)} meV`} color={T.eo_gap} sub={`at ${Tval} K`}/>
           </div>
 
-          <div style={{ marginTop:10, fontSize:14, color:T.muted, lineHeight:1.8, background:"#f4f7f8", padding:10, borderRadius:8, border:`1px solid ${T.eo_cond}`, fontFamily:'"Arial Narrow", "Archivo Narrow", "Roboto Condensed", Arial, sans-serif' }}>
+          <div style={{ marginTop:10, fontSize:14, color:T.muted, lineHeight:1.8, background:"var(--paper-2)", padding:10, borderRadius:8, border:`1px solid ${T.eo_cond}`, fontFamily:'"Arial Narrow", "Archivo Narrow", "Roboto Condensed", Arial, sans-serif' }}>
             <strong style={{color:T.eo_cond}}>Example:</strong> A transition metal impurity with partially filled d-orbitals
             in a tetrahedral crystal field might have g<sub>e</sub> = 3 (t₂ level), giving S<sub>elec</sub> = 1.1 k<sub>B</sub>.
             For the V<sub>W</sub> vacancy in tungsten, electronic entropy contributes 1.7 k<sub>B</sub>.
@@ -19362,7 +19363,7 @@ function VibrationalEntropySection() {
             <ResultBox label="Boost" value={`${Math.exp(dSvib_kB).toFixed(0)}×`} color={T.eo_core} sub="c multiplier"/>
           </div>
 
-          <div style={{ marginTop:10, fontSize:14, color:T.muted, lineHeight:1.8, background:"#f2f5f6", padding:10, borderRadius:8, border:`1px solid ${T.eo_valence}`, fontFamily:'"Arial Narrow", "Archivo Narrow", "Roboto Condensed", Arial, sans-serif' }}>
+          <div style={{ marginTop:10, fontSize:14, color:T.muted, lineHeight:1.8, background:"var(--paper-2)", padding:10, borderRadius:8, border:`1px solid ${T.eo_valence}`, fontFamily:'"Arial Narrow", "Archivo Narrow", "Roboto Condensed", Arial, sans-serif' }}>
             <strong style={{color:T.eo_valence}}>How to compute ω<sub>defect</sub>:</strong> Run phonon calculations
             (e.g., phonopy with VASP/DFPT) for both the perfect and defective supercells. Compare the phonon DOS
             or compute the determinant ratio: exp(ΔS<sub>vib</sub>/k<sub>B</sub>) = ∏(ω<sub>b,i</sub>/ω<sub>d,i</sub>).
@@ -19480,7 +19481,7 @@ function OrientationalEntropySection() {
             <ResultBox label="−TS" value={`${(-TSorient*1000).toFixed(0)} meV`} color={T.eo_gap} sub={`at ${Tval} K`}/>
           </div>
 
-          <div style={{ marginTop:10, fontSize:14, color:T.muted, lineHeight:1.8, background:"#f6f9f9", padding:10, borderRadius:8, border:`1px solid ${T.eo_photon}`, fontFamily:'"Arial Narrow", "Archivo Narrow", "Roboto Condensed", Arial, sans-serif' }}>
+          <div style={{ marginTop:10, fontSize:14, color:T.muted, lineHeight:1.8, background:"var(--paper-2)", padding:10, borderRadius:8, border:`1px solid ${T.eo_photon}`, fontFamily:'"Arial Narrow", "Archivo Narrow", "Roboto Condensed", Arial, sans-serif' }}>
             <strong style={{color:T.eo_photon}}>Key point:</strong> Orientational entropy is often overlooked but can
             contribute 1-3 k<sub>B</sub>. For the V<sub>Cd</sub>⁰ in CdTe, the distortion from T<sub>d</sub> to C<sub>2v</sub>
             gives 6 orientations → ln(6) = 1.79 k<sub>B</sub>, boosting the vacancy concentration by 6×.
@@ -19682,7 +19683,7 @@ function EntropySummarySection() {
         </table>
       </div>
 
-      <div style={{ marginTop:16, background:"#f0f4f5", border:`1px solid ${T.eo_e}`, borderRadius:8, padding:14 }}>
+      <div style={{ marginTop:16, background:"var(--paper-2)", border:`1px solid ${T.eo_e}`, borderRadius:8, padding:14 }}>
         <div style={{ fontSize:11, fontWeight:500, color:T.eo_e, marginBottom:6, fontFamily:"'IBM Plex Mono',monospace" }}>Key Takeaway — Why This Matters</div>
         <div style={{ fontSize:14, color:T.ink, lineHeight:1.9, fontFamily:'"Arial Narrow", "Archivo Narrow", "Roboto Condensed", Arial, sans-serif' }}>
           Neglecting entropy leads to <strong>underestimating defect concentrations by orders of magnitude</strong>.
@@ -19847,8 +19848,8 @@ function DefectDiagramSection() {
         <rect x={pad.l} y={toY(maxE)} width={pw} height={ph} fill={T.surface} />
         <rect x={pad.l-2} y={toY(maxE)} width={6} height={ph} fill={T.fnv_elec+"44"} rx={2} />
         <rect x={pad.l+pw-4} y={toY(maxE)} width={6} height={ph} fill={T.fnv_warn+"44"} rx={2} />
-        <text x={pad.l-8} y={toY(0)+4} textAnchor="end" fill={T.fnv_elec} fontSize={9} fontWeight="500">VBM</text>
-        <text x={pad.l+pw+8} y={toY(0)+4} textAnchor="start" fill={T.fnv_warn} fontSize={9} fontWeight="500">CBM</text>
+        <text x={pad.l} y={toY(maxE)-5} textAnchor="middle" fill={T.fnv_elec} fontSize={9} fontWeight="500">VBM</text>
+        <text x={pad.l+pw} y={toY(maxE)-5} textAnchor="middle" fill={T.fnv_warn} fontSize={9} fontWeight="500">CBM</text>
 
         {/* Grid lines */}
         {[0,1,2,3,4].map(e => (
@@ -21229,7 +21230,6 @@ const MODULE_TABS = [
   { id: "forcefield",       chapter: 9,  label: "Force Fields",              color: T.eo_e, desc: "Classical and machine-learned interatomic potentials — from harmonic bonds to ReaxFF and EAM", topics: 12 },
   { id: "pipeline",         chapter: 10, label: "MLFF Pipeline",             color: T.eo_e, desc: "DefectNet force field: graph neural network step by step", topics: 14 },
   { id: "mlintro",          chapter: 11, label: "Introduction to ML",        color: T.eo_e, desc: "Machine learning foundations, algorithms, neural networks, and applications in materials science", topics: 20 },
-  { id: "llmdatamining",    chapter: 12, label: "LLM Data Mining",           color: T.eo_e, desc: "LangGraph architecture, solid-state synthesis text-mining, and MongoDB data management", topics: 3 },
 ];
 
 // ═══════════════════════════════════════════════════════════════════════════
@@ -21373,7 +21373,6 @@ export default function MicroLab({ initialModule = null, blogMode = false }) {
 
       {/* Module content */}
       {module === "electrons" && <ElectronsModule />}
-      {module === "llmdatamining" && <LLMDataMiningModule />}
       {module === "pipeline" && <ErrorBoundary><PipelineModule /></ErrorBoundary>}
       {module === "cdtesolar" && <CdTeSolarCellModule references={CHAPTER_REFERENCES["cdtesolar"] || []} />}
       {module === "forcefield" && <ErrorBoundary><ForceFieldModule /></ErrorBoundary>}

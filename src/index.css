@@ -623,8 +623,8 @@ img {
   border-bottom: 1px solid var(--rule);
   padding: 10px 0;
   display: grid;
-  grid-template-columns: 28px minmax(0, 1fr);
-  gap: 10px;
+  grid-template-columns: 16px minmax(0, 1fr);
+  gap: 8px;
   align-items: baseline;
   font-family: var(--serif);
   font-size: 16px;
@@ -636,11 +636,10 @@ img {
   border-bottom: 0;
 }
 
-.sbb-summary-idx {
-  font-family: var(--mono);
-  font-size: 11.5px;
-  color: var(--muted);
-  font-variant-numeric: tabular-nums;
+.sbb-summary-bullet {
+  color: var(--accent);
+  font-size: 16px;
+  line-height: 1;
 }
 
 /* Editorial square-swatch domain tags (SBB .dom) */
@@ -1209,36 +1208,35 @@ img {
   margin-top: 8px;
 }
 
-/* Research workflow schematic */
-.sbb-workflow {
+/* Solar cell design schematic container */
+.sbb-schematic-wrap {
   margin: 18px 0 36px;
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
 }
 
-.sbb-wf-pair {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 16px;
-}
-
-.sbb-wf-arrow {
-  display: flex;
-  justify-content: center;
-  color: var(--muted);
-}
-
-.sbb-wf-outcome {
-  background: var(--paper-2);
+.sbb-schematic-frame {
   border: 1px solid var(--ink);
-  border-top: 3px solid var(--ink);
-  padding: 16px 20px;
+  background: var(--paper);
+  padding: 16px 14px 14px;
+  overflow-x: auto;
+}
+
+.sbb-schematic-svg {
+  display: block;
+  width: 100%;
+  min-width: 780px;
+  height: auto;
+}
+
+.sbb-schematic-foot {
   display: flex;
   justify-content: space-between;
   align-items: center;
   gap: 16px;
   flex-wrap: wrap;
+  margin-top: 12px;
+  font-family: var(--sans);
+  font-size: 13px;
+  color: var(--muted);
 }
 
 /* Software archival entries */
@@ -1720,8 +1718,21 @@ img {
 .cs-stage div[style*="display: flex"]:not([style*="flex-direction: column"]):not([style*="flex-direction: row-reverse"]) {
   flex-wrap: wrap !important;
 }
-.cs-stage { --sunk: var(--field); }
-.cs-stage svg { max-width: 100%; height: auto; }
+.cs-stage { --sunk: var(--paper); }
+.cs-stage svg:not(.lucide) { max-width: 100%; height: auto; }
+.cs-stage svg[viewBox]:not(.lucide),
+.cs-stage svg[style*="background"]:not(.lucide) {
+  display: block;
+  margin-left: auto;
+  margin-right: auto;
+}
+.cs-stage button svg,
+.cs-stage a svg,
+.cs-stage span svg {
+  display: inline-block;
+  margin-left: 0;
+  margin-right: 0;
+}
 .cs-page th, .cs-page b, .cs-page strong { font-weight: 600; }
 
 input[type="range"], input[type="checkbox"], progress { accent-color: var(--accent) !important; }
@@ -1729,6 +1740,4 @@ input[type="range"], input[type="checkbox"], progress { accent-color: var(--acce
 .cs-stage svg[style*="background"] {
   max-width: 100% !important;
   max-height: 560px;
-  margin-left: auto;
-  margin-right: auto;
 }

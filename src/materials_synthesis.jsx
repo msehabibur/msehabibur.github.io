@@ -3,7 +3,7 @@ import ChapterShell from "./chapter_shell.jsx";
 import fx from "./fx.jsx";
 
 const T = {
-  bg: "var(--paper)", panel: "#ffffff", surface: "var(--sunk)", border: "var(--line)",
+  bg: "var(--paper)", panel: "var(--panel)", surface: "var(--sunk)", border: "var(--line)",
   ink: "var(--ink)", muted: "var(--muted)", dim: "var(--line)",
   syn_main: "#0d3339", syn_cvd: "#398a9a", syn_pvd: "#378695", syn_sol: "#56a3b3",
   syn_spin: "#134650", syn_ald: "#347d8b", syn_mbe: "#68adbb", syn_hydro: "#4f9faf"

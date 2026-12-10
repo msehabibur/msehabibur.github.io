@@ -1,22 +1,14 @@
 import { Fragment, useEffect, useMemo, useState } from "react";
 import {
-  ArrowDown,
   ArrowRight,
   ArrowUpRight,
-  Atom,
   ChevronDown,
   ChevronUp,
-  Cpu,
   ExternalLink,
-  Flame,
-  Hammer,
-  Layers,
   Mail,
   Moon,
   SlidersHorizontal,
-  Sparkles,
   Sun,
-  Zap,
 } from "lucide-react";
 
 const TABS = [
@@ -26,23 +18,11 @@ const TABS = [
   { id: "publications", label: "Publications" },
   { id: "conferences", label: "Conferences" },
   { id: "awards", label: "Awards" },
-  { id: "software", label: "Software" },
+  { id: "software", label: "Tools" },
   { id: "blog", label: "MicroLab" },
 ];
 
 const VALID_TABS = new Set(TABS.filter((t) => t.id !== "blog").map((t) => t.id));
-
-const PUB_TOPICS = [
-  { id: "defects", label: "Defect physics", color: "#a52a1a", Icon: Zap },
-  { id: "ml_ai", label: "ML & AI", color: "#6b3f8a", Icon: Cpu },
-  { id: "photovoltaics", label: "Photovoltaics", color: "#2f6b3a", Icon: Sparkles },
-  { id: "dft", label: "First-principles DFT", color: "#b07d12", Icon: Atom },
-  { id: "two_d", label: "2D & nanomaterials", color: "#2b5c8a", Icon: Layers },
-  { id: "md_mech", label: "MD & mechanics", color: "#555049", Icon: Hammer },
-  { id: "catalysis_thermal", label: "Catalysis & thermal", color: "#1f7a7a", Icon: Flame },
-];
-
-const TOPIC_BY_ID = Object.fromEntries(PUB_TOPICS.map((t) => [t.id, t]));
 
 const PUBLICATIONS = [
   // 2026
@@ -708,8 +688,8 @@ const FEATURED_IDS = [
 ];
 
 const SUMMARY_ITEMS = [
-  "4+ years of experience in data-driven materials discovery and atomistic modeling, with publications in top-tier journals.",
-  "3+ years of developing and deploying AI models and open science tools on nanoHUB.",
+  "5+ years of experience in data-driven materials discovery and atomistic modeling, with publications in top-tier journals.",
+  "5+ Open Source tools and AI models developed and deployed on nanoHUB and GitHub.",
   "Recipient of the 2025 MRS Graduate Student Award, Boston.",
   "Recipient of the Vashti L. Magoon Research Excellence Award from Purdue University.",
   "Recipient of high-performance computing allocations from NSF ACCESS and Argonne National Laboratory.",
@@ -720,16 +700,14 @@ const SUMMARY_ITEMS = [
 ];
 
 const RESEARCH_KEYWORDS = [
-  { label: "Modelling & simulations of materials", color: "#2b5c8a", topic: "dft" },
-  { label: "AI/ML for accelerated materials discovery", color: "#6b3f8a", topic: "ml_ai" },
-  { label: "Defect engineering in semiconductors", color: "#a52a1a", topic: "defects" },
-  { label: "Photovoltaics", color: "#2f6b3a", topic: "photovoltaics" },
-  { label: "Agentic system design for simulations at scale", color: "#6b3f8a", topic: "ml_ai" },
-  { label: "High-throughput DFT databases", color: "#b07d12", topic: "dft" },
-  { label: "Graph neural networks (GNN)", color: "#6b3f8a", topic: "ml_ai" },
-  { label: "Machine learning force fields", color: "#c2551f", topic: "ml_ai" },
-  { label: "Active learning & uncertainty quantification", color: "#33566e", topic: "ml_ai" },
-  { label: "LLM-based data mining (LangGraph)", color: "#1f7a7a", topic: "ml_ai" },
+  { label: "Atomistic modeling", color: "var(--muted)" },
+  { label: "Defect physics", color: "var(--muted)" },
+  { label: "Photovoltaics", color: "var(--muted)" },
+  { label: "First-principles DFT", color: "var(--muted)" },
+  { label: "ML force fields", color: "var(--muted)" },
+  { label: "Graph neural networks", color: "var(--muted)" },
+  { label: "Active learning", color: "var(--muted)" },
+  { label: "Materials discovery", color: "var(--muted)" },
 ];
 
 const CONFERENCES = [
@@ -889,28 +867,1137 @@ const SOFTWARE = [
 const YEARS = [...new Set(PUBLICATIONS.map((p) => p.year))].sort((a, b) => Number(b) - Number(a));
 const CONF_YEARS = [...new Set(CONFERENCES.map((c) => c.year))].sort((a, b) => Number(b) - Number(a));
 
+function SolarCellDesignSchematic() {
+  return (
+    <svg
+      className="sbb-schematic-svg"
+      viewBox="0 0 1080 572"
+      role="img"
+      aria-label="Schematic connecting four distinct computational methods with plot schematics to a central solar cell design: DFT defect formation energy and NEB barrier, MLIP parity plot, LeTID and damp heat degradation curves, and LLM-built defect database"
+    >
+      <defs>
+        <marker
+          id="sbb-arr-ink"
+          viewBox="0 0 10 10"
+          refX="8.5"
+          refY="5"
+          markerWidth="7"
+          markerHeight="7"
+          orient="auto-start-reverse"
+        >
+          <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="var(--ink)" />
+        </marker>
+        <marker
+          id="sbb-arr-acc"
+          viewBox="0 0 10 10"
+          refX="8.5"
+          refY="5"
+          markerWidth="7"
+          markerHeight="7"
+          orient="auto-start-reverse"
+        >
+          <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="var(--accent)" />
+        </marker>
+      </defs>
+
+      {/* ═══ PANEL 1 (TOP-LEFT): First-principles DFT — Ef(EF) + NEB barrier plots ═══ */}
+      <g>
+        <rect
+          x="10"
+          y="16"
+          width="334"
+          height="244"
+          fill="var(--field)"
+          stroke="var(--ink)"
+          strokeWidth="1.25"
+        />
+        <rect
+          x="10"
+          y="16"
+          width="334"
+          height="36"
+          fill="var(--paper-2)"
+          stroke="var(--ink)"
+          strokeWidth="1.25"
+        />
+        <text
+          x="24"
+          y="39"
+          fontFamily="var(--sans)"
+          fontSize="13.5"
+          fontWeight="600"
+          fill="var(--ink)"
+        >
+          1. First-principles DFT: defects &amp; migration
+        </text>
+        <text
+          x="24"
+          y="72"
+          fontFamily="var(--sans)"
+          fontSize="12"
+          fontWeight="600"
+          fill="var(--muted)"
+        >
+          Quantum scale (VASP, HSE06, FNV, NEB)
+        </text>
+
+        <rect
+          x="24"
+          y="84"
+          width="306"
+          height="134"
+          fill="var(--paper)"
+          stroke="var(--rule)"
+          strokeWidth="1"
+        />
+
+        {/* Mini plot 1A: Defect formation energy Ef vs EF */}
+        <g>
+          <text
+            x="104"
+            y="101"
+            textAnchor="middle"
+            fontFamily="var(--sans)"
+            fontSize="10.5"
+            fontWeight="600"
+            fill="var(--ink)"
+          >
+            Defect formation energy
+          </text>
+          {/* Plot axes */}
+          <line x1="50" y1="110" x2="50" y2="192" stroke="var(--ink)" strokeWidth="1.15" />
+          <line x1="50" y1="192" x2="158" y2="192" stroke="var(--ink)" strokeWidth="1.15" />
+          {/* Band edges (VBM & CBM) */}
+          <line x1="154" y1="110" x2="154" y2="192" stroke="var(--rule)" strokeWidth="1" strokeDasharray="3 2" />
+          {/* Piecewise linear hull: q=+1 -> q=0 -> q=-1 */}
+          <polyline
+            points="52,178 86,144 124,144 152,174"
+            fill="none"
+            stroke="var(--accent)"
+            strokeWidth="2"
+          />
+          {/* Second defect line (shallow donor) */}
+          <polyline
+            points="52,158 106,120 152,120"
+            fill="none"
+            stroke="var(--ink)"
+            strokeWidth="1.4"
+            strokeDasharray="3 2"
+          />
+          {/* Charge transition dots */}
+          <circle cx="86" cy="144" r="3" fill="var(--accent)" />
+          <circle cx="124" cy="144" r="3" fill="var(--accent)" />
+          {/* Slope / charge labels */}
+          <text x="82" y="172" textAnchor="middle" fontFamily="var(--sans)" fontSize="9.5" fill="var(--accent-ink)">+1</text>
+          <text x="105" y="138" textAnchor="middle" fontFamily="var(--sans)" fontSize="9.5" fill="var(--accent-ink)">0</text>
+          <text x="128" y="172" textAnchor="middle" fontFamily="var(--sans)" fontSize="9.5" fill="var(--accent-ink)">-1</text>
+          {/* Axis labels */}
+          <text
+            x="38"
+            y="151"
+            textAnchor="middle"
+            fontFamily="var(--serif)"
+            fontSize="11.5"
+            fontStyle="italic"
+            fill="var(--ink)"
+          >
+            E<tspan dy="-4" fontSize="8" fontStyle="normal">f</tspan>
+          </text>
+          <text x="53" y="206" fontFamily="var(--sans)" fontSize="9.5" fill="var(--muted)">VBM</text>
+          <text x="104" y="207" textAnchor="middle" fontFamily="var(--serif)" fontSize="11" fontStyle="italic" fill="var(--ink)">
+            E<tspan dy="2.5" fontSize="8">F</tspan>
+          </text>
+          <text x="155" y="206" textAnchor="end" fontFamily="var(--sans)" fontSize="9.5" fill="var(--muted)">CBM</text>
+        </g>
+
+        {/* Subtle vertical divider between 1A and 1B */}
+        <line x1="176" y1="94" x2="176" y2="208" stroke="var(--rule)" strokeWidth="1" />
+
+        {/* Mini plot 1B: NEB migration barrier */}
+        <g>
+          <text
+            x="254"
+            y="101"
+            textAnchor="middle"
+            fontFamily="var(--sans)"
+            fontSize="10.5"
+            fontWeight="600"
+            fill="var(--ink)"
+          >
+            NEB migration barrier
+          </text>
+          {/* Axes */}
+          <line x1="196" y1="110" x2="196" y2="192" stroke="var(--ink)" strokeWidth="1.15" />
+          <line x1="196" y1="192" x2="314" y2="192" stroke="var(--ink)" strokeWidth="1.15" />
+          {/* Baseline from initial minimum */}
+          <line x1="202" y1="178" x2="278" y2="178" stroke="var(--rule)" strokeWidth="1" strokeDasharray="2.5 2" />
+          {/* Smooth saddle curve */}
+          <path
+            d="M 204 178 C 222 178 232 122 254 122 C 276 122 286 168 306 168"
+            fill="none"
+            stroke="var(--ink)"
+            strokeWidth="1.8"
+          />
+          {/* NEB image points */}
+          <circle cx="204" cy="178" r="2.8" fill="var(--ink)" />
+          <circle cx="222" cy="166" r="2.8" fill="var(--ink)" />
+          <circle cx="238" cy="136" r="2.8" fill="var(--ink)" />
+          <circle cx="254" cy="122" r="3.4" fill="var(--accent)" />
+          <circle cx="270" cy="135" r="2.8" fill="var(--ink)" />
+          <circle cx="288" cy="161" r="2.8" fill="var(--ink)" />
+          <circle cx="306" cy="168" r="2.8" fill="var(--ink)" />
+          {/* Barrier height arrow Ea */}
+          <line
+            x1="254"
+            y1="176"
+            x2="254"
+            y2="128"
+            stroke="var(--accent)"
+            strokeWidth="1.3"
+            markerEnd="url(#sbb-arr-acc)"
+          />
+          <text
+            x="266"
+            y="156"
+            fontFamily="var(--serif)"
+            fontSize="11.5"
+            fontStyle="italic"
+            fill="var(--accent-ink)"
+          >
+            E<tspan dy="2.5" fontSize="8">a</tspan>
+          </text>
+          {/* Axis labels */}
+          <text
+            x="187"
+            y="151"
+            textAnchor="middle"
+            fontFamily="var(--serif)"
+            fontSize="11"
+            fontStyle="italic"
+            fill="var(--ink)"
+          >
+            E
+          </text>
+          <text
+            x="255"
+            y="207"
+            textAnchor="middle"
+            fontFamily="var(--sans)"
+            fontSize="9.5"
+            fill="var(--muted)"
+          >
+            Migration path
+          </text>
+        </g>
+
+        <text
+          x="24"
+          y="243"
+          fontFamily="var(--sans)"
+          fontSize="12.5"
+          fill="var(--accent-ink)"
+          fontWeight="600"
+        >
+          Gives doping limits, deep traps &amp; ion barriers
+        </text>
+      </g>
+
+      {/* ═══ PANEL 2 (TOP-RIGHT): MLIP — 3D unit cell -> Parity plot ═══ */}
+      <g>
+        <rect
+          x="736"
+          y="16"
+          width="334"
+          height="244"
+          fill="var(--field)"
+          stroke="var(--ink)"
+          strokeWidth="1.25"
+        />
+        <rect
+          x="736"
+          y="16"
+          width="334"
+          height="36"
+          fill="var(--paper-2)"
+          stroke="var(--ink)"
+          strokeWidth="1.25"
+        />
+        <text
+          x="750"
+          y="39"
+          fontFamily="var(--sans)"
+          fontSize="13.5"
+          fontWeight="600"
+          fill="var(--ink)"
+        >
+          2. Machine learning potentials (MLIP)
+        </text>
+        <text
+          x="750"
+          y="72"
+          fontFamily="var(--sans)"
+          fontSize="12"
+          fontWeight="600"
+          fill="var(--muted)"
+        >
+          Equivariant &amp; charged MLIPs with active learning
+        </text>
+
+        <rect
+          x="750"
+          y="84"
+          width="306"
+          height="134"
+          fill="var(--paper)"
+          stroke="var(--rule)"
+          strokeWidth="1"
+        />
+
+        {/* Left: Clean 3D cubic/tetrahedral crystal cell */}
+        <g>
+          <text
+            x="803"
+            y="101"
+            textAnchor="middle"
+            fontFamily="var(--sans)"
+            fontSize="10.5"
+            fontWeight="600"
+            fill="var(--ink)"
+          >
+            Defect supercell
+          </text>
+          {/* Back face edges */}
+          <rect
+            x="788"
+            y="118"
+            width="44"
+            height="44"
+            fill="none"
+            stroke="var(--rule)"
+            strokeWidth="1.15"
+            strokeDasharray="2.5 2"
+          />
+          {/* Depth edges */}
+          <line x1="788" y1="118" x2="772" y2="134" stroke="var(--rule)" strokeWidth="1.15" />
+          <line x1="832" y1="118" x2="816" y2="134" stroke="var(--ink)" strokeWidth="1.15" />
+          <line x1="788" y1="162" x2="772" y2="178" stroke="var(--rule)" strokeWidth="1.15" strokeDasharray="2.5 2" />
+          <line x1="832" y1="162" x2="816" y2="178" stroke="var(--ink)" strokeWidth="1.15" />
+          {/* Front face */}
+          <rect
+            x="772"
+            y="134"
+            width="44"
+            height="44"
+            fill="none"
+            stroke="var(--ink)"
+            strokeWidth="1.25"
+          />
+          {/* Tetrahedral bonds to central defect site */}
+          <line x1="802" y1="148" x2="772" y2="134" stroke="var(--accent)" strokeWidth="1.4" />
+          <line x1="802" y1="148" x2="816" y2="178" stroke="var(--accent)" strokeWidth="1.4" />
+          <line x1="802" y1="148" x2="832" y2="118" stroke="var(--accent)" strokeWidth="1.4" />
+          <line x1="802" y1="148" x2="788" y2="162" stroke="var(--accent)" strokeWidth="1.25" opacity="0.7" />
+          {/* Atoms */}
+          <circle cx="788" cy="118" r="3.3" fill="var(--muted)" />
+          <circle cx="832" cy="118" r="3.6" fill="var(--ink)" />
+          <circle cx="788" cy="162" r="3.3" fill="var(--muted)" />
+          <circle cx="832" cy="162" r="3.6" fill="var(--ink)" />
+          <circle cx="802" cy="148" r="5" fill="var(--accent)" stroke="var(--paper)" strokeWidth="1.1" />
+          <circle cx="772" cy="134" r="3.9" fill="var(--ink)" />
+          <circle cx="816" cy="134" r="3.9" fill="var(--ink)" />
+          <circle cx="772" cy="178" r="3.9" fill="var(--ink)" />
+          <circle cx="816" cy="178" r="3.9" fill="var(--ink)" />
+          <text
+            x="803"
+            y="204"
+            textAnchor="middle"
+            fontFamily="var(--sans)"
+            fontSize="9.5"
+            fill="var(--muted)"
+          >
+            Atomic coordinates
+          </text>
+        </g>
+
+        {/* Flow arrow from crystal cell to parity plot */}
+        <line
+          x1="846"
+          y1="152"
+          x2="876"
+          y2="152"
+          stroke="var(--ink)"
+          strokeWidth="1.4"
+          markerEnd="url(#sbb-arr-ink)"
+        />
+        <text
+          x="861"
+          y="144"
+          textAnchor="middle"
+          fontFamily="var(--sans)"
+          fontSize="9.5"
+          fontWeight="600"
+          fill="var(--accent-ink)"
+        >
+          GNN
+        </text>
+
+        {/* Right: MLIP vs DFT parity plot */}
+        <g>
+          <text
+            x="968"
+            y="101"
+            textAnchor="middle"
+            fontFamily="var(--sans)"
+            fontSize="10.5"
+            fontWeight="600"
+            fill="var(--ink)"
+          >
+            MLIP vs DFT parity
+          </text>
+          {/* Plot box */}
+          <rect
+            x="916"
+            y="110"
+            width="106"
+            height="82"
+            fill="var(--field)"
+            stroke="var(--ink)"
+            strokeWidth="1.15"
+          />
+          {/* Ideal y = x diagonal */}
+          <line
+            x1="918"
+            y1="190"
+            x2="1020"
+            y2="112"
+            stroke="var(--rule)"
+            strokeWidth="1.2"
+            strokeDasharray="3 2"
+          />
+          {/* Parity scatter points hugging diagonal */}
+          {[
+            [928, 182, false],
+            [935, 177, true],
+            [944, 171, false],
+            [952, 163, true],
+            [959, 159, false],
+            [967, 151, true],
+            [974, 148, false],
+            [983, 140, true],
+            [991, 135, false],
+            [999, 128, true],
+            [1008, 122, false],
+            [1014, 117, true],
+          ].map(([px, py, acc], idx) => (
+            <circle
+              key={idx}
+              cx={px}
+              cy={py}
+              r="2.8"
+              fill={acc ? "var(--accent)" : "var(--ink)"}
+              opacity="0.88"
+            />
+          ))}
+          <text
+            x="925"
+            y="124"
+            fontFamily="var(--sans)"
+            fontSize="9"
+            fill="var(--muted)"
+          >
+            y = x
+          </text>
+          {/* Axis labels */}
+          <text
+            x="904"
+            y="151"
+            textAnchor="middle"
+            fontFamily="var(--serif)"
+            fontSize="10.5"
+            fontStyle="italic"
+            fill="var(--ink)"
+            transform="rotate(-90 904 151)"
+          >
+            E<tspan dy="2" fontSize="7.5" fontStyle="normal">MLIP</tspan>
+          </text>
+          <text
+            x="969"
+            y="207"
+            textAnchor="middle"
+            fontFamily="var(--serif)"
+            fontSize="10.5"
+            fontStyle="italic"
+            fill="var(--ink)"
+          >
+            E<tspan dy="2" fontSize="7.5" fontStyle="normal">DFT</tspan>
+            <tspan dy="-2" fontFamily="var(--sans)" fontStyle="normal" fontSize="9.5" fill="var(--muted)"> (energy &amp; forces)</tspan>
+          </text>
+        </g>
+
+        <text
+          x="750"
+          y="243"
+          fontFamily="var(--sans)"
+          fontSize="12.5"
+          fill="var(--accent-ink)"
+          fontWeight="600"
+        >
+          Screens 10<tspan dy="-4" fontSize="9">4</tspan>
+          <tspan dy="4">+ defects &amp; MD at near-DFT accuracy</tspan>
+        </text>
+      </g>
+
+      {/* ═══ PANEL 3 (BOTTOM-LEFT): Physics-based PV degradation curves ═══ */}
+      <g>
+        <rect
+          x="10"
+          y="312"
+          width="334"
+          height="244"
+          fill="var(--field)"
+          stroke="var(--ink)"
+          strokeWidth="1.25"
+        />
+        <rect
+          x="10"
+          y="312"
+          width="334"
+          height="36"
+          fill="var(--paper-2)"
+          stroke="var(--ink)"
+          strokeWidth="1.25"
+        />
+        <text
+          x="24"
+          y="335"
+          fontFamily="var(--sans)"
+          fontSize="13.5"
+          fontWeight="600"
+          fill="var(--ink)"
+        >
+          3. Physics-based PV degradation models
+        </text>
+        <text
+          x="24"
+          y="368"
+          fontFamily="var(--sans)"
+          fontSize="12"
+          fontWeight="600"
+          fill="var(--muted)"
+        >
+          Chamber &amp; field reliability (LeTID, damp heat, PID)
+        </text>
+
+        <rect
+          x="24"
+          y="380"
+          width="306"
+          height="134"
+          fill="var(--paper)"
+          stroke="var(--rule)"
+          strokeWidth="1"
+        />
+
+        {/* Power retention P/P0 vs time schematic plot */}
+        <g>
+          <text
+            x="177"
+            y="397"
+            textAnchor="middle"
+            fontFamily="var(--sans)"
+            fontSize="10.5"
+            fontWeight="600"
+            fill="var(--ink)"
+          >
+            Module power trajectory under T, RH, light &amp; bias
+          </text>
+          {/* Plot area */}
+          <rect
+            x="64"
+            y="406"
+            width="248"
+            height="84"
+            fill="var(--field)"
+            stroke="var(--ink)"
+            strokeWidth="1.15"
+          />
+          {/* Horizontal 100% baseline */}
+          <line x1="64" y1="418" x2="312" y2="418" stroke="var(--rule)" strokeWidth="1" strokeDasharray="3 2" />
+          {/* LeTID U-shaped degradation -> regeneration curve */}
+          <path
+            d="M 66 418 C 96 420 120 452 154 452 C 194 452 238 431 308 426"
+            fill="none"
+            stroke="var(--accent)"
+            strokeWidth="2.1"
+          />
+          {/* Damp heat / PID monotonic decay curve */}
+          <path
+            d="M 66 418 C 122 420 184 431 236 451 C 268 463 290 473 308 480"
+            fill="none"
+            stroke="var(--ink)"
+            strokeWidth="1.8"
+            strokeDasharray="5 3"
+          />
+          {/* Small field data dots on LeTID curve */}
+          <circle cx="104" cy="435" r="2.5" fill="var(--accent)" />
+          <circle cx="154" cy="452" r="2.5" fill="var(--accent)" />
+          <circle cx="212" cy="440" r="2.5" fill="var(--accent)" />
+          <circle cx="268" cy="429" r="2.5" fill="var(--accent)" />
+          {/* Direct inline curve labels */}
+          <text x="134" y="467" textAnchor="middle" fontFamily="var(--sans)" fontSize="10" fontWeight="600" fill="var(--accent-ink)">
+            LeTID (degrade → recover)
+          </text>
+          <text x="224" y="483" textAnchor="middle" fontFamily="var(--sans)" fontSize="10" fontWeight="600" fill="var(--ink)">
+            Damp heat / PID
+          </text>
+          {/* Axis labels */}
+          <text x="58" y="422" textAnchor="end" fontFamily="var(--mono)" fontSize="9" fill="var(--muted)">1.0</text>
+          <text x="58" y="488" textAnchor="end" fontFamily="var(--mono)" fontSize="9" fill="var(--muted)">0.8</text>
+          <text
+            x="40"
+            y="448"
+            textAnchor="middle"
+            fontFamily="var(--serif)"
+            fontSize="11"
+            fontStyle="italic"
+            fill="var(--ink)"
+            transform="rotate(-90 40 448)"
+          >
+            P / P<tspan dy="2" fontSize="8" fontStyle="normal">0</tspan>
+          </text>
+          <text
+            x="188"
+            y="505"
+            textAnchor="middle"
+            fontFamily="var(--sans)"
+            fontSize="9.5"
+            fill="var(--muted)"
+          >
+            Exposure time (chamber hours / field years)
+          </text>
+        </g>
+
+        <text
+          x="24"
+          y="539"
+          fontFamily="var(--sans)"
+          fontSize="12.5"
+          fill="var(--accent-ink)"
+          fontWeight="600"
+        >
+          Predicts chamber &amp; outdoor module power loss
+        </text>
+      </g>
+
+      {/* ═══ PANEL 4 (BOTTOM-RIGHT): LLM-built defect database ═══ */}
+      <g>
+        <rect
+          x="736"
+          y="312"
+          width="334"
+          height="244"
+          fill="var(--field)"
+          stroke="var(--ink)"
+          strokeWidth="1.25"
+        />
+        <rect
+          x="736"
+          y="312"
+          width="334"
+          height="36"
+          fill="var(--paper-2)"
+          stroke="var(--ink)"
+          strokeWidth="1.25"
+        />
+        <text
+          x="750"
+          y="335"
+          fontFamily="var(--sans)"
+          fontSize="13.5"
+          fontWeight="600"
+          fill="var(--ink)"
+        >
+          4. LLM-built defect database
+        </text>
+        <text
+          x="750"
+          y="368"
+          fontFamily="var(--sans)"
+          fontSize="12"
+          fontWeight="600"
+          fill="var(--muted)"
+        >
+          Multi-LLM literature extraction &amp; cross-validation
+        </text>
+
+        <rect
+          x="750"
+          y="380"
+          width="306"
+          height="134"
+          fill="var(--paper)"
+          stroke="var(--rule)"
+          strokeWidth="1"
+        />
+
+        {/* Top strip: Literature -> LLM agents -> Defect DB */}
+        <g>
+          <rect x="760" y="390" width="80" height="22" fill="var(--field)" stroke="var(--ink)" strokeWidth="1.1" />
+          <text x="800" y="405" textAnchor="middle" fontFamily="var(--sans)" fontSize="10.5" fontWeight="600" fill="var(--ink)">
+            Literature
+          </text>
+          <line x1="840" y1="401" x2="858" y2="401" stroke="var(--ink)" strokeWidth="1.2" markerEnd="url(#sbb-arr-ink)" />
+          <rect x="862" y="390" width="82" height="22" fill="var(--paper-2)" stroke="var(--accent)" strokeWidth="1.2" />
+          <text x="903" y="405" textAnchor="middle" fontFamily="var(--sans)" fontSize="10.5" fontWeight="600" fill="var(--accent)">
+            LLM agents
+          </text>
+          <line x1="944" y1="401" x2="962" y2="401" stroke="var(--ink)" strokeWidth="1.2" markerEnd="url(#sbb-arr-ink)" />
+          <rect x="966" y="390" width="80" height="22" fill="var(--field)" stroke="var(--ink)" strokeWidth="1.1" />
+          <text x="1006" y="405" textAnchor="middle" fontFamily="var(--sans)" fontSize="10.5" fontWeight="600" fill="var(--ink)">
+            Defect DB
+          </text>
+        </g>
+
+        {/* Bottom mini-plot: Extracted band-gap transition levels across hosts */}
+        <g>
+          <rect
+            x="788"
+            y="424"
+            width="258"
+            height="68"
+            fill="var(--field)"
+            stroke="var(--ink)"
+            strokeWidth="1.1"
+          />
+          {/* VBM / CBM band lines */}
+          <line x1="788" y1="436" x2="1046" y2="436" stroke="var(--rule)" strokeWidth="1" strokeDasharray="3 2" />
+          <line x1="788" y1="480" x2="1046" y2="480" stroke="var(--rule)" strokeWidth="1" strokeDasharray="3 2" />
+          <text x="783" y="439" textAnchor="end" fontFamily="var(--sans)" fontSize="8.5" fill="var(--muted)">CBM</text>
+          <text x="783" y="483" textAnchor="end" fontFamily="var(--sans)" fontSize="8.5" fill="var(--muted)">VBM</text>
+
+          {/* Host columns with defect level bars */}
+          {[
+            { name: "Si", cx: 822, levels: [447, 463, 471] },
+            { name: "CdTe", cx: 886, levels: [443, 456, 468] },
+            { name: "GaAs", cx: 950, levels: [451, 461, 474] },
+            { name: "GaN", cx: 1014, levels: [445, 458, 469] },
+          ].map((host) => (
+            <g key={host.name}>
+              <rect
+                x={host.cx - 18}
+                y="436"
+                width="36"
+                height="44"
+                fill="var(--paper)"
+                stroke="var(--rule)"
+                strokeWidth="0.9"
+              />
+              {host.levels.map((ly, li) => (
+                <line
+                  key={li}
+                  x1={host.cx - 12}
+                  y1={ly}
+                  x2={host.cx + 12}
+                  y2={ly}
+                  stroke={li === 1 ? "var(--accent)" : "var(--ink)"}
+                  strokeWidth={li === 1 ? "2.1" : "1.5"}
+                />
+              ))}
+              <text
+                x={host.cx}
+                y="505"
+                textAnchor="middle"
+                fontFamily="var(--sans)"
+                fontSize="10"
+                fontWeight="600"
+                fill="var(--ink)"
+              >
+                {host.name}
+              </text>
+            </g>
+          ))}
+        </g>
+
+        <text
+          x="750"
+          y="539"
+          fontFamily="var(--sans)"
+          fontSize="12.5"
+          fill="var(--accent-ink)"
+          fontWeight="600"
+        >
+          Curates experimental &amp; DFT defect levels
+        </text>
+      </g>
+
+      {/* ═══ CENTER HUB: Solar cell schematic + J-V curve ═══ */}
+      <g>
+        <rect
+          x="408"
+          y="16"
+          width="264"
+          height="540"
+          fill="var(--field)"
+          stroke="var(--ink)"
+          strokeWidth="1.6"
+        />
+        <rect
+          x="408"
+          y="16"
+          width="264"
+          height="36"
+          fill="var(--paper-2)"
+          stroke="var(--ink)"
+          strokeWidth="1.6"
+        />
+        <text
+          x="540"
+          y="39"
+          textAnchor="middle"
+          fontFamily="var(--serif-display)"
+          fontSize="15.5"
+          fontWeight="700"
+          fill="var(--ink)"
+        >
+          Solar cell design &amp; reliability
+        </text>
+
+        {/* Incident sunlight + field stresses */}
+        <text
+          x="526"
+          y="71"
+          textAnchor="middle"
+          fontFamily="var(--sans)"
+          fontSize="11.5"
+          fontWeight="600"
+          fill="var(--accent)"
+        >
+          Sunlight hν · T, RH, field bias
+        </text>
+        {[468, 506, 544, 582].map((rx) => (
+          <path
+            key={rx}
+            d={`M ${rx} 78 C ${rx - 5} 86 ${rx + 5} 94 ${rx} 102 C ${rx - 4} 108 ${rx + 4} 113 ${rx} 118 L ${rx} 122`}
+            fill="none"
+            stroke="var(--accent)"
+            strokeWidth="1.6"
+            markerEnd="url(#sbb-arr-acc)"
+          />
+        ))}
+
+        {/* Front metal contact fingers */}
+        <rect x="446" y="130" width="26" height="8" fill="var(--ink)" />
+        <rect x="512" y="130" width="26" height="8" fill="var(--ink)" />
+        <rect x="578" y="130" width="26" height="8" fill="var(--ink)" />
+
+        {/* Layer 1: Glass / encapsulant & TCO */}
+        <rect
+          x="434"
+          y="138"
+          width="184"
+          height="32"
+          fill="var(--paper)"
+          stroke="var(--ink)"
+          strokeWidth="1.2"
+        />
+        <text
+          x="526"
+          y="158"
+          textAnchor="middle"
+          fontFamily="var(--sans)"
+          fontSize="11.5"
+          fontWeight="600"
+          fill="var(--ink)"
+        >
+          Glass / encapsulant &amp; TCO
+        </text>
+
+        {/* Layer 2: n-type emitter / buffer */}
+        <rect
+          x="434"
+          y="170"
+          width="184"
+          height="38"
+          fill="var(--paper-2)"
+          stroke="var(--ink)"
+          strokeWidth="1.2"
+        />
+        <text
+          x="526"
+          y="192"
+          textAnchor="middle"
+          fontFamily="var(--sans)"
+          fontSize="12"
+          fontWeight="600"
+          fill="var(--ink)"
+        >
+          n-type emitter / buffer
+        </text>
+
+        {/* Layer 3: p-type absorber */}
+        <rect
+          x="434"
+          y="208"
+          width="184"
+          height="164"
+          fill="var(--paper)"
+          stroke="var(--ink)"
+          strokeWidth="1.2"
+        />
+
+        {/* p-n junction dashed indicator drawn ON TOP */}
+        <line
+          x1="434"
+          y1="208"
+          x2="618"
+          y2="208"
+          stroke="var(--accent)"
+          strokeWidth="2"
+          strokeDasharray="5 3"
+        />
+        <rect x="486" y="199" width="80" height="18" fill="var(--field)" stroke="var(--accent)" strokeWidth="1" />
+        <text
+          x="526"
+          y="212"
+          textAnchor="middle"
+          fontFamily="var(--sans)"
+          fontSize="10.5"
+          fontWeight="600"
+          fill="var(--accent)"
+        >
+          p-n junction
+        </text>
+
+        <text
+          x="526"
+          y="238"
+          textAnchor="middle"
+          fontFamily="var(--serif-display)"
+          fontSize="14.5"
+          fontWeight="700"
+          fill="var(--ink)"
+        >
+          p-type absorber
+        </text>
+        <text
+          x="526"
+          y="254"
+          textAnchor="middle"
+          fontFamily="var(--sans)"
+          fontSize="11"
+          fill="var(--muted)"
+        >
+          Si · CdTe · chalcogenides
+        </text>
+
+        {/* Carrier separation */}
+        <g>
+          <circle cx="474" cy="300" r="11" fill="var(--field)" stroke="var(--ink)" strokeWidth="1.2" />
+          <text x="474" y="304" textAnchor="middle" fontFamily="var(--sans)" fontSize="11" fontWeight="600" fill="var(--ink)">
+            e<tspan dy="-3" fontSize="8">-</tspan>
+          </text>
+          <line x1="474" y1="288" x2="474" y2="266" stroke="var(--ink)" strokeWidth="1.4" markerEnd="url(#sbb-arr-ink)" />
+
+          <circle cx="474" cy="338" r="11" fill="var(--field)" stroke="var(--accent)" strokeWidth="1.2" />
+          <text x="474" y="342" textAnchor="middle" fontFamily="var(--sans)" fontSize="11" fontWeight="600" fill="var(--accent)">
+            h<tspan dy="-3" fontSize="8">+</tspan>
+          </text>
+          <line x1="474" y1="350" x2="474" y2="367" stroke="var(--accent)" strokeWidth="1.4" markerEnd="url(#sbb-arr-acc)" />
+        </g>
+
+        {/* Defects & ions motif */}
+        <g>
+          <rect
+            x="516"
+            y="273"
+            width="88"
+            height="86"
+            fill="var(--field)"
+            stroke="var(--rule)"
+            strokeWidth="1"
+            strokeDasharray="3 2"
+          />
+          <text x="560" y="290" textAnchor="middle" fontFamily="var(--sans)" fontSize="10.5" fontWeight="600" fill="var(--muted)">
+            Defects &amp; ions
+          </text>
+          <circle cx="538" cy="310" r="4" fill="var(--ink)" />
+          <circle cx="560" cy="310" r="4.5" fill="none" stroke="var(--accent)" strokeWidth="1.6" strokeDasharray="2 1.5" />
+          <circle cx="582" cy="310" r="4" fill="var(--ink)" />
+          <circle cx="538" cy="331" r="4" fill="var(--ink)" />
+          <circle cx="560" cy="331" r="4" fill="var(--ink)" />
+          <circle cx="582" cy="331" r="4" fill="var(--accent)" />
+          <path d="M 578 328 Q 570 318 565 314" fill="none" stroke="var(--accent)" strokeWidth="1.2" markerEnd="url(#sbb-arr-acc)" />
+          <text x="560" y="350" textAnchor="middle" fontFamily="var(--serif)" fontSize="11" fontStyle="italic" fill="var(--ink-2)">
+            D<tspan dy="-3" fontSize="8">q</tspan>
+            <tspan dy="3">, Na/Cu, E</tspan>
+            <tspan dy="2" fontSize="8">a</tspan>
+          </text>
+        </g>
+
+        {/* Layer 4: Back metal contact */}
+        <rect
+          x="434"
+          y="372"
+          width="184"
+          height="30"
+          fill="var(--ink)"
+          stroke="var(--ink)"
+          strokeWidth="1.2"
+        />
+        <text x="526" y="391" textAnchor="middle" fontFamily="var(--sans)" fontSize="12" fontWeight="600" fill="var(--paper)">
+          Back metal contact
+        </text>
+
+        {/* External circuit wire */}
+        <path
+          d="M 604 134 H 644 V 248 M 644 290 V 387 H 618"
+          fill="none"
+          stroke="var(--ink)"
+          strokeWidth="1.3"
+        />
+        <rect x="631" y="248" width="26" height="42" fill="var(--paper-2)" stroke="var(--ink)" strokeWidth="1.2" />
+        <text x="644" y="273" textAnchor="middle" fontFamily="var(--serif)" fontSize="12" fontStyle="italic" fill="var(--ink)">
+          R<tspan dy="2.5" fontSize="8.5" fontStyle="normal">L</tspan>
+        </text>
+
+        {/* Bottom mini-plot: Solar cell J-V output curve */}
+        <g>
+          <rect
+            x="424"
+            y="418"
+            width="232"
+            height="122"
+            fill="var(--paper-2)"
+            stroke="var(--ink)"
+            strokeWidth="1.2"
+          />
+          <text
+            x="540"
+            y="435"
+            textAnchor="middle"
+            fontFamily="var(--sans)"
+            fontSize="11"
+            fontWeight="600"
+            fill="var(--ink)"
+          >
+            Device J-V curve &amp; power output
+          </text>
+          <rect
+            x="462"
+            y="443"
+            width="174"
+            height="76"
+            fill="var(--paper)"
+            stroke="var(--ink)"
+            strokeWidth="1.1"
+          />
+          {/* Shaded MPP power rectangle */}
+          <rect
+            x="462"
+            y="456"
+            width="126"
+            height="63"
+            fill="var(--accent)"
+            opacity="0.11"
+          />
+          {/* Initial J-V curve */}
+          <path
+            d="M 463 454 H 566 C 594 454 606 468 614 518"
+            fill="none"
+            stroke="var(--accent)"
+            strokeWidth="2.1"
+          />
+          {/* Degraded J-V curve */}
+          <path
+            d="M 463 466 H 542 C 566 466 580 480 589 518"
+            fill="none"
+            stroke="var(--ink)"
+            strokeWidth="1.5"
+            strokeDasharray="4 2.5"
+          />
+          {/* MPP point */}
+          <circle cx="588" cy="458" r="3.4" fill="var(--accent)" />
+          <text x="588" y="451" textAnchor="middle" fontFamily="var(--sans)" fontSize="9" fontWeight="600" fill="var(--accent-ink)">
+            MPP
+          </text>
+          {/* Curve labels */}
+          <text x="470" y="479" fontFamily="var(--sans)" fontSize="9" fill="var(--ink)">Degraded</text>
+          <text x="470" y="497" fontFamily="var(--sans)" fontSize="9" fill="var(--accent-ink)" fontWeight="600">
+            Target: high η(t)
+          </text>
+          {/* Axis labels */}
+          <text x="456" y="458" textAnchor="end" fontFamily="var(--serif)" fontSize="10" fontStyle="italic" fill="var(--ink)">
+            J<tspan dy="2" fontSize="7.5" fontStyle="normal">sc</tspan>
+          </text>
+          <text x="444" y="484" textAnchor="middle" fontFamily="var(--serif)" fontSize="10.5" fontStyle="italic" fill="var(--ink)">
+            J
+          </text>
+          <text x="614" y="532" textAnchor="middle" fontFamily="var(--serif)" fontSize="10" fontStyle="italic" fill="var(--ink)">
+            V<tspan dy="2" fontSize="7.5" fontStyle="normal">oc</tspan>
+          </text>
+          <text x="548" y="532" textAnchor="middle" fontFamily="var(--sans)" fontSize="9.5" fill="var(--muted)">
+            Voltage V
+          </text>
+        </g>
+      </g>
+
+      {/* ═══ FOUR DISTINCT CONNECTIONS INTO THE CENTRAL SOLAR CELL ═══ */}
+      <g>
+        <path d="M 344 162 H 404" fill="none" stroke="var(--ink)" strokeWidth="1.8" markerEnd="url(#sbb-arr-ink)" />
+        <text x="375" y="151" textAnchor="middle" fontFamily="var(--sans)" fontSize="11" fontWeight="600" fill="var(--accent-ink)">
+          E<tspan dy="-3" fontSize="8">f</tspan>
+          <tspan dy="3">, E</tspan>
+          <tspan dy="2.5" fontSize="8">a</tspan>
+        </text>
+      </g>
+
+      <g>
+        <path d="M 736 162 H 676" fill="none" stroke="var(--ink)" strokeWidth="1.8" markerEnd="url(#sbb-arr-ink)" />
+        <text x="705" y="151" textAnchor="middle" fontFamily="var(--sans)" fontSize="11" fontWeight="600" fill="var(--accent-ink)">
+          MLIP, MD
+        </text>
+      </g>
+
+      <g>
+        <path d="M 344 412 H 404" fill="none" stroke="var(--ink)" strokeWidth="1.8" markerEnd="url(#sbb-arr-ink)" />
+        <text x="375" y="401" textAnchor="middle" fontFamily="var(--sans)" fontSize="11" fontWeight="600" fill="var(--accent-ink)">
+          LeTID, DH
+        </text>
+      </g>
+
+      <g>
+        <path d="M 736 412 H 676" fill="none" stroke="var(--ink)" strokeWidth="1.8" markerEnd="url(#sbb-arr-ink)" />
+        <text x="705" y="401" textAnchor="middle" fontFamily="var(--sans)" fontSize="11" fontWeight="600" fill="var(--accent-ink)">
+          Defect DB
+        </text>
+      </g>
+    </svg>
+  );
+}
+
 function BrandMark() {
   return (
     <svg
-      width="32"
-      height="32"
+      width="34"
+      height="34"
       viewBox="0 0 100 100"
       aria-hidden="true"
       focusable="false"
     >
-      <circle cx="50" cy="50" r="43" fill="none" stroke="currentColor" strokeWidth="5.5" />
-      <line x1="50" y1="7" x2="50" y2="39" stroke="currentColor" strokeWidth="2.4" />
-      <line x1="50" y1="61" x2="50" y2="93" stroke="currentColor" strokeWidth="2.4" />
-      <line x1="7" y1="50" x2="39" y2="50" stroke="currentColor" strokeWidth="2.4" />
-      <line x1="61" y1="50" x2="93" y2="50" stroke="currentColor" strokeWidth="2.4" />
-      <polygon
-        points="50,20 76,65 24,65"
-        fill="none"
-        stroke="currentColor"
-        strokeWidth="2.8"
-        strokeLinejoin="miter"
-      />
-      <circle cx="50" cy="50" r="6.5" fill="var(--accent)" />
+      <rect x="3" y="3" width="94" height="94" rx="14" fill="#ffffff" stroke="#1b1a17" strokeWidth="5" />
+      <text
+        x="50"
+        y="62"
+        textAnchor="middle"
+        fontFamily="var(--serif-display)"
+        fontSize="44"
+        fontWeight="900"
+        letterSpacing="-1"
+        fill="#1b1a17"
+      >
+        HR
+      </text>
+      <rect x="20" y="75" width="60" height="5.5" rx="2" fill="#b04a14" />
     </svg>
   );
 }
@@ -940,7 +2027,6 @@ export default function AboutMeModule({ dark, onToggleDark }) {
 
   // Publications board state
   const [pubQuery, setPubQuery] = useState("");
-  const [pubTopic, setPubTopic] = useState("all");
   const [pubAuthorship, setPubAuthorship] = useState("all");
   const [pubYears, setPubYears] = useState([]);
   const [pubSort, setPubSort] = useState("newest");
@@ -958,21 +2044,11 @@ export default function AboutMeModule({ dark, onToggleDark }) {
     []
   );
 
-  const topicCounts = useMemo(() => {
-    const map = {};
-    for (const t of PUB_TOPICS) map[t.id] = 0;
-    for (const p of PUBLICATIONS) {
-      for (const tid of p.topics) map[tid] = (map[tid] || 0) + 1;
-    }
-    return map;
-  }, []);
-
   const activeExtraFilterCount = (pubAuthorship !== "all" ? 1 : 0) + (pubYears.length > 0 ? 1 : 0);
 
   const filteredPubs = useMemo(() => {
     const q = pubQuery.trim().toLowerCase();
     const list = PUBLICATIONS.filter((p) => {
-      if (pubTopic !== "all" && !p.topics.includes(pubTopic)) return false;
       if (pubAuthorship === "first" && !isFirstAuthor(p)) return false;
       if (pubAuthorship === "co" && isFirstAuthor(p)) return false;
       if (pubYears.length > 0 && !pubYears.includes(p.year)) return false;
@@ -987,7 +2063,7 @@ export default function AboutMeModule({ dark, onToggleDark }) {
       return [...list].sort((a, b) => Number(a.year) - Number(b.year));
     }
     return list;
-  }, [pubQuery, pubTopic, pubAuthorship, pubYears, pubSort]);
+  }, [pubQuery, pubAuthorship, pubYears, pubSort]);
 
   const filteredConfs = useMemo(() => {
     const q = confQuery.trim().toLowerCase();
@@ -1019,19 +2095,9 @@ export default function AboutMeModule({ dark, onToggleDark }) {
 
   const jumpToPub = (id) => {
     setPubQuery("");
-    setPubTopic("all");
     setPubAuthorship("all");
     setPubYears([]);
     setExpandedPubId(id);
-    selectTab("publications");
-  };
-
-  const jumpToTopic = (topicId) => {
-    setPubQuery("");
-    setPubTopic(topicId);
-    setPubAuthorship("all");
-    setPubYears([]);
-    setExpandedPubId(null);
     selectTab("publications");
   };
 
@@ -1041,12 +2107,11 @@ export default function AboutMeModule({ dark, onToggleDark }) {
 
   const clearPubFilters = () => {
     setPubQuery("");
-    setPubTopic("all");
     setPubAuthorship("all");
     setPubYears([]);
   };
 
-  const hasPubFilters = pubQuery.trim() !== "" || pubTopic !== "all" || pubAuthorship !== "all" || pubYears.length > 0;
+  const hasPubFilters = pubQuery.trim() !== "" || pubAuthorship !== "all" || pubYears.length > 0;
 
   return (
     <div className="sbb-page">
@@ -1133,10 +2198,6 @@ export default function AboutMeModule({ dark, onToggleDark }) {
                     <span>Browse publications</span>
                     <ArrowRight size={15} strokeWidth={1.8} />
                   </button>
-                  <a className="sbb-btn" href="/blog">
-                    <span>Open MicroLab</span>
-                    <ArrowUpRight size={15} strokeWidth={1.8} />
-                  </a>
                 </div>
 
                 <div className="sbb-links-bar">
@@ -1214,7 +2275,7 @@ export default function AboutMeModule({ dark, onToggleDark }) {
                   className="sbb-more-link"
                   onClick={() => selectTab("publications")}
                 >
-                  <span>See all {PUBLICATIONS.length} publications</span>
+                  <span>See all publications</span>
                   <ArrowRight size={13} strokeWidth={2} />
                 </button>
               </div>
@@ -1228,9 +2289,9 @@ export default function AboutMeModule({ dark, onToggleDark }) {
                 onClick={() => selectTab("publications")}
               >
                 <span className="sbb-part-label">Publications</span>
-                <span className="sbb-part-stat">{PUBLICATIONS.length} papers</span>
+                <span className="sbb-part-stat">{stats.totalCitations} citations</span>
                 <span className="sbb-part-desc">
-                  {stats.totalCitations} citations, h-index {stats.hIndex}, and i10-index {stats.i10Index} across defect physics, ML force fields, and photovoltaics.
+                  h-index {stats.hIndex} and i10-index {stats.i10Index} across defect physics, ML force fields, and photovoltaics.
                 </span>
               </button>
 
@@ -1239,50 +2300,51 @@ export default function AboutMeModule({ dark, onToggleDark }) {
                 className="sbb-part"
                 onClick={() => selectTab("software")}
               >
-                <span className="sbb-part-label">Open software</span>
-                <span className="sbb-part-stat">{SOFTWARE.length} nanoHUB tools</span>
+                <span className="sbb-part-label">Tools</span>
+                <span className="sbb-part-stat">5+ Open Source tools</span>
                 <span className="sbb-part-desc">
-                  DefectDB, ChalcoDB, and Materials Informatics Studio deployed for community screening.
+                  DefectDB, ChalcoDB, Materials Informatics Studio, and open scientific tools on nanoHUB and GitHub.
                 </span>
               </button>
 
-              <a className="sbb-part" href="/blog">
-                <span className="sbb-part-label">Interactive modules</span>
-                <span className="sbb-part-stat">12 MicroLab chapters</span>
+              <button
+                type="button"
+                className="sbb-part"
+                onClick={() => selectTab("research")}
+              >
+                <span className="sbb-part-label">Experience</span>
+                <span className="sbb-part-stat">5+ years</span>
                 <span className="sbb-part-desc">
-                  Self-contained visual guides from quantum mechanics and DFT to ML force fields.
+                  Lawrence Berkeley National Laboratory, GE Aerospace, and Purdue University.
                 </span>
-              </a>
+              </button>
             </section>
 
             {/* 2-column main + aside */}
             <section className="sbb-grid-main">
               <div>
                 <h2 className="sbb-section-head">Summary & honors</h2>
-                <ol className="sbb-summary-list">
+                <ul className="sbb-summary-list">
                   {SUMMARY_ITEMS.map((item, i) => (
                     <li key={i}>
-                      <span className="sbb-summary-idx">{String(i + 1).padStart(2, "0")}</span>
+                      <span className="sbb-summary-bullet" aria-hidden="true">{"\u2022"}</span>
                       <span>{item}</span>
                     </li>
                   ))}
-                </ol>
+                </ul>
               </div>
 
               <aside className="sbb-aside">
                 <h2 className="sbb-section-head">Research keywords</h2>
                 <div className="sbb-dom-grid">
                   {RESEARCH_KEYWORDS.map((kw) => (
-                    <button
+                    <span
                       key={kw.label}
-                      type="button"
                       className="sbb-dom"
-                      style={{ "--dom": kw.color }}
-                      onClick={() => jumpToTopic(kw.topic)}
-                      title="Filter publications in this area"
+                      style={{ "--dom": kw.color, cursor: "default" }}
                     >
                       {kw.label}
-                    </button>
+                    </span>
                   ))}
                 </div>
 
@@ -1296,7 +2358,7 @@ export default function AboutMeModule({ dark, onToggleDark }) {
                       Simulating and Understanding Defects in Semiconductors Using Density Functional Theory and Machine Learning
                     </div>
                     <div style={{ marginBottom: 10, color: "var(--muted)", fontSize: 12.5 }}>
-                      PhD in Materials Engineering · CGPA 3.91 / 4.00
+                      PhD in Materials Engineering
                     </div>
                     <a
                       href="https://hammer.purdue.edu/articles/thesis/SIMULATING_AND_UNDERSTANDING_DEFECTS_IN_SEMICONDUCTORS_USING_DENSITY_FUNCTIONAL_THEORY_AND_MACHINE_LEARNING/32336814"
@@ -1330,7 +2392,7 @@ export default function AboutMeModule({ dark, onToggleDark }) {
                   <div className="sbb-tl-place">West Lafayette, Indiana, USA</div>
                   <div className="sbb-tl-body">
                     <div>
-                      <strong>PhD in Materials Engineering</strong> · CGPA 3.91 / 4.00
+                      <strong>PhD in Materials Engineering</strong>
                     </div>
                     <div style={{ marginTop: 8 }}>
                       Thesis:{" "}
@@ -1341,17 +2403,6 @@ export default function AboutMeModule({ dark, onToggleDark }) {
                         style={{ color: "var(--accent)" }}
                       >
                         Simulating and Understanding Defects in Semiconductors Using Density Functional Theory and Machine Learning
-                      </a>
-                    </div>
-                    <div style={{ marginTop: 12 }}>
-                      <a
-                        href="https://engineering.purdue.edu/MSE/people/ptGradStudent?id=277454"
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="sbb-btn sbb-btn-sm"
-                      >
-                        <span>View Purdue profile</span>
-                        <ExternalLink size={12} strokeWidth={1.8} />
                       </a>
                     </div>
                   </div>
@@ -1384,75 +2435,15 @@ export default function AboutMeModule({ dark, onToggleDark }) {
               </p>
             </header>
 
-            <h2 className="sbb-section-head">Atomistic simulations & AI workflow</h2>
-            <div className="sbb-workflow">
-              <div className="sbb-wf-pair">
-                <div className="sbb-box" style={{ marginBottom: 0 }}>
-                  <div className="sbb-box-hd">
-                    <span>First-principles simulations</span>
-                    <span className="sbb-muted">Quantum scale</span>
-                  </div>
-                  <div className="sbb-box-bd">
-                    <div>Density functional theory (VASP)</div>
-                    <div>GGA and HSE06 hybrid functionals</div>
-                  </div>
-                </div>
-
-                <div className="sbb-box" style={{ marginBottom: 0 }}>
-                  <div className="sbb-box-hd">
-                    <span>Classical simulations</span>
-                    <span className="sbb-muted">Atomistic scale</span>
-                  </div>
-                  <div className="sbb-box-bd">
-                    <div>Molecular dynamics (LAMMPS)</div>
-                    <div>ReaxFF and EAM interatomic potentials</div>
-                  </div>
-                </div>
+            <h2 className="sbb-section-head">Atomistic simulations &amp; physics-based solar cell design</h2>
+            <div className="sbb-schematic-wrap">
+              <div className="sbb-schematic-frame">
+                <SolarCellDesignSchematic />
               </div>
-
-              <div className="sbb-wf-arrow" aria-hidden="true">
-                <ArrowDown size={18} strokeWidth={1.8} />
-              </div>
-
-              <div className="sbb-box" style={{ marginBottom: 0 }}>
-                <div className="sbb-box-hd">
-                  <span>Data-driven modeling & AI</span>
-                  <span className="sbb-muted">Surrogate learning & automation</span>
-                </div>
-                <div className="sbb-box-bd">
-                  <div className="sbb-dom-grid" style={{ marginBottom: 0 }}>
-                    <span className="sbb-dom" style={{ "--dom": "#b07d12", cursor: "default" }}>
-                      High-throughput DFT databases
-                    </span>
-                    <span className="sbb-dom" style={{ "--dom": "#6b3f8a", cursor: "default" }}>
-                      Graph neural networks (GNN)
-                    </span>
-                    <span className="sbb-dom" style={{ "--dom": "#c2551f", cursor: "default" }}>
-                      Machine learning force fields
-                    </span>
-                    <span className="sbb-dom" style={{ "--dom": "#2b5c8a", cursor: "default" }}>
-                      Active learning & uncertainty quantification
-                    </span>
-                    <span className="sbb-dom" style={{ "--dom": "#1f7a7a", cursor: "default" }}>
-                      LLM-based data mining (LangGraph)
-                    </span>
-                  </div>
-                </div>
-              </div>
-
-              <div className="sbb-wf-arrow" aria-hidden="true">
-                <ArrowDown size={18} strokeWidth={1.8} />
-              </div>
-
-              <div className="sbb-wf-outcome">
-                <div>
-                  <div className="sbb-kick sbb-kick-accent" style={{ marginBottom: 3 }}>
-                    Outcome
-                  </div>
-                  <div style={{ fontFamily: "var(--serif-display)", fontSize: 22, fontWeight: 700 }}>
-                    Data-driven materials design
-                  </div>
-                </div>
+              <div className="sbb-schematic-foot">
+                <span>
+                  Four coupled pillars linking first-principles defect physics, ML potentials, field degradation kinetics, and LLM-built defect databases.
+                </span>
                 <button
                   type="button"
                   className="sbb-btn solid sbb-btn-sm"
@@ -1504,7 +2495,7 @@ export default function AboutMeModule({ dark, onToggleDark }) {
           </section>
         )}
 
-        {/* ═══ PUBLICATIONS BOARD (SBB /board/ architecture) ═══ */}
+        {/* ═══ PUBLICATIONS BOARD ═══ */}
         {tab === "publications" && (
           <section>
             <header className="sbb-board-head">
@@ -1512,13 +2503,6 @@ export default function AboutMeModule({ dark, onToggleDark }) {
               <p className="sbb-sub">
                 Peer-reviewed journal articles, preprints, and conference papers ({stats.totalCitations} citations, h-index {stats.hIndex}, i10-index {stats.i10Index}).
               </p>
-              <details className="sbb-legend">
-                <summary>What the columns and tags mean</summary>
-                <p>
-                  <b>First author</b> marks papers led by Md Habibur Rahman ({stats.firstAuthor} of {PUBLICATIONS.length}).{" "}
-                  <b>Citations</b> reflect counts recorded from Google Scholar. Select any row to read the abstract, key contributions, and direct paper link.
-                </p>
-              </details>
             </header>
 
             <input
@@ -1530,37 +2514,11 @@ export default function AboutMeModule({ dark, onToggleDark }) {
               aria-label="Search publications"
             />
 
-            <div className="sbb-pills" role="group" aria-label="Filter publications by topic">
-              <button
-                type="button"
-                className="sbb-pill sbb-pill-all"
-                aria-pressed={pubTopic === "all"}
-                onClick={() => setPubTopic("all")}
-              >
-                <span>All</span>
-                <span className="sbb-n">{PUBLICATIONS.length}</span>
-              </button>
-              {PUB_TOPICS.map(({ id, label, color, Icon }) => (
-                <button
-                  key={id}
-                  type="button"
-                  className="sbb-pill"
-                  style={{ "--dom": color }}
-                  aria-pressed={pubTopic === id}
-                  onClick={() => setPubTopic(pubTopic === id ? "all" : id)}
-                >
-                  <Icon size={13} strokeWidth={2} />
-                  <span>{label}</span>
-                  <span className="sbb-n">{topicCounts[id]}</span>
-                </button>
-              ))}
-            </div>
-
             <div className="sbb-toolbar">
-              <span className="sbb-count">
-                {filteredPubs.length === PUBLICATIONS.length
-                  ? `${PUBLICATIONS.length} publications`
-                  : `${filteredPubs.length} of ${PUBLICATIONS.length} publications`}
+              <span className="sbb-count" style={{ fontWeight: hasPubFilters ? 600 : 400, color: hasPubFilters ? "var(--ink)" : "var(--muted)" }}>
+                {hasPubFilters
+                  ? `${filteredPubs.length} matching`
+                  : "Select any row to read abstract and key contributions"}
               </span>
 
               {hasPubFilters && (
@@ -1598,9 +2556,9 @@ export default function AboutMeModule({ dark, onToggleDark }) {
                   <legend>Authorship</legend>
                   <div className="sbb-opts">
                     {[
-                      { id: "all", label: `All (${PUBLICATIONS.length})` },
-                      { id: "first", label: `First author (${stats.firstAuthor})` },
-                      { id: "co", label: `Co-author (${PUBLICATIONS.length - stats.firstAuthor})` },
+                      { id: "all", label: "All" },
+                      { id: "first", label: "First author" },
+                      { id: "co", label: "Co-author" },
                     ].map((opt) => (
                       <label key={opt.id} className="sbb-opt">
                         <input
@@ -1639,15 +2597,14 @@ export default function AboutMeModule({ dark, onToggleDark }) {
                   <tr>
                     <th style={{ width: 42 }}>#</th>
                     <th style={{ width: 72 }}>Year</th>
-                    <th style={{ width: "44%" }}>Publication</th>
-                    <th>Journal & topics</th>
+                    <th style={{ width: "48%" }}>Publication</th>
+                    <th>Journal</th>
                     <th style={{ width: 112, textAlign: "right" }}>Citations</th>
                   </tr>
                 </thead>
                 <tbody>
                   {filteredPubs.map((pub, idx) => {
                     const isOpen = expandedPubId === pub.id;
-                    const first = isFirstAuthor(pub);
                     return (
                       <Fragment key={pub.id}>
                         <tr
@@ -1663,28 +2620,6 @@ export default function AboutMeModule({ dark, onToggleDark }) {
                           </td>
                           <td>
                             <div className="sbb-row-journal">{pub.journal}</div>
-                            <div className="sbb-cats">
-                              {pub.topics.map((tid) => {
-                                const t = TOPIC_BY_ID[tid];
-                                const TIcon = t.Icon;
-                                return (
-                                  <button
-                                    key={tid}
-                                    type="button"
-                                    className="sbb-cat-tag"
-                                    style={{ "--dom": t.color }}
-                                    onClick={(e) => {
-                                      e.stopPropagation();
-                                      setPubTopic(pubTopic === tid ? "all" : tid);
-                                    }}
-                                  >
-                                    <TIcon size={11} strokeWidth={2} />
-                                    <span>{t.label}</span>
-                                  </button>
-                                );
-                              })}
-                              {first && <span className="sbb-badge-plain">First author</span>}
-                            </div>
                           </td>
                           <td className="sbb-c-stat">
                             <span
@@ -1755,7 +2690,7 @@ export default function AboutMeModule({ dark, onToggleDark }) {
                   {filteredPubs.length === 0 && (
                     <tr>
                       <td colSpan={5} className="sbb-sans sbb-muted" style={{ padding: "24px 0" }}>
-                        No publications match these filters. Clear the query or selected topics to view all {PUBLICATIONS.length} papers.
+                        No publications match these filters. Clear the query or selected filters to view all publications.
                       </td>
                     </tr>
                   )}
@@ -1894,9 +2829,6 @@ export default function AboutMeModule({ dark, onToggleDark }) {
           <section>
             <header className="sbb-board-head">
               <h1 className="sbb-page-title">Awards & honors</h1>
-              <p className="sbb-sub">
-                Research fellowships, graduate distinctions, and scientific hackathon prizes.
-              </p>
             </header>
 
             <div className="sbb-table-scroll">
@@ -1962,11 +2894,11 @@ export default function AboutMeModule({ dark, onToggleDark }) {
           </section>
         )}
 
-        {/* ═══ SOFTWARE ═══ */}
+        {/* ═══ TOOLS ═══ */}
         {tab === "software" && (
           <section>
             <header className="sbb-board-head">
-              <h1 className="sbb-page-title">Open source software</h1>
+              <h1 className="sbb-page-title">Tools</h1>
               <p className="sbb-sub">
                 Community databases and atomistic simulation interfaces hosted on nanoHUB.
               </p>
@@ -1979,17 +2911,6 @@ export default function AboutMeModule({ dark, onToggleDark }) {
                     <h2 className="sbb-sw-name">{tool.name}</h2>
                     <p className="sbb-sw-sub">{tool.subtitle}</p>
                     <p className="sbb-sw-meta">{tool.meta}</p>
-                    <div className="sbb-dom-grid" style={{ marginBottom: 18 }}>
-                      {tool.tags.map((tg) => (
-                        <span
-                          key={tg.label}
-                          className="sbb-dom"
-                          style={{ "--dom": tg.color, cursor: "default" }}
-                        >
-                          {tg.label}
-                        </span>
-                      ))}
-                    </div>
                     <a
                       href={tool.url}
                       target="_blank"

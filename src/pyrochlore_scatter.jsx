@@ -127,7 +127,7 @@ export default function PyrochloreScatter() {
 
   return (
     <div style={{
-      background: "#f7f9fa",
+      background: "var(--paper-2)",
       borderRadius: 14,
       padding: "16px 20px",
       maxWidth: 1100,
@@ -174,7 +174,7 @@ export default function PyrochloreScatter() {
         {/* SVG Plot */}
         <svg viewBox={`0 0 ${W} ${H}`} style={{
           flex: "1 1 auto", minWidth: 0,
-          background: "#fff", borderRadius: 10, border: "1px solid #d4e2e5"
+          background: "var(--panel)", borderRadius: 10, border: "1px solid #d4e2e5"
         }}>
           {/* Grid */}
           {xTicks.map(v => (
@@ -330,7 +330,7 @@ export default function PyrochloreScatter() {
         {/* Side detail panel */}
         <div style={{
           width: 280, minWidth: 280, flexShrink: 0,
-          background: "#fff", borderRadius: 10, border: "1px solid #d4e2e5",
+          background: "var(--panel)", borderRadius: 10, border: "1px solid #d4e2e5",
           overflow: "hidden", display: "flex", flexDirection: "column"
         }}>
           {/* Header */}
@@ -367,7 +367,7 @@ export default function PyrochloreScatter() {
               ].map((p, i) => (
                 <div key={i} style={{
                   padding: "10px 12px", marginBottom: 8,
-                  background: "#f7f9fa", borderRadius: 8 
+                  background: "var(--paper-2)", borderRadius: 8 
                 }}>
                   <div style={{ fontSize: 11, color: "var(--muted)", fontWeight: 500, textTransform: "none", letterSpacing: 0.5 }}>
                     {p.label}
@@ -383,7 +383,7 @@ export default function PyrochloreScatter() {
               {active.tc <= 2.0 && active.cte >= 9.0 && (
                 <div style={{
                   padding: "8px 12px", borderRadius: 8,
-                  background: "#f7fafa", border: "1px solid #a2c4cb",
+                  background: "var(--paper-2)", border: "1px solid #a2c4cb",
                   fontSize: 11, color: "#23545e", fontWeight: 500
                 }}>
                   ✓ In TBC design space (low κ + high CTE)
@@ -420,7 +420,7 @@ export default function PyrochloreScatter() {
           }}>
             <table style={{ width: "100%", borderCollapse: "collapse", fontSize: 10 }}>
               <thead>
-                <tr style={{ background: "#f7f9fa", position: "sticky", top: 0 }}>
+                <tr style={{ background: "var(--paper-2)", position: "sticky", top: 0 }}>
                   <th style={{ padding: "5px 8px", textAlign: "left", color: "var(--muted)", fontWeight: 500 }}>Comp.</th>
                   <th style={{ padding: "5px 6px", textAlign: "right", color: "var(--muted)", fontWeight: 500 }}>CTE</th>
                   <th style={{ padding: "5px 6px", textAlign: "right", color: "var(--muted)", fontWeight: 500 }}>κ</th>

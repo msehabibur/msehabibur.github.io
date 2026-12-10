@@ -7,7 +7,7 @@ import React, { useState, useEffect, useRef, useMemo } from "react";
 
 const T = {
   bg:      "var(--paper)",
-  panel:   "#ffffff",
+  panel:   "var(--panel)",
   surface: "var(--sunk)",
   border:  "var(--line)",
   ink:     "var(--ink)",
@@ -88,7 +88,7 @@ function HealthyDeviceSection() {
 
   // Photon rays
   const photons = Array.from({ length: 6 }, (_, i) => {
-    const x = 80 + i * 70;
+    const x = 56 + i * 56;
     const phase = (tick * 2 + i * 30) % 120;
     const y = 0 + phase * 2.5;
     const opacity = phase < 100 ? 0.8 : 0.8 - (phase - 100) * 0.04;
@@ -96,13 +96,13 @@ function HealthyDeviceSection() {
   });
 
   // Electron-hole pairs in CdTe
-  const pairs = Array.from({ length: 8 }, (_, i) => {
-    const cx = 100 + i * 50;
+  const pairs = Array.from({ length: 7 }, (_, i) => {
+    const cx = 62 + i * 44;
     const phase = (tick * 1.5 + i * 40) % 160;
-    const ey = 146 - (phase > 80 ? (phase - 80) * 1.2 : 0); // electron goes up
-    const hy = 146 + (phase > 80 ? (phase - 80) * 0.8 : 0); // hole goes down
+    const ey = 136 - (phase > 80 ? (phase - 80) * 1.1 : 0); // electron goes up
+    const hy = 158 + (phase > 80 ? (phase - 80) * 0.75 : 0); // hole goes down
     const vis = phase > 40 ? Math.min(1, (phase - 40) / 30) : 0;
-    return { cx, ey: Math.max(62, ey), hy: Math.min(230, hy), vis };
+    return { cx, ey: Math.max(66, ey), hy: Math.min(226, hy), vis };
   });
 
   return (
@@ -128,14 +128,14 @@ function HealthyDeviceSection() {
           {/* Device layers */}
           {layers.map((l, i) => (
             <g key={i}>
-              <rect x={60} y={l.y} width={400} height={l.h} rx={4} fill={l.color} opacity={0.5} stroke={l.color} strokeWidth={1} />
-              <text x={468} y={l.y + l.h / 2 + 4} fontSize={9} fill={l.labelColor} fontWeight={500}>{l.label}</text>
+              <rect x={24} y={l.y} width={332} height={l.h} rx={4} fill={l.color} opacity={0.5} stroke={l.color} strokeWidth={1} />
+              <text x={364} y={l.y + l.h / 2 + 3.5} fontSize={9.5} fill={l.labelColor} fontWeight={500}>{l.label}</text>
             </g>
           ))}
 
           {/* Junction label */}
-          <line x1={60} y1={102} x2={460} y2={102} stroke={C.degrad} strokeWidth={1.5} strokeDasharray="4 3" opacity={0.5} />
-          <text x={70} y={100} fontSize={8} fill={C.degrad} fontWeight={500}>p-n junction</text>
+          <line x1={24} y1={102} x2={356} y2={102} stroke={C.degrad} strokeWidth={1.5} strokeDasharray="4 3" opacity={0.5} />
+          <text x={34} y={100} fontSize={8} fill={C.degrad} fontWeight={500}>p-n junction</text>
 
           {/* Electron-hole pairs */}
           {pairs.map((p, i) => p.vis > 0 && (

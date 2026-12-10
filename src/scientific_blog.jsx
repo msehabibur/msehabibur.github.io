@@ -16,7 +16,7 @@ const CATEGORIES = [
   { id: "foundations", label: "Foundations & experiments", color: "#2b5c8a", Icon: Atom },
   { id: "simulation", label: "Atomistic simulation", color: "#b07d12", Icon: FlaskConical },
   { id: "semiconductors", label: "Semiconductors & solar", color: "#2f6b3a", Icon: Layers },
-  { id: "ml_ai", label: "ML & data mining", color: "#6b3f8a", Icon: Cpu },
+  { id: "ml_ai", label: "Machine learning", color: "#6b3f8a", Icon: Cpu },
 ];
 
 const CAT_BY_ID = Object.fromEntries(CATEGORIES.map((c) => [c.id, c]));
@@ -110,38 +110,31 @@ const BLOG_CHAPTERS = [
     desc: "Machine learning foundations, supervised algorithms, neural networks, and applications in materials science.",
     scope: "Statistical & deep learning",
   },
-  {
-    id: "llmdatamining",
-    chapter: 12,
-    label: "LLM Data Mining",
-    category: "ml_ai",
-    desc: "LangGraph agent workflows, solid-state synthesis text mining, and MongoDB data management.",
-    scope: "Agentic literature mining",
-  },
 ];
 
 function BrandMark() {
   return (
     <svg
-      width="32"
-      height="32"
+      width="34"
+      height="34"
       viewBox="0 0 100 100"
       aria-hidden="true"
       focusable="false"
     >
-      <circle cx="50" cy="50" r="43" fill="none" stroke="currentColor" strokeWidth="5.5" />
-      <line x1="50" y1="7" x2="50" y2="39" stroke="currentColor" strokeWidth="2.4" />
-      <line x1="50" y1="61" x2="50" y2="93" stroke="currentColor" strokeWidth="2.4" />
-      <line x1="7" y1="50" x2="39" y2="50" stroke="currentColor" strokeWidth="2.4" />
-      <line x1="61" y1="50" x2="93" y2="50" stroke="currentColor" strokeWidth="2.4" />
-      <polygon
-        points="50,20 76,65 24,65"
-        fill="none"
-        stroke="currentColor"
-        strokeWidth="2.8"
-        strokeLinejoin="miter"
-      />
-      <circle cx="50" cy="50" r="6.5" fill="var(--accent)" />
+      <rect x="3" y="3" width="94" height="94" rx="14" fill="#ffffff" stroke="#1b1a17" strokeWidth="5" />
+      <text
+        x="50"
+        y="62"
+        textAnchor="middle"
+        fontFamily="var(--serif-display)"
+        fontSize="44"
+        fontWeight="900"
+        letterSpacing="-1"
+        fill="#1b1a17"
+      >
+        HR
+      </text>
+      <rect x="20" y="75" width="60" height="5.5" rx="2" fill="#b04a14" />
     </svg>
   );
 }
@@ -190,7 +183,7 @@ export default function ScientificBlog() {
     });
   }, [query, activeCat]);
 
-  if (chapterId) {
+  if (chapterId && BLOG_CHAPTERS.some((ch) => ch.id === chapterId)) {
     return <MicroLab initialModule={chapterId} blogMode />;
   }
 
@@ -210,7 +203,7 @@ export default function ScientificBlog() {
               <Link to="/?tab=publications">Publications</Link>
               <Link to="/?tab=conferences">Conferences</Link>
               <Link to="/?tab=awards">Awards</Link>
-              <Link to="/?tab=software">Software</Link>
+              <Link to="/?tab=software">Tools</Link>
               <Link to="/blog" aria-current="page">MicroLab</Link>
             </nav>
             <button
@@ -244,7 +237,7 @@ export default function ScientificBlog() {
             className="sbb-search"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            placeholder="Search chapters or methods, e.g. DFT, XRD, CdTe, ReaxFF, LangGraph"
+            placeholder="Search chapters or methods, e.g. DFT, XRD, CdTe, ReaxFF, ML"
             aria-label="Search MicroLab chapters"
           />
 
@@ -348,7 +341,7 @@ export default function ScientificBlog() {
                 {filtered.length === 0 && (
                   <tr>
                     <td colSpan={4} className="sbb-sans sbb-muted" style={{ padding: "24px 0" }}>
-                      No chapters match this search. Clear the filter to view all 12 chapters.
+                      No chapters match this search. Clear the filter to view all chapters.
                     </td>
                   </tr>
                 )}

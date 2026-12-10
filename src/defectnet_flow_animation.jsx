@@ -2,24 +2,24 @@ import { useState, useEffect, useRef, useCallback } from "react";
 
 // ─── THEME (light palette) ─────────────────────────────────────────
 const T = {
-  bg: "#f7f9fa",
-  card: "#ffffff",
-  border: "#d4e2e4",
+  bg: "var(--paper)",
+  card: "var(--panel)",
+  border: "var(--line)",
   accent: "#22707e",
-  accentLight: "#eef4f5",
+  accentLight: "var(--paper-2)",
   highlight: "#2a8697",
-  highlightLight: "#f2f6f6",
-  text: "#1d444c",
+  highlightLight: "var(--sunk)",
+  text: "var(--ink)",
   textMid: "#388898",
-  textLight: "#82bcc7",
+  textLight: "var(--muted)",
   green: "#2a8697",
-  greenLight: "#f0f4f5",
+  greenLight: "var(--paper-2)",
   purple: "#2a8697",
-  purpleLight: "#f7fafa",
+  purpleLight: "var(--sunk)",
   red: "#22707e",
-  redLight: "#cedee1",
+  redLight: "var(--paper-2)",
   node: "#2a8697",
-  nodeLight: "#ebf1f3",
+  nodeLight: "var(--paper-2)",
   edge: "#2a8697",
   particle: "#98bec5"
 };
@@ -289,7 +289,7 @@ export default function DefectNetFlowAnimation() {
       <svg
         viewBox={`0 0 ${W} ${H}`}
         width="100%"
-        style={{ background: "#fff", borderRadius: 12, border: `1px solid ${T.border}` }}
+        style={{ background: "var(--panel)", borderRadius: 12, border: `1px solid ${T.border}` }}
       >
         {/* ── Pipeline boxes ── */}
         {STAGES.map((s, i) => {

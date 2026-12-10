@@ -1238,12 +1238,12 @@ function ElectronOriginsZnTeSection() {
  { label: "4s↓", baseX: znX + 30, baseY: atomY + 15 },
  ];
  const teValenceElectrons = [
- { label: "5s↑", baseX: teX - 30, baseY: atomY - 30 },
- { label: "5s↓", baseX: teX - 30, baseY: atomY - 15 },
- { label: "5p↑", baseX: teX - 30, baseY: atomY },
- { label: "5p↑", baseX: teX - 30, baseY: atomY + 15 },
- { label: "5p↑", baseX: teX - 25, baseY: atomY + 30 },
- { label: "5p↓", baseX: teX - 35, baseY: atomY + 30 },
+ { label: "5s↑", baseX: teX - 36, baseY: atomY - 36 },
+ { label: "5s↓", baseX: teX - 36, baseY: atomY - 21 },
+ { label: "5p↑", baseX: teX - 36, baseY: atomY - 6 },
+ { label: "5p↑", baseX: teX - 36, baseY: atomY + 9 },
+ { label: "5p↑", baseX: teX - 36, baseY: atomY + 24 },
+ { label: "5p↓", baseX: teX - 36, baseY: atomY + 39 },
  ];
 
  return (
@@ -1265,8 +1265,8 @@ function ElectronOriginsZnTeSection() {
  const ey = lerp(e.baseY, atomY - 50 + i * 12, bp);
  return (
  <g key={`zv${i}`}>
- <circle cx={ex} cy={ey} r={5} fill={T.eo_e} opacity={0.8 + 0.2 * Math.sin(t + i)} />
- <text x={ex} y={ey + 3} textAnchor="middle" fill="#fff" fontSize={13} fontFamily="monospace">e⁻</text>
+ <circle cx={ex} cy={ey} r={6} fill={T.eo_e} opacity={0.8 + 0.2 * Math.sin(t + i)} />
+ <text x={ex} y={ey + 2.5} textAnchor="middle" fill="#fff" fontSize={7.5} fontFamily="monospace">e⁻</text>
  </g>
  );
  })}
@@ -1275,8 +1275,8 @@ function ElectronOriginsZnTeSection() {
  const ey = lerp(e.baseY, atomY - 50 + (i + 2) * 12, bp);
  return (
  <g key={`tv${i}`}>
- <circle cx={ex} cy={ey} r={5} fill={T.eo_hole} opacity={0.8 + 0.2 * Math.sin(t + i)} />
- <text x={ex} y={ey + 3} textAnchor="middle" fill="#fff" fontSize={13} fontFamily="monospace">e⁻</text>
+ <circle cx={ex} cy={ey} r={6} fill={T.eo_hole} opacity={0.8 + 0.2 * Math.sin(t + i)} />
+ <text x={ex} y={ey + 2.5} textAnchor="middle" fill="#fff" fontSize={7.5} fontFamily="monospace">e⁻</text>
  </g>
  );
  })}
@@ -4816,11 +4816,11 @@ function MolecularOrbitalSection() {
  {/* Two isolated atoms with same energy level */}
  <circle cx={120} cy={160} r={22 * pulse} fill={T.eo_e} opacity={0.2} stroke={T.eo_e} strokeWidth={1.5} />
  <circle cx={220} cy={160} r={22 * pulse} fill={T.eo_hole} opacity={0.2} stroke={T.eo_hole} strokeWidth={1.5} />
- <text x={120} y={164} textAnchor="middle" fontSize={13} fontWeight={500} fill={T.eo_e}>
- A
+ <text x={120} y={198} textAnchor="middle" fontSize={13} fontWeight={500} fill={T.eo_e}>
+ Atom A
  </text>
- <text x={220} y={164} textAnchor="middle" fontSize={13} fontWeight={500} fill={T.eo_hole}>
- B
+ <text x={220} y={198} textAnchor="middle" fontSize={13} fontWeight={500} fill={T.eo_hole}>
+ Atom B
  </text>
  {drawLevel(120, 160, 50, T.eo_e, "E_atom", true, "l1")}
  {drawLevel(220, 160, 50, T.eo_hole, "E_atom", true, "l2")}
@@ -6199,13 +6199,13 @@ function BandSection() {
  fill={T.bg} />
  <line x1={20} y1={(CBbot + VBtop) / 2} x2={280} y2={(CBbot + VBtop) / 2}
  stroke={T.border} strokeDasharray="4 4" />
- <text x={W / 2} y={(CBbot + VBtop) / 2 + 4} textAnchor="middle" fill={T.eo_gap} fontSize={13} fontWeight="500">Gap</text>
- <text x={W / 2} y={(CBbot + VBtop) / 2 + 18} textAnchor="middle" fill={T.muted} fontSize={12} fontWeight="500">E = {Egap} eV</text>
+ <text x={W / 2} y={(CBbot + VBtop) / 2 + 5} textAnchor="middle" fill={T.eo_gap} fontSize={12.5} fontWeight="500">Gap</text>
+ <text x={W / 2} y={(CBbot + VBtop) / 2 + 21} textAnchor="middle" fill={T.muted} fontSize={11.5} fontWeight="500">E = {Egap} eV</text>
 
  {/* Gap label with arrow */}
  <line x1={W / 2 + 60} y1={CBbot + 2} x2={W / 2 + 60} y2={VBtop - 2}
  stroke={T.eo_gap} strokeWidth={1.5} />
- <text x={170} y={(CBbot + VBtop) / 2 - 6} textAnchor="middle" fill={T.eo_gap} fontSize={12}>
+ <text x={W / 2} y={(CBbot + VBtop) / 2 - 14} textAnchor="middle" fill={T.eo_gap} fontSize={11.5}>
  2.26 eV forbidden zone
  </text>
 
@@ -6679,13 +6679,13 @@ function DensityOfStatesSection() {
 
  <line x1={marginL} y1={eToY(Ev)} x2={marginL + plotW} y2={eToY(Ev)}
  stroke={T.eo_valence} strokeWidth={1} opacity={0.5} />
- <text x={marginL - 4} y={eToY(Ev) + 4} textAnchor="end"
- fontSize={12} fill={T.eo_valence} fontFamily="monospace">E_v</text>
+ <text x={marginL + plotW - 2} y={eToY(Ev) + 12} textAnchor="end"
+ fontSize={11} fill={T.eo_valence} fontFamily="monospace">E_v</text>
 
  <line x1={marginL} y1={eToY(Ec)} x2={marginL + plotW} y2={eToY(Ec)}
  stroke={T.eo_cond} strokeWidth={1} opacity={0.5} />
- <text x={marginL - 4} y={eToY(Ec) + 4} textAnchor="end"
- fontSize={12} fill={T.eo_cond} fontFamily="monospace">E_c</text>
+ <text x={marginL + plotW - 2} y={eToY(Ec) - 4} textAnchor="end"
+ fontSize={11} fill={T.eo_cond} fontFamily="monospace">E_c</text>
 
  <line x1={marginL} y1={marginT} x2={marginL} y2={H - marginB}
  stroke={T.border} strokeWidth={1} />
@@ -10681,13 +10681,13 @@ function PhaseDiagramSection() {
 
  // Phases inside tetrahedron (barycentric-ish coordinates)
  const phases = [
- { pos: [-0.15, 0.15, 0.1], label: "CZTS", eV: "−0.986", stable: true, r: 10 },
- { pos: [-0.5, 0.3, -0.3], label: "CuS", eV: "−0.63", stable: true, r: 6 },
- { pos: [0.0, 0.35, 0.5], label: "ZnS", eV: "−0.91", stable: true, r: 6 },
- { pos: [0.5, 0.3, -0.1], label: "SnS₂", eV: "−0.72", stable: true, r: 6 },
- { pos: [-0.45, -0.05, -0.1], label: "Cu₂S", eV: "−0.41", stable: true, r: 6 },
- { pos: [0.1, 0.0, -0.2], label: "Cu₂SnS₃", eV: "−0.52", stable: false, r: 5 },
- { pos: [0.35, -0.1, 0.2], label: "SnS", eV: "−0.38", stable: true, r: 5 },
+ { pos: [-0.28, 0.14, 0.1], label: "CZTS", eV: "−0.986", stable: true, r: 9, align: "left" },
+ { pos: [-0.58, 0.42, -0.3], label: "CuS", eV: "−0.63", stable: true, r: 6, align: "left" },
+ { pos: [0.16, 0.48, 0.55], label: "ZnS", eV: "−0.91", stable: true, r: 6, align: "right" },
+ { pos: [0.58, 0.34, -0.1], label: "SnS₂", eV: "−0.72", stable: true, r: 6, align: "right" },
+ { pos: [-0.46, -0.10, -0.05], label: "Cu₂S", eV: "−0.41", stable: true, r: 6, align: "right" },
+ { pos: [0.12, -0.12, -0.32], label: "Cu₂SnS₃", eV: "−0.52", stable: false, r: 5, align: "right" },
+ { pos: [0.46, -0.22, 0.22], label: "SnS", eV: "−0.38", stable: true, r: 5, align: "right" },
  ];
 
  const projCorners = corners.map(c => ({ ...c, ...proj(...c.pos) }));
@@ -10746,16 +10746,18 @@ function PhaseDiagramSection() {
  );
  }
  const opacity = p.stable ? 0.85 : 0.4;
+ const lx = p.align === "left" ? p.px - p.r - 5 : p.px + p.r + 5;
+ const anc = p.align === "left" ? "end" : "start";
  return (
  <g key={`p${i}`}>
  <circle cx={p.px} cy={p.py} r={p.r} fill={p.stable ? T.accent : T.muted} opacity={opacity}
  stroke={p.label === "CZTS" ? T.accent : "none"} strokeWidth={p.label === "CZTS" ? 2 : 0} />
  {p.label === "CZTS" && <circle cx={p.px} cy={p.py} r={p.r + 4} fill="none" stroke={T.accent} strokeWidth={1.5} opacity={0.3 + 0.2 * Math.sin(frame * 0.1)} />}
- <text x={p.px + p.r + 4} y={p.py - 4} fontSize={11} fontWeight={p.label === "CZTS" ? 500 : 500}
+ <text x={lx} y={p.py - 3} textAnchor={anc} fontSize={10.5} fontWeight={500}
  fill={p.stable ? T.accent : T.muted}>{p.label}</text>
- <text x={p.px + p.r + 4} y={p.py + 8} fontSize={9}
+ <text x={lx} y={p.py + 8} textAnchor={anc} fontSize={8.5}
  fill={T.muted}>{p.eV} eV/at</text>
- {!p.stable && <text x={p.px + p.r + 4} y={p.py + 20} fontSize={8} fill={T.muted}>(unstable)</text>}
+ {!p.stable && <text x={lx} y={p.py + 18} textAnchor={anc} fontSize={8} fill={T.muted}>(unstable)</text>}
  </g>
  );
  })}

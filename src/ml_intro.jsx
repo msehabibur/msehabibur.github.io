@@ -18,7 +18,7 @@ function labelShift(pts) {
 
 /* ─── Theme & Color Palette ─── */
 const T = {
-  bg: "var(--paper)", panel: "#ffffff", surface: "var(--sunk)", border: "var(--line)",
+  bg: "var(--paper)", panel: "var(--panel)", surface: "var(--sunk)", border: "var(--line)",
   ink: "var(--ink)", muted: "var(--muted)", dim: "var(--line)", gold: "#50a1b1",
   eo_e: "#0d3339", eo_hole: "#4b98a7", eo_photon: "#68adbb",
   eo_valence: "#134650", eo_core: "#378695", eo_gap: "#347d8b", eo_cond: "#4f9faf"
@@ -83,7 +83,7 @@ function CalcRow({ eq, result, color }) {
 
 function HowItWorks({ steps, color }) {
   return (
-    <div style={{ background: "#f8fafa", border: "1.5px solid #50a1b133", borderRadius: 10, padding: "12px 16px", marginBottom: 10 }}>
+    <div style={{ background: "var(--paper-2)", border: "1.5px solid #50a1b133", borderRadius: 10, padding: "12px 16px", marginBottom: 10 }}>
       <div style={{ fontSize: 12, fontWeight: 500, color: "#1a5a66", marginBottom: 6 }}>How It Works — Step by Step</div>
       <div style={{ fontSize: 13, lineHeight: 2.0, color: T.ink }}>
         {steps.map((step, i) => (
@@ -96,7 +96,7 @@ function HowItWorks({ steps, color }) {
 
 function CommonMistakes({ mistakes, color }) {
   return (
-    <div style={{ marginTop: 10, background: "#f2f5f6", border: "1.5px solid #347d8b33", borderRadius: 10, padding: "12px 16px" }}>
+    <div style={{ marginTop: 10, background: "var(--paper-2)", border: "1.5px solid #347d8b33", borderRadius: 10, padding: "12px 16px" }}>
       <div style={{ fontSize: 12, fontWeight: 500, color: "#347d8b", marginBottom: 6 }}>Common Mistakes — Watch Out!</div>
       <div style={{ fontSize: 13, lineHeight: 2.0, color: T.ink }}>
         {mistakes.map((m, i) => (
@@ -109,7 +109,7 @@ function CommonMistakes({ mistakes, color }) {
 
 function MatSciExample({ text, color }) {
   return (
-    <div style={{ marginTop: 10, background: "#f2f6f7", border: "1.5px solid #398a9a33", borderRadius: 10, padding: "12px 16px" }}>
+    <div style={{ marginTop: 10, background: "var(--paper-2)", border: "1.5px solid #398a9a33", borderRadius: 10, padding: "12px 16px" }}>
       <div style={{ fontSize: 12, fontWeight: 500, color: "#398a9a", marginBottom: 4 }}>Materials Science Example</div>
       <div style={{ fontSize: 13, lineHeight: 2.0, color: T.ink }}>{text}</div>
     </div>
@@ -157,12 +157,12 @@ function WhatIsMLSection() {
     { name: "Reinforcement", desc: "Learn by trial and reward", example: "Optimize synthesis conditions" },
   ];
 
-  const scaleX = (en) => 50 + (en - 1.5) * 550;
-  const scaleY = (r) => 210 - (r - 1.10) * 450;
+  const scaleX = (en) => 72 + (en - 1.55) * 390;
+  const scaleY = (r) => 176 - (r - 1.12) * 400;
 
   return (
     <Card color={C} title="What Is Machine Learning?" formula="f(features) → prediction">
-      <div style={{ background: "#fafbfb", border: "1.5px solid #98bec533", borderRadius: 10, padding: "12px 16px", marginBottom: 14 }}>
+      <div style={{ background: "var(--paper-2)", border: "1px solid var(--rule)", borderRadius: 10, padding: "12px 16px", marginBottom: 14 }}>
         <div style={{ fontSize: 13, fontWeight: 500, color: "#317583", marginBottom: 4 }}>Simple Analogy</div>
         <div style={{ fontSize: 13, lineHeight: 2.0, color: T.ink }}>
           Teaching a child to sort toys: show examples with labels like "this is a car, this is a block" (supervised),
@@ -184,23 +184,23 @@ function WhatIsMLSection() {
       <div style={{ display: "flex", gap: 14, flexWrap: "wrap" }}>
         <div style={{ flex: "0 0 510px" }}>
           <svg width={500} height={240} style={{ display: "block", background: T.surface, borderRadius: 8, border: `1px solid ${T.border}` }}>
-            <text x={170} y={16} textAnchor="middle" fontSize={12} fill={T.muted} fontWeight={500}>Materials Classification Dataset</text>
+            <text x={250} y={16} textAnchor="middle" fontSize={12} fill={T.muted} fontWeight={500}>Materials Classification Dataset</text>
             {/* Axes */}
-            <line x1={30} y1={180} x2={330} y2={180} stroke={T.border} strokeWidth={1} />
-            <line x1={30} y1={20} x2={30} y2={180} stroke={T.border} strokeWidth={1} />
-            <text x={180} y={196} textAnchor="middle" fontSize={12} fill={T.muted}>Electronegativity</text>
-            <text x={10} y={100} textAnchor="middle" fontSize={12} fill={T.muted} transform="rotate(-90,10,100)">Atomic Radius (Å)</text>
+            <line x1={62} y1={182} x2={355} y2={182} stroke={T.border} strokeWidth={1} />
+            <line x1={62} y1={24} x2={62} y2={182} stroke={T.border} strokeWidth={1} />
+            <text x={208} y={218} textAnchor="middle" fontSize={12} fill={T.muted}>Electronegativity</text>
+            <text x={14} y={104} textAnchor="middle" fontSize={12} fill={T.muted} transform="rotate(-90,14,104)">Atomic Radius (Å)</text>
             {/* Axis ticks */}
             {[1.6, 1.8, 2.0, 2.2].map(v => (
               <g key={v}>
-                <line x1={scaleX(v)} y1={180} x2={scaleX(v)} y2={183} stroke={T.dim} />
-                <text x={scaleX(v)} y={192} textAnchor="middle" fontSize={11} fill={T.dim}>{v.toFixed(1)}</text>
+                <line x1={scaleX(v)} y1={182} x2={scaleX(v)} y2={186} stroke={T.dim} />
+                <text x={scaleX(v)} y={198} textAnchor="middle" fontSize={11} fill={T.muted}>{v.toFixed(1)}</text>
               </g>
             ))}
             {[1.15, 1.25, 1.35, 1.45].map(v => (
               <g key={v}>
-                <line x1={27} y1={scaleY(v)} x2={30} y2={scaleY(v)} stroke={T.dim} />
-                <text x={24} y={scaleY(v) + 3} textAnchor="end" fontSize={11} fill={T.dim}>{v.toFixed(2)}</text>
+                <line x1={58} y1={scaleY(v)} x2={62} y2={scaleY(v)} stroke={T.dim} />
+                <text x={54} y={scaleY(v) + 4} textAnchor="end" fontSize={11} fill={T.muted}>{v.toFixed(2)}</text>
               </g>
             ))}
             {/* Data points */}
@@ -340,7 +340,7 @@ function LinearRegressionSection() {
 
   return (
     <Card color={C} title="Linear Regression" formula="y = mx + b">
-      <div style={{ background: "#fafbfb", border: "1.5px solid #98bec533", borderRadius: 10, padding: "12px 16px", marginBottom: 14 }}>
+      <div style={{ background: "var(--paper-2)", border: "1px solid var(--rule)", borderRadius: 10, padding: "12px 16px", marginBottom: 14 }}>
         <div style={{ fontSize: 13, fontWeight: 500, color: "#317583", marginBottom: 4 }}>Simple Analogy</div>
         <div style={{ fontSize: 13, lineHeight: 2.0, color: T.ink }}>
           Drawing the best straight line through dots on a graph. The line should be as close as possible to all
@@ -517,7 +517,7 @@ function OverfittingSection() {
 
   return (
     <Card color={C} title="Overfitting" formula="Train error ↓ ≠ Test error ↓">
-      <div style={{ background: "#fafbfb", border: "1.5px solid #98bec533", borderRadius: 10, padding: "12px 16px", marginBottom: 14 }}>
+      <div style={{ background: "var(--paper-2)", border: "1px solid var(--rule)", borderRadius: 10, padding: "12px 16px", marginBottom: 14 }}>
         <div style={{ fontSize: 13, fontWeight: 500, color: "#317583", marginBottom: 4 }}>Simple Analogy</div>
         <div style={{ fontSize: 13, lineHeight: 2.0, color: T.ink }}>
           A student who memorizes answers word-for-word passes practice exams but fails new ones.
@@ -638,7 +638,7 @@ function CrossValidationSection() {
 
   return (
     <Card color={C} title="K-Fold Cross-Validation" formula="Mean Absolute Error (MAE) = mean ± std over K folds">
-      <div style={{ background: "#fafbfb", border: "1.5px solid #98bec533", borderRadius: 10, padding: "12px 16px", marginBottom: 14 }}>
+      <div style={{ background: "var(--paper-2)", border: "1px solid var(--rule)", borderRadius: 10, padding: "12px 16px", marginBottom: 14 }}>
         <div style={{ fontSize: 13, fontWeight: 500, color: "#317583", marginBottom: 4 }}>Simple Analogy</div>
         <div style={{ fontSize: 13, lineHeight: 2.0, color: T.ink }}>
           A restaurant critic visits 5 times on different days to give a fair review. Each visit tests
@@ -668,7 +668,7 @@ function CrossValidationSection() {
                 <g key={fi}>
                   <text x={8} y={rowY + rowH / 2 + 3} fontSize={12} fill={T.muted} fontWeight={500}>F{fi + 1}</text>
                   {dataPoints.map((d, di) => {
-                    const cellW = (svgW - 80) / 10;
+                    const cellW = (svgW - 104) / 10;
                     const cx = 30 + di * cellW;
                     const isTest = testIds.includes(d.id);
                     return (
@@ -676,13 +676,13 @@ function CrossValidationSection() {
                         <rect x={cx} y={rowY} width={cellW - 2} height={rowH} rx={3}
                           fill={isTest ? foldColors[fi] + "55" : T.panel}
                           stroke={isTest ? foldColors[fi] : T.border} strokeWidth={isTest ? 1.5 : 0.5} />
-                        <text x={cx + cellW / 2 - 1} y={rowY + rowH / 2 + 3} textAnchor="middle" fontSize={12} fill={isTest ? foldColors[fi] : T.dim} fontWeight={isTest ? 500 : 400}>
+                        <text x={cx + cellW / 2 - 1} y={rowY + rowH / 2 + 3} textAnchor="middle" fontSize={10.5} fill={isTest ? foldColors[fi] : T.muted} fontWeight={isTest ? 500 : 400}>
                           {isTest ? "TEST" : "train"}
                         </text>
                       </g>
                     );
                   })}
-                  <text x={svgW - 5} y={rowY + rowH / 2 + 3} textAnchor="end" fontSize={12} fill={foldColors[fi]} fontWeight={500}>
+                  <text x={svgW - 5} y={rowY + rowH / 2 + 3} textAnchor="end" fontSize={11} fill={foldColors[fi]} fontWeight={500}>
                     MAE={foldMAEs[fi].toFixed(2)}
                   </text>
                 </g>
@@ -690,9 +690,9 @@ function CrossValidationSection() {
             })}
             {/* Point labels at bottom */}
             {dataPoints.map((d, di) => {
-              const cellW = (svgW - 80) / 10;
+              const cellW = (svgW - 104) / 10;
               return (
-                <text key={di} x={30 + di * cellW + cellW / 2 - 1} y={svgH - 8} textAnchor="middle" fontSize={12} fill={T.dim}>
+                <text key={di} x={30 + di * cellW + cellW / 2 - 1} y={svgH - 8} textAnchor="middle" fontSize={11} fill={T.muted}>
                   {d.id}
                 </text>
               );
@@ -788,7 +788,7 @@ function DecisionTreeSection() {
 
   return (
     <Card color={C} title="Decision Tree Regression" formula="MSE = (1/N) Σ(yᵢ − ȳ)²">
-      <div style={{ background: "#fafbfb", border: "1.5px solid #98bec533", borderRadius: 10, padding: "12px 16px", marginBottom: 14 }}>
+      <div style={{ background: "var(--paper-2)", border: "1px solid var(--rule)", borderRadius: 10, padding: "12px 16px", marginBottom: 14 }}>
         <div style={{ fontSize: 13, fontWeight: 500, color: "#317583", marginBottom: 4 }}>Simple Analogy</div>
         <div style={{ fontSize: 13, lineHeight: 2.0, color: T.ink }}>
           A game of 20 Questions, but instead of guessing a category, you are guessing a number. Each question splits possibilities into two groups.
@@ -835,7 +835,15 @@ function DecisionTreeSection() {
                   fill={m.en <= splitThreshold ? "#50a1b133" : "#347d8b33"}
                   stroke={m.en <= splitThreshold ? "#50a1b1" : "#347d8b"} strokeWidth={1.5} />
                 <text x={sx(m.en)} y={sy(m.bg) - 9 - labelDY[i]} textAnchor="middle" fontSize={12} fill={T.ink} fontWeight={500}>{m.name}</text>
-                <text x={sx(m.en)} y={sy(m.bg) + 14 + labelDY[i]} textAnchor="middle" fontSize={12} fill={T.muted}>{m.bg} eV</text>
+                <text
+                  x={m.bg < 0.9 ? sx(m.en) + 12 : sx(m.en)}
+                  y={m.bg < 0.9 ? sy(m.bg) + 4 : sy(m.bg) + 14 + labelDY[i]}
+                  textAnchor={m.bg < 0.9 ? "start" : "middle"}
+                  fontSize={11.5}
+                  fill={T.muted}
+                >
+                  {m.bg} eV
+                </text>
               </g>
             ))}
             {/* Axis ticks */}
@@ -930,7 +938,7 @@ function RandomForestSection() {
 
   return (
     <Card color={C} title="Random Forest Regression" formula="Prediction = (1/N) Σ tree predictions">
-      <div style={{ background: "#fafbfb", border: "1.5px solid #98bec533", borderRadius: 10, padding: "12px 16px", marginBottom: 14 }}>
+      <div style={{ background: "var(--paper-2)", border: "1px solid var(--rule)", borderRadius: 10, padding: "12px 16px", marginBottom: 14 }}>
         <div style={{ fontSize: 13, fontWeight: 500, color: "#317583", marginBottom: 4 }}>Simple Analogy</div>
         <div style={{ fontSize: 13, lineHeight: 2.0, color: T.ink }}>
           A panel of judges scoring a gymnastics routine. Each judge sees the routine from a slightly different angle
@@ -954,7 +962,7 @@ function RandomForestSection() {
             <text x={svgW / 2} y={16} textAnchor="middle" fontSize={12} fill={T.muted} fontWeight={500}>Random Forest Regression: 3 Trees Predict InP Bandgap</text>
             {/* Draw each tree */}
             {treeSubsets.map((tree, i) => {
-              const tx = 60 + i * 150;
+              const tx = 100 + i * 150;
               const ty = 35;
               return (
                 <g key={i}>
@@ -1053,7 +1061,7 @@ function SVMSection() {
 
   return (
     <Card color={C} title="Support Vector Regression" formula="Loss = max(0, |y − ŷ| − ε)">
-      <div style={{ background: "#fafbfb", border: "1.5px solid #98bec533", borderRadius: 10, padding: "12px 16px", marginBottom: 14 }}>
+      <div style={{ background: "var(--paper-2)", border: "1px solid var(--rule)", borderRadius: 10, padding: "12px 16px", marginBottom: 14 }}>
         <div style={{ fontSize: 13, fontWeight: 500, color: "#317583", marginBottom: 4 }}>Simple Analogy</div>
         <div style={{ fontSize: 13, lineHeight: 2.0, color: T.ink }}>
           Imagine a tube around a regression line. Predictions within the tube are "close enough" — they incur zero penalty.
@@ -1121,10 +1129,10 @@ function SVMSection() {
               </g>
             ))}
             {/* Legend */}
-            <circle cx={350} cy={25} r={4} fill="#50a1b144" stroke="#50a1b1" strokeWidth={1.5} />
-            <text x={358} y={28} fontSize={11} fill={T.muted}>Inside tube</text>
-            <circle cx={350} cy={40} r={4} fill="#347d8b44" stroke="#347d8b" strokeWidth={1.5} />
-            <text x={358} y={43} fontSize={11} fill={T.muted}>Support vector</text>
+            <circle cx={56} cy={28} r={4} fill="#50a1b144" stroke="#50a1b1" strokeWidth={1.5} />
+            <text x={65} y={32} fontSize={11} fill={T.muted}>Inside tube</text>
+            <circle cx={56} cy={45} r={4} fill="#347d8b44" stroke="#347d8b" strokeWidth={1.5} />
+            <text x={65} y={49} fontSize={11} fill={T.muted}>Support vector</text>
           </svg>
         </div>
 
@@ -1214,7 +1222,7 @@ function PCASection() {
 
   return (
     <Card color={C} title="Principal Component Analysis" formula="Cov(X) → eigenvalues, eigenvectors">
-      <div style={{ background: "#fafbfb", border: "1.5px solid #98bec533", borderRadius: 10, padding: "12px 16px", marginBottom: 14 }}>
+      <div style={{ background: "var(--paper-2)", border: "1px solid var(--rule)", borderRadius: 10, padding: "12px 16px", marginBottom: 14 }}>
         <div style={{ fontSize: 13, fontWeight: 500, color: "#317583", marginBottom: 4 }}>Simple Analogy</div>
         <div style={{ fontSize: 13, lineHeight: 2.0, color: T.ink }}>
           Photographing a 3D object — find the best camera angle that captures the most information in a flat 2D picture.
@@ -1236,6 +1244,7 @@ function PCASection() {
         <div style={{ flex: "0 0 510px" }}>
           <svg width={svgW} height={svgH} style={{ display: "block", background: T.surface, borderRadius: 8, border: `1px solid ${T.border}` }}>
             <text x={svgW / 2} y={16} textAnchor="middle" fontSize={12} fill={T.muted} fontWeight={500}>Explained Variance by Component</text>
+            <g transform="translate(75, 0)">
             {/* Bar chart */}
             {eigenvalues.map((ev, i) => {
               const barW = 50;
@@ -1265,11 +1274,14 @@ function PCASection() {
                     <line x1={85 + (i - 1) * 90} y1={160 - cumulative[i - 1] * 120} x2={x} y2={y}
                       stroke={M.accent} strokeWidth={1.5} />
                   )}
-                  <text x={x + 10} y={y + 3} fontSize={11} fill={M.accent} fontWeight={500}>{(c * 100).toFixed(0)}%</text>
+                  {i > 0 && (
+                    <text x={x + 8} y={y - 6} fontSize={11} fill={M.accent} fontWeight={500}>{(c * 100).toFixed(0)}%</text>
+                  )}
                 </g>
               );
             })}
-            <text x={300} y={svgH - 8} fontSize={11} fill={M.accent}>Cumulative</text>
+            </g>
+            <text x={svgW / 2} y={svgH - 8} textAnchor="middle" fontSize={11} fill={M.accent}>Cumulative</text>
           </svg>
 
           {/* Covariance matrix */}
@@ -1351,7 +1363,7 @@ function PerceptronSection() {
 
   return (
     <Card color={C} title="Perceptron (Single Neuron)" formula={`output = ${actName}(w₁x₁ + w₂x₂ + b)`}>
-      <div style={{ background: "#fafbfb", border: "1.5px solid #98bec533", borderRadius: 10, padding: "12px 16px", marginBottom: 14 }}>
+      <div style={{ background: "var(--paper-2)", border: "1px solid var(--rule)", borderRadius: 10, padding: "12px 16px", marginBottom: 14 }}>
         <div style={{ fontSize: 13, fontWeight: 500, color: "#317583", marginBottom: 4 }}>Simple Analogy</div>
         <div style={{ fontSize: 13, lineHeight: 2.0, color: T.ink }}>
           A voter weighing pros and cons before making a decision. Each argument (input) has a weight (importance).
@@ -1373,6 +1385,7 @@ function PerceptronSection() {
         <div style={{ flex: "0 0 510px" }}>
           <svg width={svgW} height={svgH} style={{ display: "block", background: T.surface, borderRadius: 8, border: `1px solid ${T.border}` }}>
             <text x={svgW / 2} y={16} textAnchor="middle" fontSize={12} fill={T.muted} fontWeight={500}>Single Neuron Diagram</text>
+            <g transform="translate(80, 14)">
             {/* Input nodes */}
             <circle cx={60} cy={60} r={18} fill="#398a9a15" stroke="#398a9a" strokeWidth={1.5} />
             <text x={60} y={58} textAnchor="middle" fontSize={12} fill="#398a9a" fontWeight={500}>x₁</text>
@@ -1405,6 +1418,7 @@ function PerceptronSection() {
               {output.toFixed(3)}
             </text>
             <text x={280} y={110} textAnchor="middle" fontSize={11} fill={T.muted}>output</text>
+            </g>
 
             <defs>
               <marker id="arrowhead" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto">
@@ -1496,7 +1510,7 @@ function DNNSection() {
 
   return (
     <Card color={C} title="Deep Neural Network (DNN)" formula="output = σ(W₂ · σ(W₁ · x + b₁) + b₂)">
-      <div style={{ background: "#fafbfb", border: "1.5px solid #98bec533", borderRadius: 10, padding: "12px 16px", marginBottom: 14 }}>
+      <div style={{ background: "var(--paper-2)", border: "1px solid var(--rule)", borderRadius: 10, padding: "12px 16px", marginBottom: 14 }}>
         <div style={{ fontSize: 13, fontWeight: 500, color: "#317583", marginBottom: 4 }}>Simple Analogy</div>
         <div style={{ fontSize: 13, lineHeight: 2.0, color: T.ink }}>
           An assembly line with stations. Raw materials (inputs) pass through Station 1 (hidden layer 1),
@@ -1517,14 +1531,15 @@ function DNNSection() {
       <div style={{ display: "flex", gap: 14, flexWrap: "wrap" }}>
         <div style={{ flex: "0 0 510px" }}>
           <svg width={svgW} height={svgH} style={{ display: "block", background: T.surface, borderRadius: 8, border: `1px solid ${T.border}` }}>
-            <text x={svgW / 2} y={14} textAnchor="middle" fontSize={12} fill={T.muted} fontWeight={500}>2-Layer Network: Forward Pass</text>
+            <text x={svgW / 2} y={16} textAnchor="middle" fontSize={12} fill={T.muted} fontWeight={500}>2-Layer Network: Forward Pass</text>
+            <g transform="translate(93, 8)">
             {/* Input layer */}
             <circle cx={50} cy={65} r={16} fill="#398a9a15" stroke="#398a9a" strokeWidth={1.5} />
             <text x={50} y={62} textAnchor="middle" fontSize={12} fill="#398a9a" fontWeight={500}>x₁</text>
-            <text x={50} y={73} textAnchor="middle" fontSize={12} fill={T.muted}>{x1.toFixed(1)}</text>
+            <text x={50} y={73} textAnchor="middle" fontSize={11} fill={T.muted}>{x1.toFixed(1)}</text>
             <circle cx={50} cy={140} r={16} fill="#398a9a15" stroke="#398a9a" strokeWidth={1.5} />
             <text x={50} y={137} textAnchor="middle" fontSize={12} fill="#398a9a" fontWeight={500}>x₂</text>
-            <text x={50} y={148} textAnchor="middle" fontSize={12} fill={T.muted}>{x2.toFixed(1)}</text>
+            <text x={50} y={148} textAnchor="middle" fontSize={11} fill={T.muted}>{x2.toFixed(1)}</text>
 
             {/* Connections to hidden */}
             <line x1={66} y1={65} x2={142} y2={65} stroke={C + "66"} strokeWidth={1} />
@@ -1535,10 +1550,10 @@ function DNNSection() {
             {/* Hidden layer */}
             <circle cx={158} cy={65} r={16} fill={C + "20"} stroke={C} strokeWidth={1.5} />
             <text x={158} y={62} textAnchor="middle" fontSize={12} fill={C} fontWeight={500}>h₁</text>
-            <text x={158} y={73} textAnchor="middle" fontSize={12} fill={T.muted}>{h1.toFixed(3)}</text>
+            <text x={158} y={73} textAnchor="middle" fontSize={11} fill={T.muted}>{h1.toFixed(3)}</text>
             <circle cx={158} cy={140} r={16} fill={C + "20"} stroke={C} strokeWidth={1.5} />
             <text x={158} y={137} textAnchor="middle" fontSize={12} fill={C} fontWeight={500}>h₂</text>
-            <text x={158} y={148} textAnchor="middle" fontSize={12} fill={T.muted}>{h2.toFixed(3)}</text>
+            <text x={158} y={148} textAnchor="middle" fontSize={11} fill={T.muted}>{h2.toFixed(3)}</text>
 
             {/* Connections to output */}
             <line x1={174} y1={65} x2={245} y2={100} stroke={C + "66"} strokeWidth={1} />
@@ -1547,15 +1562,16 @@ function DNNSection() {
             {/* Output layer */}
             <circle cx={262} cy={100} r={18} fill={output > 0.5 ? "#50a1b120" : "#347d8b20"}
               stroke={output > 0.5 ? "#50a1b1" : "#347d8b"} strokeWidth={2} />
-            <text x={262} y={97} textAnchor="middle" fontSize={12} fill={output > 0.5 ? "#50a1b1" : "#347d8b"} fontWeight={500}>
+            <text x={262} y={97} textAnchor="middle" fontSize={11} fill={output > 0.5 ? "#50a1b1" : "#347d8b"} fontWeight={500}>
               {output.toFixed(3)}
             </text>
-            <text x={262} y={109} textAnchor="middle" fontSize={12} fill={T.muted}>output</text>
+            <text x={262} y={109} textAnchor="middle" fontSize={10} fill={T.muted}>output</text>
 
             {/* Labels */}
-            <text x={50} y={svgH - 1} textAnchor="middle" fontSize={11} fill={T.dim}>Input</text>
-            <text x={158} y={svgH - 1} textAnchor="middle" fontSize={11} fill={T.dim}>Hidden</text>
-            <text x={262} y={svgH - 1} textAnchor="middle" fontSize={11} fill={T.dim}>Output</text>
+            <text x={50} y={svgH - 20} textAnchor="middle" fontSize={11} fill={T.muted}>Input</text>
+            <text x={158} y={svgH - 20} textAnchor="middle" fontSize={11} fill={T.muted}>Hidden</text>
+            <text x={262} y={svgH - 20} textAnchor="middle" fontSize={11} fill={T.muted}>Output</text>
+            </g>
           </svg>
         </div>
 
@@ -1648,7 +1664,7 @@ function BackpropSection() {
 
   return (
     <Card color={C} title="Backpropagation" formula="w_new = w_old − η × ∂L/∂w">
-      <div style={{ background: "#fafbfb", border: "1.5px solid #98bec533", borderRadius: 10, padding: "12px 16px", marginBottom: 14 }}>
+      <div style={{ background: "var(--paper-2)", border: "1px solid var(--rule)", borderRadius: 10, padding: "12px 16px", marginBottom: 14 }}>
         <div style={{ fontSize: 13, fontWeight: 500, color: "#317583", marginBottom: 4 }}>Simple Analogy</div>
         <div style={{ fontSize: 13, lineHeight: 2.0, color: T.ink }}>
           A teacher tracing back which step caused the wrong answer on a math test. If the final answer is wrong,
@@ -1756,7 +1772,7 @@ function CNNSection() {
 
   return (
     <Card color={C} title="Convolutional Neural Network (CNN)" formula="Conv: Σ(input × kernel)">
-      <div style={{ background: "#fafbfb", border: "1.5px solid #98bec533", borderRadius: 10, padding: "12px 16px", marginBottom: 14 }}>
+      <div style={{ background: "var(--paper-2)", border: "1px solid var(--rule)", borderRadius: 10, padding: "12px 16px", marginBottom: 14 }}>
         <div style={{ fontSize: 13, fontWeight: 500, color: "#317583", marginBottom: 4 }}>Simple Analogy</div>
         <div style={{ fontSize: 13, lineHeight: 2.0, color: T.ink }}>
           A Convolutional Neural Network (CNN) is like a magnifying glass sliding across a page, examining small patches one at a time.
@@ -1777,6 +1793,7 @@ function CNNSection() {
         <div style={{ flex: "0 0 510px" }}>
           <svg width={svgW} height={svgH} style={{ display: "block", background: T.surface, borderRadius: 8, border: `1px solid ${T.border}` }}>
             <text x={svgW / 2} y={16} textAnchor="middle" fontSize={12} fill={T.muted} fontWeight={500}>3×3 Convolution Operation</text>
+            <g transform="translate(75, 0)">
             {/* Input patch */}
             <text x={70} y={35} textAnchor="middle" fontSize={12} fill={T.muted} fontWeight={500}>Input Patch</text>
             {inputPatch.map((row, i) => row.map((v, j) => (
@@ -1800,6 +1817,7 @@ function CNNSection() {
             {/* Result */}
             <rect x={275} y={52} width={45} height={35} rx={6} fill={C + "22"} stroke={C} strokeWidth={1.5} />
             <text x={297} y={75} textAnchor="middle" fontSize={16} fill={C} fontWeight={500}>{convResult}</text>
+            </g>
             {/* Element-wise detail */}
             <text x={svgW / 2} y={140} textAnchor="middle" fontSize={12} fill={T.muted}>Element-wise multiply then sum:</text>
             <text x={svgW / 2} y={155} textAnchor="middle" fontSize={11} fill={T.ink} fontFamily="monospace">
@@ -1881,7 +1899,7 @@ function TransformerSection() {
   return (
     <>
     <Card color={C} title="Transformer" formula="Attention(Q,K,V) = softmax(QK^T/√d_k)V">
-      <div style={{ background: "#fafbfb", border: "1.5px solid #98bec533", borderRadius: 10, padding: "12px 16px", marginBottom: 14 }}>
+      <div style={{ background: "var(--paper-2)", border: "1px solid var(--rule)", borderRadius: 10, padding: "12px 16px", marginBottom: 14 }}>
         <div style={{ fontSize: 13, fontWeight: 500, color: "#317583", marginBottom: 4 }}>Simple Analogy</div>
         <div style={{ fontSize: 13, lineHeight: 2.0, color: T.ink }}>
           A Transformer reads the whole page at once and decides which words relate to each other, no matter how far apart they are.
@@ -1902,10 +1920,11 @@ function TransformerSection() {
         <div style={{ flex: "0 0 510px" }}>
           <svg width={svgW} height={svgH} style={{ display: "block", background: T.surface, borderRadius: 8, border: `1px solid ${T.border}` }}>
             <text x={svgW / 2} y={16} textAnchor="middle" fontSize={12} fill={T.muted} fontWeight={500}>Self-Attention Weights</text>
+            <g transform="translate(95, 6)">
             {attnTokens.map((t, i) => (
               <g key={i}>
                 <text x={90 + i * 55} y={38} textAnchor="middle" fontSize={12} fill={C} fontWeight={500}>{t}</text>
-                <text x={30} y={58 + i * 35} textAnchor="end" fontSize={12} fill={C} fontWeight={500}>{t}</text>
+                <text x={54} y={63 + i * 35} textAnchor="end" fontSize={12} fill={C} fontWeight={500}>{t}</text>
               </g>
             ))}
             {queryKey.map((row, i) => row.map((v, j) => (
@@ -1917,6 +1936,7 @@ function TransformerSection() {
                 </text>
               </g>
             )))}
+            </g>
             <text x={svgW / 2} y={svgH - 10} textAnchor="middle" fontSize={12} fill={T.muted}>
               Each row shows how much one token "attends" to others
             </text>
@@ -1960,7 +1980,7 @@ function TransformerSection() {
 
     {/* ── Self-Attention Numerical Example ── */}
     <Card color={C} title="Self-Attention — Full Numerical Example" formula="Attention(Q,K,V) = softmax(QK^T/√d_k)V">
-      <div style={{ background: "#fafbfb", border: "1.5px solid #98bec533", borderRadius: 10, padding: "12px 16px", marginBottom: 14 }}>
+      <div style={{ background: "var(--paper-2)", border: "1px solid var(--rule)", borderRadius: 10, padding: "12px 16px", marginBottom: 14 }}>
         <div style={{ fontSize: 13, fontWeight: 500, color: "#317583", marginBottom: 4 }}>Setup: Three Atoms in FeO</div>
         <div style={{ fontSize: 13, lineHeight: 2.0, color: T.ink }}>
           Consider three atoms in an FeO crystal: Fe(1), O, Fe(2). Each atom is represented by an embedding vector of dimension d=2.
@@ -2082,7 +2102,7 @@ function FeatureEngineeringSection() {
 
   return (
     <Card color={C} title="Feature Engineering" formula="Material → numerical feature vector">
-      <div style={{ background: "#fafbfb", border: "1.5px solid #98bec533", borderRadius: 10, padding: "12px 16px", marginBottom: 14 }}>
+      <div style={{ background: "var(--paper-2)", border: "1px solid var(--rule)", borderRadius: 10, padding: "12px 16px", marginBottom: 14 }}>
         <div style={{ fontSize: 13, fontWeight: 500, color: "#317583", marginBottom: 4 }}>Simple Analogy</div>
         <div style={{ fontSize: 13, lineHeight: 2.0, color: T.ink }}>
           Describing a house with numbers before predicting its price: square footage, number of bedrooms, age, location score.
@@ -2113,6 +2133,7 @@ function FeatureEngineeringSection() {
 
           <svg width={svgW} height={svgH} style={{ display: "block", background: T.surface, borderRadius: 8, border: `1px solid ${T.border}` }}>
             <text x={svgW / 2} y={16} textAnchor="middle" fontSize={12} fill={T.muted} fontWeight={500}>{c.name} — Elemental Properties</text>
+            <g transform="translate(77, 0)">
             {/* Element A */}
             <rect x={30} y={30} width={130} height={140} rx={8} fill={C + "10"} stroke={C + "44"} />
             <text x={95} y={50} textAnchor="middle" fontSize={14} fill={C} fontWeight={500}>{c.a}</text>
@@ -2121,7 +2142,7 @@ function FeatureEngineeringSection() {
             <text x={95} y={95} textAnchor="middle" fontSize={12} fill={T.muted}>EN = {c.ena}</text>
             <text x={95} y={110} textAnchor="middle" fontSize={12} fill={T.muted}>r = {c.ra} Å</text>
             {/* Arrow */}
-            <text x={170} y={100} fontSize={14} fill={T.dim}>+</text>
+            <text x={172} y={100} textAnchor="middle" fontSize={14} fill={T.muted}>+</text>
             {/* Element B */}
             <rect x={185} y={30} width={130} height={140} rx={8} fill={M.accent + "10"} stroke={M.accent + "44"} />
             <text x={250} y={50} textAnchor="middle" fontSize={14} fill={M.accent} fontWeight={500}>{c.b}</text>
@@ -2129,6 +2150,7 @@ function FeatureEngineeringSection() {
             <text x={250} y={80} textAnchor="middle" fontSize={12} fill={T.muted}>Mass = {c.mb}</text>
             <text x={250} y={95} textAnchor="middle" fontSize={12} fill={T.muted}>EN = {c.enb}</text>
             <text x={250} y={110} textAnchor="middle" fontSize={12} fill={T.muted}>r = {c.rb} Å</text>
+            </g>
             {/* Arrow to feature vector */}
             <text x={svgW / 2} y={185} textAnchor="middle" fontSize={12} fill={C} fontWeight={500}>
               → Feature Vector: [{meanEN.toFixed(2)}, {diffEN.toFixed(2)}, {meanMass.toFixed(1)}, {meanRadius.toFixed(2)}, ...]
@@ -2208,7 +2230,7 @@ function PropertyPredictionSection() {
 
   return (
     <Card color={C} title="Bandgap Prediction" formula="MAE = Σ|pred − actual| / N">
-      <div style={{ background: "#fafbfb", border: "1.5px solid #98bec533", borderRadius: 10, padding: "12px 16px", marginBottom: 14 }}>
+      <div style={{ background: "var(--paper-2)", border: "1px solid var(--rule)", borderRadius: 10, padding: "12px 16px", marginBottom: 14 }}>
         <div style={{ fontSize: 13, fontWeight: 500, color: "#317583", marginBottom: 4 }}>Simple Analogy</div>
         <div style={{ fontSize: 13, lineHeight: 2.0, color: T.ink }}>
           Showing a student 8 solved examples and then asking them to predict the 9th. The closer their answers
@@ -2241,10 +2263,10 @@ function PropertyPredictionSection() {
               const offsets = [
                 { dx: 10, dy: -8 },   // Si
                 { dx: 10, dy: 14 },   // Ge — below to avoid InP
-                { dx: 10, dy: -8 },   // GaAs
-                { dx: 10, dy: -8 },   // CdTe
+                { dx: 10, dy: 14 },   // GaAs — below right to clear CdTe
+                { dx: -40, dy: -8 },  // CdTe — upper left to clear GaAs
                 { dx: -35, dy: -8 },  // ZnO — left to avoid GaN
-                { dx: 10, dy: 14 },   // InP — below
+                { dx: -34, dy: 14 },  // InP — lower left to clear GaAs
                 { dx: 10, dy: -8 },   // GaN
                 { dx: -30, dy: 14 },  // AlAs — lower left
               ];
@@ -2355,7 +2377,7 @@ function AutoencoderSection() {
   return (
     <>
     <Card color={C} title="Variational Autoencoder (VAE)" formula="Encoder → Latent z → Decoder">
-      <div style={{ background: "#fafbfb", border: "1.5px solid #98bec533", borderRadius: 10, padding: "12px 16px", marginBottom: 14 }}>
+      <div style={{ background: "var(--paper-2)", border: "1px solid var(--rule)", borderRadius: 10, padding: "12px 16px", marginBottom: 14 }}>
         <div style={{ fontSize: 13, fontWeight: 500, color: "#317583", marginBottom: 4 }}>Simple Analogy</div>
         <div style={{ fontSize: 13, lineHeight: 2.0, color: T.ink }}>
           A recipe generator: compress known recipes into a "flavor space" (latent space), then explore new points in that
@@ -2447,7 +2469,7 @@ function AutoencoderSection() {
 
     {/* ── VAE ELBO Loss Deep Dive ── */}
     <Card color={C} title="Variational Autoencoder Loss — ELBO" formula="L = Reconstruction + KL Divergence">
-      <div style={{ background: "#fafbfb", border: "1.5px solid #98bec533", borderRadius: 10, padding: "12px 16px", marginBottom: 14 }}>
+      <div style={{ background: "var(--paper-2)", border: "1px solid var(--rule)", borderRadius: 10, padding: "12px 16px", marginBottom: 14 }}>
         <div style={{ fontSize: 13, fontWeight: 500, color: "#317583", marginBottom: 4 }}>The ELBO (Evidence Lower Bound)</div>
         <div style={{ fontSize: 13, lineHeight: 2.0, color: T.ink }}>
           The VAE loss has two parts that fight each other in a productive tension:
@@ -2560,7 +2582,7 @@ function DiffusionModelSection() {
   return (
     <>
     <Card color={C} title="Diffusion Models for Materials" formula="x_t = √ᾱ_t·x₀ + √(1−ᾱ_t)·ε">
-      <div style={{ background: "#fafbfb", border: "1.5px solid #98bec533", borderRadius: 10, padding: "12px 16px", marginBottom: 14 }}>
+      <div style={{ background: "var(--paper-2)", border: "1px solid var(--rule)", borderRadius: 10, padding: "12px 16px", marginBottom: 14 }}>
         <div style={{ fontSize: 13, fontWeight: 500, color: "#317583", marginBottom: 4 }}>Simple Analogy</div>
         <div style={{ fontSize: 13, lineHeight: 2.0, color: T.ink }}>
           Imagine dropping ink into a glass of water. Over time, the ink spreads out until the water is uniformly cloudy — this is the <strong>forward process</strong> (adding noise). Now imagine watching a video of this in reverse: the cloudy water gradually organizes back into a sharp ink drop — this is the <strong>reverse process</strong> (denoising).
@@ -2657,7 +2679,7 @@ function DiffusionModelSection() {
     <Card color={C} title="Generative Adversarial Networks & Model Comparison" formula="VAE vs GAN vs Diffusion">
       <div style={{ display: "flex", gap: 14, flexWrap: "wrap" }}>
         <div style={{ flex: "0 0 510px" }}>
-          <div style={{ background: "#fafbfb", border: "1.5px solid #98bec533", borderRadius: 10, padding: "12px 16px", marginBottom: 14 }}>
+          <div style={{ background: "var(--paper-2)", border: "1px solid var(--rule)", borderRadius: 10, padding: "12px 16px", marginBottom: 14 }}>
             <div style={{ fontSize: 13, fontWeight: 500, color: "#317583", marginBottom: 4 }}>Generative Adversarial Networks (GANs)</div>
             <div style={{ fontSize: 13, lineHeight: 2.0, color: T.ink }}>
               A GAN is a two-player game between a <strong>Generator</strong> (G) and a <strong>Discriminator</strong> (D):
@@ -2805,7 +2827,7 @@ function ActiveLearningSection() {
 
   return (
     <Card color={C} title="Active Learning" formula="Next = argmax acquisition(x)">
-      <div style={{ background: "#fafbfb", border: "1.5px solid #98bec533", borderRadius: 10, padding: "12px 16px", marginBottom: 14 }}>
+      <div style={{ background: "var(--paper-2)", border: "1px solid var(--rule)", borderRadius: 10, padding: "12px 16px", marginBottom: 14 }}>
         <div style={{ fontSize: 13, fontWeight: 500, color: "#317583", marginBottom: 4 }}>Simple Analogy — Bayesian Optimization for Alloy Design</div>
         <div style={{ fontSize: 13, lineHeight: 2.0, color: T.ink }}>
           Goal: find the Al-Cu alloy composition (0–100% Cu) that maximizes hardness. Experiments are expensive — each hardness test takes days.
@@ -2864,8 +2886,16 @@ function ActiveLearningSection() {
             {/* Suggested next point */}
             <circle cx={sx(bestCandidate.x)} cy={sy(predict(bestCandidate.x))} r={6}
               fill="#347d8b44" stroke="#347d8b" strokeWidth={2} />
-            <text x={sx(bestCandidate.x)} y={sy(predict(bestCandidate.x)) - 10}
-              textAnchor="middle" fontSize={11} fill="#347d8b" fontWeight={500}>Next? ({bestCandidate.x}% Cu)</text>
+            <text
+              x={bestCandidate.x > 80 ? sx(bestCandidate.x) - 6 : sx(bestCandidate.x)}
+              y={sy(predict(bestCandidate.x)) - 10}
+              textAnchor={bestCandidate.x > 80 ? "end" : bestCandidate.x < 20 ? "start" : "middle"}
+              fontSize={11}
+              fill="#347d8b"
+              fontWeight={500}
+            >
+              Next? ({bestCandidate.x}% Cu)
+            </text>
             {/* Axis ticks */}
             {[0, 20, 40, 60, 80, 100].map(v => (
               <g key={v}>
@@ -2954,7 +2984,7 @@ function DataPipelineSection() {
 
   return (
     <Card color={C} title="ML Data Pipeline" formula="Data → Clean → Feature → Split → Train → Evaluate">
-      <div style={{ background: "#fafbfb", border: "1.5px solid #98bec533", borderRadius: 10, padding: "12px 16px", marginBottom: 14 }}>
+      <div style={{ background: "var(--paper-2)", border: "1px solid var(--rule)", borderRadius: 10, padding: "12px 16px", marginBottom: 14 }}>
         <div style={{ fontSize: 13, fontWeight: 500, color: "#317583", marginBottom: 4 }}>Simple Analogy</div>
         <div style={{ fontSize: 13, lineHeight: 2.0, color: T.ink }}>
           Cooking: shopping for ingredients (database) → washing and cleaning (clean) → chopping and measuring
@@ -2976,6 +3006,7 @@ function DataPipelineSection() {
         <div style={{ flex: "0 0 510px" }}>
           <svg width={svgW} height={svgH} style={{ display: "block", background: T.surface, borderRadius: 8, border: `1px solid ${T.border}` }}>
             <text x={svgW / 2} y={14} textAnchor="middle" fontSize={12} fill={T.muted} fontWeight={500}>Pipeline Flow</text>
+            <g transform="translate(77, 10)">
             {stages.map((s, i) => {
               const x = 20 + (i % 3) * 105;
               const y = i < 3 ? 30 : 110;
@@ -2988,18 +3019,19 @@ function DataPipelineSection() {
                     {s.icon}
                   </text>
                   <text x={x + 47} y={y + 35} textAnchor="middle" fontSize={11} fill={T.muted}>{s.name}</text>
-                  <text x={x + 47} y={y + 47} textAnchor="middle" fontSize={11} fill={active ? C : T.dim}>
+                  <text x={x + 47} y={y + 47} textAnchor="middle" fontSize={11} fill={active ? C : T.muted}>
                     n={typeof s.count === "string" ? s.count : s.count}
                   </text>
                   {/* Arrow to next */}
                   {i < stages.length - 1 && i !== 2 && (
-                    <text x={x + 100} y={y + 28} fontSize={12} fill={T.dim}>→</text>
+                    <text x={x + 100} y={y + 28} fontSize={12} fill={T.muted}>→</text>
                   )}
                 </g>
               );
             })}
             {/* Arrow from row 1 to row 2 */}
-            <path d="M 270 85 L 270 100 L 67 100 L 67 110" fill="none" stroke={T.dim} strokeWidth={1} markerEnd="url(#pipeArrow)" />
+            <path d="M 270 85 L 270 100 L 67 100 L 67 110" fill="none" stroke={T.muted} strokeWidth={1} markerEnd="url(#pipeArrow)" />
+            </g>
             <defs>
               <marker id="pipeArrow" markerWidth="6" markerHeight="4" refX="6" refY="2" orient="auto">
                 <path d="M0,0 L6,2 L0,4" fill={T.dim} />
@@ -3081,7 +3113,7 @@ function HyperparamSection() {
 
   return (
     <Card color={C} title="Hyperparameter Tuning" formula="Grid Search: try all (lr, hidden_size) pairs">
-      <div style={{ background: "#fafbfb", border: "1.5px solid #98bec533", borderRadius: 10, padding: "12px 16px", marginBottom: 14 }}>
+      <div style={{ background: "var(--paper-2)", border: "1px solid var(--rule)", borderRadius: 10, padding: "12px 16px", marginBottom: 14 }}>
         <div style={{ fontSize: 13, fontWeight: 500, color: "#317583", marginBottom: 4 }}>Simple Analogy</div>
         <div style={{ fontSize: 13, lineHeight: 2.0, color: T.ink }}>
           Tuning a guitar — each string needs the right tension. Too loose or too tight and it sounds wrong.
@@ -3103,8 +3135,9 @@ function HyperparamSection() {
         <div style={{ flex: "0 0 510px" }}>
           <svg width={svgW} height={svgH} style={{ display: "block", background: T.surface, borderRadius: 8, border: `1px solid ${T.border}` }}>
             <text x={svgW / 2} y={16} textAnchor="middle" fontSize={12} fill={T.muted} fontWeight={500}>Validation Error Heatmap</text>
-            <text x={svgW / 2} y={svgH - 1} textAnchor="middle" fontSize={12} fill={T.muted}>Hidden Size</text>
-            <text x={10} y={svgH / 2} fontSize={12} fill={T.muted} transform={`rotate(-90,10,${svgH / 2})`}>Learning Rate</text>
+            <text x={svgW / 2} y={svgH - 4} textAnchor="middle" fontSize={12} fill={T.muted}>Hidden Size</text>
+            <g transform="translate(76, 6)">
+            <text x={6} y={96} textAnchor="middle" fontSize={12} fill={T.muted} transform="rotate(-90,6,96)">Learning Rate</text>
             {/* Heatmap cells */}
             {errorGrid.map((row, i) => row.map((err, j) => {
               const cellW = 65;
@@ -3131,12 +3164,13 @@ function HyperparamSection() {
             }))}
             {/* Column labels */}
             {hsValues.map((h, j) => (
-              <text key={j} x={55 + j * 65 + 30} y={svgH - 18} textAnchor="middle" fontSize={11} fill={T.dim}>{h}</text>
+              <text key={j} x={55 + j * 65 + 30} y={180} textAnchor="middle" fontSize={11} fill={T.muted}>{h}</text>
             ))}
             {/* Row labels */}
             {lrValues.map((lr, i) => (
-              <text key={i} x={50} y={25 + i * 35 + 20} textAnchor="end" fontSize={11} fill={T.dim}>{lr}</text>
+              <text key={i} x={50} y={25 + i * 35 + 20} textAnchor="end" fontSize={11} fill={T.muted}>{lr}</text>
             ))}
+            </g>
           </svg>
         </div>
 
@@ -3222,7 +3256,7 @@ function InterpretabilitySection() {
 
   return (
     <Card color={C} title="Interpretability (SHapley Additive exPlanations)" formula="Prediction = Base + Σ SHAP values">
-      <div style={{ background: "#fafbfb", border: "1.5px solid #98bec533", borderRadius: 10, padding: "12px 16px", marginBottom: 14 }}>
+      <div style={{ background: "var(--paper-2)", border: "1px solid var(--rule)", borderRadius: 10, padding: "12px 16px", marginBottom: 14 }}>
         <div style={{ fontSize: 13, fontWeight: 500, color: "#317583", marginBottom: 4 }}>Simple Analogy</div>
         <div style={{ fontSize: 13, lineHeight: 2.0, color: T.ink }}>
           A doctor explaining why they recommend a treatment: "Your age adds risk (+), but your fitness reduces it (−),
@@ -3355,7 +3389,7 @@ function MLSummarySection() {
 
   return (
     <Card color={C} title="ML Methods Comparison" formula="Choose the right tool for the job">
-      <div style={{ background: "#fafbfb", border: "1.5px solid #98bec533", borderRadius: 10, padding: "12px 16px", marginBottom: 14 }}>
+      <div style={{ background: "var(--paper-2)", border: "1px solid var(--rule)", borderRadius: 10, padding: "12px 16px", marginBottom: 14 }}>
         <div style={{ fontSize: 13, fontWeight: 500, color: "#317583", marginBottom: 4 }}>Simple Analogy</div>
         <div style={{ fontSize: 13, lineHeight: 2.0, color: T.ink }}>
           A toolbox: you do not use a sledgehammer to hang a picture frame. Similarly, you do not need a billion-parameter
@@ -3376,16 +3410,16 @@ function MLSummarySection() {
       <div style={{ display: "flex", gap: 14, flexWrap: "wrap" }}>
         <div style={{ flex: "0 0 510px" }}>
           {/* Comparison table */}
-          <div style={{ background: T.surface, borderRadius: 8, border: `1px solid ${T.border}`, overflow: "hidden" }}>
-            <div style={{ display: "grid", gridTemplateColumns: "110px 60px 55px 55px 55px", fontSize: 8, fontWeight: 500, color: T.muted,
-              padding: "6px 8px", background: T.panel, borderBottom: `1px solid ${T.border}`, letterSpacing: 1 }}>
+          <div style={{ background: T.panel, borderRadius: 8, border: `1px solid ${T.border}`, overflow: "hidden" }}>
+            <div style={{ display: "grid", gridTemplateColumns: "2fr 1.2fr 1fr 1.1fr 1fr", fontSize: 11.5, fontWeight: 600, color: T.muted,
+              padding: "9px 14px", background: "var(--paper-2)", borderBottom: `1px solid ${T.border}`, letterSpacing: 0.4 }}>
               <span>Method</span><span>Type</span><span>Interp</span><span>Data</span><span>Speed</span>
             </div>
             {methods.map((m, i) => (
               <div key={i} style={{
-                display: "grid", gridTemplateColumns: "110px 60px 55px 55px 55px", fontSize: 9, padding: "4px 8px",
-                borderBottom: `1px solid ${T.border}`, cursor: "pointer",
-                background: (i === compareA || i === compareB) ? C + "08" : "transparent"
+                display: "grid", gridTemplateColumns: "2fr 1.2fr 1fr 1.1fr 1fr", fontSize: 12.5, padding: "8px 14px",
+                borderBottom: i === methods.length - 1 ? "none" : `1px solid ${T.border}`, cursor: "pointer",
+                background: (i === compareA || i === compareB) ? "var(--paper-2)" : "transparent"
               }} onClick={() => compareA === i ? setCompareB(i) : setCompareA(i)}>
                 <span style={{ fontWeight: 500, color: m.color }}>{m.name}</span>
                 <span style={{ color: T.muted }}>{m.type}</span>

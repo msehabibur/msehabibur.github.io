@@ -9,7 +9,7 @@ import fx from "./fx.jsx";
 // ═══════════════════════════════════════════════════════════════════════════
 const T = {
   bg:      "var(--paper)",
-  panel:   "#ffffff",
+  panel:   "var(--panel)",
   surface: "var(--sunk)",
   border:  "var(--line)",
   ink:     "var(--ink)",
@@ -195,26 +195,27 @@ function AtomSection() {
 
   return (
     <div>
-    <div style={{ display: "flex", gap: 20, alignItems: "flex-start", flexWrap: "wrap" }}>
+    <div style={{ display: "flex", flexDirection: "column", gap: 16, alignItems: "center" }}>
       {/* Atom selector */}
-      <div style={{ display: "flex", flexDirection: "column", gap: 8, minWidth: 80 }}>
+      <div style={{ display: "flex", gap: 10, justifyContent: "center" }}>
         {atoms.map((at, i) => (
           <button key={i} onClick={() => setSelAtom(i)} style={{
-            padding: "10px 0",
+            padding: "8px 22px",
             borderRadius: 10,
             border: `2px solid ${i === selAtom ? at.color : T.border}`,
             background: i === selAtom ? at.color + "22" : T.surface,
             color: at.color,
             cursor: "pointer",
-            fontSize: 16,
+            fontSize: 15,
             fontWeight: 500
-          }}>{at.sym}<br /><span style={{ fontSize: 10, color: T.muted }}>Z={at.Z}</span></button>
+          }}>{at.sym} <span style={{ fontSize: 10, color: T.muted }}>Z={at.Z}</span></button>
         ))}
       </div>
 
       {/* Bohr model SVG */}
-      <svg viewBox="0 0 320 320" style={{ flex: "0 0 320px", width: "100%", maxWidth: 320 }}>
-        <rect width={320} height={320} fill={T.bg} rx={12} />
+      <svg viewBox="0 0 360 340" style={{ width: "100%", maxWidth: 360, display: "block", margin: "0 auto" }}>
+        <rect width={360} height={340} fill={T.bg} rx={12} />
+        <g transform="translate(20, 10)">
         {a.shells.map((_, i) => (
           <circle key={i} cx={cx} cy={cy} r={radii[i]}
             fill="none" stroke={i === a.shells.length - 1 ? a.color + "55" : T.dim}
@@ -243,17 +244,27 @@ function AtomSection() {
             );
           });
         })}
-        {a.shells.map((_, i) => (
-          <text key={i} x={cx + radii[i] + 4} y={cy - 4}
-            fill={i === a.shells.length - 1 ? a.color : T.muted}
-            fontSize={8} fontWeight={i === a.shells.length - 1 ? 500 : 400}>
-            {a.labels[i]}
-          </text>
-        ))}
+        {a.shells.map((_, i) => {
+          const pos = [
+            { x: cx + 22, y: cy - 22, anc: "start" },
+            { x: cx - 34, y: cy - 38, anc: "end" },
+            { x: cx + 52, y: cy - 58, anc: "start" },
+            { x: cx - 72, y: cy + 78, anc: "end" },
+            { x: cx + 96, y: cy + 98, anc: "start" },
+          ][i] || { x: cx + radii[i] + 4, y: cy - 4, anc: "start" };
+          return (
+            <text key={i} x={pos.x} y={pos.y} textAnchor={pos.anc}
+              fill={i === a.shells.length - 1 ? a.color : T.muted}
+              fontSize={8.5} fontWeight={i === a.shells.length - 1 ? 500 : 400}>
+              {a.labels[i]}
+            </text>
+          );
+        })}
+        </g>
       </svg>
 
       {/* Info panel */}
-      <div style={{ flex: "1 1 280px" }}>
+      <div style={{ width: "100%" }}>
         <div style={{ fontSize: 20, fontWeight: 500, color: a.color, marginBottom: 4 }}>
           {a.sym} — {a.Z} electrons
         </div>
@@ -2325,7 +2336,7 @@ function DefectThermoSection() {
 
           {/* E_f label */}
           <line x1={160} y1={200} x2={160} y2={200 - EfVCd * 60} stroke={T.eo_gap} strokeWidth={1} strokeDasharray="3,2" />
-          <text x={170} y={200 - EfVCd * 30} fill={T.eo_gap} fontSize={9}>E_f = {EfVCd.toFixed(2)} eV</text>
+          <text x={160} y={Math.min(115, 192 - EfVCd * 60)} textAnchor="middle" fill={T.eo_gap} fontSize={9.5} fontWeight="500">E_f = {EfVCd.toFixed(2)} eV</text>
 
           {/* Temperature arrow */}
           <text x={160} y={250} textAnchor="middle" fill={T.eo_core} fontSize={10}>T = {Tgrowth}°C — kT = {(kB * TK).toFixed(3)} eV</text>
@@ -2479,7 +2490,7 @@ function IVCurveSection() {
 
           {/* Jsc line */}
           <line x1={mL} y1={yJ(Jsc)} x2={W - mR} y2={yJ(Jsc)} stroke={T.eo_cond} strokeWidth={1.5} strokeDasharray="5,3" />
-          <text x={mL - 4} y={yJ(Jsc) + 3} textAnchor="end" fontSize={8} fill={T.eo_cond}>Jsc</text>
+          <text x={mL + 6} y={yJ(Jsc) - 4} textAnchor="start" fontSize={8.5} fontWeight="500" fill={T.eo_cond}>Jsc</text>
 
           {/* MPP dot + cross-hairs */}
           <line x1={xV(Vmpp)} y1={yJ(Jmpp)} x2={xV(Vmpp)} y2={H - mB} stroke={T.eo_photon} strokeWidth={1} strokeDasharray="3,3" opacity={0.6} />
@@ -2972,15 +2983,9 @@ function SolarCellDeviceSection() {
                   {/* Electron (blue, moves up) */}
                   <circle cx={c.baseX - 6} cy={eY} r={3.5}
                     fill={T.eo_e} opacity={eOpacity * sunIntensity} />
-                  {t < 0.15 && (
-                    <text x={c.baseX - 6} y={eY + 1.5} textAnchor="middle" fontSize={5} fill="#fff" fontWeight={500}>e</text>
-                  )}
                   {/* Hole (orange, moves down) */}
                   <circle cx={c.baseX + 6} cy={hY} r={3.5}
                     fill={T.eo_hole} opacity={eOpacity * sunIntensity} />
-                  {t < 0.15 && (
-                    <text x={c.baseX + 6} y={hY + 1.5} textAnchor="middle" fontSize={5} fill="#fff" fontWeight={500}>h</text>
-                  )}
                 </g>
               );
             })}
@@ -3057,8 +3062,8 @@ function SolarCellDeviceSection() {
                   })}
 
                   {/* E_c / E_v labels */}
-                  <text x={bx - 4} y={by + 0.2 * bh} textAnchor="end" fontSize={8} fill={T.eo_e}>E_c</text>
-                  <text x={bx - 4} y={by + 0.75 * bh} textAnchor="end" fontSize={8} fill={T.eo_hole}>E_v</text>
+                  <text x={bx + 4} y={by + 0.12 * bh} textAnchor="start" fontSize={8} fill={T.eo_e}>E_c</text>
+                  <text x={bx + 4} y={by + 0.94 * bh} textAnchor="start" fontSize={8} fill={T.eo_hole}>E_v</text>
 
                   {/* Electron flow arrow in band diagram */}
                   <path d={`M${bx + 120},${by + 0.38 * bh} L${bx + 40},${by + 0.18 * bh}`}
