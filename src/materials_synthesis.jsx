@@ -1,23 +1,24 @@
 import { useState, useEffect } from "react";
+import { tint } from "./blogPalette.js";
 import ChapterShell from "./chapter_shell.jsx";
 import fx from "./fx.jsx";
 
 const T = {
   bg: "var(--paper)", panel: "var(--panel)", surface: "var(--sunk)", border: "var(--line)",
   ink: "var(--ink)", muted: "var(--muted)", dim: "var(--line)",
-  syn_main: "#0d3339", syn_cvd: "#398a9a", syn_pvd: "#378695", syn_sol: "#56a3b3",
-  syn_spin: "#134650", syn_ald: "#347d8b", syn_mbe: "#68adbb", syn_hydro: "#4f9faf"
+  syn_main: "var(--ch-accent-2)", syn_cvd: "var(--ch-indigo)", syn_pvd: "var(--ch-accent)", syn_sol: "var(--ch-amber)",
+  syn_spin: "var(--ch-stone)", syn_ald: "var(--ch-sage)", syn_mbe: "var(--ch-amber)", syn_hydro: "var(--ch-sage)"
 };
 
 function FAQAccordion({ title, color, isOpen, onClick, children }) {
   return (
     <div style={{ borderRadius: 12, border: `1.5px solid ${isOpen ? color : T.border}`, overflow: "hidden", transition: "all 0.2s" }}>
-      <button onClick={onClick} style={{ width: "100%", padding: "12px 16px", background: isOpen ? color + "12" : T.surface, border: "none", cursor: "pointer", display: "flex", alignItems: "center", gap: 10, fontFamily: "inherit", textAlign: "left" }}>
+      <button onClick={onClick} style={{ width: "100%", padding: "12px 16px", background: isOpen ? tint(color, "12") : T.surface, border: "none", cursor: "pointer", display: "flex", alignItems: "center", gap: 10, fontFamily: "inherit", textAlign: "left" }}>
         <span style={{ fontSize: 16, color: isOpen ? color : T.muted, fontWeight: 500, transition: "transform 0.2s", transform: isOpen ? "rotate(90deg)" : "rotate(0deg)" }}>▶</span>
         <span style={{ fontSize: 13, fontWeight: 500, color: isOpen ? color : T.ink, flex: 1 }}>{title}</span>
-        {isOpen && <span style={{ fontSize: 10, color, fontWeight: 500, padding: "2px 8px", background: color + "15", borderRadius: 6 }}>Open</span>}
+        {isOpen && <span style={{ fontSize: 10, color, fontWeight: 500, padding: "2px 8px", background: tint(color, "15"), borderRadius: 6 }}>Open</span>}
       </button>
-      {isOpen && <div style={{ padding: "14px 18px", borderTop: `1px solid ${color}20`, background: T.surface }}>{children}</div>}
+      {isOpen && <div style={{ padding: "14px 18px", borderTop: `1px solid ${tint(color, "20")}`, background: T.surface }}>{children}</div>}
     </div>
   );
 }
@@ -47,11 +48,11 @@ function ResultBox({ label, value, color, sub }) {
 
 function Card({ title, color, formula, children }) {
   return (
-    <div style={{ background: T.panel, border: `1.5px solid ${(color || T.border)}44`,  borderRadius: 10, padding: "16px 18px", marginBottom: 10 }}>
+    <div style={{ background: T.panel, border: `1.5px solid ${tint((color || T.border), "44")}`,  borderRadius: 10, padding: "16px 18px", marginBottom: 10 }}>
       {(title || formula) && (
         <div style={{ display: "flex", alignItems: "baseline", gap: 12, marginBottom: 10, flexWrap: "wrap" }}>
-          {title && <div style={{ fontSize: 12, letterSpacing: 2, color: color || "#398a9a", textTransform: "none", fontWeight: 500 }}>{fx(title)}</div>}
-          {formula && <div style={{ fontFamily: "'IBM Plex Mono', ui-monospace, monospace", fontSize: 14, color: T.ink, background: (color || "#398a9a") + "11", padding: "2px 10px", borderRadius: 4, border: `1px solid ${(color || "#398a9a")}33` }}>{fx(formula)}</div>}
+          {title && <div style={{ fontSize: 12, letterSpacing: 2, color: color || "var(--ch-indigo)", textTransform: "none", fontWeight: 500 }}>{fx(title)}</div>}
+          {formula && <div style={{ fontFamily: "'IBM Plex Mono', ui-monospace, monospace", fontSize: 14, color: T.ink, background: tint((color || "var(--ch-indigo)"), "11"), padding: "4px 11px", borderRadius: 4, border: `1px solid ${tint((color || "var(--ch-indigo)"), "33")}` }}>{fx(formula)}</div>}
         </div>
       )}
       {children}
@@ -70,14 +71,14 @@ function CalcRow({ eq, result, color }) {
 
 function InfoRow({ label, value }) {
   return (
-    <div style={{ display: "flex", justifyContent: "space-between", fontSize: 11, padding: "3px 0", borderBottom: `1px solid ${T.border}44` }}>
+    <div style={{ display: "flex", justifyContent: "space-between", fontSize: 11, padding: "3px 0", borderBottom: `1px solid ${tint(T.border, "44")}` }}>
       <span style={{ color: T.muted }}>{label}</span>
       <span style={{ color: T.ink, fontWeight: 500 }}>{value}</span>
     </div>
   );
 }
 
-const mb = { fontFamily: "monospace", fontSize: 12, lineHeight: 1.9, background: T.surface, borderRadius: 10, padding: "14px 18px", border: `1px solid ${T.border}40`, marginBottom: 10 };
+const mb = { fontFamily: "monospace", fontSize: 12, lineHeight: 1.9, background: T.surface, borderRadius: 10, padding: "14px 18px", border: `1px solid ${tint(T.border, "40")}`, marginBottom: 10 };
 
 // ═══════════════════════════════════════════════════════════════════════════
 // SOLAR CELL CARD WITH STEP-BY-STEP ANIMATION
@@ -100,12 +101,12 @@ function SolarCellCard({ mat, eg, method, recipe, eff, color, steps }) {
       <div style={{ fontSize: 10, color, fontWeight: 500, marginTop: 4 }}>Best η: {eff}</div>
 
       {expanded && steps && (
-        <div style={{ marginTop: 8, borderTop: `1px solid ${color}20`, paddingTop: 8 }} onClick={e => e.stopPropagation()}>
+        <div style={{ marginTop: 8, borderTop: `1px solid ${tint(color, "20")}`, paddingTop: 8 }} onClick={e => e.stopPropagation()}>
           <div style={{ display: "flex", gap: 3, marginBottom: 6, flexWrap: "wrap" }}>
             {steps.map((s, i) => (
               <button key={i} onClick={() => setActiveStep(i)} style={{
                 padding: "3px 8px", borderRadius: 6, border: `1.5px solid ${activeStep === i ? color : T.border}`,
-                background: activeStep === i ? color + "18" : T.bg, color: activeStep === i ? color : T.muted,
+                background: activeStep === i ? tint(color, "18") : T.bg, color: activeStep === i ? color : T.muted,
                 cursor: "pointer", fontSize: 9, fontFamily: "inherit", fontWeight: activeStep === i ? 500 : 400
               }}>{s.icon} {i + 1}</button>
             ))}
@@ -188,7 +189,7 @@ function CVDSection() {
           {steps.map((s, i) => (
             <button key={i} onClick={() => setCvdStep(i)} style={{
               padding: "5px 10px", borderRadius: 8, border: `2px solid ${cvdStep === i ? s.color : T.border}`,
-              background: cvdStep === i ? s.color + "18" : T.bg, color: cvdStep === i ? s.color : T.muted,
+              background: cvdStep === i ? tint(s.color, "18") : T.bg, color: cvdStep === i ? s.color : T.muted,
               cursor: "pointer", fontSize: 10, fontFamily: "inherit", fontWeight: cvdStep === i ? 500 : 400
             }}>{s.icon} {i + 1}</button>
           ))}
@@ -206,15 +207,15 @@ function CVDSection() {
           {/* Chamber walls */}
           <rect x={40} y={40} width={340} height={180} rx={10} fill={T.bg} stroke={"color-mix(in srgb, var(--ink) 19%, transparent)"} strokeWidth={2} />
           {/* Substrate (heated stage) */}
-          <rect x={100} y={185} width={220} height={20} rx={3} fill={T.syn_sol + "60"} stroke={T.syn_sol} strokeWidth={1.5} />
+          <rect x={100} y={185} width={220} height={20} rx={3} fill={tint(T.syn_sol, "60")} stroke={T.syn_sol} strokeWidth={1.5} />
           <text x={210} y={198} textAnchor="middle" fill={T.syn_sol} fontSize={9} fontWeight={500}>Substrate ({cvdT}°C)</text>
           {/* Growing film */}
-          <rect x={100} y={178} width={220} height={7} rx={2} fill={T.syn_cvd + "70"} stroke={T.syn_cvd} strokeWidth={0.5}>
+          <rect x={100} y={178} width={220} height={7} rx={2} fill={tint(T.syn_cvd, "70")} stroke={T.syn_cvd} strokeWidth={0.5}>
             {cvdStep >= 4 && <animate attributeName="height" values="3;7;3" dur="2s" repeatCount="indefinite" />}
           </rect>
 
           {/* Gas inlet */}
-          <rect x={20} y={80} width={25} height={40} rx={3} fill={T.syn_cvd + "20"} stroke={T.syn_cvd} strokeWidth={1} />
+          <rect x={20} y={80} width={25} height={40} rx={3} fill={tint(T.syn_cvd, "20")} stroke={T.syn_cvd} strokeWidth={1} />
           <text x={32} y={105} textAnchor="middle" fill={T.syn_cvd} fontSize={7} fontWeight={500}>GAS IN</text>
 
           {/* Gas outlet */}
@@ -223,25 +224,25 @@ function CVDSection() {
 
           {/* Step-specific animations */}
           {cvdStep === 0 && Array.from({ length: 8 }, (_, i) => (
-            <circle key={i} cx={50 + (tick * 2 + i * 30) % 300} cy={80 + i * 10 + 5 * Math.sin(tick * 0.1 + i)} r={3} fill={T.syn_cvd + "90"} />
+            <circle key={i} cx={50 + (tick * 2 + i * 30) % 300} cy={80 + i * 10 + 5 * Math.sin(tick * 0.1 + i)} r={3} fill={tint(T.syn_cvd, "90")} />
           ))}
 
           {cvdStep === 1 && <>
             {Array.from({ length: 6 }, (_, i) => {
               const x = 100 + i * 40; const y = 100 + 20 * Math.sin(tick * 0.12 + i);
-              return <g key={i}><circle cx={x} cy={y} r={4} fill={T.syn_cvd + "60"} /><circle cx={x + 5} cy={y - 5} r={2.5} fill={T.syn_sol + "80"} /></g>;
+              return <g key={i}><circle cx={x} cy={y} r={4} fill={tint(T.syn_cvd, "60")} /><circle cx={x + 5} cy={y - 5} r={2.5} fill={tint(T.syn_sol, "80")} /></g>;
             })}
             <text x={210} y={70} textAnchor="middle" fill={T.syn_sol} fontSize={10} fontWeight={500}>Gas-phase decomposition</text>
           </>}
 
           {cvdStep === 2 && Array.from({ length: 10 }, (_, i) => (
-            <circle key={i} cx={110 + i * 22} cy={150 + (tick + i * 5) % 30} r={3} fill={T.syn_main + "cc"}>
+            <circle key={i} cx={110 + i * 22} cy={150 + (tick + i * 5) % 30} r={3} fill={tint(T.syn_main, "cc")}>
               <animate attributeName="cy" values={`${120};${175};${175}`} dur="1.5s" repeatCount="indefinite" begin={`${i * 0.15}s`} />
             </circle>
           ))}
 
           {cvdStep === 3 && Array.from({ length: 8 }, (_, i) => (
-            <circle key={i} cx={120 + (tick * 1.5 + i * 25) % 180} cy={176} r={3} fill={T.syn_spin + "cc"}>
+            <circle key={i} cx={120 + (tick * 1.5 + i * 25) % 180} cy={176} r={3} fill={tint(T.syn_spin, "cc")}>
               <animate attributeName="cx" values={`${120 + i * 25};${130 + i * 25};${120 + i * 25}`} dur="1s" repeatCount="indefinite" begin={`${i * 0.1}s`} />
             </circle>
           ))}
@@ -265,7 +266,7 @@ function CVDSection() {
             <SliderRow label="Substrate temperature" value={cvdT} min={200} max={1000} step={10} onChange={setCvdT} color={T.syn_sol} unit=" °C" format={v => v.toFixed(0)} />
             <SliderRow label="Chamber pressure" value={cvdP} min={0.01} max={760} step={0.1} onChange={setCvdP} color={T.syn_cvd} unit=" Torr" format={v => v < 1 ? v.toFixed(2) : v.toFixed(0)} />
             <SliderRow label="Growth rate" value={cvdRate} min={0.1} max={100} step={0.1} onChange={setCvdRate} color={T.syn_main} unit=" nm/min" />
-            <div style={{ marginTop: 8, fontSize: 11, color: T.muted, lineHeight: 1.6, background: T.syn_cvd + "08", borderRadius: 8, padding: "8px 12px" }}>
+            <div style={{ marginTop: 8, fontSize: 11, color: T.muted, lineHeight: 1.6, background: tint(T.syn_cvd, "08"), borderRadius: 8, padding: "8px 12px" }}>
               {cvdT < 300 && <span style={{ color: T.syn_ald, fontWeight: 500 }}>Very low T — consider pecvd (plasma assists decomposition).</span>}
               {cvdT >= 300 && cvdT < 600 && <span>Moderate T — lpcvd range. Good for conformal coatings.</span>}
               {cvdT >= 600 && <span style={{ color: T.syn_sol }}>High T — thermal CVD. Excellent crystallinity, fast growth.</span>}
@@ -488,7 +489,7 @@ function PVDSection() {
           {pvdSteps.map((s, i) => (
             <button key={i} onClick={() => setPvdStep(i)} style={{
               padding: "5px 10px", borderRadius: 8, border: `2px solid ${pvdStep === i ? s.color : T.border}`,
-              background: pvdStep === i ? s.color + "18" : T.bg, color: pvdStep === i ? s.color : T.muted,
+              background: pvdStep === i ? tint(s.color, "18") : T.bg, color: pvdStep === i ? s.color : T.muted,
               cursor: "pointer", fontSize: 10, fontFamily: "inherit", fontWeight: pvdStep === i ? 500 : 400
             }}>{s.icon} {i + 1}</button>
           ))}
@@ -508,11 +509,11 @@ function PVDSection() {
           {pvdStep === 0 && <text x={210} y={130} textAnchor="middle" fill={T.syn_pvd} fontSize={14} fontWeight={500}>Vacuum: 10⁻⁶ Torr</text>}
 
           {/* Source at bottom */}
-          <rect x={160} y={200} width={100} height={20} rx={4} fill={T.syn_ald + "50"} stroke={T.syn_ald} strokeWidth={1.5} />
+          <rect x={160} y={200} width={100} height={20} rx={4} fill={tint(T.syn_ald, "50")} stroke={T.syn_ald} strokeWidth={1.5} />
           <text x={210} y={214} textAnchor="middle" fill={T.syn_ald} fontSize={9} fontWeight={500}>Source</text>
 
           {/* Substrate at top */}
-          <rect x={120} y={45} width={180} height={15} rx={3} fill={T.syn_main + "40"} stroke={T.syn_main} strokeWidth={1.5} />
+          <rect x={120} y={45} width={180} height={15} rx={3} fill={tint(T.syn_main, "40")} stroke={T.syn_main} strokeWidth={1.5} />
           <text x={210} y={55} textAnchor="middle" fill={T.syn_main} fontSize={8} fontWeight={500}>Substrate</text>
 
           {/* Evaporation plume */}
@@ -528,11 +529,11 @@ function PVDSection() {
             const progress = ((tick * 2 + i * 15) % 120) / 120;
             const x = startX + (210 - startX) * (1 - progress) * 0.3;
             const y = 195 - progress * 140;
-            return y > 60 ? <circle key={i} cx={x} cy={y} r={3} fill={T.syn_pvd + "cc"} /> : null;
+            return y > 60 ? <circle key={i} cx={x} cy={y} r={3} fill={tint(T.syn_pvd, "cc")} /> : null;
           })}
 
           {/* Film growing on substrate */}
-          {pvdStep >= 3 && <rect x={120} y={60} width={180} height={4 + (tick % 30) * 0.2} rx={2} fill={T.syn_pvd + "60"} stroke={T.syn_pvd} strokeWidth={0.5}>
+          {pvdStep >= 3 && <rect x={120} y={60} width={180} height={4 + (tick % 30) * 0.2} rx={2} fill={tint(T.syn_pvd, "60")} stroke={T.syn_pvd} strokeWidth={0.5}>
             <animate attributeName="height" values="2;6;2" dur="3s" repeatCount="indefinite" />
           </rect>}
 
@@ -714,7 +715,7 @@ function SolGelSection() {
           {steps.map((s, i) => (
             <button key={i} onClick={() => setSgStep(i)} style={{
               padding: "5px 10px", borderRadius: 8, border: `2px solid ${sgStep === i ? s.color : T.border}`,
-              background: sgStep === i ? s.color + "18" : T.bg, color: sgStep === i ? s.color : T.muted,
+              background: sgStep === i ? tint(s.color, "18") : T.bg, color: sgStep === i ? s.color : T.muted,
               cursor: "pointer", fontSize: 10, fontFamily: "inherit", fontWeight: sgStep === i ? 500 : 400
             }}>{s.icon} {i + 1}</button>
           ))}
@@ -732,9 +733,9 @@ function SolGelSection() {
 
           {/* Step 1: Beaker with solution */}
           {sgStep === 0 && <>
-            <rect x={140} y={60} width={140} height={130} rx={8} fill={T.syn_sol + "15"} stroke={T.syn_sol} strokeWidth={2} />
+            <rect x={140} y={60} width={140} height={130} rx={8} fill={tint(T.syn_sol, "15")} stroke={T.syn_sol} strokeWidth={2} />
             {Array.from({ length: 12 }, (_, i) => (
-              <circle key={i} cx={160 + (i % 4) * 30} cy={90 + Math.floor(i / 4) * 30 + 3 * Math.sin(tick * 0.1 + i)} r={4} fill={T.syn_sol + "80"} />
+              <circle key={i} cx={160 + (i % 4) * 30} cy={90 + Math.floor(i / 4) * 30 + 3 * Math.sin(tick * 0.1 + i)} r={4} fill={tint(T.syn_sol, "80")} />
             ))}
             <text x={210} y={55} textAnchor="middle" fill={T.syn_sol} fontSize={11} fontWeight={500}>Colloidal Sol</text>
             <text x={210} y={205} textAnchor="middle" fill={T.muted} fontSize={9}>Metal alkoxide + solvent + catalyst</text>
@@ -742,13 +743,13 @@ function SolGelSection() {
 
           {/* Step 2: Gelation network forming */}
           {sgStep === 1 && <>
-            <rect x={140} y={60} width={140} height={130} rx={8} fill={T.syn_hydro + "10"} stroke={T.syn_hydro} strokeWidth={2} />
+            <rect x={140} y={60} width={140} height={130} rx={8} fill={tint(T.syn_hydro, "10")} stroke={T.syn_hydro} strokeWidth={2} />
             {Array.from({ length: 15 }, (_, i) => {
               const x = 155 + (i % 5) * 25; const y = 80 + Math.floor(i / 5) * 35;
               return <g key={i}>
-                <circle cx={x} cy={y} r={4} fill={T.syn_hydro + "80"} />
-                {i % 5 < 4 && <line x1={x + 4} y1={y} x2={x + 21} y2={y} stroke={T.syn_hydro + "50"} strokeWidth={1.5} />}
-                {Math.floor(i / 5) < 2 && <line x1={x} y1={y + 4} x2={x} y2={y + 31} stroke={T.syn_hydro + "50"} strokeWidth={1.5} />}
+                <circle cx={x} cy={y} r={4} fill={tint(T.syn_hydro, "80")} />
+                {i % 5 < 4 && <line x1={x + 4} y1={y} x2={x + 21} y2={y} stroke={tint(T.syn_hydro, "50")} strokeWidth={1.5} />}
+                {Math.floor(i / 5) < 2 && <line x1={x} y1={y + 4} x2={x} y2={y + 31} stroke={tint(T.syn_hydro, "50")} strokeWidth={1.5} />}
               </g>;
             })}
             <text x={210} y={55} textAnchor="middle" fill={T.syn_hydro} fontSize={11} fontWeight={500}>Gel Network Forming</text>
@@ -757,20 +758,20 @@ function SolGelSection() {
 
           {/* Step 3: Spin coating */}
           {sgStep === 2 && <>
-            <rect x={120} y={140} width={180} height={15} rx={3} fill={T.syn_main + "40"} stroke={T.syn_main} strokeWidth={1.5} />
+            <rect x={120} y={140} width={180} height={15} rx={3} fill={tint(T.syn_main, "40")} stroke={T.syn_main} strokeWidth={1.5} />
             <text x={210} y={152} textAnchor="middle" fill={T.syn_main} fontSize={8}>Substrate</text>
             {/* Spinning arrows */}
             <text x={210} y={90} textAnchor="middle" fill={T.syn_spin} fontSize={30} style={{ transform: `rotate(${tick * 10}deg)`, transformOrigin: "210px 90px" }}></text>
             {/* Film spreading */}
-            <rect x={130 - (tick % 30) * 1} y={133} width={160 + (tick % 30) * 2} height={7} rx={2} fill={T.syn_sol + "60"} />
+            <rect x={130 - (tick % 30) * 1} y={133} width={160 + (tick % 30) * 2} height={7} rx={2} fill={tint(T.syn_sol, "60")} />
             <text x={210} y={120} textAnchor="middle" fill={T.syn_spin} fontSize={11} fontWeight={500}>{(3000 + tick * 10 % 3000)} RPM</text>
             <text x={210} y={205} textAnchor="middle" fill={T.muted} fontSize={9}>Centrifugal force spreads uniform thin film</text>
           </>}
 
           {/* Step 4: Calcination */}
           {sgStep === 3 && <>
-            <rect x={120} y={120} width={180} height={15} rx={3} fill={T.syn_main + "40"} stroke={T.syn_main} strokeWidth={1.5} />
-            <rect x={120} y={113} width={180} height={7} rx={2} fill={T.syn_ald + "60"} stroke={T.syn_ald} strokeWidth={0.5} />
+            <rect x={120} y={120} width={180} height={15} rx={3} fill={tint(T.syn_main, "40")} stroke={T.syn_main} strokeWidth={1.5} />
+            <rect x={120} y={113} width={180} height={7} rx={2} fill={tint(T.syn_ald, "60")} stroke={T.syn_ald} strokeWidth={0.5} />
             {/* Heat waves */}
             {Array.from({ length: 5 }, (_, i) => (
               <text key={i} x={140 + i * 35} y={155 + 5 * Math.sin(tick * 0.15 + i)} fill={T.syn_ald} fontSize={14} opacity={0.5 + 0.3 * Math.sin(tick * 0.1 + i)}></text>
@@ -951,7 +952,7 @@ function ALDSection() {
           {steps.map((s, i) => (
             <button key={i} onClick={() => setAldStep(i)} style={{
               padding: "5px 10px", borderRadius: 8, border: `2px solid ${aldStep === i ? s.color : T.border}`,
-              background: aldStep === i ? s.color + "18" : T.bg, color: aldStep === i ? s.color : T.muted,
+              background: aldStep === i ? tint(s.color, "18") : T.bg, color: aldStep === i ? s.color : T.muted,
               cursor: "pointer", fontSize: 10, fontFamily: "inherit", fontWeight: aldStep === i ? 500 : 400
             }}>{s.icon}</button>
           ))}
@@ -967,14 +968,14 @@ function ALDSection() {
         <svg width={420} height={220} style={{ background: T.bg, borderRadius: 10, border: `1px solid ${T.border}`, display: "block", margin: "0 auto", overflow: "hidden" }}>
           <rect x={15} y={15} width={390} height={190} rx={6} fill={T.surface} />
           {/* Substrate */}
-          <rect x={60} y={160} width={300} height={25} rx={4} fill={T.syn_main + "30"} stroke={T.syn_main} strokeWidth={1.5} />
+          <rect x={60} y={160} width={300} height={25} rx={4} fill={tint(T.syn_main, "30")} stroke={T.syn_main} strokeWidth={1.5} />
           <text x={210} y={178} textAnchor="middle" fill={T.syn_main} fontSize={9} fontWeight={500}>Substrate</text>
 
           {/* Surface OH groups (before pulse A) */}
           {(aldStep === 0) && Array.from({ length: 8 }, (_, i) => (
             <g key={i}>
               <line x1={85 + i * 35} y1={160} x2={85 + i * 35} y2={148} stroke={T.syn_hydro} strokeWidth={1.5} />
-              <circle cx={85 + i * 35} cy={145} r={4} fill={T.syn_hydro + "80"} />
+              <circle cx={85 + i * 35} cy={145} r={4} fill={tint(T.syn_hydro, "80")} />
               <text x={85 + i * 35} y={140} textAnchor="middle" fill={T.syn_hydro} fontSize={7}>OH</text>
             </g>
           ))}
@@ -982,7 +983,7 @@ function ALDSection() {
           {/* Pulse A: TMA molecules arriving */}
           {aldStep === 0 && Array.from({ length: 5 }, (_, i) => (
             <g key={i}>
-              <circle cx={100 + i * 45} cy={80 + (tick + i * 8) % 50} r={5} fill={T.syn_ald + "90"}>
+              <circle cx={100 + i * 45} cy={80 + (tick + i * 8) % 50} r={5} fill={tint(T.syn_ald, "90")}>
                 <animate attributeName="cy" values={`${60};${140};${140}`} dur="1.5s" repeatCount="indefinite" begin={`${i * 0.2}s`} />
               </circle>
               <text x={100 + i * 45 + 8} y={78 + (tick + i * 8) % 50} fill={T.syn_ald} fontSize={7}>TMA</text>
@@ -992,14 +993,14 @@ function ALDSection() {
           {/* Purge 1 */}
           {aldStep === 1 && <>
             {Array.from({ length: 6 }, (_, i) => (
-              <circle key={i} cx={60 + (tick * 3 + i * 50) % 320} cy={100 + 10 * Math.sin(tick * 0.1 + i)} r={3} fill={T.syn_cvd + "60"} />
+              <circle key={i} cx={60 + (tick * 3 + i * 50) % 320} cy={100 + 10 * Math.sin(tick * 0.1 + i)} r={3} fill={tint(T.syn_cvd, "60")} />
             ))}
             <text x={210} y={90} textAnchor="middle" fill={T.syn_cvd} fontSize={12} fontWeight={500}>N₂ PURGE →</text>
             {/* Attached Al-CH3 groups */}
             {Array.from({ length: 8 }, (_, i) => (
               <g key={i}>
                 <line x1={85 + i * 35} y1={160} x2={85 + i * 35} y2={145} stroke={T.syn_ald} strokeWidth={2} />
-                <circle cx={85 + i * 35} cy={142} r={4} fill={T.syn_ald + "80"} />
+                <circle cx={85 + i * 35} cy={142} r={4} fill={tint(T.syn_ald, "80")} />
               </g>
             ))}
           </>}
@@ -1007,7 +1008,7 @@ function ALDSection() {
           {/* Pulse B: H2O */}
           {aldStep === 2 && <>
             {Array.from({ length: 5 }, (_, i) => (
-              <circle key={i} cx={90 + i * 50} cy={70 + (tick + i * 6) % 60} r={4} fill={T.syn_hydro + "90"}>
+              <circle key={i} cx={90 + i * 50} cy={70 + (tick + i * 6) % 60} r={4} fill={tint(T.syn_hydro, "90")}>
                 <animate attributeName="cy" values={`${50};${135};${135}`} dur="1.5s" repeatCount="indefinite" begin={`${i * 0.15}s`} />
               </circle>
             ))}
@@ -1015,7 +1016,7 @@ function ALDSection() {
             {Array.from({ length: 8 }, (_, i) => (
               <g key={i}>
                 <line x1={85 + i * 35} y1={160} x2={85 + i * 35} y2={145} stroke={T.syn_ald} strokeWidth={2} />
-                <circle cx={85 + i * 35} cy={142} r={4} fill={T.syn_ald + "80"} />
+                <circle cx={85 + i * 35} cy={142} r={4} fill={tint(T.syn_ald, "80")} />
               </g>
             ))}
           </>}
@@ -1023,11 +1024,11 @@ function ALDSection() {
           {/* Complete cycle - new OH surface */}
           {aldStep === 3 && <>
             <text x={210} y={45} textAnchor="middle" fill={T.syn_main} fontSize={12} fontWeight={500}>1 cycle complete → ~1 Å deposited</text>
-            <rect x={60} y={152} width={300} height={8} rx={2} fill={T.syn_ald + "50"} stroke={T.syn_ald} strokeWidth={0.5} />
+            <rect x={60} y={152} width={300} height={8} rx={2} fill={tint(T.syn_ald, "50")} stroke={T.syn_ald} strokeWidth={0.5} />
             {Array.from({ length: 8 }, (_, i) => (
               <g key={i}>
                 <line x1={85 + i * 35} y1={152} x2={85 + i * 35} y2={140} stroke={T.syn_hydro} strokeWidth={1.5} />
-                <circle cx={85 + i * 35} cy={137} r={3} fill={T.syn_hydro + "80"} />
+                <circle cx={85 + i * 35} cy={137} r={3} fill={tint(T.syn_hydro, "80")} />
                 <text x={85 + i * 35} y={133} textAnchor="middle" fill={T.syn_hydro} fontSize={6}>OH</text>
               </g>
             ))}
@@ -1232,10 +1233,10 @@ function MBESection() {
           <text x={210} y={35} textAnchor="middle" fill={T.syn_mbe} fontSize={11} fontWeight={500}>MBE Growth Chamber (uhv: 10⁻¹⁰ Torr)</text>
 
           {/* Substrate at top (inverted geometry) */}
-          <rect x={140} y={50} width={140} height={15} rx={3} fill={T.syn_main + "40"} stroke={T.syn_main} strokeWidth={1.5} />
+          <rect x={140} y={50} width={140} height={15} rx={3} fill={tint(T.syn_main, "40")} stroke={T.syn_main} strokeWidth={1.5} />
           <text x={210} y={60} textAnchor="middle" fill={T.syn_main} fontSize={8} fontWeight={500}>Substrate (600°C)</text>
           {/* Growing film */}
-          <rect x={140} y={65} width={140} height={5} rx={2} fill={T.syn_mbe + "60"}>
+          <rect x={140} y={65} width={140} height={5} rx={2} fill={tint(T.syn_mbe, "60")}>
             <animate attributeName="height" values="3;6;3" dur="3s" repeatCount="indefinite" />
           </rect>
 
@@ -1247,11 +1248,11 @@ function MBESection() {
             { x: 350, label: "In", color: T.syn_sol },
           ].map((cell, ci) => (
             <g key={ci}>
-              <rect x={cell.x - 15} y={200} width={30} height={40} rx={4} fill={cell.color + "20"} stroke={cell.color} strokeWidth={1.5} />
+              <rect x={cell.x - 15} y={200} width={30} height={40} rx={4} fill={tint(cell.color, "20")} stroke={cell.color} strokeWidth={1.5} />
               <text x={cell.x} y={225} textAnchor="middle" fill={cell.color} fontSize={10} fontWeight={500}>{cell.label}</text>
               {/* Molecular beams */}
               {Array.from({ length: 3 }, (_, i) => (
-                <circle key={i} cx={cell.x + (210 - cell.x) * ((tick * 2 + i * 20 + ci * 15) % 100) / 100} cy={200 - ((tick * 2 + i * 20 + ci * 15) % 100) / 100 * 130} r={2.5} fill={cell.color + "cc"} />
+                <circle key={i} cx={cell.x + (210 - cell.x) * ((tick * 2 + i * 20 + ci * 15) % 100) / 100} cy={200 - ((tick * 2 + i * 20 + ci * 15) % 100) / 100 * 130} r={2.5} fill={tint(cell.color, "cc")} />
               ))}
             </g>
           ))}
@@ -1259,7 +1260,7 @@ function MBESection() {
           {/* RHEED */}
           <line x1={30} y1={70} x2={140} y2={68} stroke={T.syn_mbe} strokeWidth={1.5} strokeDasharray="4 2" />
           <text x={30} y={85} fill={T.syn_mbe} fontSize={8} fontWeight={500}>RHEED</text>
-          <rect x={350} y={55} width={40} height={30} rx={3} fill={T.syn_mbe + "15"} stroke={T.syn_mbe} strokeWidth={1} />
+          <rect x={350} y={55} width={40} height={30} rx={3} fill={tint(T.syn_mbe, "15")} stroke={T.syn_mbe} strokeWidth={1} />
           <text x={370} y={73} textAnchor="middle" fill={T.syn_mbe} fontSize={7}>Screen</text>
 
           {/* Shutters */}
@@ -1445,7 +1446,7 @@ function SpinCoatingSection() {
           {scSteps.map((s, i) => (
             <button key={i} onClick={() => setScStep(i)} style={{
               padding: "5px 10px", borderRadius: 8, border: `2px solid ${scStep === i ? s.color : T.border}`,
-              background: scStep === i ? s.color + "18" : T.bg, color: scStep === i ? s.color : T.muted,
+              background: scStep === i ? tint(s.color, "18") : T.bg, color: scStep === i ? s.color : T.muted,
               cursor: "pointer", fontSize: 10, fontFamily: "inherit", fontWeight: scStep === i ? 500 : 400
             }}>{s.icon} {i + 1}</button>
           ))}
@@ -1464,32 +1465,32 @@ function SpinCoatingSection() {
           {/* Step 1: Dispense Solution */}
           {scStep === 0 && <>
             {/* Substrate */}
-            <rect x={120} y={180} width={180} height={20} rx={4} fill={T.syn_sol+"40"} stroke={T.syn_sol} strokeWidth={1.5}/>
+            <rect x={120} y={180} width={180} height={20} rx={4} fill={tint(T.syn_sol, "40")} stroke={T.syn_sol} strokeWidth={1.5}/>
             <text x={210} y={194} textAnchor="middle" fill={T.syn_sol} fontSize={9} fontWeight={500}>Substrate</text>
             {/* Pipette */}
-            <rect x={205} y={30} width={10} height={80} rx={3} fill={T.syn_spin+"30"} stroke={T.syn_spin} strokeWidth={1.5}/>
-            <rect x={200} y={25} width={20} height={12} rx={3} fill={T.syn_spin+"50"} stroke={T.syn_spin} strokeWidth={1}/>
+            <rect x={205} y={30} width={10} height={80} rx={3} fill={tint(T.syn_spin, "30")} stroke={T.syn_spin} strokeWidth={1.5}/>
+            <rect x={200} y={25} width={20} height={12} rx={3} fill={tint(T.syn_spin, "50")} stroke={T.syn_spin} strokeWidth={1}/>
             <text x={210} y={22} textAnchor="middle" fill={T.syn_spin} fontSize={8} fontWeight={500}>Pipette</text>
             {/* Falling droplet */}
-            <ellipse cx={210} cy={Math.min(115 + (tick * 2) % 65, 175)} rx={6} ry={8} fill={T.syn_spin+"70"}/>
+            <ellipse cx={210} cy={Math.min(115 + (tick * 2) % 65, 175)} rx={6} ry={8} fill={tint(T.syn_spin, "70")}/>
             {/* Solution pool growing on substrate */}
-            <ellipse cx={210} cy={178} rx={Math.min(tick * 0.8, 50)} ry={Math.min(tick * 0.15, 8)} fill={T.syn_spin+"35"}/>
+            <ellipse cx={210} cy={178} rx={Math.min(tick * 0.8, 50)} ry={Math.min(tick * 0.15, 8)} fill={tint(T.syn_spin, "35")}/>
             <text x={210} y={225} textAnchor="middle" fill={T.syn_spin} fontSize={10} fontWeight={500}>Dispense 20-100 μL onto center</text>
           </>}
 
           {/* Step 2: Spin-Up */}
           {scStep === 1 && <>
             {/* Substrate spinning */}
-            <ellipse cx={210} cy={150} rx={90+Math.sin(tick*0.15)*5} ry={22} fill={T.syn_sol+"20"} stroke={T.syn_sol} strokeWidth={1.5}/>
-            <ellipse cx={210} cy={150} rx={55} ry={14} fill={T.syn_sol+"30"}/>
-            <ellipse cx={210} cy={150} rx={20} ry={5} fill={T.syn_sol+"45"}/>
+            <ellipse cx={210} cy={150} rx={90+Math.sin(tick*0.15)*5} ry={22} fill={tint(T.syn_sol, "20")} stroke={T.syn_sol} strokeWidth={1.5}/>
+            <ellipse cx={210} cy={150} rx={55} ry={14} fill={tint(T.syn_sol, "30")}/>
+            <ellipse cx={210} cy={150} rx={20} ry={5} fill={tint(T.syn_sol, "45")}/>
             {/* Spinning arm indicator */}
             <line x1={210} y1={150} x2={210+Math.cos(tick*0.3)*80} y2={150+Math.sin(tick*0.3)*20} stroke={T.syn_spin} strokeWidth={2.5} strokeLinecap="round"/>
             {/* Solution spreading outward */}
             {Array.from({length:6},(_,i)=>{
               const angle = tick*0.3 + i*Math.PI/3;
               const r = 30 + (tick*0.5+i*8)%60;
-              return <circle key={i} cx={210+Math.cos(angle)*r} cy={150+Math.sin(angle)*r*0.25} r={3-r*0.02} fill={T.syn_spin+"60"}/>;
+              return <circle key={i} cx={210+Math.cos(angle)*r} cy={150+Math.sin(angle)*r*0.25} r={3-r*0.02} fill={tint(T.syn_spin, "60")}/>;
             })}
             {/* RPM indicator */}
             <text x={210} y={60} textAnchor="middle" fill={T.syn_spin} fontSize={16} fontWeight={500}>↻ Accelerating</text>
@@ -1497,7 +1498,7 @@ function SpinCoatingSection() {
             {/* Arrows showing outward flow */}
             {Array.from({length:4},(_,i)=>{
               const angle = i*Math.PI/2;
-              return <line key={i+6} x1={210+Math.cos(angle)*35} y1={150+Math.sin(angle)*9} x2={210+Math.cos(angle)*(60+Math.sin(tick*0.2)*8)} y2={150+Math.sin(angle)*(15+Math.sin(tick*0.2)*2)} stroke={T.syn_spin+"60"} strokeWidth={2} markerEnd="url(#arr)"/>;
+              return <line key={i+6} x1={210+Math.cos(angle)*35} y1={150+Math.sin(angle)*9} x2={210+Math.cos(angle)*(60+Math.sin(tick*0.2)*8)} y2={150+Math.sin(angle)*(15+Math.sin(tick*0.2)*2)} stroke={tint(T.syn_spin, "60")} strokeWidth={2} markerEnd="url(#arr)"/>;
             })}
             <text x={210} y={225} textAnchor="middle" fill={T.syn_sol} fontSize={10} fontWeight={500}>Centrifugal force spreads solution outward</text>
           </>}
@@ -1505,20 +1506,20 @@ function SpinCoatingSection() {
           {/* Step 3: Steady-State Thinning */}
           {scStep === 2 && <>
             {/* Substrate */}
-            <ellipse cx={210} cy={155} rx={95} ry={24} fill={T.syn_sol+"15"} stroke={T.syn_sol} strokeWidth={1.5}/>
+            <ellipse cx={210} cy={155} rx={95} ry={24} fill={tint(T.syn_sol, "15")} stroke={T.syn_sol} strokeWidth={1.5}/>
             {/* Thin film on substrate */}
-            <ellipse cx={210} cy={153} rx={90} ry={22} fill={T.syn_spin+"20"}/>
+            <ellipse cx={210} cy={153} rx={90} ry={22} fill={tint(T.syn_spin, "20")}/>
             {/* Fast spinning arm */}
             <line x1={210} y1={155} x2={210+Math.cos(tick*0.5)*85} y2={155+Math.sin(tick*0.5)*21} stroke={T.syn_main} strokeWidth={2} strokeLinecap="round"/>
-            <line x1={210} y1={155} x2={210+Math.cos(tick*0.5+Math.PI)*85} y2={155+Math.sin(tick*0.5+Math.PI)*21} stroke={T.syn_main+"60"} strokeWidth={1.5} strokeLinecap="round"/>
+            <line x1={210} y1={155} x2={210+Math.cos(tick*0.5+Math.PI)*85} y2={155+Math.sin(tick*0.5+Math.PI)*21} stroke={tint(T.syn_main, "60")} strokeWidth={1.5} strokeLinecap="round"/>
             {/* Excess droplets flying off edge */}
             {Array.from({length:5},(_,i)=>{
               const phase = tick*0.15+i*1.2;
               const r = 95+(tick*1.2+i*20)%60;
-              return <circle key={i} cx={210+Math.cos(phase)*r} cy={155+Math.sin(phase)*r*0.25} r={2} fill={T.syn_spin+"50"} opacity={Math.max(0, 1-r/150)}/>;
+              return <circle key={i} cx={210+Math.cos(phase)*r} cy={155+Math.sin(phase)*r*0.25} r={2} fill={tint(T.syn_spin, "50")} opacity={Math.max(0, 1-r/150)}/>;
             })}
             {/* Evaporation arrows */}
-            {Array.from({length:6},(_,i)=><line key={i+5} x1={140+i*28} y1={145} x2={140+i*28+Math.sin(tick*0.1+i)*3} y2={120-Math.sin(tick*0.08+i)*8} stroke={T.syn_cvd+"35"} strokeWidth={1.5} strokeDasharray="3,3"/>)}
+            {Array.from({length:6},(_,i)=><line key={i+5} x1={140+i*28} y1={145} x2={140+i*28+Math.sin(tick*0.1+i)*3} y2={120-Math.sin(tick*0.08+i)*8} stroke={tint(T.syn_cvd, "35")} strokeWidth={1.5} strokeDasharray="3,3"/>)}
             <text x={210} y={55} textAnchor="middle" fill={T.syn_main} fontSize={14} fontWeight={500}>4000 rpm — Steady State</text>
             <text x={210} y={75} textAnchor="middle" fill={T.muted} fontSize={10}>t ∝ 1/√ω — film thinning</text>
             <text x={210} y={95} textAnchor="middle" fill={T.syn_cvd} fontSize={9}>↑ solvent evaporating</text>
@@ -1528,13 +1529,13 @@ function SpinCoatingSection() {
           {/* Step 4: Edge Bead & Drying */}
           {scStep === 3 && <>
             {/* Substrate */}
-            <rect x={80} y={145} width={260} height={20} rx={4} fill={T.syn_sol+"30"} stroke={T.syn_sol} strokeWidth={1}/>
+            <rect x={80} y={145} width={260} height={20} rx={4} fill={tint(T.syn_sol, "30")} stroke={T.syn_sol} strokeWidth={1}/>
             <text x={210} y={159} textAnchor="middle" fill={T.syn_sol} fontSize={8}>Substrate</text>
             {/* Uniform thin film */}
-            <rect x={100} y={139} width={220} height={6} rx={2} fill={T.syn_spin+"40"}/>
+            <rect x={100} y={139} width={220} height={6} rx={2} fill={tint(T.syn_spin, "40")}/>
             {/* Edge beads — thicker at edges */}
-            <rect x={80} y={133} width={20} height={12} rx={3} fill={T.syn_spin+"65"} stroke={T.syn_spin} strokeWidth={0.5}/>
-            <rect x={320} y={133} width={20} height={12} rx={3} fill={T.syn_spin+"65"} stroke={T.syn_spin} strokeWidth={0.5}/>
+            <rect x={80} y={133} width={20} height={12} rx={3} fill={tint(T.syn_spin, "65")} stroke={T.syn_spin} strokeWidth={0.5}/>
+            <rect x={320} y={133} width={20} height={12} rx={3} fill={tint(T.syn_spin, "65")} stroke={T.syn_spin} strokeWidth={0.5}/>
             {/* Edge bead labels */}
             <text x={90} y={125} textAnchor="middle" fill={T.syn_cvd} fontSize={7} fontWeight={500}>Edge bead</text>
             <text x={330} y={125} textAnchor="middle" fill={T.syn_cvd} fontSize={7} fontWeight={500}>Edge bead</text>
@@ -1542,12 +1543,12 @@ function SpinCoatingSection() {
             <line x1={90} y1={127} x2={90} y2={133} stroke={T.syn_cvd} strokeWidth={1}/>
             <line x1={330} y1={127} x2={330} y2={133} stroke={T.syn_cvd} strokeWidth={1}/>
             {/* Evaporation wavy lines */}
-            {Array.from({length:8},(_,i)=><line key={i} x1={120+i*25} y1={135} x2={120+i*25+Math.sin(tick*0.12+i)*4} y2={100-Math.sin(tick*0.1+i)*12} stroke={T.syn_cvd+"30"} strokeWidth={1.5} strokeDasharray="4,3"/>)}
+            {Array.from({length:8},(_,i)=><line key={i} x1={120+i*25} y1={135} x2={120+i*25+Math.sin(tick*0.12+i)*4} y2={100-Math.sin(tick*0.1+i)*12} stroke={tint(T.syn_cvd, "30")} strokeWidth={1.5} strokeDasharray="4,3"/>)}
             {/* Film thickness annotation */}
             <line x1={150} y1={139} x2={150} y2={145} stroke={T.syn_spin} strokeWidth={1.5}/>
             <text x={155} y={144} fill={T.syn_spin} fontSize={7} fontWeight={500}>~500 nm</text>
             {/* Heat from below */}
-            {Array.from({length:5},(_,i)=><line key={i+8} x1={130+i*40} y1={170} x2={130+i*40+Math.sin(tick*0.15+i)*5} y2={185+Math.sin(tick*0.1+i)*8} stroke={T.syn_ald+"40"} strokeWidth={2} strokeLinecap="round"/>)}
+            {Array.from({length:5},(_,i)=><line key={i+8} x1={130+i*40} y1={170} x2={130+i*40+Math.sin(tick*0.15+i)*5} y2={185+Math.sin(tick*0.1+i)*8} stroke={tint(T.syn_ald, "40")} strokeWidth={2} strokeLinecap="round"/>)}
             <text x={210} y={55} textAnchor="middle" fill={T.syn_cvd} fontSize={13} fontWeight={500}>Drying & Solidification</text>
             <text x={210} y={75} textAnchor="middle" fill={T.muted} fontSize={10}>Solvent evaporates → solid thin film</text>
             <text x={210} y={205} textAnchor="middle" fill={T.syn_ald} fontSize={9}>Hotplate anneal (80-150°C)</text>
@@ -1568,7 +1569,7 @@ function SpinCoatingSection() {
               <ResultBox label="Film thickness" value={thickness.toFixed(0)} color={T.syn_spin} sub="nm (approx)" />
               <ResultBox label="Regime" value={rpm < 2000 ? "Slow" : rpm < 5000 ? "Normal" : "Fast"} color={T.syn_main} sub={`${rpm} RPM`} />
             </div>
-            <div style={{ marginTop: 10, fontSize: 11, color: T.muted, lineHeight: 1.6, background: T.syn_spin + "08", borderRadius: 8, padding: "8px 12px" }}>
+            <div style={{ marginTop: 10, fontSize: 11, color: T.muted, lineHeight: 1.6, background: tint(T.syn_spin, "08"), borderRadius: 8, padding: "8px 12px" }}>
               {thickness < 50 && <span style={{ color: T.syn_cvd, fontWeight: 500 }}>Very thin — may have pinholes. Consider multi-coat.</span>}
               {thickness >= 50 && thickness < 200 && <span>Good range for most applications (sol-gel, perovskite).</span>}
               {thickness >= 200 && <span style={{ color: T.syn_sol }}>Thick film — may crack during drying. Reduce concentration or increase rpm.</span>}
@@ -1748,7 +1749,7 @@ function HydrothermalSection() {
           {htSteps.map((s, i) => (
             <button key={i} onClick={() => setHtStep(i)} style={{
               padding: "5px 10px", borderRadius: 8, border: `2px solid ${htStep === i ? s.color : T.border}`,
-              background: htStep === i ? s.color + "18" : T.bg, color: htStep === i ? s.color : T.muted,
+              background: htStep === i ? tint(s.color, "18") : T.bg, color: htStep === i ? s.color : T.muted,
               cursor: "pointer", fontSize: 10, fontFamily: "inherit", fontWeight: htStep === i ? 500 : 400
             }}>{s.icon} {i + 1}</button>
           ))}
@@ -1767,13 +1768,13 @@ function HydrothermalSection() {
           {/* Step 1: Precursor Solution */}
           {htStep === 0 && <>
             {/* Beaker */}
-            <rect x={140} y={60} width={140} height={140} rx={8} fill={T.syn_hydro+"12"} stroke={T.syn_hydro} strokeWidth={2}/>
+            <rect x={140} y={60} width={140} height={140} rx={8} fill={tint(T.syn_hydro, "12")} stroke={T.syn_hydro} strokeWidth={2}/>
             <text x={210} y={55} textAnchor="middle" fill={T.syn_hydro} fontSize={11} fontWeight={500}>Precursor Solution</text>
             {/* Dissolving precursor particles */}
             {Array.from({length:10},(_,i)=>{
               const x = 160+(i%5)*22;
               const y = 90+Math.floor(i/5)*40+Math.sin(tick*0.08+i)*12;
-              return <circle key={i} cx={x} cy={y} r={4+Math.sin(tick*0.06+i)*1.5} fill={[T.syn_hydro,T.syn_sol,T.syn_main,T.syn_cvd,T.syn_ald][i%5]+"50"}/>;
+              return <circle key={i} cx={x} cy={y} r={4+Math.sin(tick*0.06+i)*1.5} fill={tint([T.syn_hydro,T.syn_sol,T.syn_main,T.syn_cvd,T.syn_ald][i%5], "50")}/>;
             })}
             {/* Stirring bar at bottom */}
             <rect x={185} y={182} width={50} height={8} rx={4} fill={"color-mix(in srgb, var(--muted) 31%, transparent)"} transform={`rotate(${tick*2%360},210,186)`}/>
@@ -1787,11 +1788,11 @@ function HydrothermalSection() {
             {/* Outer steel jacket */}
             <rect x={120} y={45} width={180} height={170} rx={14} fill={"color-mix(in srgb, var(--muted) 8%, transparent)"} stroke={T.muted} strokeWidth={3}/>
             {/* Inner Teflon liner */}
-            <rect x={140} y={60} width={140} height={140} rx={10} fill={T.syn_sol+"12"} stroke={T.syn_sol} strokeWidth={2} strokeDasharray="6,3"/>
+            <rect x={140} y={60} width={140} height={140} rx={10} fill={tint(T.syn_sol, "12")} stroke={T.syn_sol} strokeWidth={2} strokeDasharray="6,3"/>
             {/* Solution inside */}
-            <rect x={145} y={100} width={130} height={95} rx={6} fill={T.syn_hydro+"15"}/>
+            <rect x={145} y={100} width={130} height={95} rx={6} fill={tint(T.syn_hydro, "15")}/>
             {/* Particles in solution */}
-            {Array.from({length:8},(_,i)=><circle key={i} cx={160+i*15} cy={130+Math.sin(tick*0.06+i)*20} r={3} fill={T.syn_hydro+"40"}/>)}
+            {Array.from({length:8},(_,i)=><circle key={i} cx={160+i*15} cy={130+Math.sin(tick*0.06+i)*20} r={3} fill={tint(T.syn_hydro, "40")}/>)}
             {/* Lid bolting animation */}
             <rect x={125} y={40} width={170} height={18} rx={6} fill={"color-mix(in srgb, var(--muted) 19%, transparent)"} stroke={T.muted} strokeWidth={2}/>
             {/* Bolts */}
@@ -1808,25 +1809,25 @@ function HydrothermalSection() {
           {/* Step 3: Heat & Pressurize */}
           {htStep === 2 && <>
             {/* Autoclave body */}
-            <rect x={140} y={50} width={140} height={145} rx={12} fill={T.syn_pvd+"10"} stroke={T.syn_pvd} strokeWidth={2.5}/>
-            <rect x={145} y={55} width={130} height={135} rx={8} fill={T.syn_hydro+"08"}/>
+            <rect x={140} y={50} width={140} height={145} rx={12} fill={tint(T.syn_pvd, "10")} stroke={T.syn_pvd} strokeWidth={2.5}/>
+            <rect x={145} y={55} width={130} height={135} rx={8} fill={tint(T.syn_hydro, "08")}/>
             {/* Bubbling solution */}
             {Array.from({length:12},(_,i)=>{
               const x = 160+(i%4)*28;
               const baseY = 150;
               const y = baseY - (tick*0.8+i*12)%80;
               const opacity = Math.max(0.1, 1 - ((tick*0.8+i*12)%80)/80);
-              return <circle key={i} cx={x+Math.sin(tick*0.05+i)*5} cy={y} r={2+Math.sin(tick*0.1+i)} fill={T.syn_hydro+"40"} opacity={opacity}/>;
+              return <circle key={i} cx={x+Math.sin(tick*0.05+i)*5} cy={y} r={2+Math.sin(tick*0.1+i)} fill={tint(T.syn_hydro, "40")} opacity={opacity}/>;
             })}
             {/* Steam pressure arrows pushing outward */}
             {Array.from({length:6},(_,i)=>{
               const angle = i*Math.PI/3 + tick*0.02;
               const cx = 210, cy = 120;
               const r1 = 35, r2 = 55+Math.sin(tick*0.1+i)*5;
-              return <line key={i+12} x1={cx+Math.cos(angle)*r1} y1={cy+Math.sin(angle)*r1*0.7} x2={cx+Math.cos(angle)*r2} y2={cy+Math.sin(angle)*r2*0.7} stroke={T.syn_pvd+"40"} strokeWidth={2} strokeLinecap="round"/>;
+              return <line key={i+12} x1={cx+Math.cos(angle)*r1} y1={cy+Math.sin(angle)*r1*0.7} x2={cx+Math.cos(angle)*r2} y2={cy+Math.sin(angle)*r2*0.7} stroke={tint(T.syn_pvd, "40")} strokeWidth={2} strokeLinecap="round"/>;
             })}
             {/* Heat waves below */}
-            {Array.from({length:5},(_,i)=><line key={i+18} x1={155+i*28} y1={200} x2={155+i*28+Math.sin(tick*0.15+i)*5} y2={218+Math.sin(tick*0.1+i)*10} stroke={T.syn_pvd+"50"} strokeWidth={2.5} strokeLinecap="round"/>)}
+            {Array.from({length:5},(_,i)=><line key={i+18} x1={155+i*28} y1={200} x2={155+i*28+Math.sin(tick*0.15+i)*5} y2={218+Math.sin(tick*0.1+i)*10} stroke={tint(T.syn_pvd, "50")} strokeWidth={2.5} strokeLinecap="round"/>)}
             {/* Temperature & pressure readout */}
             <text x={210} y={42} textAnchor="middle" fill={T.syn_pvd} fontSize={14} fontWeight={500}>200°C — 16 atm</text>
             <text x={210} y={228} textAnchor="middle" fill={T.syn_pvd} fontSize={10} fontWeight={500}>Superheated water dissolves metal oxides</text>
@@ -1835,7 +1836,7 @@ function HydrothermalSection() {
           {/* Step 4: Nucleation & Crystal Growth */}
           {htStep === 3 && <>
             {/* Solution background */}
-            <rect x={100} y={45} width={220} height={155} rx={10} fill={T.syn_main+"06"} stroke={T.syn_main} strokeWidth={1.5}/>
+            <rect x={100} y={45} width={220} height={155} rx={10} fill={tint(T.syn_main, "06")} stroke={T.syn_main} strokeWidth={1.5}/>
             {/* Growing crystals — hexagonal shapes */}
             {Array.from({length:6},(_,i)=>{
               const cx = 130+i*35;
@@ -1845,7 +1846,7 @@ function HydrothermalSection() {
                 const angle = j*Math.PI/3 - Math.PI/6;
                 return `${cx+Math.cos(angle)*sz},${cy+Math.sin(angle)*sz}`;
               }).join(" ");
-              return <polygon key={i} points={pts} fill={T.syn_main+"40"} stroke={T.syn_main} strokeWidth={1}/>;
+              return <polygon key={i} points={pts} fill={tint(T.syn_main, "40")} stroke={T.syn_main} strokeWidth={1}/>;
             })}
             {/* Atoms migrating toward crystals */}
             {Array.from({length:10},(_,i)=>{
@@ -1856,7 +1857,7 @@ function HydrothermalSection() {
               const progress = Math.min(1, (tick*0.02+i*0.1)%1.5);
               const x = startX + (targetX-startX)*progress;
               const y = startY + (targetY-startY)*progress;
-              return <circle key={i+6} cx={x} cy={y} r={2} fill={T.syn_hydro+"50"} opacity={1-progress*0.6}/>;
+              return <circle key={i+6} cx={x} cy={y} r={2} fill={tint(T.syn_hydro, "50")} opacity={1-progress*0.6}/>;
             })}
             <text x={210} y={38} textAnchor="middle" fill={T.syn_main} fontSize={12} fontWeight={500}>Crystal Growth — Layer by Layer</text>
             <text x={210} y={215} textAnchor="middle" fill={T.muted} fontSize={9}>Slow growth (2-48 hrs) → well-faceted crystals</text>
@@ -1866,24 +1867,24 @@ function HydrothermalSection() {
           {/* Step 5: Cool, Wash & Harvest */}
           {htStep === 4 && <>
             {/* Cooling autoclave */}
-            <rect x={50} y={60} width={100} height={110} rx={10} fill={T.syn_ald+"08"} stroke={T.syn_ald} strokeWidth={1.5}/>
+            <rect x={50} y={60} width={100} height={110} rx={10} fill={tint(T.syn_ald, "08")} stroke={T.syn_ald} strokeWidth={1.5}/>
             <text x={100} y={55} textAnchor="middle" fill={T.syn_ald} fontSize={9} fontWeight={500}>Cool Down</text>
             {/* Cooling arrows */}
-            {Array.from({length:3},(_,i)=><line key={i} x1={50+i*35+Math.sin(tick*0.12+i)*3} y1={175} x2={50+i*35} y2={185+Math.sin(tick*0.08+i)*8} stroke={T.syn_ald+"40"} strokeWidth={2} strokeLinecap="round" strokeDasharray="3,3"/>)}
+            {Array.from({length:3},(_,i)=><line key={i} x1={50+i*35+Math.sin(tick*0.12+i)*3} y1={175} x2={50+i*35} y2={185+Math.sin(tick*0.08+i)*8} stroke={tint(T.syn_ald, "40")} strokeWidth={2} strokeLinecap="round" strokeDasharray="3,3"/>)}
             {/* Thermometer dropping */}
             <text x={100} y={125} textAnchor="middle" fill={T.syn_ald} fontSize={10}>{Math.max(25,200-Math.floor(tick*0.8))}°C</text>
             {/* Arrow to washing */}
             <line x1={155} y1={115} x2={185} y2={115} stroke={T.muted} strokeWidth={2} markerEnd="url(#arr)"/>
             {/* Washing — centrifuge tube */}
-            <rect x={190} y={70} width={50} height={100} rx={6} fill={T.syn_hydro+"10"} stroke={T.syn_hydro} strokeWidth={1.5}/>
+            <rect x={190} y={70} width={50} height={100} rx={6} fill={tint(T.syn_hydro, "10")} stroke={T.syn_hydro} strokeWidth={1.5}/>
             <text x={215} y={55} textAnchor="middle" fill={T.syn_hydro} fontSize={9} fontWeight={500}>Wash</text>
             {/* Crystals settling in tube */}
-            {Array.from({length:5},(_,i)=><circle key={i+3} cx={200+i*8} cy={150-i*3+Math.sin(tick*0.06+i)*3} r={3} fill={T.syn_main+"60"}/>)}
+            {Array.from({length:5},(_,i)=><circle key={i+3} cx={200+i*8} cy={150-i*3+Math.sin(tick*0.06+i)*3} r={3} fill={tint(T.syn_main, "60")}/>)}
             <text x={215} y={120} textAnchor="middle" fill={T.syn_hydro} fontSize={7}>H₂O wash</text>
             {/* Arrow to harvest */}
             <line x1={245} y1={115} x2={275} y2={115} stroke={T.muted} strokeWidth={2} markerEnd="url(#arr)"/>
             {/* Final crystals */}
-            <rect x={280} y={80} width={90} height={80} rx={8} fill={T.syn_main+"08"} stroke={T.syn_main} strokeWidth={1.5}/>
+            <rect x={280} y={80} width={90} height={80} rx={8} fill={tint(T.syn_main, "08")} stroke={T.syn_main} strokeWidth={1.5}/>
             <text x={325} y={55} textAnchor="middle" fill={T.syn_main} fontSize={9} fontWeight={500}>Harvest</text>
             {Array.from({length:4},(_,i)=>{
               const cx = 300+i*18;
@@ -1893,7 +1894,7 @@ function HydrothermalSection() {
                 const angle = j*Math.PI/3;
                 return `${cx+Math.cos(angle)*sz},${cy+Math.sin(angle)*sz}`;
               }).join(" ");
-              return <polygon key={i+8} points={pts} fill={T.syn_main+"50"} stroke={T.syn_main} strokeWidth={1}/>;
+              return <polygon key={i+8} points={pts} fill={tint(T.syn_main, "50")} stroke={T.syn_main} strokeWidth={1}/>;
             })}
             <text x={325} y={145} textAnchor="middle" fill={T.syn_main} fontSize={8}>Pure crystals</text>
             <text x={210} y={210} textAnchor="middle" fill={T.muted} fontSize={9}>Natural cooling → wash by centrifuge → dry at 60°C</text>
@@ -2032,7 +2033,7 @@ function SynthesisComparisonSection() {
         <div style={{ overflowX: "auto" }}>
           <table style={{ width: "100%", borderCollapse: "collapse", fontSize: 10, minWidth: 600 }}>
             <thead>
-              <tr style={{ borderBottom: `2px solid ${T.syn_main}30` }}>
+              <tr style={{ borderBottom: `2px solid ${tint(T.syn_main, "30")}` }}>
                 {["Method", "Vacuum?", "Temp", "Rate", "Thickness Control", "Conformality", "Cost", "Best For"].map(h => (
                   <th key={h} style={{ padding: "6px 8px", textAlign: "left", color: T.syn_main, letterSpacing: 0.5, textTransform: "none", fontWeight: 500, fontSize: 9 }}>{h}</th>
                 ))}
@@ -2048,7 +2049,7 @@ function SynthesisComparisonSection() {
                 ["Spin Coat", "None", "RT", "50-1000 nm/coat", "Good", "N/A (planar)", "$", "Resist, perovskite, organics"],
                 ["Hydrothermal", "None (sealed)", "100-300°C", "Slow (hrs)", "Shape control", "N/A (particles)", "$", "Nanoparticles, nanowires"],
               ].map(([method, vac, temp, rate, ctrl, conf, cost, best], i) => (
-                <tr key={method} style={{ background: i % 2 === 0 ? T.syn_main + "05" : "transparent", borderBottom: `1px solid ${T.border}55` }}>
+                <tr key={method} style={{ background: i % 2 === 0 ? tint(T.syn_main, "05") : "transparent", borderBottom: `1px solid ${tint(T.border, "55")}` }}>
                   <td style={{ padding: "6px 8px", fontWeight: 500, color: T.ink }}>{method}</td>
                   <td style={{ padding: "6px 8px", color: T.muted }}>{vac}</td>
                   <td style={{ padding: "6px 8px", color: T.muted }}>{temp}</td>

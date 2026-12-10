@@ -6,22 +6,22 @@ import fx from "./fx.jsx";
 // ═══════════════════════════════════════════════════════════════════════════
 
 const P = {
-  bg:      "#0f2428",
-  panel:   "#0f2428",
-  surface: "#0f2428",
-  border:  "#18393f",
-  ink:     "#f0f5f6",
-  muted:   "#60a9b8",
-  dim:     "#1f4a53",
-  blue:    "#2a8697",
-  purple:  "#2a8697",
-  green:   "#2a8697",
-  amber:   "#2a8697",
-  pink:    "#2a8697",
-  teal:    "#2a8697",
-  red:     "#2a8697",
-  ok:      "#bcd5da",
-  warn:    "#73b3c0"
+  bg:      "#161411",
+  panel:   "#161411",
+  surface: "#161411",
+  border:  "#3a342b",
+  ink:     "#f1ece0",
+  muted:   "#c2b8a6",
+  dim:     "#7a7062",
+  blue:    "#9aa6d6",
+  purple:  "#c599e8",
+  green:   "#78c989",
+  amber:   "#e5b554",
+  pink:    "#f2a474",
+  teal:    "#78c989",
+  red:     "#f08273",
+  ok:      "#8cd49b",
+  warn:    "#f0b45a"
 };
 
 const SCENES = [
@@ -1424,7 +1424,7 @@ export default function DFTMovieModule() {
   const globalProgress = elapsed / totalDuration;
 
   return (
-    <div style={{ width: "100%", padding: "4px 0", fontFamily: '"Arial Narrow", "Archivo Narrow", "Roboto Condensed", Arial, sans-serif' }}>
+    <div style={{ width: "100%", padding: "16px 18px", background: P.bg, color: P.ink, borderRadius: 14, border: `1px solid ${P.border}`, fontFamily: 'var(--sans)' }}>
       {/* Cinema screen — GPU layer to stop shaking */}
       <div style={{
         background: P.bg, borderRadius: 16, overflow: "hidden",

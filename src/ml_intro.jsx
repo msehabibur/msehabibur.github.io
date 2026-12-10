@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useMemo } from "react";
+import { tint } from "./blogPalette.js";
 import ChapterShell from "./chapter_shell.jsx";
 import fx from "./fx.jsx";
 
@@ -19,28 +20,28 @@ function labelShift(pts) {
 /* ─── Theme & Color Palette ─── */
 const T = {
   bg: "var(--paper)", panel: "var(--panel)", surface: "var(--sunk)", border: "var(--line)",
-  ink: "var(--ink)", muted: "var(--muted)", dim: "var(--line)", gold: "#50a1b1",
-  eo_e: "#0d3339", eo_hole: "#4b98a7", eo_photon: "#68adbb",
-  eo_valence: "#134650", eo_core: "#378695", eo_gap: "#347d8b", eo_cond: "#4f9faf"
+  ink: "var(--ink)", muted: "var(--muted)", dim: "var(--line)", gold: "var(--ch-amber)",
+  eo_e: "var(--ch-accent-2)", eo_hole: "var(--ch-indigo)", eo_photon: "var(--ch-amber)",
+  eo_valence: "var(--ch-stone)", eo_core: "var(--ch-accent)", eo_gap: "var(--ch-sage)", eo_cond: "var(--ch-sage)"
 };
 
 const M = {
-  found: "#388898",
-  algo: "#378695",
-  nn: "#347d8b",
-  mat: "#2a8697",
-  prac: "#398a9a",
-  accent: "#56a3b3"
+  found: "var(--ch-indigo)",
+  algo: "var(--ch-accent)",
+  nn: "var(--ch-sage)",
+  mat: "var(--ch-accent)",
+  prac: "var(--ch-indigo)",
+  accent: "var(--ch-amber)"
 };
 
 /* ─── Reusable Components ─── */
 function Card({ title, color, formula, children }) {
   return (
-    <div style={{ background: T.panel, border: `1.5px solid ${(color || T.border)}44`,  borderRadius: 10, padding: "16px 18px" }}>
+    <div style={{ background: T.panel, border: `1.5px solid ${tint((color || T.border), "44")}`,  borderRadius: 10, padding: "16px 18px" }}>
       {(title || formula) && (
         <div style={{ display: "flex", alignItems: "baseline", gap: 12, marginBottom: 10, flexWrap: "wrap" }}>
-          {title && <div style={{ fontSize: 12, letterSpacing: 2, color: color || "#398a9a", textTransform: "none", fontWeight: 500 }}>{fx(title)}</div>}
-          {formula && <div style={{ fontFamily: "'IBM Plex Mono', ui-monospace, monospace", fontSize: 14, color: T.ink, background: (color || "#398a9a") + "11", padding: "2px 10px", borderRadius: 4, border: `1px solid ${(color || "#398a9a")}33` }}>{fx(formula)}</div>}
+          {title && <div style={{ fontSize: 12, letterSpacing: 2, color: color || "var(--ch-indigo)", textTransform: "none", fontWeight: 500 }}>{fx(title)}</div>}
+          {formula && <div style={{ fontFamily: "'IBM Plex Mono', ui-monospace, monospace", fontSize: 14, color: T.ink, background: tint((color || "var(--ch-indigo)"), "11"), padding: "4px 11px", borderRadius: 4, border: `1px solid ${tint((color || "var(--ch-indigo)"), "33")}` }}>{fx(formula)}</div>}
         </div>
       )}
       {children}
@@ -63,7 +64,7 @@ function SliderRow({ label, value, min, max, step, onChange, color, unit, format
 
 function ResultBox({ label, value, color, sub }) {
   return (
-    <div style={{ background: (color || T.eo_e) + "0a", border: `1px solid ${(color || T.eo_e)}22`, borderRadius: 8, padding: "8px 12px", textAlign: "center" }}>
+    <div style={{ background: tint((color || T.eo_e), "0a"), border: `1px solid ${tint((color || T.eo_e), "22")}`, borderRadius: 8, padding: "8px 12px", textAlign: "center" }}>
       <div style={{ fontSize: 9, color: T.muted, letterSpacing: 1, marginBottom: 2 }}>{label}</div>
       <div style={{ fontSize: 18, fontWeight: 500, color: color || T.eo_e, fontFamily: "monospace" }}>{value}</div>
       {sub && <div style={{ fontSize: 10, color: T.muted, marginTop: 2 }}>{sub}</div>}
@@ -83,11 +84,11 @@ function CalcRow({ eq, result, color }) {
 
 function HowItWorks({ steps, color }) {
   return (
-    <div style={{ background: "var(--paper-2)", border: "1.5px solid #50a1b133", borderRadius: 10, padding: "12px 16px", marginBottom: 10 }}>
-      <div style={{ fontSize: 12, fontWeight: 500, color: "#1a5a66", marginBottom: 6 }}>How It Works — Step by Step</div>
+    <div style={{ background: "var(--paper-2)", border: "1.5px solid color-mix(in srgb, var(--ch-amber) 20%, transparent)", borderRadius: 10, padding: "12px 16px", marginBottom: 10 }}>
+      <div style={{ fontSize: 12, fontWeight: 500, color: "var(--ch-accent-2)", marginBottom: 6 }}>How It Works — Step by Step</div>
       <div style={{ fontSize: 13, lineHeight: 2.0, color: T.ink }}>
         {steps.map((step, i) => (
-          <div key={i} style={{ marginBottom: 2 }}><strong style={{ color: color || "#50a1b1" }}>{i + 1}.</strong> {step}</div>
+          <div key={i} style={{ marginBottom: 2 }}><strong style={{ color: color || "var(--ch-amber)" }}>{i + 1}.</strong> {step}</div>
         ))}
       </div>
     </div>
@@ -96,8 +97,8 @@ function HowItWorks({ steps, color }) {
 
 function CommonMistakes({ mistakes, color }) {
   return (
-    <div style={{ marginTop: 10, background: "var(--paper-2)", border: "1.5px solid #347d8b33", borderRadius: 10, padding: "12px 16px" }}>
-      <div style={{ fontSize: 12, fontWeight: 500, color: "#347d8b", marginBottom: 6 }}>Common Mistakes — Watch Out!</div>
+    <div style={{ marginTop: 10, background: "var(--paper-2)", border: "1.5px solid color-mix(in srgb, var(--ch-sage) 20%, transparent)", borderRadius: 10, padding: "12px 16px" }}>
+      <div style={{ fontSize: 12, fontWeight: 500, color: "var(--ch-sage)", marginBottom: 6 }}>Common Mistakes — Watch Out!</div>
       <div style={{ fontSize: 13, lineHeight: 2.0, color: T.ink }}>
         {mistakes.map((m, i) => (
           <div key={i} style={{ marginBottom: 2 }}>&#x2717; {m}</div>
@@ -109,8 +110,8 @@ function CommonMistakes({ mistakes, color }) {
 
 function MatSciExample({ text, color }) {
   return (
-    <div style={{ marginTop: 10, background: "var(--paper-2)", border: "1.5px solid #398a9a33", borderRadius: 10, padding: "12px 16px" }}>
-      <div style={{ fontSize: 12, fontWeight: 500, color: "#398a9a", marginBottom: 4 }}>Materials Science Example</div>
+    <div style={{ marginTop: 10, background: "var(--paper-2)", border: "1.5px solid color-mix(in srgb, var(--ch-indigo) 20%, transparent)", borderRadius: 10, padding: "12px 16px" }}>
+      <div style={{ fontSize: 12, fontWeight: 500, color: "var(--ch-indigo)", marginBottom: 4 }}>Materials Science Example</div>
       <div style={{ fontSize: 13, lineHeight: 2.0, color: T.ink }}>{text}</div>
     </div>
   );
@@ -130,7 +131,7 @@ const ML_BLOCKS = [
   { id: "foundations", label: "Foundations", color: M.found },
   { id: "algorithms", label: "Core Algorithms", color: M.algo },
   { id: "neuralnet", label: "Neural Networks", color: M.nn },
-  { id: "generative", label: "Generative & Advanced", color: "#3a8c9c" },
+  { id: "generative", label: "Generative & Advanced", color: "var(--ch-plum)" },
   { id: "matsci", label: "ML for Materials", color: M.mat },
   { id: "practical", label: "Practical Guide", color: M.prac },
 ];
@@ -143,12 +144,12 @@ function WhatIsMLSection() {
   const [highlight, setHighlight] = useState(-1);
 
   const materials = [
-    { name: "Si",   en: 1.90, radius: 1.17, label: "Semiconductor", color: "#398a9a" },
-    { name: "Ge",   en: 2.01, radius: 1.22, label: "Semiconductor", color: "#398a9a" },
-    { name: "GaAs", en: 2.18, radius: 1.26, label: "Semiconductor", color: "#398a9a" },
-    { name: "Fe",   en: 1.83, radius: 1.24, label: "Metal", color: "#1a5a66" },
-    { name: "Cu",   en: 1.90, radius: 1.28, label: "Metal", color: "#1a5a66" },
-    { name: "Al",   en: 1.61, radius: 1.43, label: "Metal", color: "#1a5a66" },
+    { name: "Si",   en: 1.90, radius: 1.17, label: "Semiconductor", color: "var(--ch-indigo)" },
+    { name: "Ge",   en: 2.01, radius: 1.22, label: "Semiconductor", color: "var(--ch-indigo)" },
+    { name: "GaAs", en: 2.18, radius: 1.26, label: "Semiconductor", color: "var(--ch-indigo)" },
+    { name: "Fe",   en: 1.83, radius: 1.24, label: "Metal", color: "var(--ch-accent-2)" },
+    { name: "Cu",   en: 1.90, radius: 1.28, label: "Metal", color: "var(--ch-accent-2)" },
+    { name: "Al",   en: 1.61, radius: 1.43, label: "Metal", color: "var(--ch-accent-2)" },
   ];
 
   const types = [
@@ -163,7 +164,7 @@ function WhatIsMLSection() {
   return (
     <Card color={C} title="What Is Machine Learning?" formula="f(features) → prediction">
       <div style={{ background: "var(--paper-2)", border: "1px solid var(--rule)", borderRadius: 10, padding: "12px 16px", marginBottom: 14 }}>
-        <div style={{ fontSize: 13, fontWeight: 500, color: "#317583", marginBottom: 4 }}>Simple Analogy</div>
+        <div style={{ fontSize: 13, fontWeight: 500, color: "var(--ch-accent)", marginBottom: 4 }}>Simple Analogy</div>
         <div style={{ fontSize: 13, lineHeight: 2.0, color: T.ink }}>
           Teaching a child to sort toys: show examples with labels like "this is a car, this is a block" (supervised),
           let them group by similarity on their own (unsupervised), or reward with a sticker for correct guesses (reinforcement).
@@ -217,16 +218,16 @@ function WhatIsMLSection() {
               return (
                 <g key={i} onMouseEnter={() => setHighlight(i)} onMouseLeave={() => setHighlight(-1)} style={{ cursor: "pointer" }}>
                   <circle cx={scaleX(m.en)} cy={scaleY(m.radius)} r={highlight === i ? 10 : 7}
-                    fill={m.color + "33"} stroke={m.color} strokeWidth={1.5} />
+                    fill={tint(m.color, "33")} stroke={m.color} strokeWidth={1.5} />
                   <text x={scaleX(m.en) + off.dx} y={scaleY(m.radius) + off.dy} textAnchor="middle"
                     fontSize={12} fill={m.color} fontWeight={500}>{m.name}</text>
                 </g>
               );
             })}
             {/* Legend */}
-            <circle cx={380} cy={30} r={5} fill="#398a9a33" stroke="#398a9a" strokeWidth={1} />
+            <circle cx={380} cy={30} r={5} fill="color-mix(in srgb, var(--ch-indigo) 20%, transparent)" stroke="var(--ch-indigo)" strokeWidth={1} />
             <text x={392} y={34} fontSize={12} fill={T.muted}>Semiconductor</text>
-            <circle cx={380} cy={50} r={5} fill="#4b98a733" stroke="#4b98a7" strokeWidth={1} />
+            <circle cx={380} cy={50} r={5} fill="color-mix(in srgb, var(--ch-indigo) 20%, transparent)" stroke="var(--ch-indigo)" strokeWidth={1} />
             <text x={392} y={54} fontSize={12} fill={T.muted}>Metal</text>
           </svg>
 
@@ -249,18 +250,18 @@ function WhatIsMLSection() {
             <CalcRow eq="Features per sample" result="2" color={C} />
             <CalcRow eq="Feature 1: Electronegativity range" result="1.61 – 2.18" color={C} />
             <CalcRow eq="Feature 2: Radius range (Å)" result="1.17 – 1.43" color={C} />
-            <CalcRow eq="Class 0 (Semiconductor) count" result="3" color="#398a9a" />
-            <CalcRow eq="Class 1 (Metal) count" result="3" color="#4b98a7" />
+            <CalcRow eq="Class 0 (Semiconductor) count" result="3" color="var(--ch-indigo)" />
+            <CalcRow eq="Class 1 (Metal) count" result="3" color="var(--ch-indigo)" />
             <CalcRow eq="Class balance ratio" result="1.00" color={C} />
             <CalcRow eq="Dimensionality of feature space" result="2D" color={C} />
           </div>
 
           <div style={{ marginTop: 10, background: T.surface, borderRadius: 8, padding: 12, border: `1px solid ${T.border}` }}>
             <div style={{ fontSize: 11, color: T.muted, marginBottom: 8, letterSpacing: 2 }}>ML Finds the pattern</div>
-            <CalcRow eq="Mean EN (Semiconductors)" result={((1.90 + 2.01 + 2.18) / 3).toFixed(2)} color="#398a9a" />
-            <CalcRow eq="Mean EN (Metals)" result={((1.83 + 1.90 + 1.61) / 3).toFixed(2)} color="#4b98a7" />
-            <CalcRow eq="Mean Radius (Semiconductors)" result={((1.17 + 1.22 + 1.26) / 3).toFixed(2) + " Å"} color="#398a9a" />
-            <CalcRow eq="Mean Radius (Metals)" result={((1.24 + 1.28 + 1.43) / 3).toFixed(2) + " Å"} color="#4b98a7" />
+            <CalcRow eq="Mean EN (Semiconductors)" result={((1.90 + 2.01 + 2.18) / 3).toFixed(2)} color="var(--ch-indigo)" />
+            <CalcRow eq="Mean EN (Metals)" result={((1.83 + 1.90 + 1.61) / 3).toFixed(2)} color="var(--ch-indigo)" />
+            <CalcRow eq="Mean Radius (Semiconductors)" result={((1.17 + 1.22 + 1.26) / 3).toFixed(2) + " Å"} color="var(--ch-indigo)" />
+            <CalcRow eq="Mean Radius (Metals)" result={((1.24 + 1.28 + 1.43) / 3).toFixed(2) + " Å"} color="var(--ch-indigo)" />
             <CalcRow eq="Observation" result="Metals → larger radius" color={C} />
           </div>
 
@@ -341,7 +342,7 @@ function LinearRegressionSection() {
   return (
     <Card color={C} title="Linear Regression" formula="y = mx + b">
       <div style={{ background: "var(--paper-2)", border: "1px solid var(--rule)", borderRadius: 10, padding: "12px 16px", marginBottom: 14 }}>
-        <div style={{ fontSize: 13, fontWeight: 500, color: "#317583", marginBottom: 4 }}>Simple Analogy</div>
+        <div style={{ fontSize: 13, fontWeight: 500, color: "var(--ch-accent)", marginBottom: 4 }}>Simple Analogy</div>
         <div style={{ fontSize: 13, lineHeight: 2.0, color: T.ink }}>
           Drawing the best straight line through dots on a graph. The line should be as close as possible to all
           the data points. "Best" means the total squared distance from each point to the line is minimized.
@@ -386,12 +387,12 @@ function LinearRegressionSection() {
             {/* Error lines */}
             {predictions.map((p, i) => (
               <line key={i} x1={sx(p.x)} y1={sy(p.y)} x2={sx(p.x)} y2={sy(p.yhat)}
-                stroke="#347d8b88" strokeWidth={1} strokeDasharray="2,2" />
+                stroke="color-mix(in srgb, var(--ch-sage) 53%, transparent)" strokeWidth={1} strokeDasharray="2,2" />
             ))}
             {/* Data points */}
             {data.map((d, i) => (
               <g key={i}>
-                <circle cx={sx(d.x)} cy={sy(d.y)} r={5} fill={C + "33"} stroke={C} strokeWidth={1.5} />
+                <circle cx={sx(d.x)} cy={sy(d.y)} r={5} fill={tint(C, "33")} stroke={C} strokeWidth={1.5} />
                 <text x={sx(d.x) + 8} y={sy(d.y) - 4} fontSize={11} fill={C} fontWeight={500}>{d.name}</text>
               </g>
             ))}
@@ -403,7 +404,7 @@ function LinearRegressionSection() {
           <SliderRow label="Intercept (b)" value={b} min={-5} max={10} step={0.1} onChange={setB} color={C} />
           <button onClick={snapBest}
             style={{ padding: "4px 12px", fontSize: 10, borderRadius: 6, cursor: "pointer",
-              background: C, color: "#fff", border: "none", fontWeight: 500, marginBottom: 10 }}>
+              background: C, color: "var(--ch-on-accent)", border: "none", fontWeight: 500, marginBottom: 10 }}>
             Snap to Best Fit
           </button>
 
@@ -416,7 +417,7 @@ function LinearRegressionSection() {
             <div style={{ height: 6 }} />
             {predictions.map((p, i) => (
               <CalcRow key={i} eq={`error${i + 1} = ${p.y.toFixed(2)} − ${p.yhat.toFixed(2)}`}
-                result={errors[i].toFixed(2)} color="#347d8b" />
+                result={errors[i].toFixed(2)} color="var(--ch-sage)" />
             ))}
             <div style={{ height: 6 }} />
             <CalcRow eq={`SSE = Σ error²`} result={sse.toFixed(3)} color={C} />
@@ -518,7 +519,7 @@ function OverfittingSection() {
   return (
     <Card color={C} title="Overfitting" formula="Train error ↓ ≠ Test error ↓">
       <div style={{ background: "var(--paper-2)", border: "1px solid var(--rule)", borderRadius: 10, padding: "12px 16px", marginBottom: 14 }}>
-        <div style={{ fontSize: 13, fontWeight: 500, color: "#317583", marginBottom: 4 }}>Simple Analogy</div>
+        <div style={{ fontSize: 13, fontWeight: 500, color: "var(--ch-accent)", marginBottom: 4 }}>Simple Analogy</div>
         <div style={{ fontSize: 13, lineHeight: 2.0, color: T.ink }}>
           A student who memorizes answers word-for-word passes practice exams but fails new ones.
           Overfitting is the same — the model "memorizes" training data instead of learning general patterns.
@@ -556,15 +557,15 @@ function OverfittingSection() {
             })}
             {/* Train points */}
             {trainPts.map((p, i) => (
-              <circle key={`tr${i}`} cx={sx(p.x)} cy={sy(p.y)} r={5} fill={C + "44"} stroke={C} strokeWidth={1.5} />
+              <circle key={`tr${i}`} cx={sx(p.x)} cy={sy(p.y)} r={5} fill={tint(C, "44")} stroke={C} strokeWidth={1.5} />
             ))}
             {/* Test points */}
             {testPts.map((p, i) => (
-              <circle key={`te${i}`} cx={sx(p.x)} cy={sy(p.y)} r={5} fill="#347d8b44" stroke="#347d8b" strokeWidth={1.5} />
+              <circle key={`te${i}`} cx={sx(p.x)} cy={sy(p.y)} r={5} fill="color-mix(in srgb, var(--ch-sage) 27%, transparent)" stroke="var(--ch-sage)" strokeWidth={1.5} />
             ))}
-            <circle cx={250} cy={svgH - 19} r={4} fill={C + "44"} stroke={C} />
+            <circle cx={250} cy={svgH - 19} r={4} fill={tint(C, "44")} stroke={C} />
             <text x={258} y={svgH - 12} fontSize={11} fill={T.muted}>Train</text>
-            <circle cx={290} cy={svgH - 19} r={4} fill="#347d8b44" stroke="#347d8b" />
+            <circle cx={290} cy={svgH - 19} r={4} fill="color-mix(in srgb, var(--ch-sage) 27%, transparent)" stroke="var(--ch-sage)" />
             <text x={298} y={svgH - 12} fontSize={11} fill={T.muted}>Test</text>
           </svg>
         </div>
@@ -576,17 +577,17 @@ function OverfittingSection() {
           <div style={{ marginTop: 4, background: T.surface, borderRadius: 8, padding: 12, border: `1px solid ${T.border}` }}>
             <div style={{ fontSize: 11, color: T.muted, marginBottom: 8, letterSpacing: 2 }}>Calculation</div>
             <CalcRow eq="Train data points" result="8" color={C} />
-            <CalcRow eq="Test data points" result="4" color="#347d8b" />
+            <CalcRow eq="Test data points" result="4" color="var(--ch-sage)" />
             <CalcRow eq="Model parameters (degree+1)" result={(Math.min(degree, 7) + 1).toString()} color={C} />
             <CalcRow eq={`Train RMSE`} result={trainRMSE.toFixed(3)} color={C} />
-            <CalcRow eq={`Test RMSE`} result={testRMSE.toFixed(3)} color="#347d8b" />
+            <CalcRow eq={`Test RMSE`} result={testRMSE.toFixed(3)} color="var(--ch-sage)" />
             <CalcRow eq="Test/Train RMSE ratio" result={trainRMSE > 0.001 ? (testRMSE / trainRMSE).toFixed(2) : "—"} color={M.accent} />
             <CalcRow eq="True function" result="y = x²" color={T.muted} />
           </div>
 
           <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 8, marginTop: 10 }}>
             <ResultBox label="Train RMSE" value={trainRMSE.toFixed(3)} color={C} sub="lower is better" />
-            <ResultBox label="Test RMSE" value={testRMSE.toFixed(3)} color="#347d8b" sub="lower is better" />
+            <ResultBox label="Test RMSE" value={testRMSE.toFixed(3)} color="var(--ch-sage)" sub="lower is better" />
           </div>
 
           <div style={{ marginTop: 10, fontSize: 13, color: T.muted, lineHeight: 2.0,
@@ -625,7 +626,7 @@ function CrossValidationSection() {
     return Array.from({ length: 10 }, (_, i) => ({ id: i + 1 }));
   }, []);
 
-  const foldColors = ["#398a9a", "#50a1b1", "#347d8b", "#378695", "#56a3b3"];
+  const foldColors = ["var(--ch-indigo)", "var(--ch-amber)", "var(--ch-sage)", "var(--ch-accent)", "var(--ch-amber)"];
   const svgW = 500, svgH = 240;
 
   const foldAssignments = [
@@ -639,7 +640,7 @@ function CrossValidationSection() {
   return (
     <Card color={C} title="K-Fold Cross-Validation" formula="Mean Absolute Error (MAE) = mean ± std over K folds">
       <div style={{ background: "var(--paper-2)", border: "1px solid var(--rule)", borderRadius: 10, padding: "12px 16px", marginBottom: 14 }}>
-        <div style={{ fontSize: 13, fontWeight: 500, color: "#317583", marginBottom: 4 }}>Simple Analogy</div>
+        <div style={{ fontSize: 13, fontWeight: 500, color: "var(--ch-accent)", marginBottom: 4 }}>Simple Analogy</div>
         <div style={{ fontSize: 13, lineHeight: 2.0, color: T.ink }}>
           A restaurant critic visits 5 times on different days to give a fair review. Each visit tests
           a different aspect. The average of all visits is more reliable than a single visit.
@@ -674,7 +675,7 @@ function CrossValidationSection() {
                     return (
                       <g key={di}>
                         <rect x={cx} y={rowY} width={cellW - 2} height={rowH} rx={3}
-                          fill={isTest ? foldColors[fi] + "55" : T.panel}
+                          fill={isTest ? tint(foldColors[fi], "55") : T.panel}
                           stroke={isTest ? foldColors[fi] : T.border} strokeWidth={isTest ? 1.5 : 0.5} />
                         <text x={cx + cellW / 2 - 1} y={rowY + rowH / 2 + 3} textAnchor="middle" fontSize={10.5} fill={isTest ? foldColors[fi] : T.muted} fontWeight={isTest ? 500 : 400}>
                           {isTest ? "TEST" : "train"}
@@ -697,7 +698,7 @@ function CrossValidationSection() {
                 </text>
               );
             })}
-            <rect x={30} y={svgH - 22} width={10} height={8} rx={2} fill={C + "55"} stroke={C} strokeWidth={1} />
+            <rect x={30} y={svgH - 22} width={10} height={8} rx={2} fill={tint(C, "55")} stroke={C} strokeWidth={1} />
             <text x={44} y={svgH - 19} fontSize={11} fill={T.muted}>= Test fold</text>
             <rect x={110} y={svgH - 22} width={10} height={8} rx={2} fill={T.panel} stroke={T.border} strokeWidth={0.5} />
             <text x={124} y={svgH - 19} fontSize={11} fill={T.muted}>= Train fold</text>
@@ -789,7 +790,7 @@ function DecisionTreeSection() {
   return (
     <Card color={C} title="Decision Tree Regression" formula="MSE = (1/N) Σ(yᵢ − ȳ)²">
       <div style={{ background: "var(--paper-2)", border: "1px solid var(--rule)", borderRadius: 10, padding: "12px 16px", marginBottom: 14 }}>
-        <div style={{ fontSize: 13, fontWeight: 500, color: "#317583", marginBottom: 4 }}>Simple Analogy</div>
+        <div style={{ fontSize: 13, fontWeight: 500, color: "var(--ch-accent)", marginBottom: 4 }}>Simple Analogy</div>
         <div style={{ fontSize: 13, lineHeight: 2.0, color: T.ink }}>
           A game of 20 Questions, but instead of guessing a category, you are guessing a number. Each question splits possibilities into two groups.
           The best question makes each group's values as similar as possible — measured by Mean Squared Error (MSE).
@@ -817,23 +818,23 @@ function DecisionTreeSection() {
             {/* Split line */}
             <line x1={sx(splitThreshold)} y1={18} x2={sx(splitThreshold)} y2={svgH - 30} stroke={C} strokeWidth={2} strokeDasharray="5,3" />
             {/* Shaded regions */}
-            <rect x={40} y={18} width={Math.max(0, sx(splitThreshold) - 40)} height={svgH - 48} fill="#50a1b1" opacity={0.05} />
-            <rect x={sx(splitThreshold)} y={18} width={Math.max(0, svgW - 10 - sx(splitThreshold))} height={svgH - 48} fill="#347d8b" opacity={0.05} />
+            <rect x={40} y={18} width={Math.max(0, sx(splitThreshold) - 40)} height={svgH - 48} fill="var(--ch-amber)" opacity={0.05} />
+            <rect x={sx(splitThreshold)} y={18} width={Math.max(0, svgW - 10 - sx(splitThreshold))} height={svgH - 48} fill="var(--ch-sage)" opacity={0.05} />
             {/* Prediction lines (mean of each side) */}
             {leftPts.length > 0 && (
               <line x1={40} y1={sy(leftPred)} x2={sx(splitThreshold)} y2={sy(leftPred)}
-                stroke="#50a1b1" strokeWidth={2} strokeDasharray="6,3" />
+                stroke="var(--ch-amber)" strokeWidth={2} strokeDasharray="6,3" />
             )}
             {rightPts.length > 0 && (
               <line x1={sx(splitThreshold)} y1={sy(rightPred)} x2={svgW - 10} y2={sy(rightPred)}
-                stroke="#347d8b" strokeWidth={2} strokeDasharray="6,3" />
+                stroke="var(--ch-sage)" strokeWidth={2} strokeDasharray="6,3" />
             )}
             {/* Data points */}
             {materials.map((m, i) => (
               <g key={i}>
                 <circle cx={sx(m.en)} cy={sy(m.bg)} r={6}
-                  fill={m.en <= splitThreshold ? "#50a1b133" : "#347d8b33"}
-                  stroke={m.en <= splitThreshold ? "#50a1b1" : "#347d8b"} strokeWidth={1.5} />
+                  fill={m.en <= splitThreshold ? "color-mix(in srgb, var(--ch-amber) 20%, transparent)" : "color-mix(in srgb, var(--ch-sage) 20%, transparent)"}
+                  stroke={m.en <= splitThreshold ? "var(--ch-amber)" : "var(--ch-sage)"} strokeWidth={1.5} />
                 <text x={sx(m.en)} y={sy(m.bg) - 9 - labelDY[i]} textAnchor="middle" fontSize={12} fill={T.ink} fontWeight={500}>{m.name}</text>
                 <text
                   x={m.bg < 0.9 ? sx(m.en) + 12 : sx(m.en)}
@@ -850,13 +851,13 @@ function DecisionTreeSection() {
             {[1.8, 2.0, 2.2, 2.4, 2.6].map(v => (
               <g key={v}>
                 <line x1={sx(v)} y1={svgH - 30} x2={sx(v)} y2={svgH - 25} stroke={T.dim} />
-                <text x={sx(v)} y={svgH - 19} textAnchor="middle" fontSize={11} fill={T.dim}>{v.toFixed(1)}</text>
+                <text x={sx(v)} y={svgH - 19} textAnchor="middle" fontSize={11} fill={T.muted}>{v.toFixed(1)}</text>
               </g>
             ))}
             {[0, 1, 2, 3, 4].map(v => (
               <g key={v}>
                 <line x1={35} y1={sy(v)} x2={40} y2={sy(v)} stroke={T.dim} />
-                <text x={32} y={sy(v) + 3} textAnchor="end" fontSize={11} fill={T.dim}>{v}</text>
+                <text x={32} y={sy(v) + 3} textAnchor="end" fontSize={11} fill={T.muted}>{v}</text>
               </g>
             ))}
           </svg>
@@ -871,10 +872,10 @@ function DecisionTreeSection() {
             <div style={{ fontSize: 11, color: T.muted, marginBottom: 8, letterSpacing: 2 }}>MSE Calculation</div>
             <CalcRow eq={`All 6 materials: mean bandgap ȳ`} result={`${allMean.toFixed(3)} eV`} color={C} />
             <CalcRow eq={`MSE before split = (1/6)Σ(yᵢ − ${allMean.toFixed(2)})²`} result={mseBefore.toFixed(4)} color={C} />
-            <CalcRow eq={`Left (≤ ${splitThreshold.toFixed(2)}): ${leftPts.length} materials`} result={`ȳ = ${leftPred.toFixed(3)} eV`} color="#50a1b1" />
-            <CalcRow eq={`Left MSE = (1/${leftPts.length})Σ(yᵢ − ${leftPred.toFixed(2)})²`} result={mseLeft.toFixed(4)} color="#50a1b1" />
-            <CalcRow eq={`Right (> ${splitThreshold.toFixed(2)}): ${rightPts.length} materials`} result={`ȳ = ${rightPred.toFixed(3)} eV`} color="#347d8b" />
-            <CalcRow eq={`Right MSE = (1/${rightPts.length})Σ(yᵢ − ${rightPred.toFixed(2)})²`} result={mseRight.toFixed(4)} color="#347d8b" />
+            <CalcRow eq={`Left (≤ ${splitThreshold.toFixed(2)}): ${leftPts.length} materials`} result={`ȳ = ${leftPred.toFixed(3)} eV`} color="var(--ch-amber)" />
+            <CalcRow eq={`Left MSE = (1/${leftPts.length})Σ(yᵢ − ${leftPred.toFixed(2)})²`} result={mseLeft.toFixed(4)} color="var(--ch-amber)" />
+            <CalcRow eq={`Right (> ${splitThreshold.toFixed(2)}): ${rightPts.length} materials`} result={`ȳ = ${rightPred.toFixed(3)} eV`} color="var(--ch-sage)" />
+            <CalcRow eq={`Right MSE = (1/${rightPts.length})Σ(yᵢ − ${rightPred.toFixed(2)})²`} result={mseRight.toFixed(4)} color="var(--ch-sage)" />
             <CalcRow eq={`Weighted MSE = (${leftPts.length}/6)×${mseLeft.toFixed(3)} + (${rightPts.length}/6)×${mseRight.toFixed(3)}`} result={mseAfter.toFixed(4)} color={C} />
             <CalcRow eq={`MSE Reduction = ${mseBefore.toFixed(4)} − ${mseAfter.toFixed(4)}`} result={mseReduction.toFixed(4)} color={M.accent} />
           </div>
@@ -934,12 +935,12 @@ function RandomForestSection() {
   const error = Math.abs(rfPred - actual);
 
   const svgW = 500, svgH = 240;
-  const treeColors = ["#398a9a", "#50a1b1", "#56a3b3"];
+  const treeColors = ["var(--ch-indigo)", "var(--ch-amber)", "var(--ch-amber)"];
 
   return (
     <Card color={C} title="Random Forest Regression" formula="Prediction = (1/N) Σ tree predictions">
       <div style={{ background: "var(--paper-2)", border: "1px solid var(--rule)", borderRadius: 10, padding: "12px 16px", marginBottom: 14 }}>
-        <div style={{ fontSize: 13, fontWeight: 500, color: "#317583", marginBottom: 4 }}>Simple Analogy</div>
+        <div style={{ fontSize: 13, fontWeight: 500, color: "var(--ch-accent)", marginBottom: 4 }}>Simple Analogy</div>
         <div style={{ fontSize: 13, lineHeight: 2.0, color: T.ink }}>
           A panel of judges scoring a gymnastics routine. Each judge sees the routine from a slightly different angle
           and has different expertise. The average score is more reliable than any single judge's opinion.
@@ -966,7 +967,7 @@ function RandomForestSection() {
               const ty = 35;
               return (
                 <g key={i}>
-                  <rect x={tx - 76} y={ty} width={152} height={90} rx={6} fill={treeColors[i] + "10"} stroke={treeColors[i]} strokeWidth={1} />
+                  <rect x={tx - 76} y={ty} width={152} height={90} rx={6} fill={tint(treeColors[i], "10")} stroke={treeColors[i]} strokeWidth={1} />
                   <text x={tx} y={ty + 15} textAnchor="middle" fontSize={12} fill={treeColors[i]} fontWeight={500}>Tree {tree.id}</text>
                   <text x={tx} y={ty + 30} textAnchor="middle" fontSize={9.5} fill={T.muted}>
                     Subset: {tree.indices.map(j => allMaterials[j].name).join(", ")}
@@ -976,12 +977,12 @@ function RandomForestSection() {
                     {tree.pred.toFixed(2)} eV
                   </text>
                   {/* Arrow to average */}
-                  <line x1={tx} y1={ty + 92} x2={svgW / 2} y2={170} stroke={treeColors[i] + "66"} strokeWidth={1.5} />
+                  <line x1={tx} y1={ty + 92} x2={svgW / 2} y2={170} stroke={tint(treeColors[i], "66")} strokeWidth={1.5} />
                 </g>
               );
             })}
             {/* Average box */}
-            <rect x={svgW / 2 - 70} y={170} width={140} height={35} rx={6} fill={C + "15"} stroke={C} strokeWidth={1.5} />
+            <rect x={svgW / 2 - 70} y={170} width={140} height={35} rx={6} fill={tint(C, "15")} stroke={C} strokeWidth={1.5} />
             <text x={svgW / 2} y={183} textAnchor="middle" fontSize={11} fill={T.muted}>Random Forest Average:</text>
             <text x={svgW / 2} y={198} textAnchor="middle" fontSize={12} fill={C} fontWeight={500}>
               {rfPred.toFixed(3)} eV (actual: {actual} eV)
@@ -1062,7 +1063,7 @@ function SVMSection() {
   return (
     <Card color={C} title="Support Vector Regression" formula="Loss = max(0, |y − ŷ| − ε)">
       <div style={{ background: "var(--paper-2)", border: "1px solid var(--rule)", borderRadius: 10, padding: "12px 16px", marginBottom: 14 }}>
-        <div style={{ fontSize: 13, fontWeight: 500, color: "#317583", marginBottom: 4 }}>Simple Analogy</div>
+        <div style={{ fontSize: 13, fontWeight: 500, color: "var(--ch-accent)", marginBottom: 4 }}>Simple Analogy</div>
         <div style={{ fontSize: 13, lineHeight: 2.0, color: T.ink }}>
           Imagine a tube around a regression line. Predictions within the tube are "close enough" — they incur zero penalty.
           Only points outside the tube (where the error exceeds ε) are penalized. The tube width ε controls your tolerance.
@@ -1108,8 +1109,8 @@ function SVMSection() {
             {losses.map((m, i) => (
               <g key={i}>
                 <circle cx={sx(m.en)} cy={sy(m.bg)} r={6}
-                  fill={m.isSV ? "#347d8b44" : "#50a1b144"}
-                  stroke={m.isSV ? "#347d8b" : "#50a1b1"} strokeWidth={2} />
+                  fill={m.isSV ? "color-mix(in srgb, var(--ch-sage) 27%, transparent)" : "color-mix(in srgb, var(--ch-amber) 27%, transparent)"}
+                  stroke={m.isSV ? "var(--ch-sage)" : "var(--ch-amber)"} strokeWidth={2} />
                 <text x={sx(m.en)} y={sy(m.bg) - 9 - labelDY[i]} textAnchor="middle" fontSize={12} fill={T.ink} fontWeight={500}>
                   {m.name}{m.isSV ? " (SV)" : ""}
                 </text>
@@ -1119,19 +1120,19 @@ function SVMSection() {
             {[1.8, 2.0, 2.2, 2.4, 2.6].map(v => (
               <g key={v}>
                 <line x1={sx(v)} y1={svgH - 30} x2={sx(v)} y2={svgH - 25} stroke={T.dim} />
-                <text x={sx(v)} y={svgH - 19} textAnchor="middle" fontSize={11} fill={T.dim}>{v.toFixed(1)}</text>
+                <text x={sx(v)} y={svgH - 19} textAnchor="middle" fontSize={11} fill={T.muted}>{v.toFixed(1)}</text>
               </g>
             ))}
             {[0, 1, 2, 3, 4].map(v => (
               <g key={v}>
                 <line x1={35} y1={sy(v)} x2={40} y2={sy(v)} stroke={T.dim} />
-                <text x={32} y={sy(v) + 3} textAnchor="end" fontSize={11} fill={T.dim}>{v}</text>
+                <text x={32} y={sy(v) + 3} textAnchor="end" fontSize={11} fill={T.muted}>{v}</text>
               </g>
             ))}
             {/* Legend */}
-            <circle cx={56} cy={28} r={4} fill="#50a1b144" stroke="#50a1b1" strokeWidth={1.5} />
+            <circle cx={56} cy={28} r={4} fill="color-mix(in srgb, var(--ch-amber) 27%, transparent)" stroke="var(--ch-amber)" strokeWidth={1.5} />
             <text x={65} y={32} fontSize={11} fill={T.muted}>Inside tube</text>
-            <circle cx={56} cy={45} r={4} fill="#347d8b44" stroke="#347d8b" strokeWidth={1.5} />
+            <circle cx={56} cy={45} r={4} fill="color-mix(in srgb, var(--ch-sage) 27%, transparent)" stroke="var(--ch-sage)" strokeWidth={1.5} />
             <text x={65} y={49} fontSize={11} fill={T.muted}>Support vector</text>
           </svg>
         </div>
@@ -1144,7 +1145,7 @@ function SVMSection() {
             <div style={{ fontSize: 11, color: T.muted, marginBottom: 8, letterSpacing: 2 }}>ε-INSENSITIVE loss</div>
             {losses.map((m, i) => (
               <CalcRow key={i} eq={`${m.name}: |${m.bg.toFixed(2)} − ${m.yhat.toFixed(2)}| = ${m.residual.toFixed(2)}, loss = max(0, ${m.residual.toFixed(2)} − ${epsilon.toFixed(2)})`}
-                result={m.loss.toFixed(3) + (m.isSV ? " (SV)" : "")} color={m.isSV ? "#347d8b" : "#50a1b1"} />
+                result={m.loss.toFixed(3) + (m.isSV ? " (SV)" : "")} color={m.isSV ? "var(--ch-sage)" : "var(--ch-amber)"} />
             ))}
             <CalcRow eq="Total ε-insensitive loss" result={totalLoss.toFixed(3)} color={C} />
             <CalcRow eq="Support vectors (outside tube)" result={`${nSV} of 6`} color={M.accent} />
@@ -1223,7 +1224,7 @@ function PCASection() {
   return (
     <Card color={C} title="Principal Component Analysis" formula="Cov(X) → eigenvalues, eigenvectors">
       <div style={{ background: "var(--paper-2)", border: "1px solid var(--rule)", borderRadius: 10, padding: "12px 16px", marginBottom: 14 }}>
-        <div style={{ fontSize: 13, fontWeight: 500, color: "#317583", marginBottom: 4 }}>Simple Analogy</div>
+        <div style={{ fontSize: 13, fontWeight: 500, color: "var(--ch-accent)", marginBottom: 4 }}>Simple Analogy</div>
         <div style={{ fontSize: 13, lineHeight: 2.0, color: T.ink }}>
           Photographing a 3D object — find the best camera angle that captures the most information in a flat 2D picture.
           PCA finds the directions (principal components) along which data varies the most.
@@ -1255,9 +1256,9 @@ function PCASection() {
               return (
                 <g key={i}>
                   <rect x={x} y={y} width={barW} height={barH} rx={4}
-                    fill={active ? C : T.dim} opacity={active ? 0.7 : 0.3} />
+                    fill={active ? C : T.muted} opacity={active ? 0.7 : 0.3} />
                   <text x={x + barW / 2} y={170} textAnchor="middle" fontSize={12} fill={T.muted}>PC{i + 1}</text>
-                  <text x={x + barW / 2} y={y - 5} textAnchor="middle" fontSize={12} fill={active ? C : T.dim} fontWeight={500}>
+                  <text x={x + barW / 2} y={y - 5} textAnchor="middle" fontSize={12} fill={active ? C : T.muted} fontWeight={500}>
                     {(explainedRatios[i] * 100).toFixed(1)}%
                   </text>
                 </g>
@@ -1310,7 +1311,7 @@ function PCASection() {
             <CalcRow eq="Mean EN = (1.90+2.01+2.18+1.61+1.90)/5" result={means[0].toFixed(3)} color={C} />
             <CalcRow eq={`Std EN`} result={stds[0].toFixed(3)} color={C} />
             {eigenvalues.map((ev, i) => (
-              <CalcRow key={i} eq={`Eigenvalue λ${i + 1}`} result={ev.toFixed(2)} color={i < nComp ? C : T.dim} />
+              <CalcRow key={i} eq={`Eigenvalue λ${i + 1}`} result={ev.toFixed(2)} color={i < nComp ? C : T.muted} />
             ))}
             <CalcRow eq={`Total variance = Σ λ`} result={totalVar.toFixed(2)} color={C} />
             <CalcRow eq={`Kept with ${nComp} PC${nComp > 1 ? "s" : ""}`}
@@ -1364,7 +1365,7 @@ function PerceptronSection() {
   return (
     <Card color={C} title="Perceptron (Single Neuron)" formula={`output = ${actName}(w₁x₁ + w₂x₂ + b)`}>
       <div style={{ background: "var(--paper-2)", border: "1px solid var(--rule)", borderRadius: 10, padding: "12px 16px", marginBottom: 14 }}>
-        <div style={{ fontSize: 13, fontWeight: 500, color: "#317583", marginBottom: 4 }}>Simple Analogy</div>
+        <div style={{ fontSize: 13, fontWeight: 500, color: "var(--ch-accent)", marginBottom: 4 }}>Simple Analogy</div>
         <div style={{ fontSize: 13, lineHeight: 2.0, color: T.ink }}>
           A voter weighing pros and cons before making a decision. Each argument (input) has a weight (importance).
           The voter adds up all weighted arguments, applies a threshold, and decides yes or no.
@@ -1387,12 +1388,12 @@ function PerceptronSection() {
             <text x={svgW / 2} y={16} textAnchor="middle" fontSize={12} fill={T.muted} fontWeight={500}>Single Neuron Diagram</text>
             <g transform="translate(80, 14)">
             {/* Input nodes */}
-            <circle cx={60} cy={60} r={18} fill="#398a9a15" stroke="#398a9a" strokeWidth={1.5} />
-            <text x={60} y={58} textAnchor="middle" fontSize={12} fill="#398a9a" fontWeight={500}>x₁</text>
+            <circle cx={60} cy={60} r={18} fill="color-mix(in srgb, var(--ch-indigo) 8%, transparent)" stroke="var(--ch-indigo)" strokeWidth={1.5} />
+            <text x={60} y={58} textAnchor="middle" fontSize={12} fill="var(--ch-indigo)" fontWeight={500}>x₁</text>
             <text x={60} y={70} textAnchor="middle" fontSize={11} fill={T.muted}>{x1.toFixed(1)}</text>
 
-            <circle cx={60} cy={140} r={18} fill="#398a9a15" stroke="#398a9a" strokeWidth={1.5} />
-            <text x={60} y={138} textAnchor="middle" fontSize={12} fill="#398a9a" fontWeight={500}>x₂</text>
+            <circle cx={60} cy={140} r={18} fill="color-mix(in srgb, var(--ch-indigo) 8%, transparent)" stroke="var(--ch-indigo)" strokeWidth={1.5} />
+            <text x={60} y={138} textAnchor="middle" fontSize={12} fill="var(--ch-indigo)" fontWeight={500}>x₂</text>
             <text x={60} y={150} textAnchor="middle" fontSize={11} fill={T.muted}>{x2.toFixed(1)}</text>
 
             {/* Weights on arrows */}
@@ -1402,7 +1403,7 @@ function PerceptronSection() {
             <text x={108} y={138} fontSize={11} fill={C} fontWeight={500}>w₂={w2.toFixed(1)}</text>
 
             {/* Neuron */}
-            <circle cx={170} cy={100} r={22} fill={C + "20"} stroke={C} strokeWidth={2} />
+            <circle cx={170} cy={100} r={22} fill={tint(C, "20")} stroke={C} strokeWidth={2} />
             <text x={170} y={96} textAnchor="middle" fontSize={12} fill={C} fontWeight={500}>Σ + b</text>
             <text x={170} y={108} textAnchor="middle" fontSize={11} fill={T.muted}>{actName}</text>
 
@@ -1412,9 +1413,9 @@ function PerceptronSection() {
 
             {/* Output */}
             <line x1={192} y1={100} x2={260} y2={100} stroke={C} strokeWidth={2} markerEnd="url(#arrowhead)" />
-            <circle cx={280} cy={100} r={20} fill={output > 0.5 ? "#50a1b120" : "#347d8b20"}
-              stroke={output > 0.5 ? "#50a1b1" : "#347d8b"} strokeWidth={2} />
-            <text x={280} y={97} textAnchor="middle" fontSize={11} fill={output > 0.5 ? "#50a1b1" : "#347d8b"} fontWeight={500}>
+            <circle cx={280} cy={100} r={20} fill={output > 0.5 ? "color-mix(in srgb, var(--ch-amber) 13%, transparent)" : "color-mix(in srgb, var(--ch-sage) 13%, transparent)"}
+              stroke={output > 0.5 ? "var(--ch-amber)" : "var(--ch-sage)"} strokeWidth={2} />
+            <text x={280} y={97} textAnchor="middle" fontSize={11} fill={output > 0.5 ? "var(--ch-amber)" : "var(--ch-sage)"} fontWeight={500}>
               {output.toFixed(3)}
             </text>
             <text x={280} y={110} textAnchor="middle" fontSize={11} fill={T.muted}>output</text>
@@ -1433,7 +1434,7 @@ function PerceptronSection() {
             {["sigmoid", "relu"].map(fn => (
               <button key={fn} onClick={() => setActFn(fn)}
                 style={{ padding: "3px 10px", fontSize: 10, borderRadius: 5, cursor: "pointer",
-                  background: actFn === fn ? C : T.surface, color: actFn === fn ? "#fff" : T.muted,
+                  background: actFn === fn ? C : T.surface, color: actFn === fn ? "var(--ch-on-accent)" : T.muted,
                   border: `1px solid ${actFn === fn ? C : T.border}`, fontWeight: 500 }}>
                 {fn === "sigmoid" ? "Sigmoid" : "ReLU"}
               </button>
@@ -1443,8 +1444,8 @@ function PerceptronSection() {
           <SliderRow label="w₁" value={w1} min={-2} max={2} step={0.1} onChange={setW1} color={C} />
           <SliderRow label="w₂" value={w2} min={-2} max={2} step={0.1} onChange={setW2} color={C} />
           <SliderRow label="bias (b)" value={bias} min={-2} max={2} step={0.1} onChange={setBias} color={M.accent} />
-          <SliderRow label="x₁" value={x1} min={-2} max={2} step={0.1} onChange={setX1} color="#398a9a" />
-          <SliderRow label="x₂" value={x2} min={-2} max={2} step={0.1} onChange={setX2} color="#398a9a" />
+          <SliderRow label="x₁" value={x1} min={-2} max={2} step={0.1} onChange={setX1} color="var(--ch-indigo)" />
+          <SliderRow label="x₂" value={x2} min={-2} max={2} step={0.1} onChange={setX2} color="var(--ch-indigo)" />
 
           <div style={{ marginTop: 4, background: T.surface, borderRadius: 8, padding: 12, border: `1px solid ${T.border}` }}>
             <div style={{ fontSize: 11, color: T.muted, marginBottom: 8, letterSpacing: 2 }}>Calculation</div>
@@ -1457,7 +1458,7 @@ function PerceptronSection() {
 
           <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 8, marginTop: 10 }}>
             <ResultBox label="WEIGHTED SUM (z)" value={z.toFixed(3)} color={C} />
-            <ResultBox label="Output" value={output.toFixed(4)} color={output > 0.5 ? "#50a1b1" : "#347d8b"} />
+            <ResultBox label="Output" value={output.toFixed(4)} color={output > 0.5 ? "var(--ch-amber)" : "var(--ch-sage)"} />
           </div>
 
           <div style={{ marginTop: 10, fontSize: 13, color: T.muted, lineHeight: 2.0,
@@ -1511,7 +1512,7 @@ function DNNSection() {
   return (
     <Card color={C} title="Deep Neural Network (DNN)" formula="output = σ(W₂ · σ(W₁ · x + b₁) + b₂)">
       <div style={{ background: "var(--paper-2)", border: "1px solid var(--rule)", borderRadius: 10, padding: "12px 16px", marginBottom: 14 }}>
-        <div style={{ fontSize: 13, fontWeight: 500, color: "#317583", marginBottom: 4 }}>Simple Analogy</div>
+        <div style={{ fontSize: 13, fontWeight: 500, color: "var(--ch-accent)", marginBottom: 4 }}>Simple Analogy</div>
         <div style={{ fontSize: 13, lineHeight: 2.0, color: T.ink }}>
           An assembly line with stations. Raw materials (inputs) pass through Station 1 (hidden layer 1),
           get partially processed, then move to Station 2 (output). Each station transforms the product in a specific way.
@@ -1534,35 +1535,35 @@ function DNNSection() {
             <text x={svgW / 2} y={16} textAnchor="middle" fontSize={12} fill={T.muted} fontWeight={500}>2-Layer Network: Forward Pass</text>
             <g transform="translate(93, 8)">
             {/* Input layer */}
-            <circle cx={50} cy={65} r={16} fill="#398a9a15" stroke="#398a9a" strokeWidth={1.5} />
-            <text x={50} y={62} textAnchor="middle" fontSize={12} fill="#398a9a" fontWeight={500}>x₁</text>
+            <circle cx={50} cy={65} r={16} fill="color-mix(in srgb, var(--ch-indigo) 8%, transparent)" stroke="var(--ch-indigo)" strokeWidth={1.5} />
+            <text x={50} y={62} textAnchor="middle" fontSize={12} fill="var(--ch-indigo)" fontWeight={500}>x₁</text>
             <text x={50} y={73} textAnchor="middle" fontSize={11} fill={T.muted}>{x1.toFixed(1)}</text>
-            <circle cx={50} cy={140} r={16} fill="#398a9a15" stroke="#398a9a" strokeWidth={1.5} />
-            <text x={50} y={137} textAnchor="middle" fontSize={12} fill="#398a9a" fontWeight={500}>x₂</text>
+            <circle cx={50} cy={140} r={16} fill="color-mix(in srgb, var(--ch-indigo) 8%, transparent)" stroke="var(--ch-indigo)" strokeWidth={1.5} />
+            <text x={50} y={137} textAnchor="middle" fontSize={12} fill="var(--ch-indigo)" fontWeight={500}>x₂</text>
             <text x={50} y={148} textAnchor="middle" fontSize={11} fill={T.muted}>{x2.toFixed(1)}</text>
 
             {/* Connections to hidden */}
-            <line x1={66} y1={65} x2={142} y2={65} stroke={C + "66"} strokeWidth={1} />
-            <line x1={66} y1={65} x2={142} y2={140} stroke={C + "66"} strokeWidth={1} />
-            <line x1={66} y1={140} x2={142} y2={65} stroke={C + "66"} strokeWidth={1} />
-            <line x1={66} y1={140} x2={142} y2={140} stroke={C + "66"} strokeWidth={1} />
+            <line x1={66} y1={65} x2={142} y2={65} stroke={tint(C, "66")} strokeWidth={1} />
+            <line x1={66} y1={65} x2={142} y2={140} stroke={tint(C, "66")} strokeWidth={1} />
+            <line x1={66} y1={140} x2={142} y2={65} stroke={tint(C, "66")} strokeWidth={1} />
+            <line x1={66} y1={140} x2={142} y2={140} stroke={tint(C, "66")} strokeWidth={1} />
 
             {/* Hidden layer */}
-            <circle cx={158} cy={65} r={16} fill={C + "20"} stroke={C} strokeWidth={1.5} />
+            <circle cx={158} cy={65} r={16} fill={tint(C, "20")} stroke={C} strokeWidth={1.5} />
             <text x={158} y={62} textAnchor="middle" fontSize={12} fill={C} fontWeight={500}>h₁</text>
             <text x={158} y={73} textAnchor="middle" fontSize={11} fill={T.muted}>{h1.toFixed(3)}</text>
-            <circle cx={158} cy={140} r={16} fill={C + "20"} stroke={C} strokeWidth={1.5} />
+            <circle cx={158} cy={140} r={16} fill={tint(C, "20")} stroke={C} strokeWidth={1.5} />
             <text x={158} y={137} textAnchor="middle" fontSize={12} fill={C} fontWeight={500}>h₂</text>
             <text x={158} y={148} textAnchor="middle" fontSize={11} fill={T.muted}>{h2.toFixed(3)}</text>
 
             {/* Connections to output */}
-            <line x1={174} y1={65} x2={245} y2={100} stroke={C + "66"} strokeWidth={1} />
-            <line x1={174} y1={140} x2={245} y2={100} stroke={C + "66"} strokeWidth={1} />
+            <line x1={174} y1={65} x2={245} y2={100} stroke={tint(C, "66")} strokeWidth={1} />
+            <line x1={174} y1={140} x2={245} y2={100} stroke={tint(C, "66")} strokeWidth={1} />
 
             {/* Output layer */}
-            <circle cx={262} cy={100} r={18} fill={output > 0.5 ? "#50a1b120" : "#347d8b20"}
-              stroke={output > 0.5 ? "#50a1b1" : "#347d8b"} strokeWidth={2} />
-            <text x={262} y={97} textAnchor="middle" fontSize={11} fill={output > 0.5 ? "#50a1b1" : "#347d8b"} fontWeight={500}>
+            <circle cx={262} cy={100} r={18} fill={output > 0.5 ? "color-mix(in srgb, var(--ch-amber) 13%, transparent)" : "color-mix(in srgb, var(--ch-sage) 13%, transparent)"}
+              stroke={output > 0.5 ? "var(--ch-amber)" : "var(--ch-sage)"} strokeWidth={2} />
+            <text x={262} y={97} textAnchor="middle" fontSize={11} fill={output > 0.5 ? "var(--ch-amber)" : "var(--ch-sage)"} fontWeight={500}>
               {output.toFixed(3)}
             </text>
             <text x={262} y={109} textAnchor="middle" fontSize={10} fill={T.muted}>output</text>
@@ -1591,7 +1592,7 @@ function DNNSection() {
           <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr 1fr", gap: 8, marginTop: 10 }}>
             <ResultBox label="h₁" value={h1.toFixed(3)} color={C} />
             <ResultBox label="h₂" value={h2.toFixed(3)} color={C} />
-            <ResultBox label="Output" value={output.toFixed(3)} color={output > 0.5 ? "#50a1b1" : "#347d8b"} />
+            <ResultBox label="Output" value={output.toFixed(3)} color={output > 0.5 ? "var(--ch-amber)" : "var(--ch-sage)"} />
           </div>
 
           <div style={{ marginTop: 10, fontSize: 13, color: T.muted, lineHeight: 2.0,
@@ -1665,7 +1666,7 @@ function BackpropSection() {
   return (
     <Card color={C} title="Backpropagation" formula="w_new = w_old − η × ∂L/∂w">
       <div style={{ background: "var(--paper-2)", border: "1px solid var(--rule)", borderRadius: 10, padding: "12px 16px", marginBottom: 14 }}>
-        <div style={{ fontSize: 13, fontWeight: 500, color: "#317583", marginBottom: 4 }}>Simple Analogy</div>
+        <div style={{ fontSize: 13, fontWeight: 500, color: "var(--ch-accent)", marginBottom: 4 }}>Simple Analogy</div>
         <div style={{ fontSize: 13, lineHeight: 2.0, color: T.ink }}>
           A teacher tracing back which step caused the wrong answer on a math test. If the final answer is wrong,
           the teacher checks each intermediate step to find where the biggest mistake was, then corrects those steps the most.
@@ -1708,8 +1709,8 @@ function BackpropSection() {
               return <circle cx={cx} cy={cy} r={5} fill={C} stroke="#fff" strokeWidth={2} />;
             })()}
             {/* Target line */}
-            <line x1={40} y1={svgH - 32} x2={svgW - 10} y2={svgH - 32} stroke="#50a1b1" strokeWidth={1} strokeDasharray="4,3" />
-            <text x={svgW - 12} y={svgH - 35} textAnchor="end" fontSize={11} fill="#50a1b1">Target: Loss → 0</text>
+            <line x1={40} y1={svgH - 32} x2={svgW - 10} y2={svgH - 32} stroke="var(--ch-amber)" strokeWidth={1} strokeDasharray="4,3" />
+            <text x={svgW - 12} y={svgH - 35} textAnchor="end" fontSize={11} fill="var(--ch-amber)">Target: Loss → 0</text>
           </svg>
         </div>
 
@@ -1722,7 +1723,7 @@ function BackpropSection() {
             <div style={{ fontSize: 11, color: T.muted, marginBottom: 8, letterSpacing: 2 }}>STEP {step} CALCULATION</div>
             <CalcRow eq={`Forward: h = σ(${cur.w1.toFixed(3)}×${x} + ${cur.b1.toFixed(3)})`} result={cur.h.toFixed(4)} color={C} />
             <CalcRow eq={`Forward: ŷ = σ(${cur.w2.toFixed(3)}×${cur.h.toFixed(3)} + ${cur.b2.toFixed(3)})`} result={cur.yhat.toFixed(4)} color={C} />
-            <CalcRow eq={`Loss = (${yTrue} − ${cur.yhat.toFixed(4)})²`} result={cur.loss.toFixed(5)} color="#347d8b" />
+            <CalcRow eq={`Loss = (${yTrue} − ${cur.yhat.toFixed(4)})²`} result={cur.loss.toFixed(5)} color="var(--ch-sage)" />
             <CalcRow eq="∂L/∂w₂ (backprop)" result={cur.dL_dw2.toFixed(4)} color={C} />
             <CalcRow eq="∂L/∂w₁ (backprop chain)" result={cur.dL_dw1.toFixed(4)} color={C} />
             <CalcRow eq={`w₂_new = ${cur.w2.toFixed(3)} − ${lr}×${cur.dL_dw2.toFixed(4)}`}
@@ -1732,7 +1733,7 @@ function BackpropSection() {
           </div>
 
           <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 8, marginTop: 10 }}>
-            <ResultBox label="Loss" value={cur.loss.toFixed(5)} color="#347d8b" sub={`step ${step}`} />
+            <ResultBox label="Loss" value={cur.loss.toFixed(5)} color="var(--ch-sage)" sub={`step ${step}`} />
             <ResultBox label="Prediction" value={cur.yhat.toFixed(4)} color={C} sub={`target: ${yTrue}`} />
           </div>
 
@@ -1773,7 +1774,7 @@ function CNNSection() {
   return (
     <Card color={C} title="Convolutional Neural Network (CNN)" formula="Conv: Σ(input × kernel)">
       <div style={{ background: "var(--paper-2)", border: "1px solid var(--rule)", borderRadius: 10, padding: "12px 16px", marginBottom: 14 }}>
-        <div style={{ fontSize: 13, fontWeight: 500, color: "#317583", marginBottom: 4 }}>Simple Analogy</div>
+        <div style={{ fontSize: 13, fontWeight: 500, color: "var(--ch-accent)", marginBottom: 4 }}>Simple Analogy</div>
         <div style={{ fontSize: 13, lineHeight: 2.0, color: T.ink }}>
           A Convolutional Neural Network (CNN) is like a magnifying glass sliding across a page, examining small patches one at a time.
           The magnifying glass (kernel) detects local patterns like edges, textures, and shapes. By stacking many layers, the network combines local patterns into global understanding: edges become shapes, shapes become objects.
@@ -1798,8 +1799,8 @@ function CNNSection() {
             <text x={70} y={35} textAnchor="middle" fontSize={12} fill={T.muted} fontWeight={500}>Input Patch</text>
             {inputPatch.map((row, i) => row.map((v, j) => (
               <g key={`i${i}${j}`}>
-                <rect x={30 + j * 28} y={40 + i * 28} width={26} height={26} rx={3} fill="#398a9a11" stroke="#398a9a44" />
-                <text x={43 + j * 28} y={57 + i * 28} textAnchor="middle" fontSize={11} fill="#398a9a" fontWeight={500}>{v}</text>
+                <rect x={30 + j * 28} y={40 + i * 28} width={26} height={26} rx={3} fill="color-mix(in srgb, var(--ch-indigo) 7%, transparent)" stroke="color-mix(in srgb, var(--ch-indigo) 27%, transparent)" />
+                <text x={43 + j * 28} y={57 + i * 28} textAnchor="middle" fontSize={11} fill="var(--ch-indigo)" fontWeight={500}>{v}</text>
               </g>
             )))}
             {/* Multiply sign */}
@@ -1808,14 +1809,14 @@ function CNNSection() {
             <text x={200} y={35} textAnchor="middle" fontSize={12} fill={T.muted} fontWeight={500}>Kernel</text>
             {kernel.map((row, i) => row.map((v, j) => (
               <g key={`k${i}${j}`}>
-                <rect x={160 + j * 28} y={40 + i * 28} width={26} height={26} rx={3} fill={C + "11"} stroke={C + "44"} />
+                <rect x={160 + j * 28} y={40 + i * 28} width={26} height={26} rx={3} fill={tint(C, "11")} stroke={tint(C, "44")} />
                 <text x={173 + j * 28} y={57 + i * 28} textAnchor="middle" fontSize={11} fill={C} fontWeight={500}>{v}</text>
               </g>
             )))}
             {/* Equals */}
             <text x={260} y={75} fontSize={16} fill={T.muted}>=</text>
             {/* Result */}
-            <rect x={275} y={52} width={45} height={35} rx={6} fill={C + "22"} stroke={C} strokeWidth={1.5} />
+            <rect x={275} y={52} width={45} height={35} rx={6} fill={tint(C, "22")} stroke={C} strokeWidth={1.5} />
             <text x={297} y={75} textAnchor="middle" fontSize={16} fill={C} fontWeight={500}>{convResult}</text>
             </g>
             {/* Element-wise detail */}
@@ -1870,7 +1871,7 @@ function CNNSection() {
    Transformer Section
    ════════════════════════════════════════════════════════════════ */
 function TransformerSection() {
-  const C = "#3a8c9c";
+  const C = "var(--ch-plum)";
 
   const attnTokens = ["Fe", "O", "forms", "rust"];
   const queryKey = [[0.9, 0.1, 0.0, 0.0], [0.1, 0.7, 0.1, 0.1], [0.0, 0.1, 0.8, 0.1], [0.0, 0.1, 0.1, 0.8]];
@@ -1900,7 +1901,7 @@ function TransformerSection() {
     <>
     <Card color={C} title="Transformer" formula="Attention(Q,K,V) = softmax(QK^T/√d_k)V">
       <div style={{ background: "var(--paper-2)", border: "1px solid var(--rule)", borderRadius: 10, padding: "12px 16px", marginBottom: 14 }}>
-        <div style={{ fontSize: 13, fontWeight: 500, color: "#317583", marginBottom: 4 }}>Simple Analogy</div>
+        <div style={{ fontSize: 13, fontWeight: 500, color: "var(--ch-accent)", marginBottom: 4 }}>Simple Analogy</div>
         <div style={{ fontSize: 13, lineHeight: 2.0, color: T.ink }}>
           A Transformer reads the whole page at once and decides which words relate to each other, no matter how far apart they are.
           Unlike a CNN that examines small patches sequentially, the Transformer computes attention scores between every pair of tokens simultaneously.
@@ -1981,7 +1982,7 @@ function TransformerSection() {
     {/* ── Self-Attention Numerical Example ── */}
     <Card color={C} title="Self-Attention — Full Numerical Example" formula="Attention(Q,K,V) = softmax(QK^T/√d_k)V">
       <div style={{ background: "var(--paper-2)", border: "1px solid var(--rule)", borderRadius: 10, padding: "12px 16px", marginBottom: 14 }}>
-        <div style={{ fontSize: 13, fontWeight: 500, color: "#317583", marginBottom: 4 }}>Setup: Three Atoms in FeO</div>
+        <div style={{ fontSize: 13, fontWeight: 500, color: "var(--ch-accent)", marginBottom: 4 }}>Setup: Three Atoms in FeO</div>
         <div style={{ fontSize: 13, lineHeight: 2.0, color: T.ink }}>
           Consider three atoms in an FeO crystal: Fe(1), O, Fe(2). Each atom is represented by an embedding vector of dimension d=2.
           We multiply each embedding by three learned weight matrices to get Query (Q), Key (K), and Value (V) vectors.
@@ -1994,7 +1995,7 @@ function TransformerSection() {
           <div style={{ background: T.surface, borderRadius: 8, padding: 12, border: `1px solid ${T.border}`, marginBottom: 10 }}>
             <div style={{ fontSize: 11, color: T.muted, marginBottom: 8, letterSpacing: 2 }}>Step 1: Q, K, V matrices</div>
             <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr 1fr", gap: 8 }}>
-              {[{ label: "Q (Query)", mat: Q, color: "#347d8b" }, { label: "K (Key)", mat: K, color: "#398a9a" }, { label: "V (Value)", mat: V, color: "#1a5a66" }].map(({ label, mat, color }) => (
+              {[{ label: "Q (Query)", mat: Q, color: "var(--ch-sage)" }, { label: "K (Key)", mat: K, color: "var(--ch-indigo)" }, { label: "V (Value)", mat: V, color: "var(--ch-accent-2)" }].map(({ label, mat, color }) => (
                 <div key={label} style={{ textAlign: "center" }}>
                   <div style={{ fontSize: 9, fontWeight: 500, color, marginBottom: 4 }}>{label}</div>
                   <div style={{ fontFamily: "monospace", fontSize: 11, lineHeight: 1.8 }}>
@@ -2103,7 +2104,7 @@ function FeatureEngineeringSection() {
   return (
     <Card color={C} title="Feature Engineering" formula="Material → numerical feature vector">
       <div style={{ background: "var(--paper-2)", border: "1px solid var(--rule)", borderRadius: 10, padding: "12px 16px", marginBottom: 14 }}>
-        <div style={{ fontSize: 13, fontWeight: 500, color: "#317583", marginBottom: 4 }}>Simple Analogy</div>
+        <div style={{ fontSize: 13, fontWeight: 500, color: "var(--ch-accent)", marginBottom: 4 }}>Simple Analogy</div>
         <div style={{ fontSize: 13, lineHeight: 2.0, color: T.ink }}>
           Describing a house with numbers before predicting its price: square footage, number of bedrooms, age, location score.
           Similarly, we describe a material with numbers: atomic mass, electronegativity, radius — so ML can work with it.
@@ -2126,7 +2127,7 @@ function FeatureEngineeringSection() {
             {compounds.map((comp, i) => (
               <button key={i} onClick={() => setCompound(i)}
                 style={{ padding: "4px 12px", fontSize: 10, borderRadius: 5, cursor: "pointer",
-                  background: compound === i ? C : T.surface, color: compound === i ? "#fff" : T.muted,
+                  background: compound === i ? C : T.surface, color: compound === i ? "var(--ch-on-accent)" : T.muted,
                   border: `1px solid ${compound === i ? C : T.border}`, fontWeight: 500 }}>{comp.name}</button>
             ))}
           </div>
@@ -2135,7 +2136,7 @@ function FeatureEngineeringSection() {
             <text x={svgW / 2} y={16} textAnchor="middle" fontSize={12} fill={T.muted} fontWeight={500}>{c.name} — Elemental Properties</text>
             <g transform="translate(77, 0)">
             {/* Element A */}
-            <rect x={30} y={30} width={130} height={140} rx={8} fill={C + "10"} stroke={C + "44"} />
+            <rect x={30} y={30} width={130} height={140} rx={8} fill={tint(C, "10")} stroke={tint(C, "44")} />
             <text x={95} y={50} textAnchor="middle" fontSize={14} fill={C} fontWeight={500}>{c.a}</text>
             <text x={95} y={65} textAnchor="middle" fontSize={12} fill={T.muted}>Z = {c.Za}</text>
             <text x={95} y={80} textAnchor="middle" fontSize={12} fill={T.muted}>Mass = {c.ma}</text>
@@ -2144,7 +2145,7 @@ function FeatureEngineeringSection() {
             {/* Arrow */}
             <text x={172} y={100} textAnchor="middle" fontSize={14} fill={T.muted}>+</text>
             {/* Element B */}
-            <rect x={185} y={30} width={130} height={140} rx={8} fill={M.accent + "10"} stroke={M.accent + "44"} />
+            <rect x={185} y={30} width={130} height={140} rx={8} fill={tint(M.accent, "10")} stroke={tint(M.accent, "44")} />
             <text x={250} y={50} textAnchor="middle" fontSize={14} fill={M.accent} fontWeight={500}>{c.b}</text>
             <text x={250} y={65} textAnchor="middle" fontSize={12} fill={T.muted}>Z = {c.Zb}</text>
             <text x={250} y={80} textAnchor="middle" fontSize={12} fill={T.muted}>Mass = {c.mb}</text>
@@ -2231,7 +2232,7 @@ function PropertyPredictionSection() {
   return (
     <Card color={C} title="Bandgap Prediction" formula="MAE = Σ|pred − actual| / N">
       <div style={{ background: "var(--paper-2)", border: "1px solid var(--rule)", borderRadius: 10, padding: "12px 16px", marginBottom: 14 }}>
-        <div style={{ fontSize: 13, fontWeight: 500, color: "#317583", marginBottom: 4 }}>Simple Analogy</div>
+        <div style={{ fontSize: 13, fontWeight: 500, color: "var(--ch-accent)", marginBottom: 4 }}>Simple Analogy</div>
         <div style={{ fontSize: 13, lineHeight: 2.0, color: T.ink }}>
           Showing a student 8 solved examples and then asking them to predict the 9th. The closer their answers
           match the actual values, the better they have learned the concept. The parity plot shows predicted vs actual.
@@ -2273,7 +2274,7 @@ function PropertyPredictionSection() {
               const off = offsets[i] || { dx: 10, dy: -8 };
               return (
                 <g key={i}>
-                  <circle cx={sx(p.actual)} cy={sy(p.pred)} r={6} fill={C + "44"} stroke={C} strokeWidth={1.5} />
+                  <circle cx={sx(p.actual)} cy={sy(p.pred)} r={6} fill={tint(C, "44")} stroke={C} strokeWidth={1.5} />
                   <text x={sx(p.actual) + off.dx} y={sy(p.pred) + off.dy} fontSize={12} fill={C} fontWeight={500}>{p.name}</text>
                 </g>
               );
@@ -2378,7 +2379,7 @@ function AutoencoderSection() {
     <>
     <Card color={C} title="Variational Autoencoder (VAE)" formula="Encoder → Latent z → Decoder">
       <div style={{ background: "var(--paper-2)", border: "1px solid var(--rule)", borderRadius: 10, padding: "12px 16px", marginBottom: 14 }}>
-        <div style={{ fontSize: 13, fontWeight: 500, color: "#317583", marginBottom: 4 }}>Simple Analogy</div>
+        <div style={{ fontSize: 13, fontWeight: 500, color: "var(--ch-accent)", marginBottom: 4 }}>Simple Analogy</div>
         <div style={{ fontSize: 13, lineHeight: 2.0, color: T.ink }}>
           A recipe generator: compress known recipes into a "flavor space" (latent space), then explore new points in that
           space to generate novel recipes. The VAE does the same — encodes materials into a compact representation,
@@ -2403,23 +2404,23 @@ function AutoencoderSection() {
             {/* Axes */}
             <line x1={20} y1={svgH / 2} x2={svgW - 10} y2={svgH / 2} stroke={T.border} strokeDasharray="3,3" />
             <line x1={svgW / 2} y1={20} x2={svgW / 2} y2={svgH - 15} stroke={T.border} strokeDasharray="3,3" />
-            <text x={svgW - 10} y={svgH / 2 - 5} textAnchor="end" fontSize={11} fill={T.dim}>z₁</text>
-            <text x={svgW / 2 + 5} y={25} fontSize={11} fill={T.dim}>z₂</text>
+            <text x={svgW - 10} y={svgH / 2 - 5} textAnchor="end" fontSize={11} fill={T.muted}>z₁</text>
+            <text x={svgW / 2 + 5} y={25} fontSize={11} fill={T.muted}>z₂</text>
             {/* Known materials */}
             {knownMaterials.map((m, i) => (
               <g key={i}>
-                <circle cx={sx(m.lx)} cy={sy(m.ly)} r={6} fill={C + "33"} stroke={C} strokeWidth={1.5} />
+                <circle cx={sx(m.lx)} cy={sy(m.ly)} r={6} fill={tint(C, "33")} stroke={C} strokeWidth={1.5} />
                 <text x={sx(m.lx)} y={sy(m.ly) - 9 - labelDY[i]} textAnchor="middle" fontSize={11} fill={C} fontWeight={500}>{m.name}</text>
               </g>
             ))}
             {/* Current point */}
-            <circle cx={sx(latentX)} cy={sy(latentY)} r={7} fill="#347d8b44" stroke="#347d8b" strokeWidth={2} />
-            <text x={sx(latentX)} y={sy(latentY) - 10} textAnchor="middle" fontSize={11} fill="#347d8b" fontWeight={500}>
+            <circle cx={sx(latentX)} cy={sy(latentY)} r={7} fill="color-mix(in srgb, var(--ch-sage) 27%, transparent)" stroke="var(--ch-sage)" strokeWidth={2} />
+            <text x={sx(latentX)} y={sy(latentY) - 10} textAnchor="middle" fontSize={11} fill="var(--ch-sage)" fontWeight={500}>
               ? ({decodedBG.toFixed(2)} eV)
             </text>
             {/* Line to nearest */}
             <line x1={sx(latentX)} y1={sy(latentY)} x2={sx(nearest.lx)} y2={sy(nearest.ly)}
-              stroke="#347d8b44" strokeWidth={1} strokeDasharray="3,3" />
+              stroke="color-mix(in srgb, var(--ch-sage) 27%, transparent)" strokeWidth={1} strokeDasharray="3,3" />
           </svg>
 
           {/* Pipeline */}
@@ -2427,9 +2428,9 @@ function AutoencoderSection() {
             {["Material", "→ Encoder →", "Latent z", "→ Decoder →", "New Material"].map((step, i) => (
               <div key={i} style={{
                 padding: "4px 8px", fontSize: 9, borderRadius: 4, fontWeight: i % 2 === 0 ? 500 : 400,
-                background: i % 2 === 0 ? C + "15" : "transparent",
+                background: i % 2 === 0 ? tint(C, "15") : "transparent",
                 color: i % 2 === 0 ? C : T.muted,
-                border: i % 2 === 0 ? `1px solid ${C}33` : "none"
+                border: i % 2 === 0 ? `1px solid ${tint(C, "33")}` : "none"
               }}>{step}</div>
             ))}
           </div>
@@ -2437,7 +2438,7 @@ function AutoencoderSection() {
 
         <div style={{ flex: 1, minWidth: 200 }}>
           <SliderRow label="Latent z₁" value={latentX} min={-2} max={2} step={0.1} onChange={setLatentX} color={C} />
-          <SliderRow label="Latent z₂" value={latentY} min={-2} max={2} step={0.1} onChange={setLatentY} color="#347d8b" />
+          <SliderRow label="Latent z₂" value={latentY} min={-2} max={2} step={0.1} onChange={setLatentY} color="var(--ch-sage)" />
 
           <div style={{ marginTop: 4, background: T.surface, borderRadius: 8, padding: 12, border: `1px solid ${T.border}` }}>
             <div style={{ fontSize: 11, color: T.muted, marginBottom: 8, letterSpacing: 2 }}>Decode calculation</div>
@@ -2470,7 +2471,7 @@ function AutoencoderSection() {
     {/* ── VAE ELBO Loss Deep Dive ── */}
     <Card color={C} title="Variational Autoencoder Loss — ELBO" formula="L = Reconstruction + KL Divergence">
       <div style={{ background: "var(--paper-2)", border: "1px solid var(--rule)", borderRadius: 10, padding: "12px 16px", marginBottom: 14 }}>
-        <div style={{ fontSize: 13, fontWeight: 500, color: "#317583", marginBottom: 4 }}>The ELBO (Evidence Lower Bound)</div>
+        <div style={{ fontSize: 13, fontWeight: 500, color: "var(--ch-accent)", marginBottom: 4 }}>The ELBO (Evidence Lower Bound)</div>
         <div style={{ fontSize: 13, lineHeight: 2.0, color: T.ink }}>
           The VAE loss has two parts that fight each other in a productive tension:
           <br/><strong>1. Reconstruction loss:</strong> How well can the decoder rebuild the original input from the latent code? This is measured as the squared difference between input and output. Low reconstruction loss means the VAE is faithful.
@@ -2541,7 +2542,7 @@ function AutoencoderSection() {
           <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr 1fr", gap: 8, marginTop: 10 }}>
             <ResultBox label="Recon loss" value={reconLoss.toFixed(4)} color={C} sub="fidelity" />
             <ResultBox label="KL Loss" value={klTotal.toFixed(4)} color={M.accent} sub="smoothness" />
-            <ResultBox label="Total ELBO" value={elboLoss.toFixed(4)} color="#347d8b" sub="minimize" />
+            <ResultBox label="Total ELBO" value={elboLoss.toFixed(4)} color="var(--ch-sage)" sub="minimize" />
           </div>
 
           <CommonMistakes mistakes={[
@@ -2561,7 +2562,7 @@ function AutoencoderSection() {
    Diffusion Model Section
    ════════════════════════════════════════════════════════════════ */
 function DiffusionModelSection() {
-  const C = "#3a8c9c";
+  const C = "var(--ch-plum)";
 
   const [diffStep, setDiffStep] = useState(0);
 
@@ -2583,7 +2584,7 @@ function DiffusionModelSection() {
     <>
     <Card color={C} title="Diffusion Models for Materials" formula="x_t = √ᾱ_t·x₀ + √(1−ᾱ_t)·ε">
       <div style={{ background: "var(--paper-2)", border: "1px solid var(--rule)", borderRadius: 10, padding: "12px 16px", marginBottom: 14 }}>
-        <div style={{ fontSize: 13, fontWeight: 500, color: "#317583", marginBottom: 4 }}>Simple Analogy</div>
+        <div style={{ fontSize: 13, fontWeight: 500, color: "var(--ch-accent)", marginBottom: 4 }}>Simple Analogy</div>
         <div style={{ fontSize: 13, lineHeight: 2.0, color: T.ink }}>
           Imagine dropping ink into a glass of water. Over time, the ink spreads out until the water is uniformly cloudy — this is the <strong>forward process</strong> (adding noise). Now imagine watching a video of this in reverse: the cloudy water gradually organizes back into a sharp ink drop — this is the <strong>reverse process</strong> (denoising).
           <br/><br/>A diffusion model learns to reverse the noising process. Given pure noise, it learns to iteratively remove noise step by step until a valid crystal structure emerges. This is remarkably powerful because the model can generate diverse, high-quality structures by starting from different random noise samples.
@@ -2612,7 +2613,7 @@ function DiffusionModelSection() {
               {diffusionSnapshots.map((snap, i) => (
                 <div key={i} style={{
                   flex: 1, textAlign: "center", padding: "8px 4px", borderRadius: 6,
-                  background: i === diffStep ? C + "15" : T.panel,
+                  background: i === diffStep ? tint(C, "15") : T.panel,
                   border: `1.5px solid ${i === diffStep ? C : T.border}`
                 }}>
                   <div style={{ fontSize: 9, fontWeight: 500, color: i === diffStep ? C : T.muted }}>t={snap.t}</div>
@@ -2680,7 +2681,7 @@ function DiffusionModelSection() {
       <div style={{ display: "flex", gap: 14, flexWrap: "wrap" }}>
         <div style={{ flex: "0 0 510px" }}>
           <div style={{ background: "var(--paper-2)", border: "1px solid var(--rule)", borderRadius: 10, padding: "12px 16px", marginBottom: 14 }}>
-            <div style={{ fontSize: 13, fontWeight: 500, color: "#317583", marginBottom: 4 }}>Generative Adversarial Networks (GANs)</div>
+            <div style={{ fontSize: 13, fontWeight: 500, color: "var(--ch-accent)", marginBottom: 4 }}>Generative Adversarial Networks (GANs)</div>
             <div style={{ fontSize: 13, lineHeight: 2.0, color: T.ink }}>
               A GAN is a two-player game between a <strong>Generator</strong> (G) and a <strong>Discriminator</strong> (D):
               <br/>G takes random noise z and generates a fake material.
@@ -2738,7 +2739,7 @@ function DiffusionModelSection() {
           <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr 1fr", gap: 8, marginTop: 10 }}>
             <ResultBox label="VAE" value="Smooth" color={C} sub="latent space" />
             <ResultBox label="GAN" value="Sharp" color={M.accent} sub="output quality" />
-            <ResultBox label="Diffusion" value="Diverse" color="#347d8b" sub="sample variety" />
+            <ResultBox label="Diffusion" value="Diverse" color="var(--ch-sage)" sub="sample variety" />
           </div>
 
           <div style={{ marginTop: 10, fontSize: 13, color: T.muted, lineHeight: 2.0,
@@ -2768,7 +2769,7 @@ function DiffusionModelSection() {
    Active Learning — Al-Cu Alloy Optimization
    ════════════════════════════════════════════════════════════════ */
 function ActiveLearningSection() {
-  const C = "#3a8c9c";
+  const C = "var(--ch-plum)";
   const [known, setKnown] = useState([
     { x: 0, y: 30 },
     { x: 4, y: 95 },
@@ -2828,7 +2829,7 @@ function ActiveLearningSection() {
   return (
     <Card color={C} title="Active Learning" formula="Next = argmax acquisition(x)">
       <div style={{ background: "var(--paper-2)", border: "1px solid var(--rule)", borderRadius: 10, padding: "12px 16px", marginBottom: 14 }}>
-        <div style={{ fontSize: 13, fontWeight: 500, color: "#317583", marginBottom: 4 }}>Simple Analogy — Bayesian Optimization for Alloy Design</div>
+        <div style={{ fontSize: 13, fontWeight: 500, color: "var(--ch-accent)", marginBottom: 4 }}>Simple Analogy — Bayesian Optimization for Alloy Design</div>
         <div style={{ fontSize: 13, lineHeight: 2.0, color: T.ink }}>
           Goal: find the Al-Cu alloy composition (0–100% Cu) that maximizes hardness. Experiments are expensive — each hardness test takes days.
           Instead of testing all compositions, we use a Gaussian Process (GP) surrogate model that predicts hardness ± uncertainty at untested compositions,
@@ -2879,19 +2880,19 @@ function ActiveLearningSection() {
             {/* Known points */}
             {known.map((p, i) => (
               <g key={i}>
-                <circle cx={sx(p.x)} cy={sy(p.y)} r={5} fill={C + "44"} stroke={C} strokeWidth={2} />
+                <circle cx={sx(p.x)} cy={sy(p.y)} r={5} fill={tint(C, "44")} stroke={C} strokeWidth={2} />
                 <text x={sx(p.x)} y={sy(p.y) - 8} textAnchor="middle" fontSize={12} fill={C} fontWeight={500}>{p.x}%→{p.y}</text>
               </g>
             ))}
             {/* Suggested next point */}
             <circle cx={sx(bestCandidate.x)} cy={sy(predict(bestCandidate.x))} r={6}
-              fill="#347d8b44" stroke="#347d8b" strokeWidth={2} />
+              fill="color-mix(in srgb, var(--ch-sage) 27%, transparent)" stroke="var(--ch-sage)" strokeWidth={2} />
             <text
               x={bestCandidate.x > 80 ? sx(bestCandidate.x) - 6 : sx(bestCandidate.x)}
               y={sy(predict(bestCandidate.x)) - 10}
               textAnchor={bestCandidate.x > 80 ? "end" : bestCandidate.x < 20 ? "start" : "middle"}
               fontSize={11}
-              fill="#347d8b"
+              fill="var(--ch-sage)"
               fontWeight={500}
             >
               Next? ({bestCandidate.x}% Cu)
@@ -2900,13 +2901,13 @@ function ActiveLearningSection() {
             {[0, 20, 40, 60, 80, 100].map(v => (
               <g key={v}>
                 <line x1={sx(v)} y1={svgH - 30} x2={sx(v)} y2={svgH - 25} stroke={T.dim} />
-                <text x={sx(v)} y={svgH - 19} textAnchor="middle" fontSize={11} fill={T.dim}>{v}</text>
+                <text x={sx(v)} y={svgH - 19} textAnchor="middle" fontSize={11} fill={T.muted}>{v}</text>
               </g>
             ))}
             {[0, 30, 60, 90, 120].map(v => (
               <g key={v}>
                 <line x1={35} y1={sy(v)} x2={40} y2={sy(v)} stroke={T.dim} />
-                <text x={32} y={sy(v) + 3} textAnchor="end" fontSize={11} fill={T.dim}>{v}</text>
+                <text x={32} y={sy(v) + 3} textAnchor="end" fontSize={11} fill={T.muted}>{v}</text>
               </g>
             ))}
           </svg>
@@ -2914,7 +2915,7 @@ function ActiveLearningSection() {
           <div style={{ display: "flex", gap: 6, marginTop: 6 }}>
             <button onClick={addPoint}
               style={{ padding: "4px 12px", fontSize: 10, borderRadius: 5, cursor: "pointer",
-                background: C, color: "#fff", border: "none", fontWeight: 500 }}>
+                background: C, color: "var(--ch-on-accent)", border: "none", fontWeight: 500 }}>
               Test Suggested Composition
             </button>
             <button onClick={resetPoints}
@@ -2932,14 +2933,14 @@ function ActiveLearningSection() {
             {known.map((p, i) => (
               <CalcRow key={i} eq={`${p.x}% Cu → hardness`} result={`${p.y} HV`} color={C} />
             ))}
-            <CalcRow eq={`Suggested next: ${bestCandidate.x}% Cu`} result={`unc = ${gpUnc.toFixed(1)}`} color="#347d8b" />
+            <CalcRow eq={`Suggested next: ${bestCandidate.x}% Cu`} result={`unc = ${gpUnc.toFixed(1)}`} color="var(--ch-sage)" />
             <CalcRow eq={`GP prediction at ${bestCandidate.x}% Cu`} result={`${gpPred.toFixed(1)} ± ${gpUnc.toFixed(1)} HV`} color={C} />
             <CalcRow eq="Strategy" result="Max uncertainty (explore)" color={M.accent} />
           </div>
 
           <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 8, marginTop: 10 }}>
             <ResultBox label="Experiments" value={known.length.toString()} color={C} sub="of ~100 possible" />
-            <ResultBox label="Next test" value={`${bestCandidate.x}% Cu`} color="#347d8b" sub="highest uncertainty" />
+            <ResultBox label="Next test" value={`${bestCandidate.x}% Cu`} color="var(--ch-sage)" sub="highest uncertainty" />
           </div>
 
           <div style={{ marginTop: 10, fontSize: 13, color: T.muted, lineHeight: 2.0,
@@ -2985,7 +2986,7 @@ function DataPipelineSection() {
   return (
     <Card color={C} title="ML Data Pipeline" formula="Data → Clean → Feature → Split → Train → Evaluate">
       <div style={{ background: "var(--paper-2)", border: "1px solid var(--rule)", borderRadius: 10, padding: "12px 16px", marginBottom: 14 }}>
-        <div style={{ fontSize: 13, fontWeight: 500, color: "#317583", marginBottom: 4 }}>Simple Analogy</div>
+        <div style={{ fontSize: 13, fontWeight: 500, color: "var(--ch-accent)", marginBottom: 4 }}>Simple Analogy</div>
         <div style={{ fontSize: 13, lineHeight: 2.0, color: T.ink }}>
           Cooking: shopping for ingredients (database) → washing and cleaning (clean) → chopping and measuring
           (featurize) → setting aside a taste test portion (split) → cooking (train) → tasting (evaluate).
@@ -3014,7 +3015,7 @@ function DataPipelineSection() {
               return (
                 <g key={i} onClick={() => setStage(i)} style={{ cursor: "pointer" }}>
                   <rect x={x} y={y} width={95} height={55} rx={8}
-                    fill={active ? C + "22" : T.panel} stroke={active ? C : T.border} strokeWidth={active ? 2 : 1} />
+                    fill={active ? tint(C, "22") : T.panel} stroke={active ? C : T.border} strokeWidth={active ? 2 : 1} />
                   <text x={x + 47} y={y + 20} textAnchor="middle" fontSize={12} fill={active ? C : T.muted} fontWeight={500}>
                     {s.icon}
                   </text>
@@ -3114,7 +3115,7 @@ function HyperparamSection() {
   return (
     <Card color={C} title="Hyperparameter Tuning" formula="Grid Search: try all (lr, hidden_size) pairs">
       <div style={{ background: "var(--paper-2)", border: "1px solid var(--rule)", borderRadius: 10, padding: "12px 16px", marginBottom: 14 }}>
-        <div style={{ fontSize: 13, fontWeight: 500, color: "#317583", marginBottom: 4 }}>Simple Analogy</div>
+        <div style={{ fontSize: 13, fontWeight: 500, color: "var(--ch-accent)", marginBottom: 4 }}>Simple Analogy</div>
         <div style={{ fontSize: 13, lineHeight: 2.0, color: T.ink }}>
           Tuning a guitar — each string needs the right tension. Too loose or too tight and it sounds wrong.
           Hyperparameters are the "tuning knobs" of your ML model. Grid search tries every combination systematically.
@@ -3187,7 +3188,7 @@ function HyperparamSection() {
             <CalcRow eq="Total combinations = 4 × 4" result="16" color={C} />
             <CalcRow eq={`Current: lr=${lrValues[lrIdx]}, h=${hsValues[hsIdx]}`} result={`err = ${currentError.toFixed(3)}`} color={C} />
             <CalcRow eq={`Best: lr=${lrValues[bestPos.i]}, h=${hsValues[bestPos.j]}`} result={`err = ${minError.toFixed(3)}`} color={M.accent} />
-            <CalcRow eq={`Current vs Best`} result={`${((currentError - minError) / minError * 100).toFixed(1)}% worse`} color="#347d8b" />
+            <CalcRow eq={`Current vs Best`} result={`${((currentError - minError) / minError * 100).toFixed(1)}% worse`} color="var(--ch-sage)" />
           </div>
 
           <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 8, marginTop: 10 }}>
@@ -3257,7 +3258,7 @@ function InterpretabilitySection() {
   return (
     <Card color={C} title="Interpretability (SHapley Additive exPlanations)" formula="Prediction = Base + Σ SHAP values">
       <div style={{ background: "var(--paper-2)", border: "1px solid var(--rule)", borderRadius: 10, padding: "12px 16px", marginBottom: 14 }}>
-        <div style={{ fontSize: 13, fontWeight: 500, color: "#317583", marginBottom: 4 }}>Simple Analogy</div>
+        <div style={{ fontSize: 13, fontWeight: 500, color: "var(--ch-accent)", marginBottom: 4 }}>Simple Analogy</div>
         <div style={{ fontSize: 13, lineHeight: 2.0, color: T.ink }}>
           A doctor explaining why they recommend a treatment: "Your age adds risk (+), but your fitness reduces it (−),
           and your family history adds more (+). Overall score: moderate risk." SHAP does the same for ML predictions.
@@ -3280,7 +3281,7 @@ function InterpretabilitySection() {
             {materials.map((mat, i) => (
               <button key={i} onClick={() => setMaterial(i)}
                 style={{ padding: "4px 12px", fontSize: 10, borderRadius: 5, cursor: "pointer",
-                  background: material === i ? C : T.surface, color: material === i ? "#fff" : T.muted,
+                  background: material === i ? C : T.surface, color: material === i ? "var(--ch-on-accent)" : T.muted,
                   border: `1px solid ${material === i ? C : T.border}`, fontWeight: 500 }}>{mat.name}</button>
             ))}
           </div>
@@ -3289,7 +3290,7 @@ function InterpretabilitySection() {
             <text x={svgW / 2} y={14} textAnchor="middle" fontSize={12} fill={T.muted} fontWeight={500}>SHAP Waterfall — {m.name}</text>
             {/* Base value line */}
             <line x1={centerX} y1={25} x2={centerX} y2={svgH - 25} stroke={T.border} strokeDasharray="3,3" />
-            <text x={centerX} y={34} textAnchor="middle" fontSize={11} fill={T.dim}>Base = {m.base.toFixed(1)} eV</text>
+            <text x={centerX} y={34} textAnchor="middle" fontSize={11} fill={T.muted}>Base = {m.base.toFixed(1)} eV</text>
             {/* Waterfall bars */}
             {(() => {
               let running = m.base;
@@ -3305,10 +3306,10 @@ function InterpretabilitySection() {
                   <g key={i}>
                     <rect x={centerX + (running - f.shap - m.base) * barScale / 2} y={y}
                       width={barW} height={18} rx={3}
-                      fill={isPos ? "#347d8b33" : "#50a1b133"} stroke={isPos ? "#347d8b" : "#50a1b1"} strokeWidth={1} />
+                      fill={isPos ? "color-mix(in srgb, var(--ch-sage) 20%, transparent)" : "color-mix(in srgb, var(--ch-amber) 20%, transparent)"} stroke={isPos ? "var(--ch-sage)" : "var(--ch-amber)"} strokeWidth={1} />
                     <text x={25} y={y + 12} fontSize={11} fill={T.muted}>{f.name}</text>
                     <text x={svgW - 10} y={y + 12} textAnchor="end" fontSize={11}
-                      fill={isPos ? "#347d8b" : "#50a1b1"} fontWeight={500}>
+                      fill={isPos ? "var(--ch-sage)" : "var(--ch-amber)"} fontWeight={500}>
                       {isPos ? "+" : ""}{f.shap.toFixed(2)}
                     </text>
                   </g>
@@ -3330,7 +3331,7 @@ function InterpretabilitySection() {
               <CalcRow key={i}
                 eq={`+ ${f.name} (${f.value}) → SHAP`}
                 result={`${f.shap > 0 ? "+" : ""}${f.shap.toFixed(2)} eV`}
-                color={f.shap > 0 ? "#347d8b" : "#50a1b1"} />
+                color={f.shap > 0 ? "var(--ch-sage)" : "var(--ch-amber)"} />
             ))}
             <CalcRow eq={`Total SHAP sum`} result={`${totalShap > 0 ? "+" : ""}${totalShap.toFixed(2)} eV`} color={C} />
             <CalcRow eq={`Prediction = ${m.base.toFixed(1)} + ${totalShap.toFixed(2)}`} result={prediction.toFixed(2) + " eV"} color={M.accent} />
@@ -3390,7 +3391,7 @@ function MLSummarySection() {
   return (
     <Card color={C} title="ML Methods Comparison" formula="Choose the right tool for the job">
       <div style={{ background: "var(--paper-2)", border: "1px solid var(--rule)", borderRadius: 10, padding: "12px 16px", marginBottom: 14 }}>
-        <div style={{ fontSize: 13, fontWeight: 500, color: "#317583", marginBottom: 4 }}>Simple Analogy</div>
+        <div style={{ fontSize: 13, fontWeight: 500, color: "var(--ch-accent)", marginBottom: 4 }}>Simple Analogy</div>
         <div style={{ fontSize: 13, lineHeight: 2.0, color: T.ink }}>
           A toolbox: you do not use a sledgehammer to hang a picture frame. Similarly, you do not need a billion-parameter
           neural network when 100 data points and linear regression will do. Choose the simplest method that works.
@@ -3423,7 +3424,7 @@ function MLSummarySection() {
               }} onClick={() => compareA === i ? setCompareB(i) : setCompareA(i)}>
                 <span style={{ fontWeight: 500, color: m.color }}>{m.name}</span>
                 <span style={{ color: T.muted }}>{m.type}</span>
-                <span style={{ color: m.interp === "High" ? "#50a1b1" : m.interp === "Medium" ? M.accent : "#347d8b" }}>{m.interp}</span>
+                <span style={{ color: m.interp === "High" ? "var(--ch-amber)" : m.interp === "Medium" ? M.accent : "var(--ch-sage)" }}>{m.interp}</span>
                 <span style={{ color: T.muted }}>{m.data}</span>
                 <span style={{ color: T.muted }}>{m.speed}</span>
               </div>

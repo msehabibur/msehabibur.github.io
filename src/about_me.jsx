@@ -2347,7 +2347,7 @@ export default function AboutMeModule({ dark, onToggleDark }) {
                     <span>Purdue University, 2026</span>
                   </div>
                   <div className="sbb-box-bd">
-                    <div style={{ fontFamily: "var(--serif)", fontSize: 15.5, color: "var(--ink)", marginBottom: 8 }}>
+                    <div className="sbb-thesis-title" style={{ fontFamily: "var(--serif)", fontSize: 15.5, color: "var(--ink)", marginBottom: 8 }}>
                       Simulating and Understanding Defects in Semiconductors Using Density Functional Theory and Machine Learning
                     </div>
                     <div style={{ marginBottom: 10, color: "var(--muted)", fontSize: 12.5 }}>
@@ -2776,7 +2776,7 @@ export default function AboutMeModule({ dark, onToggleDark }) {
                       <td>
                         <div className="sbb-row-title">{fmtSub(conf.title)}</div>
                       </td>
-                      <td className="sbb-sans sbb-muted" style={{ fontSize: 13.5, paddingTop: 15 }}>
+                      <td className="sbb-sans sbb-muted sbb-conf-venue" style={{ fontSize: 13.5, paddingTop: 15 }}>
                         {conf.venue}
                       </td>
                       <td className="sbb-c-stat">
@@ -2831,7 +2831,7 @@ export default function AboutMeModule({ dark, onToggleDark }) {
                       <td>
                         <div className="sbb-row-title">{award.title}</div>
                       </td>
-                      <td className="sbb-sans sbb-muted" style={{ fontSize: 13.5, lineHeight: 1.5, paddingTop: 15 }}>
+                      <td className="sbb-sans sbb-muted sbb-award-org" style={{ fontSize: 13.5, lineHeight: 1.5, paddingTop: 15 }}>
                         {award.org}
                       </td>
                       <td className="sbb-c-stat">

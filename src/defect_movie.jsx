@@ -5,25 +5,25 @@ import { useState, useEffect, useRef, useCallback, useMemo } from "react";
 // ═══════════════════════════════════════════════════════════════════════════
 
 const P = {
-  bg:      "#0f2428",
-  panel:   "#0f2428",
-  surface: "#0f2428",
-  border:  "#18393f",
-  ink:     "#f0f5f6",
-  muted:   "#60a9b8",
-  dim:     "#1f4a53",
+  bg:      "#161411",
+  panel:   "#161411",
+  surface: "#161411",
+  border:  "#3a342b",
+  ink:     "#f1ece0",
+  muted:   "#c2b8a6",
+  dim:     "#7a7062",
 
-  solar:   "#2a8697",
-  crystal: "#2a8697",
-  defect:  "#22707e",
-  electron:"#2a8697",
-  hole:    "#2a8697",
-  dft:     "#2a8697",
-  mlff:    "#2a8697",
-  heat:    "#2a8697",
-  photon:  "#2a8697",
-  ok:      "#bcd5da",
-  warn:    "#73b3c0"
+  solar:   "#eb8c54",
+  crystal: "#9aa6d6",
+  defect:  "#f08273",
+  electron:"#9aa6d6",
+  hole:    "#f08273",
+  dft:     "#c599e8",
+  mlff:    "#78c989",
+  heat:    "#eb8c54",
+  photon:  "#e5b554",
+  ok:      "#8cd49b",
+  warn:    "#f0b45a"
 };
 
 // ── Scenes ──
@@ -382,12 +382,12 @@ export default function DefectMovieModule() {
     case "compare": {
       const titleT = ease(clamp01(t * 3));
       const cells = [
-        { name: "Perovskite/Si tandem", eff: 33.9, color: "#1a5a66" },
-        { name: "Crystalline Si (single)", eff: 27.9, color: "#1a5a66" },
-        { name: "Perovskite", eff: 26.1, color: "#1a5a66" },
-        { name: "CIGS", eff: 23.6, color: "#1a5a66" },
-        { name: "CdTe", eff: 22.5, color: "#1a5a66" },
-        { name: "CZTSSe", eff: 13.0, color: "#214e57" },
+        { name: "Perovskite/Si tandem", eff: 33.9, color: "#c2b8a6" },
+        { name: "Crystalline Si (single)", eff: 27.9, color: "#c2b8a6" },
+        { name: "Perovskite", eff: 26.1, color: "#c2b8a6" },
+        { name: "CIGS", eff: 23.6, color: "#c2b8a6" },
+        { name: "CdTe", eff: 22.5, color: "#c2b8a6" },
+        { name: "CZTSSe", eff: 13.0, color: "#3a342b" },
       ];
       const maxEff = 40;
       const barX = 170, barMaxW = 310, barH = 30, barGap = 12;
@@ -781,11 +781,11 @@ export default function DefectMovieModule() {
             const cx = 185, cw = 235, cy0 = 70;
             const layers = [
               { h: 14, fill: P.ink + "12",     stroke: P.ink + "30",     label: "Glass substrate",       role: "Mechanical support",       lc: P.muted },
-              { h: 12, fill: "#50a1b1" + "12", stroke: "#50a1b1" + "30", label: "ITO / FTO",              role: "Transparent conductor",    lc: "#50a1b1" },
-              { h: 12, fill: "#a5c6cd" + "12", stroke: "#a5c6cd" + "30", label: "ZnO buffer",             role: "High-R shunt prevention",  lc: "#a5c6cd" },
+              { h: 12, fill: "#e5b554" + "12", stroke: "#e5b554" + "30", label: "ITO / FTO",              role: "Transparent conductor",    lc: "#e5b554" },
+              { h: 12, fill: "#9aa6d6" + "12", stroke: "#9aa6d6" + "30", label: "ZnO buffer",             role: "High-R shunt prevention",  lc: "#9aa6d6" },
               { h: 16, fill: P.electron + "12", stroke: P.electron + "30", label: "n-CdS window",          role: "n-type junction partner",  lc: P.electron },
               { h: 65, fill: P.solar + "10",   stroke: P.solar + "30",   label: "p-CdTe absorber",       role: "Photon absorption (1.5 eV)", lc: P.solar },
-              { h: 14, fill: "#a4c5cc" + "10", stroke: "#a4c5cc" + "30", label: "ZnTe:Cu back buffer",   role: "Ohmic contact / barrier",  lc: "#a4c5cc" },
+              { h: 14, fill: "#c2b8a6" + "10", stroke: "#c2b8a6" + "30", label: "ZnTe:Cu back buffer",   role: "Ohmic contact / barrier",  lc: "#c2b8a6" },
               { h: 12, fill: P.dim + "25",     stroke: P.dim + "50",     label: "Cu / Mo back contact",  role: "Current collection",       lc: P.dim },
             ];
             let yy = cy0;
@@ -1901,8 +1901,9 @@ export default function DefectMovieModule() {
 
   return (
     <div style={{
-      maxWidth: 1100, margin: "0 auto", padding: "24px 20px",
-      fontFamily: '"Arial Narrow", "Archivo Narrow", "Roboto Condensed", Arial, sans-serif'
+      maxWidth: 1100, margin: "0 auto", padding: "20px 22px",
+      background: P.bg, color: P.ink, borderRadius: 14, border: `1px solid ${P.border}`,
+      fontFamily: 'var(--sans)'
     }}>
       {/* Header */}
       <div style={{ marginBottom: 20 }}>
@@ -1935,7 +1936,7 @@ export default function DefectMovieModule() {
         {/* Author watermark */}
         <div style={{
           position: "absolute", top: 10, right: 14, zIndex: 2,
-          fontSize: 11, color: "#1a5a66", fontWeight: 500, opacity: 0.85
+          fontSize: 11, color: "#c2b8a6", fontWeight: 500, opacity: 0.85
         }}>
           Developed by Habibur Rahman {"\u00B7"} mhrahman@lbl.gov
         </div>

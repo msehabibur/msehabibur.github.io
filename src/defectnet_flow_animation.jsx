@@ -1,27 +1,28 @@
 import { useState, useEffect, useRef, useCallback } from "react";
+import { tint } from "./blogPalette.js";
 
 // ─── THEME (light palette) ─────────────────────────────────────────
 const T = {
   bg: "var(--paper)",
   card: "var(--panel)",
   border: "var(--line)",
-  accent: "#22707e",
+  accent: "var(--ch-rust)",
   accentLight: "var(--paper-2)",
-  highlight: "#2a8697",
+  highlight: "var(--ch-accent)",
   highlightLight: "var(--sunk)",
   text: "var(--ink)",
-  textMid: "#388898",
+  textMid: "var(--ch-indigo)",
   textLight: "var(--muted)",
-  green: "#2a8697",
+  green: "var(--ch-accent)",
   greenLight: "var(--paper-2)",
-  purple: "#2a8697",
+  purple: "var(--ch-accent)",
   purpleLight: "var(--sunk)",
-  red: "#22707e",
+  red: "var(--ch-rust)",
   redLight: "var(--paper-2)",
-  node: "#2a8697",
+  node: "var(--ch-accent)",
   nodeLight: "var(--paper-2)",
-  edge: "#2a8697",
-  particle: "#98bec5"
+  edge: "var(--ch-accent)",
+  particle: "var(--ch-amber)"
 };
 
 // ─── PIPELINE STAGES ───────────────────────────────────────────────
@@ -70,14 +71,14 @@ const STAGES = [
 
 // ─── CRYSTAL LATTICE DATA ──────────────────────────────────────────
 const LATTICE_ATOMS = [
-  { x: 40, y: 30, el: "Cd", color: "#1a5a66" },
-  { x: 100, y: 30, el: "Te", color: "#1a5a66" },
-  { x: 160, y: 30, el: "Cd", color: "#1a5a66" },
-  { x: 70, y: 70, el: "Te", color: "#1a5a66" },
-  { x: 130, y: 70, el: "Cd", color: "#1a5a66" },
-  { x: 40, y: 110, el: "Cd", color: "#1a5a66" },
-  { x: 100, y: 110, el: "V", color: "#358190" }, // vacancy
-  { x: 160, y: 110, el: "Te", color: "#1a5a66" },
+  { x: 40, y: 30, el: "Cd", color: "var(--ch-accent-2)" },
+  { x: 100, y: 30, el: "Te", color: "var(--ch-accent-2)" },
+  { x: 160, y: 30, el: "Cd", color: "var(--ch-accent-2)" },
+  { x: 70, y: 70, el: "Te", color: "var(--ch-accent-2)" },
+  { x: 130, y: 70, el: "Cd", color: "var(--ch-accent-2)" },
+  { x: 40, y: 110, el: "Cd", color: "var(--ch-accent-2)" },
+  { x: 100, y: 110, el: "V", color: "var(--ch-plum)" }, // vacancy
+  { x: 160, y: 110, el: "Te", color: "var(--ch-accent-2)" },
 ];
 
 const LATTICE_BONDS = [
@@ -249,7 +250,7 @@ export default function DefectNetFlowAnimation() {
         <h2 style={{ color: T.text, fontSize: 22, fontWeight: 500, margin: 0 }}>
           DefectNet: Information Flow
         </h2>
-        <p style={{ color: T.textMid, fontSize: 13, margin: "4px 0 0" }}>
+        <p style={{ color: T.textMid, fontSize: 13, margin: "4px 0 0", textAlign: "center" }}>
           Crystal Structure → Graph → Features → Message Passing → Predictions
         </p>
       </div>
@@ -302,7 +303,7 @@ export default function DefectNetFlowAnimation() {
                 x={pos.x} y={pos.y}
                 width={stageW} height={stageH}
                 rx={10}
-                fill={isActive ? s.bgColor : "#fafbfc"}
+                fill={isActive ? s.bgColor : "var(--panel)"}
                 stroke={isActive ? s.color : T.border}
                 strokeWidth={isActive ? 2.5 : 1}
                 transform={`scale(${pulse})`}
@@ -659,19 +660,19 @@ export default function DefectNetFlowAnimation() {
                 title: "Energy E",
                 eq: "ε_i = MLP(h_i) → E = Σ_i ε_i",
                 desc: "Per-atom energies summed\nto total system energy",
-                x: 60, color: "#1a5a66"
+                x: 60, color: "var(--ch-accent-2)"
               },
               {
                 title: "Forces F",
                 eq: "F_i = −∂E / ∂r_i  (autograd)",
                 desc: "Analytical gradients via\nautomatic differentiation",
-                x: 350, color: "#1a5a66"
+                x: 350, color: "var(--ch-accent-2)"
               },
               {
                 title: "Stress σ",
                 eq: "σ = (1/V) ∂E/∂ε |_{ε=0}",
                 desc: "Strain derivative for\nlattice optimization",
-                x: 640, color: "#1a5a66"
+                x: 640, color: "var(--ch-accent-2)"
               },
             ].map((out, i) => {
               const isHighlighted = Math.floor(t % 3) === i;

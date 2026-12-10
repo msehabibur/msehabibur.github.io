@@ -5,27 +5,27 @@ import { useState, useEffect, useRef, useCallback, useMemo } from "react";
 // ═══════════════════════════════════════════════════════════════════════════
 
 const P = {
-  bg:      "#0f2428",
-  panel:   "#0f2428",
-  surface: "#0f2428",
-  border:  "#18393f",
-  ink:     "#f0f5f6",
-  muted:   "#60a9b8",
-  dim:     "#1f4a53",
+  bg:      "#161411",
+  panel:   "#161411",
+  surface: "#161411",
+  border:  "#3a342b",
+  ink:     "#f1ece0",
+  muted:   "#c2b8a6",
+  dim:     "#7a7062",
 
-  solar:   "#2a8697",
-  crystal: "#2a8697",
-  defect:  "#22707e",
-  electron:"#2a8697",
-  hole:    "#2a8697",
-  dft:     "#2a8697",
-  mlff:    "#2a8697",
-  heat:    "#2a8697",
-  photon:  "#2a8697",
-  ok:      "#bcd5da",
-  warn:    "#2a8697",
-  chalco:  "#2a8697",
-  teal:    "#b9d3d8"
+  solar:   "#eb8c54",
+  crystal: "#9aa6d6",
+  defect:  "#f08273",
+  electron:"#9aa6d6",
+  hole:    "#f08273",
+  dft:     "#c599e8",
+  mlff:    "#78c989",
+  heat:    "#eb8c54",
+  photon:  "#e5b554",
+  ok:      "#8cd49b",
+  warn:    "#eb8c54",
+  chalco:  "#eb8c54",
+  teal:    "#9aa6d6"
 };
 
 // ── Scenes ──
@@ -1474,8 +1474,9 @@ export default function ChalcoMovieModule() {
 
   return (
     <div style={{
-      maxWidth: 1100, margin: "0 auto", padding: "24px 20px",
-      fontFamily: '"Arial Narrow", "Archivo Narrow", "Roboto Condensed", Arial, sans-serif'
+      maxWidth: 1100, margin: "0 auto", padding: "20px 22px",
+      background: P.bg, color: P.ink, borderRadius: 14, border: `1px solid ${P.border}`,
+      fontFamily: 'var(--sans)'
     }}>
       {/* Header */}
       <div style={{ marginBottom: 20 }}>
@@ -1508,7 +1509,7 @@ export default function ChalcoMovieModule() {
         {/* Author watermark */}
         <div style={{
           position: "absolute", top: 10, right: 14, zIndex: 2,
-          fontSize: 11, color: "#1a5a66", fontWeight: 500, opacity: 0.85
+          fontSize: 11, color: "#c2b8a6", fontWeight: 500, opacity: 0.85
         }}>
           Developed by Habibur Rahman {"\u00B7"} mhrahman@lbl.gov
         </div>

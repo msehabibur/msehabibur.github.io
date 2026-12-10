@@ -13,10 +13,10 @@ import {
 import MicroLab from "./micro_lab.jsx";
 
 const CATEGORIES = [
-  { id: "foundations", label: "Foundations & experiments", color: "#2b5c8a", Icon: Atom },
-  { id: "simulation", label: "Atomistic simulation", color: "#b07d12", Icon: FlaskConical },
-  { id: "semiconductors", label: "Semiconductors & solar", color: "#2f6b3a", Icon: Layers },
-  { id: "ml_ai", label: "Machine learning", color: "#6b3f8a", Icon: Cpu },
+  { id: "foundations", label: "Foundations & experiments", color: "var(--ch-indigo)", Icon: Atom },
+  { id: "simulation", label: "Atomistic simulation", color: "var(--ch-amber)", Icon: FlaskConical },
+  { id: "semiconductors", label: "Semiconductors & solar", color: "var(--ch-sage)", Icon: Layers },
+  { id: "ml_ai", label: "Machine learning", color: "var(--ch-plum)", Icon: Cpu },
 ];
 
 const CAT_BY_ID = Object.fromEntries(CATEGORIES.map((c) => [c.id, c]));
@@ -308,7 +308,7 @@ export default function ScientificBlog() {
                         <div className="sbb-row-authors">{ch.scope}</div>
                       </td>
                       <td>
-                        <div style={{ lineHeight: 1.48 }}>{ch.desc}</div>
+                        <div className="sbb-blog-desc" style={{ lineHeight: 1.48 }}>{ch.desc}</div>
                         <div className="sbb-cats">
                           <button
                             type="button"

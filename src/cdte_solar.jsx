@@ -1,4 +1,5 @@
 import { useState, useEffect, useRef, useMemo } from "react";
+import { tint } from "./blogPalette.js";
 import ChapterShell from "./chapter_shell.jsx";
 import DefectMovieModule from "./defect_movie.jsx";
 import SolarCellDegradationMovie from "./solar_degradation_movie.jsx";
@@ -15,78 +16,78 @@ const T = {
   ink:     "var(--ink)",
   muted:   "var(--muted)",
   dim:     "var(--line)",
-  gold:    "#2a8697",
+  gold:    "var(--ch-accent)",
 
   // DefectNet accents (darkened for light bg)
-  dn1: "#0d3339",
-  dn2: "#134650",
-  dn3: "#1a5a66",
-  dn4: "#22707e",
-  dn5: "#2a8697",
-  dn6: "#22707e",
+  dn1: "var(--ch-accent-2)",
+  dn2: "var(--ch-stone)",
+  dn3: "var(--ch-accent-2)",
+  dn4: "var(--ch-rust)",
+  dn5: "var(--ch-accent)",
+  dn6: "var(--ch-rust)",
 
   // Electron Origins accents
-  eo_e:       "#1a5a66",
-  eo_hole:    "#22707e",
-  eo_photon:  "#2a8697",
-  eo_valence: "#329cb0",
-  eo_core:    "#134650",
-  eo_gap:     "#1a5a66",
-  eo_cond:    "#0d3339",
+  eo_e:       "var(--ch-accent-2)",
+  eo_hole:    "var(--ch-rust)",
+  eo_photon:  "var(--ch-accent)",
+  eo_valence: "var(--ch-sage)",
+  eo_core:    "var(--ch-stone)",
+  eo_gap:     "var(--ch-accent-2)",
+  eo_cond:    "var(--ch-accent-2)",
 
   // Convex Hull accents
-  ch_main:   "#1a5a66",
-  ch_stable: "#22707e",
-  ch_unstab: "#2a8697",
-  ch_hull:   "#134650",
-  ch_accent: "#0d3339",
-  ch_warm:   "#329cb0",
+  ch_main:   "var(--ch-accent-2)",
+  ch_stable: "var(--ch-rust)",
+  ch_unstab: "var(--ch-accent)",
+  ch_hull:   "var(--ch-stone)",
+  ch_accent: "var(--ch-accent-2)",
+  ch_warm:   "var(--ch-sage)",
 
   // FNV Correction accents
-  fnv_main:   "#22707e",
-  fnv_elec:   "#1a5a66",
-  fnv_align:  "#134650",
-  fnv_warn:   "#329cb0",
-  fnv_accent: "#0d3339",
-  fnv_warm:   "#2a8697",
+  fnv_main:   "var(--ch-rust)",
+  fnv_elec:   "var(--ch-accent-2)",
+  fnv_align:  "var(--ch-stone)",
+  fnv_warn:   "var(--ch-sage)",
+  fnv_accent: "var(--ch-accent-2)",
+  fnv_warm:   "var(--ch-accent)",
 
   // Force Field accents
-  ff_bond:  "#134650",
-  ff_angle: "#0d3339",
-  ff_vdw:   "#329cb0",
-  ff_coul:  "#134650",
-  ff_dih:   "#1a5a66",
-  ff_morse: "#2a8697",
-  ff_fit:   "#22707e",
-  ff_mlff:  "#2a8697",
+  ff_bond:  "var(--ch-stone)",
+  ff_angle: "var(--ch-accent-2)",
+  ff_vdw:   "var(--ch-sage)",
+  ff_coul:  "var(--ch-stone)",
+  ff_dih:   "var(--ch-accent-2)",
+  ff_morse: "var(--ch-accent)",
+  ff_fit:   "var(--ch-rust)",
+  ff_mlff:  "var(--ch-accent)",
 
   // DFT Basics accents
-  dft_main:   "#1a5a66",
-  dft_eqn:    "#1a5a66",
-  dft_xc:     "#329cb0",
-  dft_basis:  "#134650",
-  dft_warn:   "#2a8697",
-  dft_accent: "#0d3339",
-  dft_warm:   "#22707e",
+  dft_main:   "var(--ch-accent-2)",
+  dft_eqn:    "var(--ch-accent-2)",
+  dft_xc:     "var(--ch-sage)",
+  dft_basis:  "var(--ch-stone)",
+  dft_warn:   "var(--ch-accent)",
+  dft_accent: "var(--ch-accent-2)",
+  dft_warm:   "var(--ch-rust)",
 
   // Molecular Dynamics accents
-  md_main:    "#1a5a66",
-  md_newton:  "#1a5a66",
-  md_thermo:  "#2a8697",
-  md_aimd:    "#0d3339",
-  md_class:   "#134650",
-  md_prop:    "#22707e",
-  md_warn:    "#329cb0",
+  md_main:    "var(--ch-accent-2)",
+  md_newton:  "var(--ch-accent-2)",
+  md_thermo:  "var(--ch-accent)",
+  md_aimd:    "var(--ch-accent-2)",
+  md_class:   "var(--ch-stone)",
+  md_prop:    "var(--ch-rust)",
+  md_warn:    "var(--ch-sage)",
 
   // Monte Carlo accents
-  mc_main:    "#22707e",
-  mc_metro:   "#2a8697",
-  mc_moves:   "#329cb0",
-  mc_ising:   "#1a5a66",
-  mc_ce:      "#134650",
-  mc_kmc:     "#1a5a66",
-  mc_accent:  "#0d3339",
-  mc_warn:    "#4b98a7"
+  mc_main:    "var(--ch-rust)",
+  mc_metro:   "var(--ch-accent)",
+  mc_moves:   "var(--ch-sage)",
+  mc_ising:   "var(--ch-accent-2)",
+  mc_ce:      "var(--ch-stone)",
+  mc_kmc:     "var(--ch-accent-2)",
+  mc_accent:  "var(--ch-accent-2)",
+  mc_warn:    "var(--ch-indigo)"
 };
 
 // ── SHARED HELPERS ───────────────────────────────────────────────────────
@@ -99,7 +100,7 @@ function NextTopicCard({ sections, activeId }) {
   return (
     <div style={{
       marginTop: 28, padding: "14px 18px", borderRadius: 10,
-      background: col + "0a", border: `1.5px solid ${col}22` 
+      background: tint(col, "0a"), border: `1.5px solid ${tint(col, "22")}` 
     }}>
       <div style={{ fontSize: 12, color: T.ink, lineHeight: 1.8 }}>
         {current.nextReason}
@@ -130,9 +131,9 @@ function Tag({ color, children }) {
 function SectionTitle({ color, icon, children }) {
   return (
     <div style={{ display: "flex", alignItems: "center", gap: 10, marginBottom: 16 }}>
-      <div style={{ width: 32, height: 32,
+      {icon && <div style={{ width: 32, height: 32,
         display: "flex", alignItems: "center", justifyContent: "center",
-        fontSize: 16 }}>{icon}</div>
+        fontSize: 16 }}>{icon}</div>}
       <div style={{
         fontSize: 15, fontWeight: 500, color,
         letterSpacing: 1, textTransform: "none"
@@ -143,7 +144,7 @@ function SectionTitle({ color, icon, children }) {
 
 // ── SHARED STYLES ─────────────────────────────────────────────────────────
 const infoBox = (color) => ({
-  background: color + "08", border: `1px solid ${color}22`,
+  background: tint(color, "08"), border: `1px solid ${tint(color, "22")}`,
   borderRadius: 8, padding: "10px 14px", marginBottom: 12
 });
 const sectionPanel = {
@@ -203,7 +204,7 @@ function AtomSection() {
             padding: "8px 22px",
             borderRadius: 10,
             border: `2px solid ${i === selAtom ? at.color : T.border}`,
-            background: i === selAtom ? at.color + "22" : T.surface,
+            background: i === selAtom ? tint(at.color, "22") : T.surface,
             color: at.color,
             cursor: "pointer",
             fontSize: 15,
@@ -218,11 +219,11 @@ function AtomSection() {
         <g transform="translate(20, 10)">
         {a.shells.map((_, i) => (
           <circle key={i} cx={cx} cy={cy} r={radii[i]}
-            fill="none" stroke={i === a.shells.length - 1 ? a.color + "55" : T.dim}
+            fill="none" stroke={i === a.shells.length - 1 ? tint(a.color, "55") : T.dim}
             strokeWidth={i === a.shells.length - 1 ? 1.5 : 1}
             strokeDasharray={i === a.shells.length - 1 ? "4 3" : "2 4"} />
         ))}
-        <circle cx={cx} cy={cy} r={18} fill={a.color + "33"} stroke={a.color} strokeWidth={2} />
+        <circle cx={cx} cy={cy} r={18} fill={tint(a.color, "33")} stroke={a.color} strokeWidth={2} />
         <text x={cx} y={cy - 3} textAnchor="middle" fill={a.color} fontSize={12} fontWeight="500">{a.sym}</text>
         <text x={cx} y={cy + 9} textAnchor="middle" fill={T.muted} fontSize={9}>Z={a.Z}</text>
         {a.shells.map((count, si) => {
@@ -236,7 +237,7 @@ function AtomSection() {
             const ey = cy + r * Math.sin(angle);
             return (
               <g key={`${si}-${ei}`}>
-                {isValence && <circle cx={ex} cy={ey} r={8} fill={a.color + "15"} />}
+                {isValence && <circle cx={ex} cy={ey} r={8} fill={tint(a.color, "15")} />}
                 <circle cx={ex} cy={ey} r={isValence ? 5 : 3}
                   fill={isValence ? a.color : T.eo_core}
                   opacity={isValence ? 1 : 0.6} />
@@ -291,8 +292,8 @@ function AtomSection() {
               <div key={i} style={{
                 display: "flex", alignItems: "center", gap: 8,
                 padding: "4px 8px", borderRadius: 6, marginBottom: 2,
-                background: isV ? a.color + "15" : "transparent",
-                border: isV ? `1px solid ${a.color}33` : "1px solid transparent"
+                background: isV ? tint(a.color, "15") : "transparent",
+                border: isV ? `1px solid ${tint(a.color, "33")}` : "1px solid transparent"
               }}>
                 <div style={{ fontSize: 10, color: isV ? a.color : T.muted, minWidth: 85, fontFamily: "monospace" }}>{a.labels[i]}</div>
                 <div style={{ display: "flex", gap: 2 }}>
@@ -320,7 +321,7 @@ function AtomSection() {
             <div key={i} style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 4 }}>
               <span style={{ width: 24, fontSize: 11, color: at.color, fontWeight: 500 }}>{at.sym}</span>
               <div style={{ flex: 1, height: 12, background: T.surface, borderRadius: 4, overflow: "hidden" }}>
-                <div style={{ width: `${at.eneg / 3 * 100}%`, height: "100%", background: at.color + "66", borderRadius: 4 }} />
+                <div style={{ width: `${at.eneg / 3 * 100}%`, height: "100%", background: tint(at.color, "66"), borderRadius: 4 }} />
               </div>
               <span style={{ fontSize: 11, color: at.color, fontFamily: "monospace", width: 32 }}>{at.eneg}</span>
             </div>
@@ -384,7 +385,7 @@ function CrystalSection() {
               const ly = ay + 30 * Math.sin(ang + frame * 0.01);
               return <ellipse key={`${i}-${li}`} cx={lx} cy={ly} rx={12} ry={8}
                 transform={`rotate(${ang * 180/Math.PI}, ${lx}, ${ly})`}
-                fill={(i % 2 === 0 ? T.eo_valence : T.eo_hole) + "22"}
+                fill={tint((i % 2 === 0 ? T.eo_valence : T.eo_hole), "22")}
                 stroke={(i % 2 === 0 ? T.eo_valence : T.eo_hole)} strokeWidth={1} opacity={0.6} />;
             });
           })}
@@ -418,7 +419,7 @@ function CrystalSection() {
             const color = isCd ? T.eo_valence : T.eo_hole;
             return (
               <g key={i}>
-                <circle cx={ax} cy={ay} r={24} fill={color + "22"} stroke={color} strokeWidth={2} />
+                <circle cx={ax} cy={ay} r={24} fill={tint(color, "22")} stroke={color} strokeWidth={2} />
                 <text x={ax} y={ay - 2} textAnchor="middle" fill={color} fontSize={12} fontWeight="500">
                   {isCd ? "Cd" : "Te"}
                 </text>
@@ -446,7 +447,7 @@ function CrystalSection() {
           {stages.map((s, i) => (
             <button key={i} onClick={() => setStage(i)} style={{
               flex: 1, padding: "5px 2px", fontSize: 9, borderRadius: 6,
-              background: i === stage ? T.eo_valence + "22" : T.surface,
+              background: i === stage ? tint(T.eo_valence, "22") : T.surface,
               border: `1px solid ${i === stage ? T.eo_valence : T.border}`,
               color: i === stage ? T.eo_valence : T.muted, cursor: "pointer"
             }}>{i + 1}</button>
@@ -536,7 +537,7 @@ function SupercellSection() {
                 {col < 7 && <line x1={x + 5} y1={y} x2={x + 31} y2={y} stroke={T.border} strokeWidth={0.5} opacity={0.3} />}
                 {row < 7 && <line x1={x} y1={y + 5} x2={x} y2={y + 31} stroke={T.border} strokeWidth={0.5} opacity={0.3} />}
                 <circle cx={x} cy={y} r={isCd ? 6 : 7}
-                  fill={isCd ? T.eo_valence + "cc" : T.eo_hole + "cc"}
+                  fill={isCd ? tint(T.eo_valence, "cc") : tint(T.eo_hole, "cc")}
                   stroke={isCd ? T.eo_valence : T.eo_hole} strokeWidth={1} />
                 {i < 8 && row === 0 && <text x={x} y={y - 10} textAnchor="middle" fill={T.muted} fontSize={7}>{col}</text>}
               </g>
@@ -666,7 +667,7 @@ function BandSection() {
       // Cd atom + 5s level
       const cdX = W * 0.28;
       els.push(
-        <circle key="cd" cx={cdX} cy={H - 44} r={22} fill={T.eo_cond + "33"} stroke={T.eo_cond} strokeWidth={2} />,
+        <circle key="cd" cx={cdX} cy={H - 44} r={22} fill={tint(T.eo_cond, "33")} stroke={T.eo_cond} strokeWidth={2} />,
         <text key="cdl" x={cdX} y={H - 40} textAnchor="middle" fontSize={13} fontWeight="500" fill={T.eo_cond}>Cd</text>,
         <text key="cds" x={cdX} y={H - 28} textAnchor="middle" fontSize={8} fill={T.muted}>5s²</text>,
         // orbital glow
@@ -682,7 +683,7 @@ function BandSection() {
       // Te atom + 5p level
       const teX = W * 0.68;
       els.push(
-        <circle key="te" cx={teX} cy={H - 44} r={24} fill={T.eo_valence + "33"} stroke={T.eo_valence} strokeWidth={2} />,
+        <circle key="te" cx={teX} cy={H - 44} r={24} fill={tint(T.eo_valence, "33")} stroke={T.eo_valence} strokeWidth={2} />,
         <text key="tel" x={teX} y={H - 40} textAnchor="middle" fontSize={13} fontWeight="500" fill={T.eo_valence}>Te</text>,
         <text key="tes" x={teX} y={H - 28} textAnchor="middle" fontSize={8} fill={T.muted}>5p⁴</text>,
         ...Array.from({ length: 8 }, (_, i) => {
@@ -707,9 +708,9 @@ function BandSection() {
       const bondPulse = 0.5 + 0.5 * Math.abs(Math.sin(frame * 0.06));
       // Atoms side by side
       els.push(
-        <circle key="cd1" cx={W * 0.38} cy={H - 44} r={20} fill={T.eo_cond + "33"} stroke={T.eo_cond} strokeWidth={2} />,
+        <circle key="cd1" cx={W * 0.38} cy={H - 44} r={20} fill={tint(T.eo_cond, "33")} stroke={T.eo_cond} strokeWidth={2} />,
         <text key="cd1l" x={W * 0.38} y={H - 40} textAnchor="middle" fontSize={12} fontWeight="500" fill={T.eo_cond}>Cd</text>,
-        <circle key="te1" cx={W * 0.58} cy={H - 44} r={22} fill={T.eo_valence + "33"} stroke={T.eo_valence} strokeWidth={2} />,
+        <circle key="te1" cx={W * 0.58} cy={H - 44} r={22} fill={tint(T.eo_valence, "33")} stroke={T.eo_valence} strokeWidth={2} />,
         <text key="te1l" x={W * 0.58} y={H - 40} textAnchor="middle" fontSize={12} fontWeight="500" fill={T.eo_valence}>Te</text>,
         // bond
         <line key="bond" x1={W * 0.38 + 20} y1={H - 44} x2={W * 0.58 - 22} y2={H - 44}
@@ -758,7 +759,7 @@ function BandSection() {
         const isCd = i % 2 === 0;
         els.push(
           <circle key={`at${i}`} cx={ax} cy={H - 36} r={13}
-            fill={(isCd ? T.eo_cond : T.eo_valence) + "33"}
+            fill={tint((isCd ? T.eo_cond : T.eo_valence), "33")}
             stroke={isCd ? T.eo_cond : T.eo_valence} strokeWidth={1.5} />,
           <text key={`atl${i}`} x={ax} y={H - 32} textAnchor="middle" fontSize={9} fontWeight="500"
             fill={isCd ? T.eo_cond : T.eo_valence}>{isCd ? "Cd" : "Te"}</text>,
@@ -872,7 +873,7 @@ function BandSection() {
           {ACTS.map((a, i) => (
             <button key={a.id} onClick={() => { setAct(i); setPlaying(false); }} style={{
               flex: 1, padding: "9px 6px", border: "none", borderRight: `1px solid ${T.border}`,
-              background: act === i ? T.eo_cond + "15" : "transparent",
+              background: act === i ? tint(T.eo_cond, "15") : "transparent",
               borderBottom: act === i ? `2.5px solid ${T.eo_cond}` : "2.5px solid transparent",
               cursor: "pointer", fontFamily: "inherit"
             }}>
@@ -895,7 +896,7 @@ function BandSection() {
 
         {/* Act description */}
         <div style={{ padding: "12px 18px", borderTop: `1px solid ${T.border}`, fontSize: 12, color: T.ink, lineHeight: 1.7, minHeight: 52 }}>
-          <span style={{ fontWeight: 500, color: T.eo_cond }}>Act {act + 1} — {ACTS[act].label}: </span>
+          <strong style={{ fontWeight: 500, color: T.eo_cond }}>Act {act + 1} — {ACTS[act].label}: </strong>
           {ACTS[act].desc}
         </div>
 
@@ -917,10 +918,10 @@ function BandSection() {
           <div style={{ fontSize: 11, fontWeight: 500, color: T.muted, letterSpacing: 2, textTransform: "none", marginBottom: 8 }}>Interactive Band Diagram</div>
           <svg viewBox={`0 0 ${BW} 320`} style={{ display: "block", width: "100%", maxWidth: BW }}>
             <rect width={BW} height={320} fill={T.bg} rx={10} />
-            <rect x={20} y={VBtop} width={BW - 40} height={55} rx={4} fill={T.eo_valence + "22"} stroke={T.eo_valence} strokeWidth={1.5} />
+            <rect x={20} y={VBtop} width={BW - 40} height={55} rx={4} fill={tint(T.eo_valence, "22")} stroke={T.eo_valence} strokeWidth={1.5} />
             <text x={30} y={VBtop + 18} fill={T.eo_valence} fontSize={11} fontWeight="500">Valence Band</text>
             <text x={30} y={VBtop + 32} fill={T.muted} fontSize={9}>Te 5p character (bonding)</text>
-            <rect x={20} y={35} width={BW - 40} height={50} rx={4} fill={T.eo_cond + "11"} stroke={T.eo_cond} strokeWidth={1.5} />
+            <rect x={20} y={35} width={BW - 40} height={50} rx={4} fill={tint(T.eo_cond, "11")} stroke={T.eo_cond} strokeWidth={1.5} />
             <text x={30} y={55} fill={T.eo_cond} fontSize={11} fontWeight="500">Conduction Band</text>
             <text x={30} y={69} fill={T.muted} fontSize={9}>Cd 5s* character (antibonding)</text>
             <rect x={20} y={CBbot} width={BW - 40} height={VBtop - CBbot} fill={T.bg} />
@@ -954,7 +955,7 @@ function BandSection() {
               {["0 K", "300 K", "Hot"].map((t, i) => (
                 <button key={i} onClick={() => setTemp(i)} style={{
                   flex: 1, padding: "6px 0", borderRadius: 6, fontSize: 11,
-                  background: temp === i ? T.eo_hole + "22" : T.surface,
+                  background: temp === i ? tint(T.eo_hole, "22") : T.surface,
                   border: `1px solid ${temp === i ? T.eo_hole : T.border}`,
                   color: temp === i ? T.eo_hole : T.muted, cursor: "pointer"
                 }}>{t}</button>
@@ -962,7 +963,7 @@ function BandSection() {
             </div>
             <button onClick={() => setLight(l => !l)} style={{
               padding: "7px 0", borderRadius: 6, fontSize: 11,
-              background: light ? T.eo_photon + "22" : T.surface,
+              background: light ? tint(T.eo_photon, "22") : T.surface,
               border: `1px solid ${light ? T.eo_photon : T.border}`,
               color: light ? T.eo_photon : T.muted, cursor: "pointer", fontWeight: light ? 500 : 400
             }}>{light ? "Light ON (hν > 1.44 eV)" : "Light OFF"}</button>
@@ -1044,12 +1045,12 @@ function BondNatureSection() {
       <div style={{ flex: "0 0 320px" }}>
         <svg viewBox="0 0 320 280" style={{ background: T.bg, borderRadius: 8, width: "100%", maxWidth: 320 }}>
           {/* Cd atom (left) */}
-          <circle cx={100} cy={140} r={30} fill={T.eo_valence + "33"} stroke={T.eo_valence} strokeWidth={2} />
+          <circle cx={100} cy={140} r={30} fill={tint(T.eo_valence, "33")} stroke={T.eo_valence} strokeWidth={2} />
           <text x={100} y={144} textAnchor="middle" fill={T.eo_valence} fontSize={14} fontWeight="500">Cd</text>
           <text x={100} y={118} textAnchor="middle" fill={T.muted} fontSize={8}>+0.8e</text>
 
           {/* Te atom (right) — slightly larger due to gaining electrons */}
-          <circle cx={220} cy={140} r={35} fill={T.eo_hole + "33"} stroke={T.eo_hole} strokeWidth={2} />
+          <circle cx={220} cy={140} r={35} fill={tint(T.eo_hole, "33")} stroke={T.eo_hole} strokeWidth={2} />
           <text x={220} y={144} textAnchor="middle" fill={T.eo_hole} fontSize={14} fontWeight="500">Te</text>
           <text x={220} y={113} textAnchor="middle" fill={T.muted} fontSize={8}>-0.8e</text>
 
@@ -1101,7 +1102,7 @@ function BondNatureSection() {
           <div style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 8 }}>
             <span style={{ fontSize: 10, color: T.eo_valence, fontWeight: 500 }}>Covalent</span>
             <div style={{ flex: 1, height: 20, background: T.bg, borderRadius: 4, overflow: "hidden", position: "relative", border: `1px solid ${T.border}` }}>
-              <div style={{ position: "absolute", left: 0, top: 0, height: "100%", width: `${ionicity * 100}%`, background: `linear-gradient(90deg, ${T.eo_valence}44, ${T.eo_hole}66)`, borderRadius: 4 }} />
+              <div style={{ position: "absolute", left: 0, top: 0, height: "100%", width: `${ionicity * 100}%`, background: `linear-gradient(90deg, ${tint(T.eo_valence, "44")}, ${tint(T.eo_hole, "66")})`, borderRadius: 4 }} />
               <div style={{ position: "absolute", left: `${ionicity * 100}%`, top: -2, width: 3, height: 24, background: T.eo_gap, borderRadius: 2 }} />
             </div>
             <span style={{ fontSize: 10, color: T.eo_hole, fontWeight: 500 }}>Ionic</span>
@@ -1115,7 +1116,7 @@ function BondNatureSection() {
               { name: "GaAs", fi: 0.31, color: T.eo_cond },
               { name: "CdTe", fi: 0.72, color: T.eo_e },
             ].map(m => (
-              <div key={m.name} style={{ textAlign: "center", padding: "6px 4px", borderRadius: 6, background: m.color + "11", border: `1px solid ${m.color}33` }}>
+              <div key={m.name} style={{ textAlign: "center", padding: "6px 4px", borderRadius: 6, background: tint(m.color, "11"), border: `1px solid ${tint(m.color, "33")}` }}>
                 <div style={{ fontSize: 12, fontWeight: 500, color: m.color }}>{m.name}</div>
                 <div style={{ fontSize: 10, color: T.muted }}>f_i = {m.fi.toFixed(2)}</div>
               </div>
@@ -1203,9 +1204,9 @@ function DefectSection() {
       <div style={{ flex: "0 0 340px" }}>
         <svg viewBox="0 0 320 320" style={{ display: "block", width: "100%", maxWidth: 320 }}>
           <rect width={320} height={320} fill={T.bg} rx={10} />
-          <rect x={20} y={40} width={220} height={35} rx={4} fill={T.eo_cond + "11"} stroke={T.eo_cond} strokeWidth={1.5} />
+          <rect x={20} y={40} width={220} height={35} rx={4} fill={tint(T.eo_cond, "11")} stroke={T.eo_cond} strokeWidth={1.5} />
           <text x={30} y={60} fill={T.eo_cond} fontSize={11} fontWeight="500">Conduction Band</text>
-          <rect x={20} y={VBtop} width={220} height={50} rx={4} fill={T.eo_valence + "22"} stroke={T.eo_valence} strokeWidth={1.5} />
+          <rect x={20} y={VBtop} width={220} height={50} rx={4} fill={tint(T.eo_valence, "22")} stroke={T.eo_valence} strokeWidth={1.5} />
           <text x={30} y={VBtop + 20} fill={T.eo_valence} fontSize={11} fontWeight="500">Valence Band</text>
           <text x={30} y={VBtop + 36} fill={T.muted} fontSize={9}>Te 5p bonding states</text>
           <text x={255} y={160} fill={T.eo_gap} fontSize={10} fontWeight="500" textAnchor="middle">Gap</text>
@@ -1251,7 +1252,7 @@ function DefectSection() {
 
           {/* Vacancy site label */}
           <rect x={50} y={298} width={180} height={18} rx={4}
-            fill={T.eo_gap + "11"} stroke={T.eo_gap} strokeWidth={1} strokeDasharray="4 3" />
+            fill={tint(T.eo_gap, "11")} stroke={T.eo_gap} strokeWidth={1} strokeDasharray="4 3" />
           <text x={140} y={311} textAnchor="middle" fill={T.eo_gap} fontSize={9} fontWeight="500">
             {chargeLabels[charge]}
           </text>
@@ -1261,7 +1262,7 @@ function DefectSection() {
           {chargeLabels.map((cl, i) => (
             <button key={i} onClick={() => setCharge(i)} style={{
               flex: 1, padding: "5px 2px", fontSize: 9, borderRadius: 6,
-              background: i === charge ? T.eo_gap + "22" : T.surface,
+              background: i === charge ? tint(T.eo_gap, "22") : T.surface,
               border: `1px solid ${i === charge ? T.eo_gap : T.border}`,
               color: i === charge ? T.eo_gap : T.muted, cursor: "pointer"
             }}>{cl}</button>
@@ -1296,7 +1297,7 @@ function DefectSection() {
               { label: "Normal Te-Cd bond", state: "Te(sp³) — Cd(sp³)", color: T.eo_valence },
               { label: "Dangling bond (V_Cd)", state: "Te(sp³) — [vacancy]", color: T.eo_gap },
             ].map(({ label, state, color }) => (
-              <div key={label} style={{ padding: "6px 8px", borderRadius: 6, background: color + "11", border: `1px solid ${color}33` }}>
+              <div key={label} style={{ padding: "6px 8px", borderRadius: 6, background: tint(color, "11"), border: `1px solid ${tint(color, "33")}` }}>
                 <div style={{ fontSize: 9, color: T.muted, marginBottom: 3 }}>{label}</div>
                 <div style={{ fontSize: 11, color, fontFamily: "monospace" }}>{state}</div>
               </div>
@@ -1421,13 +1422,13 @@ function DefectConfigSection() {
             return (
               <g key={i}>
                 {isNeighborOfVac && (
-                  <circle cx={a.x} cy={a.y} r={20} fill={T.eo_gap + "22"} stroke={T.eo_gap} strokeWidth={1} opacity={pulse} />
+                  <circle cx={a.x} cy={a.y} r={20} fill={tint(T.eo_gap, "22")} stroke={T.eo_gap} strokeWidth={1} opacity={pulse} />
                 )}
                 {isAntisite && (
                   <circle cx={a.x} cy={a.y} r={20} fill="none"
                     stroke={T.eo_photon} strokeWidth={2} strokeDasharray="3 2" opacity={0.8} />
                 )}
-                <circle cx={a.x} cy={a.y} r={14} fill={displayColor + "33"} stroke={displayColor} strokeWidth={1.5} />
+                <circle cx={a.x} cy={a.y} r={14} fill={tint(displayColor, "33")} stroke={displayColor} strokeWidth={1.5} />
                 <text x={a.x} y={a.y + 4} textAnchor="middle" fill={displayColor} fontSize={9} fontWeight="500">
                   {displayType}
                 </text>
@@ -1438,9 +1439,9 @@ function DefectConfigSection() {
           {/* Interstitial extra atom */}
           {selDefect === 1 && (
             <g>
-              <circle cx={interX} cy={interY} r={18} fill={T.eo_cond + "22"} stroke={T.eo_cond}
+              <circle cx={interX} cy={interY} r={18} fill={tint(T.eo_cond, "22")} stroke={T.eo_cond}
                 strokeWidth={2} opacity={0.3 + 0.7 * pulse} />
-              <circle cx={interX} cy={interY} r={14} fill={T.eo_cond + "44"} stroke={T.eo_cond} strokeWidth={2} />
+              <circle cx={interX} cy={interY} r={14} fill={tint(T.eo_cond, "44")} stroke={T.eo_cond} strokeWidth={2} />
               <text x={interX} y={interY + 4} textAnchor="middle" fill={T.eo_cond} fontSize={9} fontWeight="500">Cd_i</text>
             </g>
           )}
@@ -1454,10 +1455,10 @@ function DefectConfigSection() {
           {/* Mini band diagram sidebar */}
           <rect x={235} y={30} width={70} height={280} rx={6} fill={T.panel} stroke={T.border} strokeWidth={1} />
           <rect x={242} y={40} width={56} height={22} rx={3}
-            fill={T.eo_cond + "11"} stroke={T.eo_cond} strokeWidth={1} />
+            fill={tint(T.eo_cond, "11")} stroke={T.eo_cond} strokeWidth={1} />
           <text x={270} y={54} textAnchor="middle" fill={T.eo_cond} fontSize={8} fontWeight="500">CB</text>
           <rect x={242} y={255} width={56} height={22} rx={3}
-            fill={T.eo_valence + "22"} stroke={T.eo_valence} strokeWidth={1} />
+            fill={tint(T.eo_valence, "22")} stroke={T.eo_valence} strokeWidth={1} />
           <text x={270} y={269} textAnchor="middle" fill={T.eo_valence} fontSize={8} fontWeight="500">VB</text>
 
           {/* Defect levels in mini diagram */}
@@ -1497,7 +1498,7 @@ function DefectConfigSection() {
           {defectTypes.map((d, i) => (
             <button key={i} onClick={() => setSelDefect(i)} style={{
               flex: 1, padding: "7px 4px", fontSize: 11, borderRadius: 7,
-              background: selDefect === i ? d.color + "22" : T.surface,
+              background: selDefect === i ? tint(d.color, "22") : T.surface,
               border: `1px solid ${selDefect === i ? d.color : T.border}`,
               color: selDefect === i ? d.color : T.muted,
               cursor: "pointer", fontWeight: selDefect === i ? 500 : 400,
@@ -1525,7 +1526,7 @@ function DefectConfigSection() {
           <p style={{ fontSize: 12, color: T.ink, lineHeight: 1.8, margin: "0 0 10px" }}>
             {dt.electronEffect}
           </p>
-          <div style={{ padding: "8px 10px", borderRadius: 8, background: dt.color + "11", border: `1px solid ${dt.color}33` }}>
+          <div style={{ padding: "8px 10px", borderRadius: 8, background: tint(dt.color, "11"), border: `1px solid ${tint(dt.color, "33")}` }}>
             <div style={{ fontSize: 11, color: dt.color, fontWeight: 500 }}>Band diagram:</div>
             <div style={{ fontSize: 11, color: T.muted, lineHeight: 1.6 }}>{dt.bandNote}</div>
           </div>
@@ -1700,10 +1701,10 @@ function DefectElectronsSection() {
 
             return (
               <g key={i}>
-                {isNbr && <circle cx={a.x} cy={a.y} r={13} fill={T.eo_gap + "22"} stroke={T.eo_gap} strokeWidth={1} opacity={pulse} />}
+                {isNbr && <circle cx={a.x} cy={a.y} r={13} fill={tint(T.eo_gap, "22")} stroke={T.eo_gap} strokeWidth={1} opacity={pulse} />}
                 {isAnti && <circle cx={a.x} cy={a.y} r={13} fill="none" stroke={T.eo_photon} strokeWidth={1.5} strokeDasharray="3 2" opacity={0.8} />}
                 <circle cx={a.x} cy={a.y} r={a.r >= 2 && a.r <= 4 && a.c >= 2 && a.c <= 5 ? 8 : 6}
-                  fill={col + "33"} stroke={col} strokeWidth={1} />
+                  fill={tint(col, "33")} stroke={col} strokeWidth={1} />
                 {a.r >= 2 && a.r <= 4 && a.c >= 2 && a.c <= 5 && (
                   <text x={a.x} y={a.y + 3} textAnchor="middle" fill={col} fontSize={6} fontWeight="500">{sym}</text>
                 )}
@@ -1714,8 +1715,8 @@ function DefectElectronsSection() {
           {/* Interstitial extra atom */}
           {defect === 2 && (
             <g>
-              <circle cx={interX} cy={interY} r={12} fill={T.eo_cond + "22"} stroke={T.eo_cond} strokeWidth={2} opacity={0.3 + 0.7 * pulse} />
-              <circle cx={interX} cy={interY} r={9} fill={T.eo_cond + "44"} stroke={T.eo_cond} strokeWidth={1.5} />
+              <circle cx={interX} cy={interY} r={12} fill={tint(T.eo_cond, "22")} stroke={T.eo_cond} strokeWidth={2} opacity={0.3 + 0.7 * pulse} />
+              <circle cx={interX} cy={interY} r={9} fill={tint(T.eo_cond, "44")} stroke={T.eo_cond} strokeWidth={1.5} />
               <text x={interX} y={interY + 3} textAnchor="middle" fill={T.eo_cond} fontSize={7} fontWeight="500">Cd_i</text>
             </g>
           )}
@@ -1768,7 +1769,7 @@ function DefectElectronsSection() {
           {defs.map((dd, i) => (
             <button key={i} onClick={() => { setDefect(i); setNelDelta(0); }} style={{
               flex: 1, padding: "6px 2px", fontSize: 10, borderRadius: 6,
-              background: defect === i ? dd.color + "22" : T.surface,
+              background: defect === i ? tint(dd.color, "22") : T.surface,
               border: `1.5px solid ${defect === i ? dd.color : T.border}`,
               color: defect === i ? dd.color : T.muted,
               cursor: "pointer", fontWeight: defect === i ? 500 : 400, fontFamily: "inherit"
@@ -1783,12 +1784,12 @@ function DefectElectronsSection() {
           <rect width={bW} height={bH} fill={T.panel} rx={10} />
 
           {/* CB */}
-          <rect x={20} y={cbY} width={bW - 40} height={cbH} rx={4} fill={T.eo_cond + "15"} stroke={T.eo_cond} strokeWidth={1.5} />
+          <rect x={20} y={cbY} width={bW - 40} height={cbH} rx={4} fill={tint(T.eo_cond, "15")} stroke={T.eo_cond} strokeWidth={1.5} />
           <text x={bW / 2} y={cbY + 18} textAnchor="middle" fill={T.eo_cond} fontSize={10} fontWeight="500">CB (empty)</text>
 
           {/* VB */}
           <rect x={20} y={vbY} width={bW - 40} height={vbH} rx={4}
-            fill={totalFreeH > 0 ? T.eo_valence + "22" : T.eo_valence + "33"} stroke={T.eo_valence} strokeWidth={1.5} />
+            fill={totalFreeH > 0 ? tint(T.eo_valence, "22") : tint(T.eo_valence, "33")} stroke={T.eo_valence} strokeWidth={1.5} />
           <text x={bW / 2} y={vbY + 18} textAnchor="middle" fill={T.eo_valence} fontSize={10} fontWeight="500">
             VB ({Math.max(0, d.vbFill - extraH)}e⁻)
           </text>
@@ -1883,7 +1884,7 @@ function DefectElectronsSection() {
             <span>+4 (add e⁻)</span>
           </div>
           {nelDelta !== 0 && (
-            <div style={{ marginTop: 6, fontSize: 10, color: T.ink, lineHeight: 1.7, padding: "6px 8px", background: d.color + "08", borderRadius: 6, border: `1px solid ${d.color}22` }}>
+            <div style={{ marginTop: 6, fontSize: 10, color: T.ink, lineHeight: 1.7, padding: "6px 8px", background: tint(d.color, "08"), borderRadius: 6, border: `1px solid ${tint(d.color, "22")}` }}>
               {nelDelta > 0
                 ? <span><b>Adding {nelDelta} electrons</b> → extra e⁻ pushed into CB → more n-type. Charge state q = {-nelDelta}. In VASP: set NELECT = {nel}.</span>
                 : <span><b>Removing {-nelDelta} electrons</b> → holes created in VB → more p-type. Charge state q = {-nelDelta}. In VASP: set NELECT = {nel}.</span>
@@ -1928,17 +1929,17 @@ function DefectElectronsSection() {
 
         {/* Carrier summary */}
         <div style={{ display: "flex", gap: 8 }}>
-          <div style={{ flex: 1, padding: "10px 12px", borderRadius: 8, background: `${T.eo_e}08`, border: `1.5px solid ${T.eo_e}33`, textAlign: "center" }}>
+          <div style={{ flex: 1, padding: "10px 12px", borderRadius: 8, background: `${tint(T.eo_e, "08")}`, border: `1.5px solid ${tint(T.eo_e, "33")}`, textAlign: "center" }}>
             <div style={{ fontSize: 22, fontWeight: 500, color: T.eo_e, fontFamily: "monospace" }}>{totalFreeE}</div>
             <div style={{ fontSize: 10, color: T.eo_e, fontWeight: 500 }}>free electrons</div>
             <div style={{ fontSize: 9, color: T.muted }}>(in CB)</div>
           </div>
-          <div style={{ flex: 1, padding: "10px 12px", borderRadius: 8, background: `${T.eo_hole}08`, border: `1.5px solid ${T.eo_hole}33`, textAlign: "center" }}>
+          <div style={{ flex: 1, padding: "10px 12px", borderRadius: 8, background: `${tint(T.eo_hole, "08")}`, border: `1.5px solid ${tint(T.eo_hole, "33")}`, textAlign: "center" }}>
             <div style={{ fontSize: 22, fontWeight: 500, color: T.eo_hole, fontFamily: "monospace" }}>{totalFreeH}</div>
             <div style={{ fontSize: 10, color: T.eo_hole, fontWeight: 500 }}>holes</div>
             <div style={{ fontSize: 9, color: T.muted }}>(in VB)</div>
           </div>
-          <div style={{ flex: 1, padding: "10px 12px", borderRadius: 8, background: `${d.color}08`, border: `1.5px solid ${d.color}33`, textAlign: "center" }}>
+          <div style={{ flex: 1, padding: "10px 12px", borderRadius: 8, background: `${tint(d.color, "08")}`, border: `1.5px solid ${tint(d.color, "33")}`, textAlign: "center" }}>
             <div style={{ fontSize: 14, fontWeight: 500, color: d.color, fontFamily: "monospace" }}>
               {totalFreeE > totalFreeH ? "n-type" : totalFreeH > totalFreeE ? "p-type" : "intrinsic"}
             </div>
@@ -2071,12 +2072,12 @@ function RecombinationSection() {
 
           {/* Conduction band */}
           <rect x={20} y={30} width={230} height={40} rx={4}
-            fill={T.eo_cond + "11"} stroke={T.eo_cond} strokeWidth={1.5} />
+            fill={tint(T.eo_cond, "11")} stroke={T.eo_cond} strokeWidth={1.5} />
           <text x={30} y={53} fill={T.eo_cond} fontSize={11} fontWeight="500">Conduction Band</text>
 
           {/* Valence band */}
           <rect x={20} y={240} width={230} height={40} rx={4}
-            fill={T.eo_valence + "22"} stroke={T.eo_valence} strokeWidth={1.5} />
+            fill={tint(T.eo_valence, "22")} stroke={T.eo_valence} strokeWidth={1.5} />
           <text x={30} y={263} fill={T.eo_valence} fontSize={11} fontWeight="500">Valence Band</text>
 
           {/* Gap label */}
@@ -2104,7 +2105,7 @@ function RecombinationSection() {
                 <g opacity={photonOp}>
                   <path d="M 155,248 Q 170,238 185,248 Q 200,258 215,248" stroke={T.eo_photon} strokeWidth={2.5} fill="none" />
                   <text x={225} y={248} fill={T.eo_photon} fontSize={11} fontWeight="500">hν</text>
-                  <circle cx={190} cy={245} r={15} fill={T.eo_photon + "18"} />
+                  <circle cx={190} cy={245} r={15} fill={tint(T.eo_photon, "18")} />
                 </g>
                 <text x={140} y={155} textAnchor="middle" fill={T.eo_photon} fontSize={10} fontWeight="500">
                   E = hν = Eg
@@ -2224,7 +2225,7 @@ function RecombinationSection() {
           {modes.map((md, i) => (
             <button key={i} onClick={() => setMode(i)} style={{
               flex: 1, padding: "7px 4px", fontSize: 11, borderRadius: 7,
-              background: mode === i ? md.color + "22" : T.surface,
+              background: mode === i ? tint(md.color, "22") : T.surface,
               border: `1px solid ${mode === i ? md.color : T.border}`,
               color: mode === i ? md.color : T.muted,
               cursor: "pointer", fontWeight: mode === i ? 500 : 400,
@@ -2266,7 +2267,7 @@ function RecombinationSection() {
             ].map(({ label, output, note, color }) => (
               <div key={label} style={{
                 padding: "8px 10px", borderRadius: 8,
-                background: color + "11", border: `1px solid ${color}33`
+                background: tint(color, "11"), border: `1px solid ${tint(color, "33")}`
               }}>
                 <div style={{ fontSize: 11, fontWeight: 500, color, marginBottom: 4 }}>{label}</div>
                 <div style={{ fontSize: 11, color: T.muted }}>Output: {output}</div>
@@ -2325,7 +2326,7 @@ function DefectThermoSection() {
             return (
               <g key={i}>
                 <circle cx={x + vibration} cy={195 + escapeY} r={8}
-                  fill={isEscaping ? T.eo_gap + "aa" : T.eo_valence + "aa"}
+                  fill={isEscaping ? tint(T.eo_gap, "aa") : tint(T.eo_valence, "aa")}
                   stroke={isEscaping ? T.eo_gap : T.eo_valence} strokeWidth={1} />
                 <text x={x + vibration} y={198 + escapeY} textAnchor="middle" fill="#fff" fontSize={7} fontWeight="500">
                   {i === 3 ? (isEscaping ? "V" : "Cd") : (i % 2 === 0 ? "Cd" : "Te")}
@@ -2377,7 +2378,7 @@ function DefectThermoSection() {
               <div style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 2 }}>
                 <span style={{ width: 40, fontSize: 11, color: d.color, fontWeight: 500 }}>{d.name}</span>
                 <div style={{ flex: 1, height: 14, background: T.bg, borderRadius: 4, overflow: "hidden" }}>
-                  <div style={{ width: `${Math.max(0, Math.min(100, d.ef / 4 * 100))}%`, height: "100%", background: d.color + "66", borderRadius: 4, transition: "width 0.3s" }} />
+                  <div style={{ width: `${Math.max(0, Math.min(100, d.ef / 4 * 100))}%`, height: "100%", background: tint(d.color, "66"), borderRadius: 4, transition: "width 0.3s" }} />
                 </div>
                 <span style={{ fontSize: 11, color: d.color, fontFamily: "monospace", width: 55 }}>{d.ef.toFixed(2)} eV</span>
               </div>
@@ -2637,7 +2638,7 @@ function MacroSection() {
                 {isDefect ? (
                   <circle cx={x} cy={y} r={6} fill="none" stroke={T.eo_gap} strokeWidth={1.5} strokeDasharray="3 2" />
                 ) : (
-                  <circle cx={x} cy={y} r={isCd ? 5 : 6} fill={isCd ? T.eo_valence + "aa" : T.eo_hole + "aa"} />
+                  <circle cx={x} cy={y} r={isCd ? 5 : 6} fill={isCd ? tint(T.eo_valence, "aa") : tint(T.eo_hole, "aa")} />
                 )}
               </g>
             );
@@ -2725,8 +2726,8 @@ function MacroSection() {
           <div key={title} style={{
             display: "flex", gap: 12, alignItems: "flex-start",
             padding: "10px 12px", borderRadius: 8,
-            background: change !== "none" ? color + "11" : T.surface,
-            border: `1px solid ${change !== "none" ? color + "44" : T.border}`
+            background: change !== "none" ? tint(color, "11") : T.surface,
+            border: `1px solid ${change !== "none" ? tint(color, "44") : T.border}`
           }}>
             <div style={{ fontSize: 18, flex: "0 0 24px", marginTop: 2 }}>{icon}</div>
             <div style={{ flex: 1 }}>
@@ -2743,7 +2744,7 @@ function MacroSection() {
 
         <div style={{
           padding: "10px 14px", borderRadius: 8,
-          background: T.eo_gap + "11", border: `1px solid ${T.eo_gap}44`
+          background: tint(T.eo_gap, "11"), border: `1px solid ${tint(T.eo_gap, "44")}`
         }}>
           <div style={{ fontSize: 11, color: T.eo_gap, fontWeight: 500, marginBottom: 4 }}>CdTe solar cell: The defect balancing act</div>
           <div style={{ fontSize: 11, color: T.muted, lineHeight: 1.7 }}>
@@ -2758,7 +2759,7 @@ function MacroSection() {
     </div>
 
         <div style={{
-          background: `${T.eo_hole}11`, border: `1px solid ${T.eo_hole}44`,
+          background: `${tint(T.eo_hole, "11")}`, border: `1px solid ${tint(T.eo_hole, "44")}`,
           borderRadius: 8, padding: 14, fontSize: 12, lineHeight: 1.6, marginTop: 10
         }}>
           <div style={{ fontWeight: "500", color: T.eo_hole, marginBottom: 4 }}>Full Picture {"\u2192"}</div>
@@ -2787,7 +2788,7 @@ function SolarCellDeviceSection() {
       name: "Glass Substrate",
       formula: "SiO\u2082 (soda-lime glass)",
       thickness: "~3 mm",
-      color: "#1a5a66",
+      color: "var(--ch-accent-2)",
       h: 30,
       role: "Structural support and environmental protection",
       detail: "Transparent soda-lime glass lets sunlight through while protecting the cell from moisture, oxygen, and mechanical damage. Must have low iron content to maximize transmission in the solar spectrum.",
@@ -2799,7 +2800,7 @@ function SolarCellDeviceSection() {
       name: "TCO (Front Contact)",
       formula: "SnO\u2082:F (FTO) or ITO",
       thickness: "~200-500 nm",
-      color: "#1a5a66",
+      color: "var(--ch-accent-2)",
       h: 22,
       role: "Transparent conducting oxide \u2014 lets light in, collects electrons",
       detail: "Fluorine-doped tin oxide (FTO) or indium tin oxide (ITO). Must be simultaneously transparent (Eg > 3.5 eV) and conductive (\u03C1 ~ 10\u207B\u2074 \u03A9\u00B7cm). Acts as the n-side contact, collecting photogenerated electrons from the CdS window layer.",
@@ -2811,7 +2812,7 @@ function SolarCellDeviceSection() {
       name: "CdS Window Layer",
       formula: "CdS (n-type)",
       thickness: "~50-80 nm",
-      color: "#1a5a66",
+      color: "var(--ch-accent-2)",
       h: 18,
       role: "n-type partner for the p-n junction \u2014 forms the heterojunction with CdTe",
       detail: "Cadmium sulfide is an n-type semiconductor (Eg = 2.4 eV). It forms the p-n heterojunction with CdTe. Must be thin enough to minimize parasitic absorption (photons absorbed here are lost). Deposited by chemical bath deposition (CBD). The CdS/CdTe interface is where the built-in electric field is strongest.",
@@ -2823,7 +2824,7 @@ function SolarCellDeviceSection() {
       name: "CdTe Absorber",
       formula: "CdTe (p-type)",
       thickness: "~2-8 \u03BCm",
-      color: "#2b6874",
+      color: "var(--ch-sage)",
       h: 80,
       role: "Absorbs sunlight and generates electron-hole pairs \u2014 the heart of the cell",
       detail: "The main absorber layer. CdTe has a direct bandgap of 1.44 eV \u2014 nearly optimal for solar energy conversion (Shockley-Queisser limit: 32.1%). Its enormous absorption coefficient (\u03B1 > 10\u2075 cm\u207B\u00B9) means 99% of above-gap photons are absorbed in just 2 \u03BCm. p-type doping comes from native V_Cd vacancies. After deposition, CdCl\u2082 treatment at ~400\u00B0C recrystallizes grains and passivates grain boundary defects.",
@@ -2835,7 +2836,7 @@ function SolarCellDeviceSection() {
       name: "ZnTe Back Buffer",
       formula: "ZnTe:Cu (p\u207A-type)",
       thickness: "~50-100 nm",
-      color: "#1a5a66",
+      color: "var(--ch-accent-2)",
       h: 20,
       role: "Reduces back-contact barrier \u2014 prevents voltage loss at the rear",
       detail: "ZnTe (Eg = 2.26 eV) doped with Cu creates a p\u207A layer that reduces the Schottky barrier between CdTe and the metal back contact. Without it, a blocking contact forms that opposes current flow (rollover in J-V curves). The Cu diffuses slightly into CdTe, creating beneficial Cu_Cd shallow acceptors near the back surface. Too much Cu causes deep traps \u2014 careful control is essential.",
@@ -2847,7 +2848,7 @@ function SolarCellDeviceSection() {
       name: "Metal Back Contact",
       formula: "Mo, Ni, or Au",
       thickness: "~100-500 nm",
-      color: "#1a5a66",
+      color: "var(--ch-accent-2)",
       h: 24,
       role: "Collects holes and provides rear electrical contact",
       detail: "A metal film (typically Mo, Ni, or Au) sputtered onto the ZnTe layer. Collects holes from the CdTe absorber. Must form an ohmic (non-blocking) contact with low resistance. Molybdenum is common in production cells due to its work function match and stability. The entire device is typically deposited in superstrate configuration: light enters through the glass.",
@@ -2877,7 +2878,7 @@ function SolarCellDeviceSection() {
       delay: i * 18,
       absorbed: i < 9, // most get absorbed in CdTe
       absorbLayer: i < 1 ? 2 : 3, // first one in CdS, rest in CdTe
-      color: ["#c6dbdf", "#a9c8ce", "#80bac6", "#bbd4d9", "#c0d4d8"][i % 5]
+      color: ["var(--ch-accent)", "var(--ch-sage)", "var(--ch-indigo)", "var(--ch-plum)", "var(--ch-stone)"][i % 5]
     }));
   }, []);
 
@@ -2899,7 +2900,7 @@ function SolarCellDeviceSection() {
           <svg viewBox={`0 0 ${svgW} ${svgH}`} style={{ background: T.bg, borderRadius: 10, border: `1px solid ${T.border}`, width: "100%", maxWidth: svgW }}>
             <defs>
               <linearGradient id="sunGlow" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0%" stopColor="#f3f7f7" />
+                <stop offset="0%" stopColor="var(--panel)" />
                 <stop offset="100%" stopColor={T.bg} />
               </linearGradient>
               <filter id="photonGlow">
@@ -2910,7 +2911,7 @@ function SolarCellDeviceSection() {
 
             {/* Sun glow at top */}
             <rect x={stackX} y={0} width={stackW} height={28} fill="url(#sunGlow)" rx={4} />
-            <text x={stackX + stackW / 2} y={16} textAnchor="middle" fontSize={11} fill="#50a1b1" fontWeight={500}>
+            <text x={stackX + stackW / 2} y={16} textAnchor="middle" fontSize={11} fill="var(--ch-amber)" fontWeight={500}>
               {"\u2600\uFE0F"} Sunlight (AM1.5)
             </text>
 
@@ -3013,11 +3014,11 @@ function SolarCellDeviceSection() {
             {(() => {
               const bx = 310, bw = 190, bh = 200, by = 40;
               const bandLayers = [
-                { name: "TCO", w: 25, ecTop: 0.15, evBot: 0.85, color: "#1a5a66" },
-                { name: "CdS", w: 30, ecTop: 0.22, evBot: 0.70, color: "#1a5a66" },
-                { name: "CdTe", w: 90, ecTop: 0.35, evBot: 0.55, color: "#2b6874" },
-                { name: "ZnTe", w: 25, ecTop: 0.25, evBot: 0.68, color: "#1a5a66" },
-                { name: "Metal", w: 20, ecTop: 0.45, evBot: 0.45, color: "#1a5a66" },
+                { name: "TCO", w: 25, ecTop: 0.15, evBot: 0.85, color: "var(--ch-accent-2)" },
+                { name: "CdS", w: 30, ecTop: 0.22, evBot: 0.70, color: "var(--ch-accent-2)" },
+                { name: "CdTe", w: 90, ecTop: 0.35, evBot: 0.55, color: "var(--ch-sage)" },
+                { name: "ZnTe", w: 25, ecTop: 0.25, evBot: 0.68, color: "var(--ch-accent-2)" },
+                { name: "Metal", w: 20, ecTop: 0.45, evBot: 0.45, color: "var(--ch-accent-2)" },
               ];
               let bxOff = 0;
               return (
@@ -3104,7 +3105,7 @@ function SolarCellDeviceSection() {
               <div style={{ fontSize: 10, color: T.muted, marginBottom: 2 }}>Sun intensity</div>
               <input type="range" min={0} max={1} step={0.05} value={sunIntensity}
                 onChange={e => setSunIntensity(+e.target.value)}
-                style={{ width: "100%", accentColor: "#50a1b1" }} />
+                style={{ width: "100%", accentColor: "var(--ch-amber)" }} />
             </div>
           </div>
         </div>
@@ -3123,7 +3124,7 @@ function SolarCellDeviceSection() {
           {sel ? (
             <div style={{
               background: T.surface, borderRadius: 10, padding: 16,
-              border: `2px solid ${sel.iconColor}44`
+              border: `2px solid ${tint(sel.iconColor, "44")}`
             }}>
               <button onClick={() => setSelectedLayer(null)} style={{
                 display: "flex", alignItems: "center", gap: 6,
@@ -3192,7 +3193,7 @@ function SolarCellDeviceSection() {
             <div style={labelUpper}>How it works</div>
             <div style={{ fontSize: 11, color: T.ink, lineHeight: 1.8 }}>
               {[
-                { step: "1", text: "Sunlight passes through glass and TCO into the cell", color: "#1a5a66" },
+                { step: "1", text: "Sunlight passes through glass and TCO into the cell", color: "var(--ch-accent-2)" },
                 { step: "2", text: "CdS window: thin n-type layer forms the p-n junction with CdTe", color: T.eo_photon },
                 { step: "3", text: "CdTe absorber: photons create electron-hole pairs (E_photon > 1.44 eV)", color: T.eo_valence },
                 { step: "4", text: "Built-in field separates carriers: e\u207B \u2192 CdS/TCO, h\u207A \u2192 ZnTe/metal", color: T.eo_e },
@@ -3212,7 +3213,7 @@ function SolarCellDeviceSection() {
           {/* Record efficiency box */}
           <div style={{
             padding: "10px 14px", borderRadius: 8,
-            background: T.eo_photon + "11", border: `1px solid ${T.eo_photon}44`
+            background: tint(T.eo_photon, "11"), border: `1px solid ${tint(T.eo_photon, "44")}`
           }}>
             <div style={{ fontSize: 11, color: T.eo_photon, fontWeight: 500, marginBottom: 4 }}>Record Efficiency</div>
             <div style={{ fontSize: 11, color: T.muted, lineHeight: 1.7 }}>
@@ -3259,7 +3260,7 @@ function CdTeExampleModule() {
           <button key={s.id} onClick={() => setActive(s.id)} style={{
             padding: "5px 10px", borderRadius: 6, fontSize: 11,
             border: `1px solid ${active === s.id ? s.color : T.border}`,
-            background: active === s.id ? s.color + "22" : T.bg,
+            background: active === s.id ? tint(s.color, "22") : T.bg,
             color: active === s.id ? s.color : T.muted,
             cursor: "pointer", fontFamily: "inherit", fontWeight: active === s.id ? 500 : 400,
             display: "flex", alignItems: "center", gap: 4, whiteSpace: "nowrap"
@@ -3282,12 +3283,12 @@ function CdTeExampleModule() {
 function FAQAccordion({ title, color, isOpen, onClick, children }) {
   return (
     <div style={{ borderRadius: 12, border: `1.5px solid ${isOpen ? color : T.border}`, overflow: "hidden", transition: "all 0.2s" }}>
-      <button onClick={onClick} style={{ width: "100%", padding: "12px 16px", background: isOpen ? color + "12" : T.surface, border: "none", cursor: "pointer", display: "flex", alignItems: "center", gap: 10, fontFamily: "inherit", textAlign: "left" }}>
+      <button onClick={onClick} style={{ width: "100%", padding: "12px 16px", background: isOpen ? tint(color, "12") : T.surface, border: "none", cursor: "pointer", display: "flex", alignItems: "center", gap: 10, fontFamily: "inherit", textAlign: "left" }}>
         <span style={{ fontSize: 16, color: isOpen ? color : T.muted, fontWeight: 500, transition: "transform 0.2s", transform: isOpen ? "rotate(90deg)" : "rotate(0deg)" }}>▶</span>
         <span style={{ fontSize: 13, fontWeight: 500, color: isOpen ? color : T.ink, flex: 1 }}>{title}</span>
-        {isOpen && <span style={{ fontSize: 10, color, fontWeight: 500, padding: "2px 8px", background: color + "15", borderRadius: 6 }}>Open</span>}
+        {isOpen && <span style={{ fontSize: 10, color, fontWeight: 500, padding: "2px 8px", background: tint(color, "15"), borderRadius: 6 }}>Open</span>}
       </button>
-      {isOpen && <div style={{ padding: "14px 18px", borderTop: `1px solid ${color}20`, background: T.surface }}>{children}</div>}
+      {isOpen && <div style={{ padding: "14px 18px", borderTop: `1px solid ${tint(color, "20")}`, background: T.surface }}>{children}</div>}
     </div>
   );
 }
@@ -3306,14 +3307,14 @@ function CdTeManufacturingSection() {
     return () => clearInterval(id);
   }, []);
 
-  const mb = { fontFamily: "monospace", fontSize: 12, lineHeight: 1.9, background: T.surface, borderRadius: 10, padding: "14px 18px", border: `1px solid ${T.border}40`, marginBottom: 10 };
+  const mb = { fontFamily: "monospace", fontSize: 12, lineHeight: 1.9, background: T.surface, borderRadius: 10, padding: "14px 18px", border: `1px solid ${tint(T.border, "40")}`, marginBottom: 10 };
 
   const mfgSteps = [
     { title: "Step 1: Glass Substrate Preparation", color: T.eo_cond,
       analogy: "Like cleaning a window before painting — any dust particle on the glass creates a pinhole in the solar cell. Substrates are cleaned with detergent, DI water, and UV-ozone to remove organics. The glass must be optically transparent (soda-lime or aluminosilicate, 2-3 mm thick).",
       details: "Soda-lime glass is cheap but Na diffusion can dope CdTe. Aluminosilicate (more expensive) avoids this. Substrate size: 60×120 cm² for production, 2.5×2.5 cm² for lab. Cleaning: ultrasonic in acetone → IPA → DI water → UV-ozone 15 min.",
       params: "Glass thickness: 2-3 mm | Transmittance: >90% at 400-850 nm | Roughness: <1 nm RMS" },
-    { title: "Step 2: TCO Deposition (Front Contact)", color: "#1a5a66",
+    { title: "Step 2: TCO Deposition (Front Contact)", color: "var(--ch-accent-2)",
       analogy: "Like laying down a transparent electrical highway. The TCO (typically FTO or ITO) must be both electrically conductive and optically transparent — a rare combination. Light passes through, but electrons have a clear road to the external circuit.",
       details: "FTO (SnO₂:F) deposited by APCVD at 500°C from SnCl₄ + HF precursors. Sheet resistance ~8 Ω/□, transparency >80%. ITO (In₂O₃:Sn) is better optically but more expensive. The TCO surface roughness scatters light (light trapping).",
       params: "R_sheet: 8-15 Ω/□ | Thickness: 300-500 nm | Carrier density: ~10²⁰ cm⁻³" },
@@ -3337,7 +3338,7 @@ function CdTeManufacturingSection() {
       analogy: "Like a doctor's checkup — measure everything to see if the patient (solar cell) is healthy. J-V curves measure efficiency, EQE shows which wavelengths are collected, DLTS finds deep traps, PL identifies defect levels, and C-V profiling maps the doping profile.",
       details: "J-V under AM1.5G (100 mW/cm²): gives Voc, Jsc, FF, η. EQE(λ): photon-to-electron conversion vs wavelength. Dark J-V: reveals diode ideality factor n and recombination mechanism. DLTS: trap depth and density. PL at 10K: defect identification. C-V: doping profile N_A(x).",
       params: "Best lab cell: Voc=0.887 V, Jsc=31.7 mA/cm², FF=79.4%, η=22.1% (First Solar, 2016)" },
-    { title: "Step 8: Module Assembly & Encapsulation", color: "#1a5a66",
+    { title: "Step 8: Module Assembly & Encapsulation", color: "var(--ch-accent-2)",
       analogy: "Like framing a painting and sealing it behind glass. Individual cells are scribed into series-connected strings (P1-P2-P3 laser scribing), then encapsulated between glass sheets with EVA lamination. The module must survive 25+ years of sun, rain, hail, and temperature cycling.",
       details: "Monolithic integration: P1 scribe (laser, through TCO), P2 scribe (mechanical, through CdTe), P3 scribe (laser, through back contact). This creates series-connected cells without wires. Encapsulation: front glass / EVA / cell / EVA / back glass. Lamination at 150°C, 15 min. Edge seal prevents moisture ingress.",
       params: "Module efficiency: 18-19% | Size: 60×120 cm² | Lifetime: 25+ years | Degradation: <0.5%/year" },
@@ -3347,11 +3348,11 @@ function CdTeManufacturingSection() {
 
   // Layer stack animation positions
   const layerStack = [
-    { label: "Glass", y: 200, h: 30, color: "#1a5a66", active: mfgStep >= 0 },
-    { label: "TCO (FTO)", y: 185, h: 15, color: "#a4c5cc80", active: mfgStep >= 1 },
-    { label: "CdS (n)", y: 177, h: 8, color: T.eo_photon + "90", active: mfgStep >= 2 },
-    { label: "CdTe (p)", y: 132, h: 45, color: T.eo_gap + "80", active: mfgStep >= 3 },
-    { label: "Back Contact", y: 122, h: 10, color: T.eo_core + "90", active: mfgStep >= 5 },
+    { label: "Glass", y: 200, h: 30, color: "var(--ch-accent-2)", active: mfgStep >= 0 },
+    { label: "TCO (FTO)", y: 185, h: 15, color: "color-mix(in srgb, var(--ch-accent) 50%, transparent)", active: mfgStep >= 1 },
+    { label: "CdS (n)", y: 177, h: 8, color: tint(T.eo_photon, "90"), active: mfgStep >= 2 },
+    { label: "CdTe (p)", y: 132, h: 45, color: tint(T.eo_gap, "80"), active: mfgStep >= 3 },
+    { label: "Back Contact", y: 122, h: 10, color: tint(T.eo_core, "90"), active: mfgStep >= 5 },
   ];
 
   return (
@@ -3370,7 +3371,7 @@ function CdTeManufacturingSection() {
             { label: "Record η", value: "22.1%", color: T.eo_gap },
             { label: "Band gap", value: "1.44 eV", color: T.eo_cond },
             { label: "Absorber", value: "3-5 μm", color: T.eo_core },
-            { label: "Module life", value: "25+ yrs", color: "#1a5a66" },
+            { label: "Module life", value: "25+ yrs", color: "var(--ch-accent-2)" },
           ].map(item => (
             <div key={item.label} style={{ padding: "8px", textAlign: "center" }}>
               <div style={{ fontSize: 16, fontWeight: 500, color: item.color }}>{item.value}</div>
@@ -3386,7 +3387,7 @@ function CdTeManufacturingSection() {
           {mfgSteps.map((s, i) => (
             <button key={i} onClick={() => setMfgStep(i)} style={{
               padding: "5px 10px", borderRadius: 8, border: `2px solid ${mfgStep === i ? s.color : T.border}`,
-              background: mfgStep === i ? s.color + "18" : T.bg, color: mfgStep === i ? s.color : T.muted,
+              background: mfgStep === i ? tint(s.color, "18") : T.bg, color: mfgStep === i ? s.color : T.muted,
               cursor: "pointer", fontSize: 10, fontFamily: "inherit", fontWeight: mfgStep === i ? 500 : 400, transition: "all 0.2s"
             }}>{s.icon} {i + 1}</button>
           ))}
@@ -3452,8 +3453,8 @@ function CdTeManufacturingSection() {
 
               {/* Encapsulation */}
               {mfgStep === 7 && <>
-                <rect x={20} y={100} width={220} height={140} rx={6} fill="none" stroke="#6fb1be" strokeWidth={3} strokeDasharray="6 3" />
-                <text x={140} y={255} textAnchor="middle" fill="#6fb1be" fontSize={9} fontWeight={500}>Encapsulated — 25+ year lifetime</text>
+                <rect x={20} y={100} width={220} height={140} rx={6} fill="none" stroke="var(--ch-plum)" strokeWidth={3} strokeDasharray="6 3" />
+                <text x={140} y={255} textAnchor="middle" fill="var(--ch-plum)" fontSize={9} fontWeight={500}>Encapsulated — 25+ year lifetime</text>
               </>}
 
               {/* e-h pair generation animation */}
@@ -3475,7 +3476,7 @@ function CdTeManufacturingSection() {
               <div style={{ fontSize: 12, fontWeight: 500, color: step.color, marginBottom: 6 }}>Process Details</div>
               <div style={{ fontSize: 11, lineHeight: 1.7, color: T.ink }}>{step.details}</div>
             </div>
-            <div style={{ background: step.color + "08", borderRadius: 8, padding: "8px 12px", border: `1px solid ${step.color}15` }}>
+            <div style={{ background: tint(step.color, "08"), borderRadius: 8, padding: "8px 12px", border: `1px solid ${tint(step.color, "15")}` }}>
               <div style={{ fontSize: 11, fontWeight: 500, color: step.color, marginBottom: 4 }}>Key Parameters</div>
               <div style={{ fontSize: 11, color: T.ink, fontFamily: "monospace", lineHeight: 1.8 }}>{step.params}</div>
             </div>
@@ -3507,7 +3508,7 @@ function CdTeManufacturingSection() {
         <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 8 }}>
           {[
             { label: "Without CdCl₂", value: "~5%", sub: "Small grains, many GBs, unpassivated", color: T.eo_gap },
-            { label: "With CdCl₂", value: "~20%+", sub: "Large grains, passivated GBs, activated", color: "#1a5a66" },
+            { label: "With CdCl₂", value: "~20%+", sub: "Large grains, passivated GBs, activated", color: "var(--ch-accent-2)" },
           ].map(item => (
             <div key={item.label} style={{ padding: "12px", textAlign: "center" }}>
               <div style={{ fontSize: 11, fontWeight: 500, color: item.color }}>{item.label}</div>
@@ -3546,7 +3547,7 @@ function CdTeManufacturingSection() {
           {"  Evaporate: 3 nm Cu / 40 nm Au at 10⁻⁶ Torr"}<br />
           {"  Anneal: 200°C, 30 min, N₂ → Cu diffuses ~200 nm into CdTe"}<br /><br />
 
-          <span style={{ color: "#1a5a66", fontWeight: 500 }}>Result:</span><br />
+          <span style={{ color: "var(--ch-accent-2)", fontWeight: 500 }}>Result:</span><br />
           {"  Voc = 0.86 V | Jsc = 29.5 mA/cm² | FF = 78% | η = 19.8%"}<br />
           {"  Diode: n = 1.6, J₀ = 2×10⁻¹⁰ A/cm²"}<br />
           {fx("  Doping: N_A ≈ 2×10¹⁴ cm⁻³ (from C-V)")}<br />
@@ -3562,9 +3563,9 @@ function CdTeManufacturingSection() {
             { problem: "Low FF (< 70%)", cause: "High series resistance (bad back contact) or shunting (pinholes in CdS).", fix: "NP etch before back contact. Ensure CdS fully covers TCO. Check for scribing damage.", color: T.eo_cond },
             { problem: "Shunting (J_dark too high)", cause: "Pinholes in CdS expose TCO to CdTe → direct metal-semiconductor contact.", fix: "Increase CdS thickness to 80+ nm. Or add high-resistivity buffer (MgZnO, ZnSnO).", color: T.eo_hole },
             { problem: "Degradation over time", cause: "Cu migration from back contact through CdTe → creates deep donor Cu_i near junction.", fix: "Use diffusion barrier (ZnTe) between Cu and CdTe. Limit Cu to 1-2 nm. Proper encapsulation.", icon: "⏰", color: T.eo_core },
-            { problem: "Roll-over in J-V curve", cause: "Back contact barrier (Schottky barrier at CdTe/metal interface).", fix: "Te-rich surface etch + Cu/Au contact. Or use ZnTe:Cu intermediate layer.", color: "#1a5a66" },
+            { problem: "Roll-over in J-V curve", cause: "Back contact barrier (Schottky barrier at CdTe/metal interface).", fix: "Te-rich surface etch + Cu/Au contact. Or use ZnTe:Cu intermediate layer.", color: "var(--ch-accent-2)" },
           ].map(item => (
-            <div key={item.problem} style={{ background: item.color + "06", borderRadius: 10, padding: "10px 14px", border: `1px solid ${item.color}15` }}>
+            <div key={item.problem} style={{ background: tint(item.color, "06"), borderRadius: 10, padding: "10px 14px", border: `1px solid ${tint(item.color, "15")}` }}>
               <div style={{ display: "flex", alignItems: "center", gap: 6, marginBottom: 4 }}>
                 <span style={{ fontSize: 14 }}>{item.icon}</span>
                 <span style={{ fontSize: 12, fontWeight: 500, color: item.color }}>{item.problem}</span>
@@ -3587,18 +3588,18 @@ const CDTE_SOLAR_SECTIONS = [
   { id: "crystal", label: "Crystal & sp³",        color: T.eo_valence, Component: CrystalSection,           nextReason: "The sp³ tetrahedral arrangement is established. Now we ask: what holds these atoms in place? Understanding the mixed ionic-covalent bond character of CdTe explains its bandgap magnitude, mechanical stability, and why defects form as they do." },
   { id: "bonds",   label: "Bond Nature",          color: T.eo_valence, Component: BondNatureSection,        nextReason: "Atomic bonds, viewed quantum mechanically across the periodic crystal, smear into continuous energy bands via Bloch's theorem. The bonding orbitals form the valence band; antibonding orbitals form the conduction band — giving CdTe its 1.44 eV direct gap." },
   { id: "bands",   label: "Energy Bands",         color: T.eo_cond,    Component: BandSection,              nextReason: "Pure CdTe has a 1.44 eV gap but no free carriers. Controlled conductivity requires doping. The next section covers both n-type and p-type doping in CdTe — showing which dopants are used, how they shift the Fermi level, and how they set up the p-n junction." },
-  { id: "doping",  label: "Doping (N & P type)",  color: "#1a5a66",    Component: DopingModule, nextReason: "N-type and p-type semiconductors in isolation are just conductors. Bringing them together forms the p-n junction — the fundamental device that separates photogenerated electron-hole pairs and drives current through the external circuit." },
+  { id: "doping",  label: "Doping (N & P type)",  color: "var(--ch-accent-2)",    Component: DopingModule, nextReason: "N-type and p-type semiconductors in isolation are just conductors. Bringing them together forms the p-n junction — the fundamental device that separates photogenerated electron-hole pairs and drives current through the external circuit." },
   { id: "config",  label: "Defect Types",         color: T.eo_e,       Component: DefectConfigSection,      nextReason: "Different defect structures create different energy levels inside the bandgap. We now map exactly where these levels sit and whether each defect acts as a donor, acceptor, or amphoteric center — the first step to understanding their electronic impact." },
   { id: "defect",  label: "Defect States",        color: T.eo_gap,     Component: DefectSection,            nextReason: "Defect levels are positioned energetically. The critical next question: how are these levels populated? Fermi-level-dependent charge states and thermal ionization determine whether each defect is neutral, positively, or negatively charged at device operating conditions." },
   { id: "defect_e",label: "Defect Electrons",     color: T.eo_cond,    Component: DefectElectronsSection,   nextReason: "Charged mid-gap defect levels act as Shockley-Read-Hall recombination traps — the primary efficiency killer in CdTe. Carriers generated by light fall into these traps and recombine before reaching the junction, directly reducing Voc and fill factor." },
   { id: "recomb",  label: "Recombination",        color: T.eo_photon,  Component: RecombinationSection,     nextReason: "To engineer lower recombination we must control defect concentrations. Defect thermodynamics — formation energy as a function of chemical potential and Fermi level — tells us which growth conditions suppress harmful traps and which inadvertently create them." },
   { id: "thermo",  label: "Defect Thermo",        color: T.eo_core,    Component: DefectThermoSection,      nextReason: "With complete atomic-scale defect physics in hand, we zoom out to the full device. How do all these microscopic effects — doping, trapping, recombination — translate into macroscopic solar cell metrics: Voc, Jsc, fill factor, and efficiency?" },
   { id: "macro",   label: "CdTe Solar Cell",      color: T.eo_hole,    Component: MacroSection,             nextReason: "With defect physics established, we can now plot the full J-V curve — showing exactly how Voc, Jsc, fill factor, and efficiency emerge from the atomic-scale physics we've been building up." },
-  { id: "ivcurve", label: "J-V Curve & Efficiency", color: "#1a5a66",    Component: IVCurveSection,           nextReason: "The J-V curve summarises all device physics in one plot. The Device Animation shows all of these microscopic processes — photon absorption, carrier generation, drift, and collection — happening simultaneously in real time." },
+  { id: "ivcurve", label: "J-V Curve & Efficiency", color: "var(--ch-accent-2)",    Component: IVCurveSection,           nextReason: "The J-V curve summarises all device physics in one plot. The Device Animation shows all of these microscopic processes — photon absorption, carrier generation, drift, and collection — happening simultaneously in real time." },
   { id: "device",  label: "Device Animation",     color: T.eo_photon,  Component: SolarCellDeviceSection,   nextReason: "The device is running. Now watch the full animated story — from atomistic simulations through defect physics to DFT and MLFF acceleration — in the DefectDB movie." },
-  { id: "defectmovie", label: "Movie",  color: "#1a5a66",    Component: DefectMovieModule,        nextReason: "The DefectDB movie covers the computational side. Now see how all these defect physics play out in real-world device aging — the Degradation Movie shows CdTe solar cells aging under light, heat, moisture, and mechanical stress." },
-  { id: "degradation", label: "Degradation Movie", color: "#1a5a66", Component: SolarCellDegradationMovie, nextReason: "Degradation physics covered. Now see the full manufacturing process — from glass substrate to finished solar cell module — with step-by-step animated fabrication, CdCl₂ activation, Cu doping, and characterization." },
-  { id: "manufacturing", label: "Manufacturing", color: "#1a5a66", Component: CdTeManufacturingSection },
+  { id: "defectmovie", label: "Movie",  color: "var(--ch-accent-2)",    Component: DefectMovieModule,        nextReason: "The DefectDB movie covers the computational side. Now see how all these defect physics play out in real-world device aging — the Degradation Movie shows CdTe solar cells aging under light, heat, moisture, and mechanical stress." },
+  { id: "degradation", label: "Degradation Movie", color: "var(--ch-accent-2)", Component: SolarCellDegradationMovie, nextReason: "Degradation physics covered. Now see the full manufacturing process — from glass substrate to finished solar cell module — with step-by-step animated fabrication, CdCl₂ activation, Cu doping, and characterization." },
+  { id: "manufacturing", label: "Manufacturing", color: "var(--ch-accent-2)", Component: CdTeManufacturingSection },
 ];
 
 function CdTeSolarCellModule({ references = [] }) {
@@ -3635,21 +3636,21 @@ function DopingModule({ initialTab }) {
     return () => clearInterval(id);
   }, []);
 
-  const CN = { main: "#4f9faf", donor: "#398a9a", e: "#2c6b77", band: "#50a1b1", fermi: "#378695" };
-  const CP = { main: "#275f6a", acceptor: "#4b98a7", hole: "#347d8b", band: "#50a1b1", fermi: "#378695", e: "#398a9a" };
+  const CN = { main: "var(--ch-sage)", donor: "var(--ch-indigo)", e: "var(--ch-accent)", band: "var(--ch-amber)", fermi: "var(--ch-accent)" };
+  const CP = { main: "var(--ch-indigo)", acceptor: "var(--ch-indigo)", hole: "var(--ch-sage)", band: "var(--ch-amber)", fermi: "var(--ch-accent)", e: "var(--ch-indigo)" };
 
   const nDopants = [
     { name: "Indium (In)", symbol: "In", valence: 3, site: "Cd site", Ea: "14 meV", detail: "In substituting on a Cd site (In_Cd) donates one extra electron to the CdTe conduction band. It is the most commonly studied n-type dopant in CdTe, with a very shallow ionization energy (~14 meV), making it fully ionized at room temperature. Used in research-grade n-type CdTe layers.", color: CN.donor },
-    { name: "Arsenic (As)", symbol: "As", site: "Te site", valence: 5, Ea: "~50 meV", detail: "As on a Te site (As_Te) has 5 valence electrons vs Te's 6 — initially acts as an acceptor. However, As can be activated as a donor through complex defect chemistry or compensation. As is being actively studied as an n-type dopant in CdTe by First Solar for next-generation cells.", color: "#1a5a66" },
-    { name: "Chlorine (Cl)", symbol: "Cl", site: "Te site", valence: 7, Ea: "~12 meV", detail: "Cl on a Te site (Cl_Te) is a shallow donor with very low ionization energy (~12 meV). CdCl₂ treatment — the key activation step in CdTe processing — introduces Cl_Te donors and passivates grain boundaries simultaneously. Cl is the dominant unintentional n-type dopant from the CdCl₂ anneal.", color: "#347f8e" },
-    { name: "Bismuth (Bi)", symbol: "Bi", site: "Te site", valence: 5, Ea: "~70 meV", detail: "Bi on a Te site (Bi_Te) acts as a donor, contributing extra electrons to the conduction band. Bi has a larger ionic radius than Te, introducing local lattice strain. Research has shown Bi doping can push Fermi level toward the CB, enabling CdTe to become n-type — relevant for all-CdTe p-n homojunction designs.", color: "#378695" },
+    { name: "Arsenic (As)", symbol: "As", site: "Te site", valence: 5, Ea: "~50 meV", detail: "As on a Te site (As_Te) has 5 valence electrons vs Te's 6 — initially acts as an acceptor. However, As can be activated as a donor through complex defect chemistry or compensation. As is being actively studied as an n-type dopant in CdTe by First Solar for next-generation cells.", color: "var(--ch-accent-2)" },
+    { name: "Chlorine (Cl)", symbol: "Cl", site: "Te site", valence: 7, Ea: "~12 meV", detail: "Cl on a Te site (Cl_Te) is a shallow donor with very low ionization energy (~12 meV). CdCl₂ treatment — the key activation step in CdTe processing — introduces Cl_Te donors and passivates grain boundaries simultaneously. Cl is the dominant unintentional n-type dopant from the CdCl₂ anneal.", color: "var(--ch-sage)" },
+    { name: "Bismuth (Bi)", symbol: "Bi", site: "Te site", valence: 5, Ea: "~70 meV", detail: "Bi on a Te site (Bi_Te) acts as a donor, contributing extra electrons to the conduction band. Bi has a larger ionic radius than Te, introducing local lattice strain. Research has shown Bi doping can push Fermi level toward the CB, enabling CdTe to become n-type — relevant for all-CdTe p-n homojunction designs.", color: "var(--ch-accent)" },
   ];
 
   const pDopants = [
     { name: "Copper (Cu)", symbol: "Cu", site: "Cd site", valence: 1, Ea: "~220 meV", detail: "Cu substituting on a Cd site (Cu_Cd) is the dominant p-type dopant introduced during the Cu/ZnTe back contact deposition. Cu_Cd is an acceptor because Cu⁺ has one fewer valence electron than Cd²⁺. It diffuses into CdTe at moderate temperatures (~150–200 °C) and creates the p⁺ near-surface layer essential for ohmic contact formation.", color: CP.acceptor },
-    { name: "Nitrogen (N)", symbol: "N", site: "Te site", valence: 5, Ea: "~56 meV", detail: "N on a Te site (N_Te) is a shallow acceptor in CdTe (Ea ≈ 56 meV) with one fewer valence electron than Te. N doping via plasma-assisted MBE or ion implantation can achieve p-type doping up to ~10¹⁷ cm⁻³. N_Te is promising for intentional p-type doping without the diffusion issues of Cu.", color: "#2f7380" },
-    { name: "Phosphorus (P)", symbol: "P", site: "Te site", valence: 5, Ea: "~68 meV", detail: "P on a Te site (P_Te) acts as an acceptor in CdTe. P doping has been studied for p-type CdTe layers in tandem solar cells. The ionization energy (~68 meV) is slightly larger than N_Te, meaning partial ionization at room temperature. P is compatible with CdCl₂ processing and does not diffuse as aggressively as Cu.", color: "#3a8c9c" },
-    { name: "Antimony (Sb)", symbol: "Sb", site: "Te site", valence: 5, Ea: "~115 meV", detail: "Sb on a Te site (Sb_Te) is a deeper acceptor in CdTe. Sb has been investigated as a p-type dopant in CdTe thin films. Its larger atomic radius compared to Te causes lattice strain but also reduces diffusivity — making it useful when sharp p-type profiles are needed. Sb doping combined with In doping enables p-n homojunctions entirely within CdTe.", color: "#347f8e" },
+    { name: "Nitrogen (N)", symbol: "N", site: "Te site", valence: 5, Ea: "~56 meV", detail: "N on a Te site (N_Te) is a shallow acceptor in CdTe (Ea ≈ 56 meV) with one fewer valence electron than Te. N doping via plasma-assisted MBE or ion implantation can achieve p-type doping up to ~10¹⁷ cm⁻³. N_Te is promising for intentional p-type doping without the diffusion issues of Cu.", color: "var(--ch-sage)" },
+    { name: "Phosphorus (P)", symbol: "P", site: "Te site", valence: 5, Ea: "~68 meV", detail: "P on a Te site (P_Te) acts as an acceptor in CdTe. P doping has been studied for p-type CdTe layers in tandem solar cells. The ionization energy (~68 meV) is slightly larger than N_Te, meaning partial ionization at room temperature. P is compatible with CdCl₂ processing and does not diffuse as aggressively as Cu.", color: "var(--ch-plum)" },
+    { name: "Antimony (Sb)", symbol: "Sb", site: "Te site", valence: 5, Ea: "~115 meV", detail: "Sb on a Te site (Sb_Te) is a deeper acceptor in CdTe. Sb has been investigated as a p-type dopant in CdTe thin films. Its larger atomic radius compared to Te causes lattice strain but also reduces diffusivity — making it useful when sharp p-type profiles are needed. Sb doping combined with In doping enables p-n homojunctions entirely within CdTe.", color: "var(--ch-sage)" },
   ];
 
   const nd = [1e14, 1e15, 1e16, 1e17, 1e18][dopingLevel];
@@ -3672,13 +3673,13 @@ function DopingModule({ initialTab }) {
     const els = [];
     // CB
     els.push(
-      <rect key="cbr" x={bX} y={Ec} width={bW2} height={Eg * 0.12} fill={CN.e + "22"} />,
+      <rect key="cbr" x={bX} y={Ec} width={bW2} height={Eg * 0.12} fill={tint(CN.e, "22")} />,
       <line key="cbl" x1={bX} y1={Ec} x2={bX + bW2} y2={Ec} stroke={CN.e} strokeWidth={2.5} />,
       <text key="cbt" x={bX + bW2 + 5} y={Ec + 5} fontSize={9} fill={CN.e} fontWeight="500">E_c</text>,
     );
     // VB
     els.push(
-      <rect key="vbr" x={bX} y={Ev - Eg * 0.12} width={bW2} height={Eg * 0.12} fill={CN.band + "22"} />,
+      <rect key="vbr" x={bX} y={Ev - Eg * 0.12} width={bW2} height={Eg * 0.12} fill={tint(CN.band, "22")} />,
       <line key="vbl" x1={bX} y1={Ev} x2={bX + bW2} y2={Ev} stroke={CN.band} strokeWidth={2.5} />,
       <text key="vbt" x={bX + bW2 + 5} y={Ev + 4} fontSize={9} fill={CN.band} fontWeight="500">E_v</text>,
     );
@@ -3713,7 +3714,7 @@ function DopingModule({ initialTab }) {
     for (let i = 0; i < Math.min(6, 2 + dopingLevel); i++) {
       const x = bX + 25 + i * (bW2 - 50) / 5;
       els.push(
-        <circle key={`d${i}`} cx={x} cy={EdY} r={6} fill={dop.color + "22"} stroke={dop.color} strokeWidth={1.5} />,
+        <circle key={`d${i}`} cx={x} cy={EdY} r={6} fill={tint(dop.color, "22")} stroke={dop.color} strokeWidth={1.5} />,
         <text key={`dt${i}`} x={x} y={EdY + 3.5} textAnchor="middle" fontSize={9} fill={dop.color} fontWeight="500">+</text>,
       );
     }
@@ -3731,10 +3732,10 @@ function DopingModule({ initialTab }) {
     const dop = pDopants[selP];
     const els = [];
     els.push(
-      <rect key="cbr" x={bX} y={Ec} width={bW2} height={Eg * 0.12} fill={CP.e + "22"} />,
+      <rect key="cbr" x={bX} y={Ec} width={bW2} height={Eg * 0.12} fill={tint(CP.e, "22")} />,
       <line key="cbl" x1={bX} y1={Ec} x2={bX + bW2} y2={Ec} stroke={CP.e} strokeWidth={2.5} />,
       <text key="cbt" x={bX + bW2 + 5} y={Ec + 5} fontSize={9} fill={CP.e} fontWeight="500">E_c</text>,
-      <rect key="vbr" x={bX} y={Ev - Eg * 0.12} width={bW2} height={Eg * 0.12} fill={CP.band + "22"} />,
+      <rect key="vbr" x={bX} y={Ev - Eg * 0.12} width={bW2} height={Eg * 0.12} fill={tint(CP.band, "22")} />,
       <line key="vbl" x1={bX} y1={Ev} x2={bX + bW2} y2={Ev} stroke={CP.band} strokeWidth={2.5} />,
       <text key="vbt" x={bX + bW2 + 5} y={Ev + 4} fontSize={9} fill={CP.band} fontWeight="500">E_v</text>,
       <text key="gap" x={bX + bW2 / 2} y={(Ec + Ev) / 2} textAnchor="middle" fontSize={9} fill={T.muted}>1.44 eV gap</text>,
@@ -3752,7 +3753,7 @@ function DopingModule({ initialTab }) {
       const cy = Ev - Eg * 0.06 + Math.sin(frame * 0.07 + i * 1.4) * 3;
       els.push(
         <circle key={`h${i}`} cx={cx} cy={cy} r={5} fill="none" stroke={CP.hole} strokeWidth={2.5} />,
-        <circle key={`hf${i}`} cx={cx} cy={cy} r={5} fill={CP.hole + "20"} />,
+        <circle key={`hf${i}`} cx={cx} cy={cy} r={5} fill={tint(CP.hole, "20")} />,
         <text key={`ht${i}`} x={cx} y={cy + 3.5} textAnchor="middle" fontSize={9} fill={CP.hole} fontWeight="500">+</text>,
         <line key={`htail${i}`} x1={cx + 2} y1={cy} x2={cx + 8} y2={cy} stroke={CP.hole} strokeWidth={1.5} opacity={0.3} />,
       );
@@ -3761,7 +3762,7 @@ function DopingModule({ initialTab }) {
     for (let i = 0; i < Math.min(6, 2 + dopingLevel); i++) {
       const x = bX + 25 + i * (bW2 - 50) / 5;
       els.push(
-        <circle key={`a${i}`} cx={x} cy={EaY} r={6} fill={dop.color + "22"} stroke={dop.color} strokeWidth={1.5} />,
+        <circle key={`a${i}`} cx={x} cy={EaY} r={6} fill={tint(dop.color, "22")} stroke={dop.color} strokeWidth={1.5} />,
         <text key={`at${i}`} x={x} y={EaY + 3.5} textAnchor="middle" fontSize={9} fill={dop.color} fontWeight="500">−</text>,
       );
     }
@@ -3798,7 +3799,7 @@ function DopingModule({ initialTab }) {
     // Depletion region background
     els.push(
       <rect key="dep" x={pRight} y={40} width={depW * 2} height={jH - 50}
-        fill={T.eo_gap + "0a"} stroke={T.eo_gap} strokeWidth={0.5} strokeDasharray="4,3" />
+        fill={tint(T.eo_gap, "0a")} stroke={T.eo_gap} strokeWidth={0.5} strokeDasharray="4,3" />
     );
 
     // Band bending — Ec
@@ -3832,7 +3833,7 @@ function DopingModule({ initialTab }) {
       const hy = bandYbot - 18 + Math.sin(frame * 0.05 + i) * 12;
       els.push(
         <circle key={`ph${i}`} cx={hx} cy={hy} r={5} fill="none" stroke={CP.hole} strokeWidth={2} />,
-        <circle key={`phf${i}`} cx={hx} cy={hy} r={5} fill={CP.hole + "20"} />,
+        <circle key={`phf${i}`} cx={hx} cy={hy} r={5} fill={tint(CP.hole, "20")} />,
         <text key={`pht${i}`} x={hx} y={hy + 3.5} textAnchor="middle" fontSize={8} fill={CP.hole} fontWeight="500">+</text>,
       );
     }
@@ -3851,14 +3852,14 @@ function DopingModule({ initialTab }) {
     for (let i = 0; i < 4; i++) {
       const x = pRight + 6 + i * 14;
       els.push(
-        <circle key={`ni${i}`} cx={x} cy={(bandYtop + bandYbot) / 2 + bending / 2} r={5} fill={CP.hole + "22"} stroke={CP.hole} strokeWidth={1.5} />,
+        <circle key={`ni${i}`} cx={x} cy={(bandYtop + bandYbot) / 2 + bending / 2} r={5} fill={tint(CP.hole, "22")} stroke={CP.hole} strokeWidth={1.5} />,
         <text key={`nit${i}`} x={x} y={(bandYtop + bandYbot) / 2 + bending / 2 + 3.5} textAnchor="middle" fontSize={8} fill={CP.hole}>−</text>,
       );
     }
     for (let i = 0; i < 4; i++) {
       const x = jMid + 6 + i * 14;
       els.push(
-        <circle key={`pi${i}`} cx={x} cy={(bandYtop + bandYbot) / 2 + bending / 2} r={5} fill={CN.donor + "22"} stroke={CN.donor} strokeWidth={1.5} />,
+        <circle key={`pi${i}`} cx={x} cy={(bandYtop + bandYbot) / 2 + bending / 2} r={5} fill={tint(CN.donor, "22")} stroke={CN.donor} strokeWidth={1.5} />,
         <text key={`pit${i}`} x={x} y={(bandYtop + bandYbot) / 2 + bending / 2 + 3.5} textAnchor="middle" fontSize={8} fill={CN.donor}>+</text>,
       );
     }
@@ -3881,7 +3882,7 @@ function DopingModule({ initialTab }) {
           <button key={t.id} onClick={() => setTab(t.id)} style={{
             flex: 1, padding: "11px 8px", border: "none",
             borderBottom: tab === t.id ? `3px solid ${t.color}` : "3px solid transparent",
-            background: tab === t.id ? t.color + "12" : T.surface,
+            background: tab === t.id ? tint(t.color, "12") : T.surface,
             cursor: "pointer", fontFamily: "inherit", fontWeight: tab === t.id ? 500 : 500,
             fontSize: 12, color: tab === t.id ? t.color : T.muted,
             transition: "all 0.15s"
@@ -3907,7 +3908,7 @@ function DopingModule({ initialTab }) {
                 {nDopants.map((d, i) => (
                   <button key={i} onClick={() => setSelN(i)} style={{
                     display: "block", width: "100%", textAlign: "left", padding: "7px 10px", borderRadius: 8,
-                    marginBottom: 5, cursor: "pointer", background: selN === i ? d.color + "15" : T.bg,
+                    marginBottom: 5, cursor: "pointer", background: selN === i ? tint(d.color, "15") : T.bg,
                     border: `1.5px solid ${selN === i ? d.color : T.border}`, fontFamily: "inherit", color: T.ink
                   }}>
                     <span style={{ fontWeight: 500, color: d.color, marginRight: 8, fontFamily: "monospace" }}>{d.symbol}</span>
@@ -3938,8 +3939,8 @@ function DopingModule({ initialTab }) {
                 <b style={{ color: CN.main, fontFamily: "monospace", minWidth: 55, fontSize: 14 }}>{ndLabel} cm⁻³</b>
               </div>
               <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
-                {[["Electrons n", ndLabel + " cm⁻³", CN.e, "majority"], ["Holes p", (n_h_n).toExponential(1) + " cm⁻³", "#4b98a7", "minority"], ["n/nᵢ", "×" + nd.toExponential(0) , CN.fermi, "enhancement"]].map(([l, v, c, s]) => (
-                  <div key={l} style={{ flex: "1 1 110px", background: c + "0d", borderRadius: 8, padding: "8px 10px", border: `1px solid ${c}33` }}>
+                {[["Electrons n", ndLabel + " cm⁻³", CN.e, "majority"], ["Holes p", (n_h_n).toExponential(1) + " cm⁻³", "var(--ch-indigo)", "minority"], ["n/nᵢ", "×" + nd.toExponential(0) , CN.fermi, "enhancement"]].map(([l, v, c, s]) => (
+                  <div key={l} style={{ flex: "1 1 110px", background: tint(c, "0d"), borderRadius: 8, padding: "8px 10px", border: `1px solid ${tint(c, "33")}` }}>
                     <div style={{ fontSize: 10, color: T.muted }}>{l}</div>
                     <div style={{ fontSize: 12, fontWeight: 500, color: c, fontFamily: "monospace" }}>{v}</div>
                     <div style={{ fontSize: 9, color: T.muted }}>{s}</div>
@@ -3951,7 +3952,7 @@ function DopingModule({ initialTab }) {
               <div style={{ fontSize: 11, fontWeight: 500, color: T.muted, marginBottom: 8 }}>Key physics</div>
               {[
                 { eq: "N_D ≈ n  (complete ionization at RT)", color: CN.e },
-                { eq: "np = nᵢ²  (mass action law)", color: "#1a5a66" },
+                { eq: "np = nᵢ²  (mass action law)", color: "var(--ch-accent-2)" },
                 { eq: "E_F shifts toward E_c", color: CN.fermi },
                 { eq: "σ = nqμₑ,  μₑ ≈ 1050 cm²/V·s in CdTe", color: CN.band },
               ].map((item, i) => (
@@ -3983,7 +3984,7 @@ function DopingModule({ initialTab }) {
                 {pDopants.map((d, i) => (
                   <button key={i} onClick={() => setSelP(i)} style={{
                     display: "block", width: "100%", textAlign: "left", padding: "7px 10px", borderRadius: 8,
-                    marginBottom: 5, cursor: "pointer", background: selP === i ? d.color + "15" : T.bg,
+                    marginBottom: 5, cursor: "pointer", background: selP === i ? tint(d.color, "15") : T.bg,
                     border: `1.5px solid ${selP === i ? d.color : T.border}`, fontFamily: "inherit", color: T.ink
                   }}>
                     <span style={{ fontWeight: 500, color: d.color, marginRight: 8, fontFamily: "monospace" }}>{d.symbol}</span>
@@ -4015,7 +4016,7 @@ function DopingModule({ initialTab }) {
               </div>
               <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
                 {[["Holes p", ndLabel + " cm⁻³", CP.hole, "majority"], ["Electrons n", (n_e_p).toExponential(1) + " cm⁻³", CP.e, "minority"], ["p/nᵢ", "×" + nd.toExponential(0), CP.fermi, "enhancement"]].map(([l, v, c, s]) => (
-                  <div key={l} style={{ flex: "1 1 110px", background: c + "0d", borderRadius: 8, padding: "8px 10px", border: `1px solid ${c}33` }}>
+                  <div key={l} style={{ flex: "1 1 110px", background: tint(c, "0d"), borderRadius: 8, padding: "8px 10px", border: `1px solid ${tint(c, "33")}` }}>
                     <div style={{ fontSize: 10, color: T.muted }}>{l}</div>
                     <div style={{ fontSize: 12, fontWeight: 500, color: c, fontFamily: "monospace" }}>{v}</div>
                     <div style={{ fontSize: 9, color: T.muted }}>{s}</div>
@@ -4057,7 +4058,7 @@ function DopingModule({ initialTab }) {
               { title: "Band bending", desc: "The built-in field raises the energy bands on the p-side relative to the n-side. At equilibrium, the Fermi level is flat across the junction — the thermodynamic condition for zero net current.", color: CP.fermi },
               { title: "In CdTe solar cells", desc: "The p-n junction is formed between p-type CdTe (Cu/V_Cd doped) and n-type CdS window layer. The built-in voltage Vbi ≈ 0.9–1.1 V drives carrier separation under illumination.", color: T.eo_hole },
             ].map(item => (
-              <div key={item.title} style={{ flex: "1 1 200px", background: T.panel, borderRadius: 8, padding: "10px 12px", border: `1px solid ${item.color}22` }}>
+              <div key={item.title} style={{ flex: "1 1 200px", background: T.panel, borderRadius: 8, padding: "10px 12px", border: `1px solid ${tint(item.color, "22")}` }}>
                 <div style={{ fontSize: 11, fontWeight: 500, color: item.color, marginBottom: 4 }}>{item.title}</div>
                 <div style={{ fontSize: 10, color: T.muted, lineHeight: 1.6 }}>{item.desc}</div>
               </div>

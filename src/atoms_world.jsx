@@ -1,4 +1,5 @@
 import { useState, useEffect, useMemo, useRef } from "react";
+import { tint } from "./blogPalette.js";
 import ChapterShell from "./chapter_shell.jsx";
 import { T, FONT, LAYOUT, ANALOGY, BUTTON, PANEL, SVG } from "./sectionStyles.js";
 import fx from "./fx.jsx";
@@ -45,11 +46,11 @@ function AnalogyBox({ children }) {
 /* ─── Numerical-Example Helpers (matching characterization.jsx pattern) ─── */
 function NCard({ title, color, formula, children }) {
  return (
- <div style={{ background: T.panel, border: `1.5px solid ${(color || T.eo_e)}44`,  borderRadius: 10, padding: "16px 18px", marginBottom: 14 }}>
+ <div style={{ background: T.panel, border: `1.5px solid ${tint((color || T.eo_e), "44")}`,  borderRadius: 10, padding: "16px 18px", marginBottom: 14 }}>
  {(title || formula) && (
  <div style={{ display: "flex", alignItems: "baseline", gap: 12, marginBottom: 10, flexWrap: "wrap" }}>
  {title && <div style={{ fontSize: 12, letterSpacing: 2, color: color || T.eo_e, fontWeight: 500 }}>{fx(title)}</div>}
- {formula && <div style={{ fontFamily: "'IBM Plex Mono', ui-monospace, monospace", fontSize: 14, color: T.ink, background: (color || T.eo_e) + "11", padding: "2px 10px", borderRadius: 4, border: `1px solid ${(color || T.eo_e)}33` }}>{fx(formula)}</div>}
+ {formula && <div style={{ fontFamily: "'IBM Plex Mono', ui-monospace, monospace", fontSize: 14, color: T.ink, background: tint((color || T.eo_e), "11"), padding: "4px 11px", borderRadius: 4, border: `1px solid ${tint((color || T.eo_e), "33")}` }}>{fx(formula)}</div>}
  </div>
  )}
  {children}
@@ -59,7 +60,7 @@ function NCard({ title, color, formula, children }) {
 
 function InfoRow({ label, value }) {
  return (
- <div style={{ display: "flex", justifyContent: "space-between", fontSize: 11, padding: "3px 0", borderBottom: `1px solid ${T.border}44` }}>
+ <div style={{ display: "flex", justifyContent: "space-between", fontSize: 11, padding: "3px 0", borderBottom: `1px solid ${tint(T.border, "44")}` }}>
  <span style={{ color: T.muted }}>{label}</span>
  <span style={{ color: T.ink, fontWeight: 500 }}>{value}</span>
  </div>
@@ -77,7 +78,7 @@ function CalcRow({ eq, result, color }) {
 
 function ResultBox({ label, value, color, sub }) {
  return (
- <div style={{ background: (color || T.eo_e) + "0a", border: `1px solid ${(color || T.eo_e)}22`, borderRadius: 8, padding: "8px 12px", textAlign: "center" }}>
+ <div style={{ background: tint((color || T.eo_e), "0a"), border: `1px solid ${tint((color || T.eo_e), "22")}`, borderRadius: 8, padding: "8px 12px", textAlign: "center" }}>
  <div style={{ fontSize: 9, color: T.muted, letterSpacing: 1, marginBottom: 2 }}>{label}</div>
  <div style={{ fontSize: 16, fontWeight: 500, color: color || T.eo_e, fontFamily: "monospace" }}>{value}</div>
  {sub && <div style={{ fontSize: 9, color: T.muted, marginTop: 2 }}>{sub}</div>}
@@ -129,7 +130,7 @@ function AtomicModelsSection() {
  const cx = 170, cy = 170;
  const t = frame * 0.05;
 
- const balmerColors = { 3: "#378695", 4: "#378695", 5: "#378695", 6: "#378695" };
+ const balmerColors = { 3: "var(--ch-accent)", 4: "var(--ch-accent)", 5: "var(--ch-accent)", 6: "var(--ch-accent)" };
 
  const renderSVG = () => {
  switch (model) {
@@ -238,7 +239,7 @@ function AtomicModelsSection() {
  const photonProgress = photonVis ? (transitionAnim - 0.3) / 0.7 : 0;
  const photonX = photonVis ? lerp(eX, 300, photonProgress) : 0;
  const photonY = photonVis ? lerp(eY, 30, photonProgress) : 0;
- const transColor = bohrTransition && bohrTransition.to === 2 ? (balmerColors[bohrTransition.from] || "#378695") : "#378695";
+ const transColor = bohrTransition && bohrTransition.to === 2 ? (balmerColors[bohrTransition.from] || "var(--ch-accent)") : "var(--ch-accent)";
 
  return (
  <svg viewBox="0 0 340 340" style={{ background: T.bg, borderRadius: 8, width: "100%", maxWidth: 374 }}>
@@ -461,7 +462,7 @@ function AtomicModelsSection() {
  const m = models[model];
 
  return (
- <div style={{ display: "flex", flexDirection: "column", gap: 14, fontFamily: "monospace", color: T.ink }}>
+ <div style={{ display: "flex", flexDirection: "column", gap: 14, fontFamily: "var(--sans)", color: T.ink }}>
  <AnalogyBox>
  Think of looking at a ball with better and better glasses. First it looks solid (<strong>Dalton</strong>). Then you see small dots inside (<strong>Thomson</strong>). Then you find it is mostly empty with a tiny center (<strong>Rutherford</strong>). Then you see layers like an onion (<strong>Bohr</strong>). Finally, <strong>quantum mechanics</strong> showed it is all fuzzy clouds, not solid at all. Each new idea made the picture clearer.
  </AnalogyBox>
@@ -474,7 +475,7 @@ function AtomicModelsSection() {
  {models.map((md, i) => (
  <button key={i} onClick={() => setModel(i)} style={{
  padding: "5px 8px", borderRadius: 4, border: `1px solid ${model === i ? T.eo_e : T.border}`,
- background: model === i ? T.eo_e : T.panel, color: model === i ? "#fff" : T.ink,
+ background: model === i ? T.eo_e : T.panel, color: model === i ? "var(--ch-on-accent)" : T.ink,
  fontFamily: "monospace", fontSize: 11, cursor: "pointer", lineHeight: 1.2
  }}>
  {md.name}<br /><span style={{ fontSize: 9, opacity: 0.7 }}>{md.year}</span>
@@ -715,7 +716,7 @@ function AtomicModelsSection() {
  </div>
  </NCard>
 
- <div style={{ background: `${T.eo_core}11`, border: `1px solid ${T.eo_core}44`, borderRadius: 6, padding: 10 }}>
+ <div style={{ background: `${tint(T.eo_core, "11")}`, border: `1px solid ${tint(T.eo_core, "44")}`, borderRadius: 6, padding: 10 }}>
  <div style={{ fontSize: 11, fontWeight: "500", color: T.eo_core, marginBottom: 4 }}>Why Wave-Particle Duality Comes Next {"→"}</div>
  <div style={{ fontSize: 10, color: T.ink, lineHeight: 1.5 }}>
  The quantum model says electrons are <strong>waves</strong>, not particles on orbits.
@@ -923,7 +924,7 @@ function AufbauPrincipleSection() {
  ];
 
  return (
- <div style={{ display: "flex", flexDirection: "column", gap: 14, fontFamily: "monospace", color: T.ink }}>
+ <div style={{ display: "flex", flexDirection: "column", gap: 14, fontFamily: "var(--sans)", color: T.ink }}>
  <AnalogyBox>
  Electrons fill energy levels like people filling seats in a room. Everyone sits in the lowest seat first. Each seat fits only two people. In a row, people spread out before sitting together. Sometimes a higher seat fills before a lower one because it is a bit more comfortable.
  </AnalogyBox>
@@ -940,7 +941,7 @@ function AufbauPrincipleSection() {
  {quickElements.map(el => (
  <button key={el.sym} onClick={() => { setZ(el.z); setAnimStep(999); }} style={{
  padding: "3px 6px", borderRadius: 3, border: `1px solid ${Z === el.z ? T.eo_e : T.border}`,
- background: Z === el.z ? T.eo_e : T.panel, color: Z === el.z ? "#fff" : T.ink,
+ background: Z === el.z ? T.eo_e : T.panel, color: Z === el.z ? "var(--ch-on-accent)" : T.ink,
  fontFamily: "monospace", fontSize: 11, cursor: "pointer"
  }}>
  {el.sym}({el.z})
@@ -952,7 +953,7 @@ function AufbauPrincipleSection() {
  </div>
  <button onClick={() => { setAnimStep(0); setPlaying(true); }} style={{
  padding: "5px 12px", borderRadius: 4, border: `1px solid ${T.eo_e}`,
- background: T.eo_e, color: "#fff", fontFamily: "monospace", fontSize: 11, cursor: "pointer"
+ background: T.eo_e, color: "var(--ch-on-accent)", fontFamily: "monospace", fontSize: 11, cursor: "pointer"
  }}>
  Animate Filling
  </button>
@@ -964,7 +965,7 @@ function AufbauPrincipleSection() {
  flex: 1, padding: "4px 6px", borderRadius: 4,
  border: `1px solid ${showRule === i ? T.eo_core : T.border}`,
  background: showRule === i ? T.eo_core : T.panel,
- color: showRule === i ? "#fff" : T.ink,
+ color: showRule === i ? "var(--ch-on-accent)" : T.ink,
  fontFamily: "monospace", fontSize: 11, cursor: "pointer"
  }}>
  {r.title}
@@ -979,7 +980,7 @@ function AufbauPrincipleSection() {
  </div>
 
  {(Z === 29 || Z === 24) && (
- <div style={{ background: "#37869508", border: `1px solid ${T.eo_hole}`, borderRadius: 6, padding: 10 }}>
+ <div style={{ background: "color-mix(in srgb, var(--ch-accent) 3%, transparent)", border: `1px solid ${T.eo_hole}`, borderRadius: 6, padding: 10 }}>
  <div style={{ fontSize: 11, fontWeight: "500", color: T.eo_hole, marginBottom: 4 }}>Anomalous Configuration!</div>
  {Z === 29 && <div style={{ fontSize: 10, lineHeight: 1.5 }}>
  Cu is [Ar] 3d¹⁰ 4s¹ NOT [Ar] 3d⁹ 4s².<br />
@@ -1000,7 +1001,7 @@ function AufbauPrincipleSection() {
  </div>
  </div>
 
- <div style={{ background: "#37869508", border: `1px solid ${T.eo_e}`, borderRadius: 6, padding: 10 }}>
+ <div style={{ background: "color-mix(in srgb, var(--ch-accent) 3%, transparent)", border: `1px solid ${T.eo_e}`, borderRadius: 6, padding: 10 }}>
  <div style={{ fontSize: 11, fontWeight: "500", color: T.eo_e, marginBottom: 4 }}>Key Insight</div>
  <div style={{ fontSize: 10, lineHeight: 1.5 }}>
  Electron configuration determines chemical properties. Cu having 3d¹⁰4s¹ is why it's
@@ -1182,7 +1183,7 @@ function AufbauPrincipleSection() {
  </NCard>
 
  <div style={{
- background: `${T.eo_core}11`, border: `1px solid ${T.eo_core}44`,
+ background: `${tint(T.eo_core, "11")}`, border: `1px solid ${tint(T.eo_core, "44")}`,
  borderRadius: 8, padding: 14, fontSize: 12, lineHeight: 1.6
  }}>
  <div style={{ fontWeight: "500", color: T.eo_core, marginBottom: 4 }}>Coming Next: Periodic Trends {"→"}</div>
@@ -1440,7 +1441,7 @@ function ElectronOriginsZnTeSection() {
  };
 
  return (
- <div style={{ display: "flex", flexDirection: "column", gap: 14, fontFamily: "monospace", color: T.ink }}>
+ <div style={{ display: "flex", flexDirection: "column", gap: 14, fontFamily: "var(--sans)", color: T.ink }}>
  <AnalogyBox>
  Zinc brings 2 outer electrons and Tellurium brings 6. When they join in a crystal, they share all 8 electrons together. The shared electrons fill up the lower energy level (valence band). The upper energy level (conduction band) stays empty. This gap between them is what makes ZnTe a semiconductor.
  </AnalogyBox>
@@ -1453,7 +1454,7 @@ function ElectronOriginsZnTeSection() {
  {stages.map((s, i) => (
  <button key={i} onClick={() => { setStage(i); if (i === 1) { setBondProgress(0); setBonding(false); } }} style={{
  padding: "4px 8px", borderRadius: 4, border: `1px solid ${stage === i ? T.eo_valence : T.border}`,
- background: stage === i ? T.eo_valence : T.panel, color: stage === i ? "#fff" : T.ink,
+ background: stage === i ? T.eo_valence : T.panel, color: stage === i ? "var(--ch-on-accent)" : T.ink,
  fontFamily: "monospace", fontSize: 9, cursor: "pointer"
  }}>
  {s}
@@ -1463,10 +1464,10 @@ function ElectronOriginsZnTeSection() {
 
  <div style={{ background: T.panel, border: `1px solid ${T.border}`, borderRadius: 6, padding: 10 }}>
  <div style={{ fontSize: 11, fontWeight: "500", marginBottom: 6 }}>Electron Count at Each Stage</div>
- <div style={{ fontSize: 9, lineHeight: 1.7 }}>
+ <div style={{ fontSize: 10, lineHeight: 1.7, fontFamily: "monospace", textAlign: "left" }}>
  <div style={{ color: T.eo_e }}>Zn: [Ar] 3d¹⁰ <strong>4s²</strong> → 2 valence e⁻</div>
  <div style={{ color: T.eo_hole }}>Te: [Kr] 4d¹⁰ <strong>5s² 5p⁴</strong> → 6 valence e⁻</div>
- <div style={{ borderTop: `1px solid ${T.border}`, marginTop: 4, paddingTop: 4 }}>
+ <div style={{ borderTop: `1px solid ${T.border}`, marginTop: 4, padding: "5px 6px" }}>
  <strong>1 pair:</strong> 2 + 6 = <strong>8</strong> valence e⁻<br />
  <strong>4 pairs (unit cell):</strong> 4 × 8 = <strong>32</strong> e⁻<br />
  <strong>2×2×2 supercell:</strong> 32 × 8 = <strong>256</strong> e⁻<br />
@@ -1474,7 +1475,7 @@ function ElectronOriginsZnTeSection() {
  </div>
  </div>
 
- <div style={{ background: "#37869508", border: `1px solid ${T.eo_e}`, borderRadius: 6, padding: 10 }}>
+ <div style={{ background: "color-mix(in srgb, var(--ch-accent) 3%, transparent)", border: `1px solid ${T.eo_e}`, borderRadius: 6, padding: 10 }}>
  <div style={{ fontSize: 10, fontWeight: "500", color: T.eo_e, marginBottom: 4 }}>Key Insight</div>
  <div style={{ fontSize: 9, lineHeight: 1.5 }}>
  Every electron in the band structure came from atoms. Zn donates 2 valence electrons,
@@ -1653,7 +1654,7 @@ function ElectronOriginsZnTeSection() {
 
 
  <div style={{
- background: `${T.eo_valence}11`, border: `1px solid ${T.eo_valence}44`,
+ background: `${tint(T.eo_valence, "11")}`, border: `1px solid ${tint(T.eo_valence, "44")}`,
  borderRadius: 8, padding: 14, fontSize: 12, lineHeight: 1.6
  }}>
  <div style={{ fontWeight: "500", color: T.eo_valence, marginBottom: 4 }}>Coming Next: Molecular Orbitals {"→"}</div>
@@ -1755,17 +1756,17 @@ function WaveDualitySection() {
 
  // Barrier walls
  els.push(
- <rect key="b1" x={barrX - 4} y={0} width={8} height={s1Y - 8} fill="#1f4851" />,
- <rect key="b2" x={barrX - 4} y={s1Y + 8} width={8} height={s2Y - s1Y - 16} fill="#1f4851" />,
- <rect key="b3" x={barrX - 4} y={s2Y + 8} width={8} height={H - s2Y - 8} fill="#1f4851" />,
- <text key="blbl" x={barrX} y={16} textAnchor="middle" fontSize={13} fill="#468d9b">barrier</text>,
- <text key="s1l" x={barrX + 14} y={s1Y + 3} fontSize={12} fill="#9cc0c7">slit 1</text>,
- <text key="s2l" x={barrX + 14} y={s2Y + 3} fontSize={12} fill="#9cc0c7">slit 2</text>,
+ <rect key="b1" x={barrX - 4} y={0} width={8} height={s1Y - 8} fill="#3a342b" />,
+ <rect key="b2" x={barrX - 4} y={s1Y + 8} width={8} height={s2Y - s1Y - 16} fill="#3a342b" />,
+ <rect key="b3" x={barrX - 4} y={s2Y + 8} width={8} height={H - s2Y - 8} fill="#3a342b" />,
+ <text key="blbl" x={barrX} y={16} textAnchor="middle" fontSize={13} fill="#c2b8a6">barrier</text>,
+ <text key="s1l" x={barrX + 14} y={s1Y + 3} fontSize={12} fill="#c2b8a6">slit 1</text>,
+ <text key="s2l" x={barrX + 14} y={s2Y + 3} fontSize={12} fill="#c2b8a6">slit 2</text>,
  );
 
  // Screen + label
  els.push(
- <text key="scrlbl" x={scrX - 8} y={16} textAnchor="end" fontSize={13} fill="#468d9b">screen</text>,
+ <text key="scrlbl" x={scrX - 8} y={16} textAnchor="end" fontSize={13} fill="#c2b8a6">screen</text>,
  );
 
  const interfProb = (y) => {
@@ -1778,14 +1779,14 @@ function WaveDualitySection() {
  // Continuous interference pattern on screen
  for (let y = 10; y < 190; y += 2) {
  const p = interfProb(y);
- els.push(<rect key={`si${y}`} x={scrX} y={y} width={10} height={2} fill="#378695" opacity={p * 0.95} />);
+ els.push(<rect key={`si${y}`} x={scrX} y={y} width={10} height={2} fill="var(--ch-accent)" opacity={p * 0.95} />);
  }
  // Incoming circular wavefronts from source
  const t = frame * 0.07;
  for (let i = 0; i < 5; i++) {
  const r = ((t * 28 + i * 22) % 115);
  if (r > 3 && r < 112) {
- els.push(<circle key={`iw${i}`} cx={srcX} cy={srcY} r={r} fill="none" stroke="#378695" strokeWidth={1.3} opacity={(1 - r / 112) * 0.7} clipPath="url(#wdLeft)" />);
+ els.push(<circle key={`iw${i}`} cx={srcX} cy={srcY} r={r} fill="none" stroke="var(--ch-accent)" strokeWidth={1.3} opacity={(1 - r / 112) * 0.7} clipPath="url(#wdLeft)" />);
  }
  }
  // Diffracted wavefronts from each slit
@@ -1794,17 +1795,17 @@ function WaveDualitySection() {
  const r = ((t * 28 + i * 18) % 250);
  if (r > 3 && r < 245) {
  els.push(<circle key={`dw${si}${i}`} cx={barrX} cy={sy} r={r} fill="none"
- stroke={si === 0 ? "#378695" : "#378695"} strokeWidth={1}
+ stroke={si === 0 ? "var(--ch-accent)" : "var(--ch-accent)"} strokeWidth={1}
  opacity={(1 - r / 245) * 0.4} clipPath="url(#wdRight)" />);
  }
  }
  });
  } else {
  // Screen background
- els.push(<rect key="scrbg" x={scrX} y={10} width={10} height={180} fill="#142e33" stroke="#1f4851" strokeWidth={1} />);
+ els.push(<rect key="scrbg" x={scrX} y={10} width={10} height={180} fill="#201d18" stroke="#3a342b" strokeWidth={1} />);
  // Accumulated dots
  hits.forEach((h, i) => {
- els.push(<circle key={`h${i}`} cx={h.x} cy={h.y} r={1.5} fill="#378695" opacity={0.75} />);
+ els.push(<circle key={`h${i}`} cx={h.x} cy={h.y} r={1.5} fill="var(--ch-accent)" opacity={0.75} />);
  });
 
  if (mode === "quantum") {
@@ -1813,16 +1814,16 @@ function WaveDualitySection() {
  const gx = srcX + (evPhase / 0.48) * (barrX - srcX - 14);
  const gy = srcY;
  els.push(
- <circle key="glow2" cx={gx} cy={gy} r={18} fill="#378695" opacity={0.05} />,
- <circle key="glow1" cx={gx} cy={gy} r={10} fill="#378695" opacity={0.12} />,
- <circle key="ghost" cx={gx} cy={gy} r={5} fill="#378695" opacity={0.45} />,
- <text key="psi" x={gx} y={gy - 14} textAnchor="middle" fontSize={13} fill="#378695" opacity={0.8}>ψ</text>,
+ <circle key="glow2" cx={gx} cy={gy} r={18} fill="var(--ch-accent)" opacity={0.05} />,
+ <circle key="glow1" cx={gx} cy={gy} r={10} fill="var(--ch-accent)" opacity={0.12} />,
+ <circle key="ghost" cx={gx} cy={gy} r={5} fill="var(--ch-accent)" opacity={0.45} />,
+ <text key="psi" x={gx} y={gy - 14} textAnchor="middle" fontSize={13} fill="var(--ch-accent)" opacity={0.8}>ψ</text>,
  );
  // Trail
  for (let k = 1; k <= 5; k++) {
  const tx = gx - k * 9;
  if (tx > srcX) {
- els.push(<circle key={`tr${k}`} cx={tx} cy={gy} r={4 - k * 0.6} fill="#378695" opacity={0.12 - k * 0.02} />);
+ els.push(<circle key={`tr${k}`} cx={tx} cy={gy} r={4 - k * 0.6} fill="var(--ch-accent)" opacity={0.12 - k * 0.02} />);
  }
  }
  } else {
@@ -1834,7 +1835,7 @@ function WaveDualitySection() {
  const rk = Math.max(0, r - k * 16);
  if (rk > 0) {
  els.push(<circle key={`qw${si}k${k}`} cx={barrX} cy={sy} r={rk} fill="none"
- stroke="#378695" strokeWidth={1.5 - k * 0.4}
+ stroke="var(--ch-accent)" strokeWidth={1.5 - k * 0.4}
  opacity={(1 - wp) * (0.6 - k * 0.18)} clipPath="url(#wdRight)" />);
  }
  }
@@ -1844,7 +1845,7 @@ function WaveDualitySection() {
  const flash = (wp - 0.82) / 0.18;
  for (let y = 10; y < 190; y += 4) {
  const p = interfProb(y);
- els.push(<rect key={`pf${y}`} x={scrX - 2} y={y} width={14} height={4} fill="#378695" opacity={p * flash * 0.4} />);
+ els.push(<rect key={`pf${y}`} x={scrX - 2} y={y} width={14} height={4} fill="var(--ch-accent)" opacity={p * flash * 0.4} />);
  }
  }
  }
@@ -1854,8 +1855,8 @@ function WaveDualitySection() {
  const py = s1Y;
  if (px < scrX) {
  els.push(
- <circle key="ball" cx={px} cy={py} r={5} fill="#378695" />,
- <circle key="ballg" cx={px} cy={py} r={9} fill="#378695" opacity={0.2} />,
+ <circle key="ball" cx={px} cy={py} r={5} fill="var(--ch-accent)" />,
+ <circle key="ballg" cx={px} cy={py} r={9} fill="var(--ch-accent)" opacity={0.2} />,
  );
  }
  }
@@ -1863,17 +1864,17 @@ function WaveDualitySection() {
 
  // Source
  els.push(
- <circle key="src" cx={srcX} cy={srcY} r={9} fill="#378695" opacity={0.85} />,
- <text key="srclbl" x={srcX} y={srcY + 20} textAnchor="middle" fontSize={13} fill="#468d9b">gun</text>,
+ <circle key="src" cx={srcX} cy={srcY} r={9} fill="var(--ch-accent)" opacity={0.85} />,
+ <text key="srclbl" x={srcX} y={srcY + 20} textAnchor="middle" fontSize={13} fill="#c2b8a6">gun</text>,
  );
 
  return els;
  };
 
  const MODES = [
- { id: "classical", label: "1. Classical Bullet", color: "#378695" },
- { id: "wave", label: "2. Continuous Wave", color: "#378695" },
- { id: "quantum", label: "3. One Electron at a Time", color: "#378695" },
+ { id: "classical", label: "1. Classical Bullet", color: "var(--ch-accent)" },
+ { id: "wave", label: "2. Continuous Wave", color: "var(--ch-accent)" },
+ { id: "quantum", label: "3. One Electron at a Time", color: "var(--ch-accent)" },
  ];
 
  const STEPS = {
@@ -1901,7 +1902,7 @@ function WaveDualitySection() {
  const col = MODES.find(m => m.id === mode).color;
 
  return (
- <div style={{ display: "flex", flexDirection: "column", gap: 16, fontFamily: "monospace", color: T.ink }}>
+ <div style={{ display: "flex", flexDirection: "column", gap: 16, fontFamily: "var(--sans)", color: T.ink }}>
  <AnalogyBox>
  If you throw a ball at a wall with two openings, it goes through one or the other. But electrons are different {"—"} they act like water waves and go through both openings at once. This creates a striped pattern on the other side, not two simple spots. Electrons behave like both a ball and a wave.
  </AnalogyBox>
@@ -1911,7 +1912,7 @@ function WaveDualitySection() {
  {MODES.map(m => (
  <button key={m.id} onClick={() => setMode(m.id)} style={{
  flex: 1, padding: "10px 6px", border: "none", cursor: "pointer",
- background: mode === m.id ? m.color + "18" : "transparent",
+ background: mode === m.id ? tint(m.color, "18") : "transparent",
  borderBottom: `3px solid ${mode === m.id ? m.color : "transparent"}`,
  fontFamily: "inherit", fontSize: 11, fontWeight: mode === m.id ? 500 : 400,
  color: mode === m.id ? m.color : T.muted
@@ -1924,7 +1925,7 @@ function WaveDualitySection() {
  <div style={{ width: "100%" }}>
  {/* Animation */}
  <div style={{ background: T.panel, border: `1px solid ${T.border}`, borderRadius: 10, overflow: "hidden" }}>
- <svg viewBox={`0 0 ${W} ${H}`} style={{ display: "block", background: "#0f2428", width: "100%", maxWidth: W }}>
+ <svg viewBox={`0 0 ${W} ${H}`} style={{ display: "block", background: "#161411", width: "100%", maxWidth: W }}>
  <defs>
  <clipPath id="wdLeft"><rect x={0} y={0} width={barrX} height={H} /></clipPath>
  <clipPath id="wdRight"><rect x={barrX} y={0} width={W - barrX} height={H} /></clipPath>
@@ -1935,7 +1936,7 @@ function WaveDualitySection() {
  {mode !== "wave" && (
  <div style={{ padding: "8px 16px", borderTop: `1px solid ${T.border}`, fontSize: 11, display: "flex", justifyContent: "space-between", alignItems: "center" }}>
  <span style={{ color: T.muted }}>Electrons on screen: <span style={{ color: col, fontWeight: 500 }}>{hits.length}</span></span>
- <span style={{ color: hits.length < 30 ? "#378695" : hits.length < 100 ? "#378695" : "#378695", fontSize: 10 }}>
+ <span style={{ color: hits.length < 30 ? "var(--ch-accent)" : hits.length < 100 ? "var(--ch-accent)" : "var(--ch-accent)", fontSize: 10 }}>
  {hits.length < 30 ? "Firing… wait for pattern" : hits.length < 100 ? "Pattern forming…" : "Interference pattern visible!"}
  </span>
  </div>
@@ -1957,7 +1958,7 @@ function WaveDualitySection() {
  <div key={i} style={{ display: "flex", gap: 12, alignItems: "flex-start" }}>
  <div style={{
  width: 22, height: 22, borderRadius: "50%", flexShrink: 0,
- background: col + "20", border: `1.5px solid ${col}`,
+ background: tint(col, "20"), border: `1.5px solid ${col}`,
  display: "flex", alignItems: "center", justifyContent: "center",
  fontSize: 9, fontWeight: 500, color: col
  }}>{i + 1}</div>
@@ -2005,8 +2006,8 @@ function WaveDualitySection() {
 
  {/* Why this matters — full width, below de Broglie */}
  {mode === "quantum" && (
- <div style={{ background: "#37869518", border: "1.5px solid #37869533",  borderRadius: 8, padding: 16 }}>
- <div style={{ fontSize: 12, fontWeight: 500, color: "#378695", marginBottom: 8 }}>Why this matters for materials science</div>
+ <div style={{ background: "color-mix(in srgb, var(--ch-accent) 9%, transparent)", border: "1.5px solid color-mix(in srgb, var(--ch-accent) 20%, transparent)",  borderRadius: 8, padding: 16 }}>
+ <div style={{ fontSize: 12, fontWeight: 500, color: "var(--ch-accent)", marginBottom: 8 }}>Why this matters for materials science</div>
  <div style={{ fontSize: 12, color: T.ink, lineHeight: 1.75 }}>
  Every electron in a CdTe crystal behaves this way. Its wavefunction ψ is not localised to one atom — it spreads
  over the entire crystal lattice. When Bloch solved the Schrödinger equation for periodic crystals, he found that
@@ -2267,7 +2268,7 @@ function SchrodingerSection() {
  }
 
  return (
- <div style={{ display: "flex", flexDirection: "column", gap: 14, fontFamily: "monospace", color: T.ink }}>
+ <div style={{ display: "flex", flexDirection: "column", gap: 14, fontFamily: "var(--sans)", color: T.ink }}>
  <AnalogyBox>
  The Schr&ouml;dinger equation is like a map that shows where an electron is likely to be found. Give it the shape of the space, and it tells you every possible way the electron can exist and how much energy each way needs. The answer is not a fixed path but a cloud showing where the electron probably is.
  </AnalogyBox>
@@ -2340,7 +2341,7 @@ function SchrodingerSection() {
  style={{
  padding: "5px 12px", fontFamily: "monospace", fontSize: 11,
  background: showPsi2 ? T.eo_valence : T.panel,
- color: showPsi2 ? "#fff" : T.ink,
+ color: showPsi2 ? "var(--ch-on-accent)" : T.ink,
  border: `1px solid ${T.eo_valence}`, borderRadius: 4, cursor: "pointer"
  }}
  >
@@ -2367,7 +2368,7 @@ function SchrodingerSection() {
  <div style={{ fontSize: 11, color: T.ink, lineHeight: 1.8, marginBottom: 6 }}>
  <strong>E</strong> is the <strong>energy eigenvalue</strong> {"—"} only specific discrete energy values are allowed. These are the "energy levels."
  </div>
- <div style={{ fontSize: 11, color: T.muted, lineHeight: 1.8, borderTop: `1px solid ${T.border}`, paddingTop: 8, marginTop: 6 }}>
+ <div style={{ fontSize: 11, color: T.muted, lineHeight: 1.8, borderTop: `1px solid ${T.border}`, padding: "8px 6px 2px", marginTop: 6 }}>
  <strong>For hydrogen:</strong> E{"ₙ"} = {"-"}13.6/n{"²"} eV {"—"} the electron is bound by the Coulomb potential of the proton.
  Higher n = larger orbit = less tightly bound. At n={"∞"}, E=0 and the electron is free.
  </div>
@@ -2384,7 +2385,7 @@ function SchrodingerSection() {
  <button key={n} onClick={() => setNQ(n)} style={{
  flex: 1, height: 32, fontFamily: "monospace", fontSize: 12,
  background: n === nQ ? T.eo_valence : T.surface,
- color: n === nQ ? "#fff" : T.ink,
+ color: n === nQ ? "var(--ch-on-accent)" : T.ink,
  border: `1px solid ${n === nQ ? T.eo_valence : T.border}`,
  borderRadius: 4, cursor: "pointer"
  }}>n={n}</button>
@@ -2593,7 +2594,7 @@ function SchrodingerSection() {
  </NCard>
 
  <div style={{
- background: `${T.eo_valence}11`, border: `1px solid ${T.eo_valence}44`,
+ background: `${tint(T.eo_valence, "11")}`, border: `1px solid ${tint(T.eo_valence, "44")}`,
  borderRadius: 8, padding: 14, fontSize: 12, lineHeight: 1.6
  }}>
  <div style={{ fontWeight: "500", color: T.eo_valence, marginBottom: 4 }}>Why This Leads to Quantum Numbers {"→"}</div>
@@ -2644,8 +2645,8 @@ function QuantumNumbersSection() {
 
  const drawOrbital = () => {
  const elems = [];
- const posColor = `${T.eo_e}99`;
- const negColor = `${T.eo_hole}99`;
+ const posColor = `${tint(T.eo_e, "99")}`;
+ const negColor = `${tint(T.eo_hole, "99")}`;
  const posStroke = T.eo_e;
  const negStroke = T.eo_hole;
 
@@ -2706,7 +2707,7 @@ function QuantumNumbersSection() {
  // dz2: donut + two lobes
  elems.push(
  <ellipse key="dz-ring" cx={cx} cy={cy} rx={size * 1.0} ry={size * 0.3}
- fill={`${T.eo_e}33`} stroke={posStroke} strokeWidth={1}
+ fill={`${tint(T.eo_e, "33")}`} stroke={posStroke} strokeWidth={1}
  transform={`rotate(${rot * 0.1}, ${cx}, ${cy})`} />
  );
  elems.push(
@@ -2765,7 +2766,7 @@ function QuantumNumbersSection() {
  ];
 
  return (
- <div style={{ display: "flex", flexDirection: "column", gap: 14, fontFamily: "monospace", color: T.ink }}>
+ <div style={{ display: "flex", flexDirection: "column", gap: 14, fontFamily: "var(--sans)", color: T.ink }}>
  <AnalogyBox>
  Every electron has a four-part address. The first number tells the energy level (which floor). The second tells the shape of its space (round, dumbbell, clover). The third tells which direction it points. The fourth tells its spin (up or down). No two electrons can share the exact same address.
  </AnalogyBox>
@@ -2784,9 +2785,9 @@ function QuantumNumbersSection() {
  <text x={cx} y={308} fontSize={14} fill={T.eo_e} textAnchor="middle" fontWeight="500">
  {orbitalName} (m_l={ml})
  </text>
- <rect x={10} y={10} width={10} height={10} fill={`${T.eo_e}99`} rx={2} />
+ <rect x={10} y={10} width={10} height={10} fill={`${tint(T.eo_e, "99")}`} rx={2} />
  <text x={24} y={19} fontSize={13} fill={T.muted}>+ lobe</text>
- <rect x={10} y={24} width={10} height={10} fill={`${T.eo_hole}99`} rx={2} />
+ <rect x={10} y={24} width={10} height={10} fill={`${tint(T.eo_hole, "99")}`} rx={2} />
  <text x={24} y={33} fontSize={13} fill={T.muted}>{"−"} lobe</text>
  </g>
  ) : (
@@ -2818,7 +2819,7 @@ function QuantumNumbersSection() {
  <g>
  <ellipse cx={orbCx} cy={orbCy - orbSize * 0.5} rx={orbSize * 0.35} ry={orbSize * 0.6} fill={orbColor} opacity={0.3} stroke={orbColor} strokeWidth={0.8}
  transform={`rotate(${mlVal * 45}, ${orbCx}, ${orbCy})`} />
- <ellipse cx={orbCx} cy={orbCy + orbSize * 0.5} rx={orbSize * 0.35} ry={orbSize * 0.6} fill={`${T.eo_hole}66`} stroke={T.eo_hole} strokeWidth={0.8}
+ <ellipse cx={orbCx} cy={orbCy + orbSize * 0.5} rx={orbSize * 0.35} ry={orbSize * 0.6} fill={`${tint(T.eo_hole, "66")}`} stroke={T.eo_hole} strokeWidth={0.8}
  transform={`rotate(${mlVal * 45}, ${orbCx}, ${orbCy})`} />
  </g>
  )}
@@ -2827,7 +2828,7 @@ function QuantumNumbersSection() {
  {[0, 90, 180, 270].map((a, ai) => {
  const rad = ((a + mlVal * 22) * Math.PI) / 180;
  return <ellipse key={ai} cx={orbCx + Math.cos(rad) * orbSize * 0.4} cy={orbCy + Math.sin(rad) * orbSize * 0.4}
- rx={orbSize * 0.3} ry={orbSize * 0.2} fill={ai % 2 === 0 ? orbColor : `${T.eo_hole}66`} opacity={0.3}
+ rx={orbSize * 0.3} ry={orbSize * 0.2} fill={ai % 2 === 0 ? orbColor : `${tint(T.eo_hole, "66")}`} opacity={0.3}
  transform={`rotate(${a + mlVal * 22}, ${orbCx + Math.cos(rad) * orbSize * 0.4}, ${orbCy + Math.sin(rad) * orbSize * 0.4})`} />;
  })}
  </g>
@@ -2837,7 +2838,7 @@ function QuantumNumbersSection() {
  {Array.from({ length: 6 }, (_, fi) => {
  const a = (fi * 60 + mlVal * 15) * Math.PI / 180;
  return <ellipse key={fi} cx={orbCx + Math.cos(a) * orbSize * 0.4} cy={orbCy + Math.sin(a) * orbSize * 0.4}
- rx={orbSize * 0.22} ry={orbSize * 0.15} fill={fi % 2 === 0 ? orbColor : `${T.eo_hole}66`} opacity={0.3}
+ rx={orbSize * 0.22} ry={orbSize * 0.15} fill={fi % 2 === 0 ? orbColor : `${tint(T.eo_hole, "66")}`} opacity={0.3}
  transform={`rotate(${fi * 60 + mlVal * 15}, ${orbCx + Math.cos(a) * orbSize * 0.4}, ${orbCy + Math.sin(a) * orbSize * 0.4})`} />;
  })}
  </g>
@@ -2859,7 +2860,7 @@ function QuantumNumbersSection() {
  <button onClick={() => setShowAll(!showAll)} style={{
  padding: "5px 14px", fontFamily: "monospace", fontSize: 11,
  background: showAll ? T.eo_core : T.panel,
- color: showAll ? "#fff" : T.ink,
+ color: showAll ? "var(--ch-on-accent)" : T.ink,
  border: `1px solid ${T.eo_core}`, borderRadius: 4, cursor: "pointer"
  }}>
  {showAll ? "Single Orbital View" : "Show All Orbitals"}
@@ -2882,7 +2883,7 @@ function QuantumNumbersSection() {
  {[1, 2, 3, 4, 5, 6, 7].map((v) => (
  <button key={v} onClick={() => setN(v)} style={{
  width: 26, height: 24, fontSize: 11, fontFamily: "monospace",
- background: v === n ? T.eo_core : T.surface, color: v === n ? "#fff" : T.ink,
+ background: v === n ? T.eo_core : T.surface, color: v === n ? "var(--ch-on-accent)" : T.ink,
  border: `1px solid ${v === n ? T.eo_core : T.border}`, borderRadius: 3, cursor: "pointer"
  }}>{v}</button>
  ))}
@@ -2896,7 +2897,7 @@ function QuantumNumbersSection() {
  {Array.from({ length: n }, (_, i) => i).map((v) => (
  <button key={v} onClick={() => setL(v)} style={{
  minWidth: 30, height: 24, fontSize: 11, fontFamily: "monospace",
- background: v === l ? T.eo_e : T.surface, color: v === l ? "#fff" : T.ink,
+ background: v === l ? T.eo_e : T.surface, color: v === l ? "var(--ch-on-accent)" : T.ink,
  border: `1px solid ${v === l ? T.eo_e : T.border}`, borderRadius: 3, cursor: "pointer",
  padding: "0 4px"
  }}>{v} ({subshellNames[v]})</button>
@@ -2911,7 +2912,7 @@ function QuantumNumbersSection() {
  {Array.from({ length: 2 * l + 1 }, (_, i) => i - l).map((v) => (
  <button key={v} onClick={() => setMl(v)} style={{
  width: 30, height: 24, fontSize: 11, fontFamily: "monospace",
- background: v === ml ? T.eo_cond : T.surface, color: v === ml ? "#fff" : T.ink,
+ background: v === ml ? T.eo_cond : T.surface, color: v === ml ? "var(--ch-on-accent)" : T.ink,
  border: `1px solid ${v === ml ? T.eo_cond : T.border}`, borderRadius: 3, cursor: "pointer"
  }}>{v > 0 ? `+${v}` : v}</button>
  ))}
@@ -2925,7 +2926,7 @@ function QuantumNumbersSection() {
  {[0.5, -0.5].map((v) => (
  <button key={v} onClick={() => setMs(v)} style={{
  minWidth: 36, height: 24, fontSize: 11, fontFamily: "monospace",
- background: v === ms ? T.eo_hole : T.surface, color: v === ms ? "#fff" : T.ink,
+ background: v === ms ? T.eo_hole : T.surface, color: v === ms ? "var(--ch-on-accent)" : T.ink,
  border: `1px solid ${v === ms ? T.eo_hole : T.border}`, borderRadius: 3, cursor: "pointer"
  }}>{v > 0 ? "+½" : "−½"}</button>
  ))}
@@ -2951,7 +2952,7 @@ function QuantumNumbersSection() {
  <span key={orb} style={{
  fontSize: 10, padding: "2px 5px", borderRadius: 3,
  background: orb === orbitalName ? T.eo_e : T.surface,
- color: orb === orbitalName ? "#fff" : T.muted,
+ color: orb === orbitalName ? "var(--ch-on-accent)" : T.muted,
  border: `1px solid ${orb === orbitalName ? T.eo_e : T.border}`
  }}>{orb}</span>
  ))}
@@ -2966,7 +2967,7 @@ function QuantumNumbersSection() {
  </div>
 
  <div style={{
- background: `${T.eo_core}11`, border: `1px solid ${T.eo_core}44`,
+ background: `${tint(T.eo_core, "11")}`, border: `1px solid ${tint(T.eo_core, "44")}`,
  borderRadius: 8, padding: 12, fontSize: 12, lineHeight: 1.6
  }}>
  <div style={{ fontWeight: "500", color: T.eo_core, marginBottom: 4 }}>
@@ -3154,7 +3155,7 @@ function QuantumNumbersSection() {
  </NCard>
 
  <div style={{
- background: `${T.eo_core}11`, border: `1px solid ${T.eo_core}44`,
+ background: `${tint(T.eo_core, "11")}`, border: `1px solid ${tint(T.eo_core, "44")}`,
  borderRadius: 8, padding: 14, fontSize: 12, lineHeight: 1.6
  }}>
  <div style={{ fontWeight: "500", color: T.eo_core, marginBottom: 4 }}>Coming Next: Aufbau & Pauli {"→"}</div>
@@ -3242,7 +3243,7 @@ function PeriodicTrendsSection() {
  const selData = elements.find((e) => e[0] === selectedEl);
 
  return (
- <div style={{ display: "flex", flexDirection: "column", gap: 14, fontFamily: "monospace", color: T.ink }}>
+ <div style={{ display: "flex", flexDirection: "column", gap: 14, fontFamily: "var(--sans)", color: T.ink }}>
  <AnalogyBox>
  The periodic table shows patterns. Moving left to right, atoms get smaller and hold their electrons more tightly. Moving top to bottom, atoms get bigger and hold electrons more loosely. These patterns help us predict how atoms will connect with each other and what properties they will have.
  </AnalogyBox>
@@ -3323,7 +3324,7 @@ function PeriodicTrendsSection() {
  <button key={key} onClick={() => setProperty(key)} style={{
  padding: "5px 10px", fontSize: 10, fontFamily: "monospace",
  background: property === key ? T.eo_gap : T.surface,
- color: property === key ? "#fff" : T.ink,
+ color: property === key ? "var(--ch-on-accent)" : T.ink,
  border: `1px solid ${property === key ? T.eo_gap : T.border}`,
  borderRadius: 4, cursor: "pointer"
  }}>{label}</button>
@@ -3424,7 +3425,7 @@ function PeriodicTrendsSection() {
  </div>
 
  <div style={{
- background: `${T.eo_gap}11`, border: `1px solid ${T.eo_gap}44`,
+ background: `${tint(T.eo_gap, "11")}`, border: `1px solid ${tint(T.eo_gap, "44")}`,
  borderRadius: 8, padding: 12, fontSize: 12, lineHeight: 1.6
  }}>
  <div style={{ fontWeight: "500", color: T.eo_gap, marginBottom: 4 }}>Key Insight</div>
@@ -3616,7 +3617,7 @@ function PeriodicTrendsSection() {
  </NCard>
 
  <div style={{
- background: `${T.eo_core}11`, border: `1px solid ${T.eo_core}44`,
+ background: `${tint(T.eo_core, "11")}`, border: `1px solid ${tint(T.eo_core, "44")}`,
  borderRadius: 8, padding: 14, fontSize: 12, lineHeight: 1.6
  }}>
  <div style={{ fontWeight: "500", color: T.eo_core, marginBottom: 4 }}>Coming Next: Chemical Bonding {"→"}</div>
@@ -3685,7 +3686,7 @@ function AtomSection() {
  padding: "10px 0",
  borderRadius: 10,
  border: `2px solid ${i === selAtom ? at.color : T.border}`,
- background: i === selAtom ? at.color + "22" : T.surface,
+ background: i === selAtom ? tint(at.color, "22") : T.surface,
  color: at.color,
  cursor: "pointer",
  fontSize: 16,
@@ -3700,12 +3701,12 @@ function AtomSection() {
  {/* Orbits */}
  {a.shells.map((_, i) => (
  <circle key={i} cx={cx} cy={cy} r={radii[i]}
- fill="none" stroke={i === a.shells.length - 1 ? a.color + "55" : T.dim}
+ fill="none" stroke={i === a.shells.length - 1 ? tint(a.color, "55") : T.dim}
  strokeWidth={i === a.shells.length - 1 ? 1.5 : 1}
  strokeDasharray={i === a.shells.length - 1 ? "4 3" : "2 4"} />
  ))}
  {/* Nucleus */}
- <circle cx={cx} cy={cy} r={20} fill={a.color + "33"} stroke={a.color} strokeWidth={2} />
+ <circle cx={cx} cy={cy} r={20} fill={tint(a.color, "33")} stroke={a.color} strokeWidth={2} />
  <text x={cx} y={cy - 4} textAnchor="middle" fill={a.color} fontSize={13} fontWeight="500">{a.sym}</text>
  <text x={cx} y={cy + 10} textAnchor="middle" fill={T.muted} fontSize={12}>Z={a.Z}</text>
  {/* Electrons on each shell */}
@@ -3721,7 +3722,7 @@ function AtomSection() {
  return (
  <g key={ei}>
  {isValence && (
- <circle cx={ex} cy={ey} r={8} fill={a.color + "15"} />
+ <circle cx={ex} cy={ey} r={8} fill={tint(a.color, "15")} />
  )}
  <circle cx={ex} cy={ey} r={isValence ? 5 : 3.5}
  fill={isValence ? a.color : T.eo_core}
@@ -3760,8 +3761,8 @@ function AtomSection() {
  <div key={i} style={{
  display: "flex", alignItems: "center", gap: 10,
  padding: "5px 8px", borderRadius: 6, marginBottom: 3,
- background: isV ? a.color + "15" : "transparent",
- border: isV ? `1px solid ${a.color}33` : "1px solid transparent"
+ background: isV ? tint(a.color, "15") : "transparent",
+ border: isV ? `1px solid ${tint(a.color, "33")}` : "1px solid transparent"
  }}>
  <div style={{ fontSize: 11, color: isV ? a.color : T.muted, minWidth: 90, fontFamily: "monospace" }}>{a.labels[i]}</div>
  <div style={{ display: "flex", gap: 3 }}>
@@ -3866,7 +3867,7 @@ function ChemicalBondingSection() {
  const bondEnergy = lerp(2.0, 5.0, Math.min(dChi / 2.5, 1));
 
  return (
- <div style={{ display: "flex", flexDirection: "column", gap: 14, fontFamily: "monospace", color: T.ink }}>
+ <div style={{ display: "flex", flexDirection: "column", gap: 14, fontFamily: "var(--sans)", color: T.ink }}>
  <AnalogyBox>
  Atoms connect in different ways. Sometimes one atom gives an electron to another (ionic bond, like salt). Sometimes they share electrons equally (covalent bond, like diamond). Sometimes many atoms put their electrons in a shared pool (metallic bond, like copper). The way atoms share decides what the material is like.
  </AnalogyBox>
@@ -4062,7 +4063,7 @@ function ChemicalBondingSection() {
  fontSize: 11,
  fontFamily: "monospace",
  background: bondType === bt ? T.eo_e : T.surface,
- color: bondType === bt ? "#fff" : T.ink,
+ color: bondType === bt ? "var(--ch-on-accent)" : T.ink,
  border: `1px solid ${bondType === bt ? T.eo_e : T.border}`,
  borderRadius: 4,
  cursor: "pointer"
@@ -4110,7 +4111,7 @@ function ChemicalBondingSection() {
  </div>
  </div>
 
- <div style={{ background: "#3786950a", borderRadius: 6, padding: 10, border: `1px solid ${T.eo_photon}` }}>
+ <div style={{ background: "color-mix(in srgb, var(--ch-accent) 4%, transparent)", borderRadius: 6, padding: 10, border: `1px solid ${T.eo_photon}` }}>
  <div style={{ fontSize: 11, fontWeight: 500, color: T.eo_photon, marginBottom: 3 }}>Key Insight</div>
  <div style={{ fontSize: 11, lineHeight: 1.5, color: T.ink }}>
  ZnTe has Dc ~ 0.6 -- polar covalent. This partial ionicity affects defect formation energies
@@ -4289,7 +4290,7 @@ function ChemicalBondingSection() {
 
 
  <div style={{
- background: `${T.eo_valence}11`, border: `1px solid ${T.eo_valence}44`,
+ background: `${tint(T.eo_valence, "11")}`, border: `1px solid ${tint(T.eo_valence, "44")}`,
  borderRadius: 8, padding: 14, fontSize: 12, lineHeight: 1.6
  }}>
  <div style={{ fontWeight: "500", color: T.eo_valence, marginBottom: 4 }}>Coming Next: Hybridization {"→"}</div>
@@ -4384,7 +4385,7 @@ function HybridizationSection() {
  const ctrY = 170;
 
  return (
- <div style={{ display: "flex", flexDirection: "column", gap: 14, fontFamily: "monospace", color: T.ink }}>
+ <div style={{ display: "flex", flexDirection: "column", gap: 14, fontFamily: "var(--sans)", color: T.ink }}>
  <AnalogyBox>
  When atoms form bonds, they sometimes mix their different-shaped spaces into new, equal-shaped spaces. For example, carbon can mix one round and three dumbbell spaces to make four equal spaces pointing to the corners of a triangle shape. This mixing lets atoms form stronger and more even bonds.
  </AnalogyBox>
@@ -4456,7 +4457,7 @@ function HybridizationSection() {
  fontFamily: "monospace",
  fontWeight: hybridType === h ? 500 : 400,
  background: hybridType === h ? T.eo_core : T.surface,
- color: hybridType === h ? "#fff" : T.ink,
+ color: hybridType === h ? "var(--ch-on-accent)" : T.ink,
  border: `1px solid ${hybridType === h ? T.eo_core : T.border}`,
  borderRadius: 4,
  cursor: "pointer"
@@ -4475,7 +4476,7 @@ function HybridizationSection() {
  fontSize: 11,
  fontFamily: "monospace",
  background: showMixing ? T.eo_valence : T.panel,
- color: showMixing ? "#fff" : T.ink,
+ color: showMixing ? "var(--ch-on-accent)" : T.ink,
  border: `1px solid ${showMixing ? T.eo_valence : T.border}`,
  borderRadius: 4,
  cursor: "pointer"
@@ -4511,7 +4512,7 @@ function HybridizationSection() {
  key={t}
  style={{
  borderBottom: `1px solid ${T.border}`,
- background: (t === "sp" && hybridType === "sp") || (t === "sp²" && hybridType === "sp2") || (t === "sp³" && hybridType === "sp3") ? "#37869508" : "transparent"
+ background: (t === "sp" && hybridType === "sp") || (t === "sp²" && hybridType === "sp2") || (t === "sp³" && hybridType === "sp3") ? "color-mix(in srgb, var(--ch-accent) 3%, transparent)" : "transparent"
  }}
  >
  <td style={{ padding: "4px 6px", fontWeight: 500 }}>{t}</td>
@@ -4545,7 +4546,7 @@ function HybridizationSection() {
  </div>
  </div>
 
- <div style={{ background: "#3786950a", borderRadius: 6, padding: 10, border: `1px solid ${T.eo_photon}` }}>
+ <div style={{ background: "color-mix(in srgb, var(--ch-accent) 4%, transparent)", borderRadius: 6, padding: 10, border: `1px solid ${T.eo_photon}` }}>
  <div style={{ fontSize: 11, fontWeight: 500, color: T.eo_photon, marginBottom: 3 }}>Key Insight</div>
  <div style={{ fontSize: 11, lineHeight: 1.5, color: T.ink }}>
  sp{"³"} hybridization is WHY zincblende semiconductors (ZnTe, CdTe, GaAs, CZTS) form
@@ -4722,7 +4723,7 @@ function HybridizationSection() {
 
 
  <div style={{
- background: `${T.eo_valence}11`, border: `1px solid ${T.eo_valence}44`,
+ background: `${tint(T.eo_valence, "11")}`, border: `1px solid ${tint(T.eo_valence, "44")}`,
  borderRadius: 8, padding: 14, fontSize: 12, lineHeight: 1.6
  }}>
  <div style={{ fontWeight: "500", color: T.eo_valence, marginBottom: 4 }}>Coming Next: Electron Origins {"→"}</div>
@@ -4791,7 +4792,7 @@ function MolecularOrbitalSection() {
  );
 
  return (
- <div style={{ display: "flex", flexDirection: "column", gap: 14, fontFamily: "monospace", color: T.ink }}>
+ <div style={{ display: "flex", flexDirection: "column", gap: 14, fontFamily: "var(--sans)", color: T.ink }}>
  <AnalogyBox>
  When two atoms come close, their electron spaces combine. They can combine in a helpful way (bonding {"—"} holds atoms together, lower energy) or in an unhelpful way (antibonding {"—"} pushes atoms apart, higher energy). Whether a molecule is stable depends on how many electrons are in the helpful spaces versus the unhelpful ones.
  </AnalogyBox>
@@ -4930,7 +4931,7 @@ function MolecularOrbitalSection() {
  fontFamily: "monospace",
  fontWeight: stage === s ? 500 : 400,
  background: stage === s ? T.eo_e : T.surface,
- color: stage === s ? "#fff" : T.ink,
+ color: stage === s ? "var(--ch-on-accent)" : T.ink,
  border: `1px solid ${stage === s ? T.eo_e : T.border}`,
  borderRadius: 4,
  cursor: "pointer"
@@ -4973,7 +4974,7 @@ function MolecularOrbitalSection() {
  key={a}
  style={{
  borderBottom: `1px solid ${T.border}`,
- background: stage === i + 1 ? "#37869508" : "transparent"
+ background: stage === i + 1 ? "color-mix(in srgb, var(--ch-accent) 3%, transparent)" : "transparent"
  }}
  >
  <td style={{ padding: "4px 6px" }}>{a}</td>
@@ -5000,7 +5001,7 @@ function MolecularOrbitalSection() {
  </div>
  </div>
 
- <div style={{ background: "#3786950a", borderRadius: 6, padding: 10, border: `1px solid ${T.eo_photon}` }}>
+ <div style={{ background: "color-mix(in srgb, var(--ch-accent) 4%, transparent)", borderRadius: 6, padding: 10, border: `1px solid ${T.eo_photon}` }}>
  <div style={{ fontSize: 11, fontWeight: 500, color: T.eo_photon, marginBottom: 3 }}>Key Insight</div>
  <div style={{ fontSize: 11, lineHeight: 1.5, color: T.ink }}>
  This is the origin of bands. Bonding orbitals {"→"} valence band. Antibonding {"→"} conduction band.
@@ -5190,7 +5191,7 @@ function MolecularOrbitalSection() {
 
 
  <div style={{
- background: `${T.eo_cond}11`, border: `1px solid ${T.eo_cond}44`,
+ background: `${tint(T.eo_cond, "11")}`, border: `1px solid ${tint(T.eo_cond, "44")}`,
  borderRadius: 8, padding: 14, fontSize: 12, lineHeight: 1.6
  }}>
  <div style={{ fontWeight: "500", color: T.eo_cond, marginBottom: 4 }}>Coming Next: Crystal Symmetry {"→"}</div>
@@ -5275,7 +5276,7 @@ function CrystalSymmetrySection() {
  );
 
  return (
- <div style={{ display: "flex", flexDirection: "column", gap: 14, fontFamily: "monospace", color: T.ink }}>
+ <div style={{ display: "flex", flexDirection: "column", gap: 14, fontFamily: "var(--sans)", color: T.ink }}>
  <AnalogyBox>
  A crystal is made by repeating one small block over and over in all directions, like tiles on a floor. This small block is called the unit cell. If you know the shape of one tile, you know the entire pattern. There are 14 basic tile shapes that nature uses to build all crystals.
  </AnalogyBox>
@@ -5376,7 +5377,7 @@ function CrystalSymmetrySection() {
  fontFamily: "monospace",
  fontWeight: lattice === lt ? 500 : 400,
  background: lattice === lt ? T.eo_core : T.surface,
- color: lattice === lt ? "#fff" : T.ink,
+ color: lattice === lt ? "var(--ch-on-accent)" : T.ink,
  border: `1px solid ${lattice === lt ? T.eo_core : T.border}`,
  borderRadius: 4,
  cursor: "pointer",
@@ -5437,7 +5438,7 @@ function CrystalSymmetrySection() {
  (l === "BCC" && lattice === "BCC") ||
  (l === "FCC" && lattice === "FCC") ||
  (l === "ZB" && lattice === "Zincblende")
- ? "#37869508"
+ ? "color-mix(in srgb, var(--ch-accent) 3%, transparent)"
  : "transparent"
  }}
  >
@@ -5458,7 +5459,7 @@ function CrystalSymmetrySection() {
  </div>
  </div>
 
- <div style={{ background: "#3786950a", borderRadius: 6, padding: 10, border: `1px solid ${T.eo_photon}` }}>
+ <div style={{ background: "color-mix(in srgb, var(--ch-accent) 4%, transparent)", borderRadius: 6, padding: 10, border: `1px solid ${T.eo_photon}` }}>
  <div style={{ fontSize: 11, fontWeight: 500, color: T.eo_photon, marginBottom: 3 }}>Key Insight</div>
  <div style={{ fontSize: 11, lineHeight: 1.5, color: T.ink }}>
  Zincblende (F-43m) is THE structure for most important semiconductors: Si (diamond variant),
@@ -5638,7 +5639,7 @@ function CrystalSymmetrySection() {
 
 
  <div style={{
- background: `${T.eo_cond}11`, border: `1px solid ${T.eo_cond}44`,
+ background: `${tint(T.eo_cond, "11")}`, border: `1px solid ${tint(T.eo_cond, "44")}`,
  borderRadius: 8, padding: 14, fontSize: 12, lineHeight: 1.6
  }}>
  <div style={{ fontWeight: "500", color: T.eo_cond, marginBottom: 4 }}>Coming Next: Reciprocal Space {"→"}</div>
@@ -5706,7 +5707,7 @@ function ReciprocalSpaceSection() {
  ];
 
  return (
- <div style={{ display: "flex", flexDirection: "column", gap: 14, fontFamily: "monospace", color: T.ink }}>
+ <div style={{ display: "flex", flexDirection: "column", gap: 14, fontFamily: "var(--sans)", color: T.ink }}>
  <AnalogyBox>
  There are two ways to look at a crystal. Real space shows where the atoms are. Reciprocal space shows the repeating patterns and distances that matter most. X-ray experiments directly measure reciprocal space. It helps scientists understand which wavelengths of electrons fit naturally in the crystal.
  </AnalogyBox>
@@ -5846,7 +5847,7 @@ function ReciprocalSpaceSection() {
  fontFamily: "monospace",
  fontWeight: !showReciprocal ? 500 : 400,
  background: !showReciprocal ? T.eo_e : T.surface,
- color: !showReciprocal ? "#fff" : T.ink,
+ color: !showReciprocal ? "var(--ch-on-accent)" : T.ink,
  border: `1px solid ${!showReciprocal ? T.eo_e : T.border}`,
  borderRadius: 4,
  cursor: "pointer"
@@ -5863,7 +5864,7 @@ function ReciprocalSpaceSection() {
  fontFamily: "monospace",
  fontWeight: showReciprocal ? 500 : 400,
  background: showReciprocal ? T.eo_core : T.surface,
- color: showReciprocal ? "#fff" : T.ink,
+ color: showReciprocal ? "var(--ch-on-accent)" : T.ink,
  border: `1px solid ${showReciprocal ? T.eo_core : T.border}`,
  borderRadius: 4,
  cursor: "pointer"
@@ -5884,7 +5885,7 @@ function ReciprocalSpaceSection() {
  fontSize: 10,
  fontFamily: "monospace",
  background: latticeType === lt ? T.eo_valence : T.surface,
- color: latticeType === lt ? "#fff" : T.ink,
+ color: latticeType === lt ? "var(--ch-on-accent)" : T.ink,
  border: `1px solid ${latticeType === lt ? T.eo_valence : T.border}`,
  borderRadius: 4,
  cursor: "pointer"
@@ -5950,7 +5951,7 @@ function ReciprocalSpaceSection() {
  </div>
  </div>
 
- <div style={{ background: "#3786950a", borderRadius: 6, padding: 10, border: `1px solid ${T.eo_photon}` }}>
+ <div style={{ background: "color-mix(in srgb, var(--ch-accent) 4%, transparent)", borderRadius: 6, padding: 10, border: `1px solid ${T.eo_photon}` }}>
  <div style={{ fontSize: 11, fontWeight: 500, color: T.eo_photon, marginBottom: 3 }}>Key Insight</div>
  <div style={{ fontSize: 11, lineHeight: 1.5, color: T.ink }}>
  Direct vs indirect band gap is determined by whether VBM and CBM are at the same k-point.
@@ -6132,7 +6133,7 @@ function ReciprocalSpaceSection() {
 
 
  <div style={{
- background: `${T.eo_cond}11`, border: `1px solid ${T.eo_cond}44`,
+ background: `${tint(T.eo_cond, "11")}`, border: `1px solid ${tint(T.eo_cond, "44")}`,
  borderRadius: 8, padding: 14, fontSize: 12, lineHeight: 1.6
  }}>
  <div style={{ fontWeight: "500", color: T.eo_cond, marginBottom: 4 }}>Coming Next: Energy Bands {"→"}</div>
@@ -6182,14 +6183,14 @@ function BandSection() {
 
  {/* Valence band */}
  <rect x={20} y={VBtop} width={W - 40} height={60} rx={4}
- fill={T.eo_valence + "22"} stroke={T.eo_valence} strokeWidth={1.5} />
+ fill={tint(T.eo_valence, "22")} stroke={T.eo_valence} strokeWidth={1.5} />
  <text x={30} y={VBtop + 18} fill={T.eo_valence} fontSize={11} fontWeight="500">Valence Band</text>
  <text x={30} y={VBtop + 32} fill={T.muted} fontSize={9}>All states filled with electrons</text>
  <text x={30} y={VBtop + 44} fill={T.muted} fontSize={9}>from Zn and Te atoms</text>
 
  {/* Conduction band */}
  <rect x={20} y={40} width={W - 40} height={55} rx={4}
- fill={T.eo_cond + "11"} stroke={T.eo_cond} strokeWidth={1.5} />
+ fill={tint(T.eo_cond, "11")} stroke={T.eo_cond} strokeWidth={1.5} />
  <text x={30} y={60} fill={T.eo_cond} fontSize={12} fontWeight="500">Conduction Band</text>
  <text x={30} y={76} fill={T.muted} fontSize={12}>Empty in pure crystal</text>
  <text x={30} y={90} fill={T.muted} fontSize={12}>Free electrons here = conductivity</text>
@@ -6249,7 +6250,7 @@ function BandSection() {
  {["0 K", "300 K", "Hot"].map((t, i) => (
  <button key={i} onClick={() => setTemp(i)} style={{
  flex: 1, padding: "7px 0", borderRadius: 7, fontSize: 12,
- background: temp === i ? T.eo_hole + "22" : T.surface,
+ background: temp === i ? tint(T.eo_hole, "22") : T.surface,
  border: `1px solid ${temp === i ? T.eo_hole : T.border}`,
  color: temp === i ? T.eo_hole : T.muted,
  cursor: "pointer"
@@ -6258,7 +6259,7 @@ function BandSection() {
  </div>
  <button onClick={() => setLight(l => !l)} style={{
  padding: "8px 0", borderRadius: 7, fontSize: 12,
- background: light ? T.eo_photon + "22" : T.surface,
+ background: light ? tint(T.eo_photon, "22") : T.surface,
  border: `1px solid ${light ? T.eo_photon : T.border}`,
  color: light ? T.eo_photon : T.muted,
  cursor: "pointer",
@@ -6478,7 +6479,7 @@ function BandSection() {
  </NCard>
 
  <div style={{
- background: `${T.eo_photon}11`, border: `1px solid ${T.eo_photon}44`,
+ background: `${tint(T.eo_photon, "11")}`, border: `1px solid ${tint(T.eo_photon, "44")}`,
  borderRadius: 8, padding: 14, fontSize: 12, lineHeight: 1.6
  }}>
  <div style={{ fontWeight: "500", color: T.eo_photon, marginBottom: 4 }}>Coming Next: Density of States {"→"}</div>
@@ -6624,7 +6625,7 @@ function DensityOfStatesSection() {
  const pulseAlpha = 0.3 + 0.15 * Math.sin(frame * 0.08);
 
  return (
- <div style={{ display: "flex", flexDirection: "column", gap: 14, fontFamily: "monospace", color: T.ink }}>
+ <div style={{ display: "flex", flexDirection: "column", gap: 14, fontFamily: "var(--sans)", color: T.ink }}>
  <AnalogyBox>
  The density of states counts how many spaces are available for electrons at each energy level. Think of it as counting empty chairs on each floor of a building. Where there are many chairs, electrons have many options. Where there are no chairs (the gap), electrons cannot go. The highest filled level at zero temperature is called the Fermi level.
  </AnalogyBox>
@@ -6649,9 +6650,9 @@ function DensityOfStatesSection() {
  fill={T.eo_e} opacity={0.08} />
 
  {/* Orbital-resolved DOS curves */}
- <path d={sOrbPath} fill="none" stroke="#378695" strokeWidth={1.3} opacity={0.85} />
- <path d={pOrbPath} fill="none" stroke="#378695" strokeWidth={1.3} opacity={0.85} />
- <path d={dOrbPath} fill="none" stroke="#378695" strokeWidth={1.3} opacity={0.85} />
+ <path d={sOrbPath} fill="none" stroke="var(--ch-accent)" strokeWidth={1.3} opacity={0.85} />
+ <path d={pOrbPath} fill="none" stroke="var(--ch-accent)" strokeWidth={1.3} opacity={0.85} />
+ <path d={dOrbPath} fill="none" stroke="var(--ch-accent)" strokeWidth={1.3} opacity={0.85} />
 
  {/* PDOS Legend */}
  <rect x={marginL + 4} y={marginT + 2} width={90} height={72} rx={3}
@@ -6660,14 +6661,14 @@ function DensityOfStatesSection() {
  stroke={T.eo_e} strokeWidth={2} />
  <text x={marginL + 25} y={marginT + 17} fontSize={13} fill={T.muted} fontFamily="monospace">Total</text>
  <line x1={marginL + 8} y1={marginT + 30} x2={marginL + 22} y2={marginT + 30}
- stroke="#378695" strokeWidth={1.3} />
- <text x={marginL + 25} y={marginT + 33} fontSize={13} fill="#378695" fontFamily="monospace">s-orb</text>
+ stroke="var(--ch-accent)" strokeWidth={1.3} />
+ <text x={marginL + 25} y={marginT + 33} fontSize={13} fill="var(--ch-accent)" fontFamily="monospace">s-orb</text>
  <line x1={marginL + 8} y1={marginT + 46} x2={marginL + 22} y2={marginT + 46}
- stroke="#378695" strokeWidth={1.3} />
- <text x={marginL + 25} y={marginT + 49} fontSize={13} fill="#378695" fontFamily="monospace">p-orb</text>
+ stroke="var(--ch-accent)" strokeWidth={1.3} />
+ <text x={marginL + 25} y={marginT + 49} fontSize={13} fill="var(--ch-accent)" fontFamily="monospace">p-orb</text>
  <line x1={marginL + 8} y1={marginT + 62} x2={marginL + 22} y2={marginT + 62}
- stroke="#378695" strokeWidth={1.3} />
- <text x={marginL + 25} y={marginT + 65} fontSize={13} fill="#378695" fontFamily="monospace">d-orb</text>
+ stroke="var(--ch-accent)" strokeWidth={1.3} />
+ <text x={marginL + 25} y={marginT + 65} fontSize={13} fill="var(--ch-accent)" fontFamily="monospace">d-orb</text>
 
  <path d={fermiPath} fill="none" stroke={T.eo_photon} strokeWidth={1.5}
  strokeDasharray="4,3" opacity={0.8} />
@@ -6727,7 +6728,7 @@ function DensityOfStatesSection() {
  <div style={{ fontSize: 10, color: T.muted, marginTop: 8, lineHeight: 1.6 }}>
  <span style={{ color: T.eo_photon }}>--- dashed</span>: Fermi-Dirac f(E)<br />
  <span style={{ color: T.eo_valence }}>shaded</span>: occupied g(E)·f(E)<br />
- <span style={{ color: "#378695" }}>s</span> / <span style={{ color: "#378695" }}>p</span> / <span style={{ color: "#378695" }}>d</span>: orbital-projected DOS
+ <span style={{ color: "var(--ch-accent)" }}>s</span> / <span style={{ color: "var(--ch-accent)" }}>p</span> / <span style={{ color: "var(--ch-accent)" }}>d</span>: orbital-projected DOS
  </div>
  </div>
  </div>
@@ -6754,14 +6755,14 @@ function DensityOfStatesSection() {
  </div>
  </div>
  <div style={{ background: T.panel, border: `1px solid ${T.border}`, borderRadius: 8, padding: 14 }}>
- <div style={{ fontSize: 11, fontWeight: 500, marginBottom: 6, color: "#378695" }}>Orbital-Projected DOS (PDOS)</div>
+ <div style={{ fontSize: 11, fontWeight: 500, marginBottom: 6, color: "var(--ch-accent)" }}>Orbital-Projected DOS (PDOS)</div>
  <div style={{ fontSize: 11, color: T.muted, lineHeight: 1.6 }}>
  The total DOS can be decomposed into contributions from each atomic orbital type — this is the <b>Projected DOS (PDOS)</b>. It reveals <em>which orbitals</em> contribute states at each energy:
  </div>
  <div style={{ fontSize: 11, color: T.muted, lineHeight: 1.7, marginTop: 6 }}>
- <span style={{ color: "#378695", fontWeight: 500 }}>s-orbital</span>: Spherically symmetric. In ZnTe, Zn 4s dominates the <b>conduction band minimum</b> (CBM). Deeper VB has Te 5s.<br />
- <span style={{ color: "#378695", fontWeight: 500 }}>p-orbital</span>: Directional (px, py, pz). Te 5p states dominate the <b>valence band maximum</b> (VBM) — the topmost occupied states.<br />
- <span style={{ color: "#378695", fontWeight: 500 }}>d-orbital</span>: Zn 3d states form a <b>narrow peak</b> deep in the VB (~1.5 eV below VBM). Their sharpness reflects localized, atom-like character.
+ <span style={{ color: "var(--ch-accent)", fontWeight: 500 }}>s-orbital</span>: Spherically symmetric. In ZnTe, Zn 4s dominates the <b>conduction band minimum</b> (CBM). Deeper VB has Te 5s.<br />
+ <span style={{ color: "var(--ch-accent)", fontWeight: 500 }}>p-orbital</span>: Directional (px, py, pz). Te 5p states dominate the <b>valence band maximum</b> (VBM) — the topmost occupied states.<br />
+ <span style={{ color: "var(--ch-accent)", fontWeight: 500 }}>d-orbital</span>: Zn 3d states form a <b>narrow peak</b> deep in the VB (~1.5 eV below VBM). Their sharpness reflects localized, atom-like character.
  </div>
  </div>
  <div style={{ background: T.surface, border: `1px solid ${T.border}`, borderRadius: 8, padding: 14 }}>
@@ -6949,12 +6950,12 @@ function DensityOfStatesSection() {
 
 function PolymerBuilder() {
  const monomers = [
- { id: "ethylene", label: "Ethylene (PE)", formula: "CH₂=CH₂", color: "#378695", repeat: "–CH₂–CH₂–", bandGap: "8.8 eV", use: "Bags, bottles, pipes" },
- { id: "propylene", label: "Propylene (PP)", formula: "CH₂=CHCH₃", color: "#378695", repeat: "–CH₂–CH(CH₃)–", bandGap: "8.0 eV", use: "Containers, fibers, car parts" },
- { id: "styrene", label: "Styrene (PS)", formula: "CH₂=CHC₆H₅", color: "#378695", repeat: "–CH₂–CH(C₆H₅)–", bandGap: "4.5 eV", use: "Foam cups, insulation" },
- { id: "vinylchloride", label: "Vinyl Chloride (PVC)", formula: "CH₂=CHCl", color: "#378695", repeat: "–CH₂–CHCl–", bandGap: "6.2 eV", use: "Pipes, flooring, cables" },
- { id: "tetrafluoroethylene", label: "Tetrafluoroethylene (PTFE)", formula: "CF₂=CF₂", color: "#378695", repeat: "–CF₂–CF₂–", bandGap: "10.0 eV", use: "Non-stick (Teflon), seals" },
- { id: "acetylene", label: "Acetylene (PA)", formula: "CH≡CH", color: "#378695", repeat: "–CH=CH–", bandGap: "1.5 eV", use: "Conducting polymer!" },
+ { id: "ethylene", label: "Ethylene (PE)", formula: "CH₂=CH₂", color: "var(--ch-accent)", repeat: "–CH₂–CH₂–", bandGap: "8.8 eV", use: "Bags, bottles, pipes" },
+ { id: "propylene", label: "Propylene (PP)", formula: "CH₂=CHCH₃", color: "var(--ch-accent)", repeat: "–CH₂–CH(CH₃)–", bandGap: "8.0 eV", use: "Containers, fibers, car parts" },
+ { id: "styrene", label: "Styrene (PS)", formula: "CH₂=CHC₆H₅", color: "var(--ch-accent)", repeat: "–CH₂–CH(C₆H₅)–", bandGap: "4.5 eV", use: "Foam cups, insulation" },
+ { id: "vinylchloride", label: "Vinyl Chloride (PVC)", formula: "CH₂=CHCl", color: "var(--ch-accent)", repeat: "–CH₂–CHCl–", bandGap: "6.2 eV", use: "Pipes, flooring, cables" },
+ { id: "tetrafluoroethylene", label: "Tetrafluoroethylene (PTFE)", formula: "CF₂=CF₂", color: "var(--ch-accent)", repeat: "–CF₂–CF₂–", bandGap: "10.0 eV", use: "Non-stick (Teflon), seals" },
+ { id: "acetylene", label: "Acetylene (PA)", formula: "CH≡CH", color: "var(--ch-accent)", repeat: "–CH=CH–", bandGap: "1.5 eV", use: "Conducting polymer!" },
  ];
 
  const [chain, setChain] = useState([]);
@@ -6972,7 +6973,7 @@ function PolymerBuilder() {
  const spacing = chain.length > 0 ? Math.min(40, (svgW - 40) / chain.length) : 40;
 
  return (
- <div style={{ background: T.panel, borderRadius: 10, padding: 14, border: "1.5px solid #37869533" }}>
+ <div style={{ background: T.panel, borderRadius: 10, padding: 14, border: "1.5px solid color-mix(in srgb, var(--ch-accent) 20%, transparent)" }}>
  <div style={{ fontSize: 13, fontWeight: 500, color: T.accent, marginBottom: 10, textAlign: "center" }}>Interactive Polymer Builder</div>
  <div style={{ fontSize: 11, color: T.muted, marginBottom: 10, lineHeight: 1.6 }}>
  Click monomers below to build a polymer chain. Each monomer links end-to-end through addition polymerization. Watch how the chain grows and properties change!
@@ -7003,7 +7004,7 @@ function PolymerBuilder() {
  {i < chain.length - 1 && (
  <line x1={x + 8} y1={y} x2={nextX - 8} y2={nextY} stroke={m.color} strokeWidth={2.5} opacity={0.6} />
  )}
- <circle cx={x} cy={y} r={10} fill={m.color + "33"} stroke={m.color} strokeWidth={1.5} />
+ <circle cx={x} cy={y} r={10} fill={tint(m.color, "33")} stroke={m.color} strokeWidth={1.5} />
  <text x={x} y={y + 3.5} textAnchor="middle" fill={m.color} fontSize={12} fontWeight="500">
  {m.id === "ethylene" ? "PE" : m.id === "propylene" ? "PP" : m.id === "styrene" ? "PS" : m.id === "vinylchloride" ? "PVC" : m.id === "tetrafluoroethylene" ? "PTFE" : "PA"}
  </text>
@@ -7012,7 +7013,7 @@ function PolymerBuilder() {
  })}
  {chain.length > 0 && <>
  <text x={10} y={15} fill={T.muted} fontSize={12}>n = {chain.length} units</text>
- <text x={svgW - 10} y={15} textAnchor="end" fill="#378695" fontSize={12} fontWeight="500">
+ <text x={svgW - 10} y={15} textAnchor="end" fill="var(--ch-accent)" fontSize={12} fontWeight="500">
  {chain.length >= 3 ? "Polymer!" : chain.length >= 2 ? "Oligomer" : "Monomer"}
  </text>
  </>}
@@ -7037,8 +7038,8 @@ function PolymerBuilder() {
  <div style={{ fontSize: 12, fontWeight: 500, color: T.ink }}>{last.use}</div>
  </div>
  {isConjugated && (
- <div style={{ width: "100%", background: "#37869511", borderRadius: 8, padding: 10, border: "1px solid #37869533" }}>
- <div style={{ fontSize: 11, fontWeight: 500, color: "#378695", marginBottom: 4 }}>Conjugated Polymer Detected!</div>
+ <div style={{ width: "100%", background: "color-mix(in srgb, var(--ch-accent) 7%, transparent)", borderRadius: 8, padding: 10, border: "1px solid color-mix(in srgb, var(--ch-accent) 20%, transparent)" }}>
+ <div style={{ fontSize: 11, fontWeight: 500, color: "var(--ch-accent)", marginBottom: 4 }}>Conjugated Polymer Detected!</div>
  <div style={{ fontSize: 11, color: T.ink, lineHeight: 1.6 }}>
  Polyacetylene has alternating single and double bonds (conjugation). This creates delocalized electrons along the chain, dramatically reducing the band gap to ~1.5 eV. Shirakawa, MacDiarmid, and Heeger won the 2000 Nobel Prize for discovering that doping conjugated polymers makes them conductive like metals!
  </div>
@@ -7116,7 +7117,7 @@ function MetalAlloyExplorer() {
  }
 
  return (
- <div style={{ background: T.panel, borderRadius: 10, padding: 14, border: "1.5px solid #37869533" }}>
+ <div style={{ background: T.panel, borderRadius: 10, padding: 14, border: "1.5px solid color-mix(in srgb, var(--ch-accent) 20%, transparent)" }}>
  <div style={{ fontSize: 13, fontWeight: 500, color: T.accent, marginBottom: 10, textAlign: "center" }}>Interactive Metal Alloy Explorer</div>
  <div style={{ fontSize: 12, color: T.muted, marginBottom: 10, lineHeight: 1.6 }}>
  Pick a base metal and alloying element to see how alloys form. Adjust the percentage and watch the crystal lattice change!
@@ -7130,7 +7131,7 @@ function MetalAlloyExplorer() {
  {bases.map(b => (
  <button key={b} onClick={() => setBase(b)} style={{
  padding: "5px 10px", borderRadius: 6, fontSize: 12, fontWeight: 500,
- background: b === base ? baseColor + "22" : T.surface,
+ background: b === base ? tint(baseColor, "22") : T.surface,
  border: `1.5px solid ${b === base ? baseColor : T.border}`,
  color: b === base ? baseColor : T.muted, cursor: "pointer"
  }}>{b}</button>
@@ -7143,7 +7144,7 @@ function MetalAlloyExplorer() {
  {alloys.map(a => (
  <button key={a} onClick={() => setAlloyElement(a)} style={{
  padding: "5px 10px", borderRadius: 6, fontSize: 12, fontWeight: 500,
- background: a === alloyElement ? alloyColor + "22" : T.surface,
+ background: a === alloyElement ? tint(alloyColor, "22") : T.surface,
  border: `1.5px solid ${a === alloyElement ? alloyColor : T.border}`,
  color: a === alloyElement ? alloyColor : T.muted, cursor: "pointer"
  }}>{a}</button>
@@ -7164,7 +7165,7 @@ function MetalAlloyExplorer() {
  <svg viewBox="0 0 340 340" style={{ width: "100%", maxWidth: 374, background: T.surface, borderRadius: 8, border: `1px solid ${T.border}`, marginBottom: 12 }}>
  {atoms.map((a, i) => (
  <g key={i}>
- <circle cx={a.x} cy={a.y} r={12} fill={a.isAlloy ? alloyColor + "33" : baseColor + "33"} stroke={a.isAlloy ? alloyColor : baseColor} strokeWidth={1.5} />
+ <circle cx={a.x} cy={a.y} r={12} fill={a.isAlloy ? tint(alloyColor, "33") : tint(baseColor, "33")} stroke={a.isAlloy ? alloyColor : baseColor} strokeWidth={1.5} />
  <text x={a.x} y={a.y + 4} textAnchor="middle" fill={a.isAlloy ? alloyColor : baseColor} fontSize={12} fontWeight="500" fontFamily="monospace">
  {a.isAlloy ? alloyElement : base}
  </text>
@@ -7212,7 +7213,7 @@ function SemiconductorDopingTool() {
  const hosts = ["Si", "GaAs", "CdTe"];
  const dopant = dopantType === "n-type" ? "P" : "B";
  const carrierLabel = dopantType === "n-type" ? "Electron (e⁻)" : "Hole (h⁺)";
- const carrierColor = dopantType === "n-type" ? "#378695" : "#378695";
+ const carrierColor = dopantType === "n-type" ? "var(--ch-accent)" : "var(--ch-accent)";
  const fermiShift = dopantType === "n-type" ? "Shifts UP toward conduction band" : "Shifts DOWN toward valence band";
 
  const concDisplay = <span>10<sup>{concentration}</sup> cm<sup>-3</sup></span>;
@@ -7241,7 +7242,7 @@ function SemiconductorDopingTool() {
  }));
 
  return (
- <div style={{ background: T.panel, borderRadius: 10, padding: 14, border: "1.5px solid #37869533" }}>
+ <div style={{ background: T.panel, borderRadius: 10, padding: 14, border: "1.5px solid color-mix(in srgb, var(--ch-accent) 20%, transparent)" }}>
  <div style={{ fontSize: 13, fontWeight: 500, color: T.accent, marginBottom: 10, textAlign: "center" }}>Interactive Semiconductor Doping Simulator</div>
  <div style={{ fontSize: 12, color: T.muted, marginBottom: 10, lineHeight: 1.6, textAlign: "center" }}>
  Select a host semiconductor and dopant type to see how doping creates free carriers.
@@ -7255,9 +7256,9 @@ function SemiconductorDopingTool() {
  {hosts.map(h => (
  <button key={h} onClick={() => setHost(h)} style={{
  padding: "5px 10px", borderRadius: 6, fontSize: 12, fontWeight: 500,
- background: h === host ? "#378695" + "22" : T.surface,
- border: `1.5px solid ${h === host ? "#378695" : T.border}`,
- color: h === host ? "#378695" : T.muted, cursor: "pointer"
+ background: h === host ? tint("var(--ch-accent)", "22") : T.surface,
+ border: `1.5px solid ${h === host ? "var(--ch-accent)" : T.border}`,
+ color: h === host ? "var(--ch-accent)" : T.muted, cursor: "pointer"
  }}>{h}</button>
  ))}
  </div>
@@ -7268,7 +7269,7 @@ function SemiconductorDopingTool() {
  {["n-type", "p-type"].map(d => (
  <button key={d} onClick={() => setDopantType(d)} style={{
  padding: "5px 10px", borderRadius: 6, fontSize: 12, fontWeight: 500,
- background: d === dopantType ? carrierColor + "22" : T.surface,
+ background: d === dopantType ? tint(carrierColor, "22") : T.surface,
  border: `1.5px solid ${d === dopantType ? carrierColor : T.border}`,
  color: d === dopantType ? carrierColor : T.muted, cursor: "pointer"
  }}>{d}</button>
@@ -7281,7 +7282,7 @@ function SemiconductorDopingTool() {
  <div style={{ marginBottom: 12, maxWidth: 374, margin: "0 auto 12px auto" }}>
  <div style={{ fontSize: 12, fontWeight: 500, color: T.ink, marginBottom: 4 }}>Dopant Concentration: {concDisplay}</div>
  <input type="range" min={14} max={18} step={0.5} value={concentration} onChange={e => setConcentration(Number(e.target.value))}
- style={{ width: "100%", accentColor: "#378695" }} />
+ style={{ width: "100%", accentColor: "var(--ch-accent)" }} />
  <div style={{ display: "flex", justifyContent: "space-between", fontSize: 12, color: T.muted }}>
  <span>10<sup>14</sup></span><span>10<sup>18</sup></span>
  </div>
@@ -7301,7 +7302,7 @@ function SemiconductorDopingTool() {
  <g key={`${row}-${col}`}>
  {col < gridCols - 1 && <line x1={x + 14} y1={y} x2={x + spacing - 14} y2={y} stroke={T.border} strokeWidth={1.5} />}
  {row < gridRows - 1 && <line x1={x} y1={y + 14} x2={x} y2={y + spacing - 14} stroke={T.border} strokeWidth={1.5} />}
- <circle cx={x} cy={y} r={14} fill={isDopant ? carrierColor + "22" : "#6c7b7e22"} stroke={atomColor} strokeWidth={isDopant ? 2.5 : 1.5} />
+ <circle cx={x} cy={y} r={14} fill={isDopant ? tint(carrierColor, "22") : "color-mix(in srgb, var(--ch-stone) 13%, transparent)"} stroke={atomColor} strokeWidth={isDopant ? 2.5 : 1.5} />
  <text x={x} y={y + 4} textAnchor="middle" fill={atomColor} fontSize={12} fontWeight={isDopant ? "500" : "normal"} fontFamily="monospace">{atomLabel}</text>
  </g>
  );
@@ -7354,10 +7355,10 @@ function InsulatorExplorer() {
  }, []);
 
  const materials = {
- SiO2: { label: "SiO₂", breakdownV: 30, gap: 9.0, color: "#378695", dielectric: 30 },
- Diamond: { label: "Diamond", breakdownV: 20, gap: 5.5, color: "#378695", dielectric: 20 },
- Al2O3: { label: "Al₂O₃", breakdownV: 17, gap: 8.8, color: "#378695", dielectric: 17 },
- Glass: { label: "Glass", breakdownV: 12, gap: 7.0, color: "#378695", dielectric: 12 }
+ SiO2: { label: "SiO₂", breakdownV: 30, gap: 9.0, color: "var(--ch-accent)", dielectric: 30 },
+ Diamond: { label: "Diamond", breakdownV: 20, gap: 5.5, color: "var(--ch-accent)", dielectric: 20 },
+ Al2O3: { label: "Al₂O₃", breakdownV: 17, gap: 8.8, color: "var(--ch-accent)", dielectric: 17 },
+ Glass: { label: "Glass", breakdownV: 12, gap: 7.0, color: "var(--ch-accent)", dielectric: 12 }
  };
 
  const mat = materials[material];
@@ -7370,8 +7371,8 @@ function InsulatorExplorer() {
  const gapMid = (Ev_y + Ec_y) / 2;
 
  return (
- <div style={{ background: T.panel, borderRadius: 10, padding: 14, border: `1.5px solid ${mat.color}33` }}>
- <div style={{ fontSize: 13, fontWeight: 500, color: "#378695", marginBottom: 10 }}>Interactive Insulator Breakdown Simulator</div>
+ <div style={{ background: T.panel, borderRadius: 10, padding: 14, border: `1.5px solid ${tint(mat.color, "33")}` }}>
+ <div style={{ fontSize: 13, fontWeight: 500, color: "var(--ch-accent)", marginBottom: 10 }}>Interactive Insulator Breakdown Simulator</div>
  <div style={{ fontSize: 12, color: T.muted, marginBottom: 10, lineHeight: 1.6 }}>
  Pick an insulator and increase the voltage. Watch what happens when the electric field exceeds the dielectric strength!
  </div>
@@ -7381,7 +7382,7 @@ function InsulatorExplorer() {
  {Object.entries(materials).map(([id, m]) => (
  <button key={id} onClick={() => { setMaterial(id); setVoltage(0); }} style={{
  padding: "5px 10px", borderRadius: 6, fontSize: 12, fontWeight: 500,
- background: id === material ? m.color + "22" : T.surface,
+ background: id === material ? tint(m.color, "22") : T.surface,
  border: `1.5px solid ${id === material ? m.color : T.border}`,
  color: id === material ? m.color : T.muted, cursor: "pointer"
  }}>{m.label}</button>
@@ -7390,22 +7391,22 @@ function InsulatorExplorer() {
 
  {/* Voltage slider */}
  <div style={{ marginBottom: 12 }}>
- <div style={{ fontSize: 12, fontWeight: 500, color: isBreakdown ? "#378695" : T.ink, marginBottom: 4 }}>
+ <div style={{ fontSize: 12, fontWeight: 500, color: isBreakdown ? "var(--ch-accent)" : T.ink, marginBottom: 4 }}>
  Applied Voltage: {voltage} MV/m {isBreakdown ? " — BREAKDOWN!" : ""}
  </div>
  <input type="range" min={0} max={Math.round(mat.breakdownV * 1.2)} value={voltage} onChange={e => setVoltage(Number(e.target.value))}
- style={{ width: "100%", accentColor: isBreakdown ? "#378695" : mat.color }} />
+ style={{ width: "100%", accentColor: isBreakdown ? "var(--ch-accent)" : mat.color }} />
  </div>
 
  {/* Band diagram SVG */}
  <div style={{ display: "flex", justifyContent: "center" }}>
- <svg viewBox="0 0 340 340" style={{ width: "100%", maxWidth: 374, background: T.surface, borderRadius: 8, border: `1px solid ${isBreakdown ? "#378695" : T.border}`, marginBottom: 12 }}>
+ <svg viewBox="0 0 340 340" style={{ width: "100%", maxWidth: 374, background: T.surface, borderRadius: 8, border: `1px solid ${isBreakdown ? "var(--ch-accent)" : T.border}`, marginBottom: 12 }}>
  {/* Conduction band */}
- <rect x={bandL} y={Ec_y - 10} width={bandR - bandL} height={20} fill={mat.color + "22"} stroke={mat.color} strokeWidth={1.5} rx={4} />
+ <rect x={bandL} y={Ec_y - 10} width={bandR - bandL} height={20} fill={tint(mat.color, "22")} stroke={mat.color} strokeWidth={1.5} rx={4} />
  <text x={bandL - 5} y={Ec_y + 5} textAnchor="end" fill={mat.color} fontSize={12} fontFamily="monospace">CB</text>
 
  {/* Valence band */}
- <rect x={bandL} y={Ev_y - 10} width={bandR - bandL} height={20} fill={mat.color + "22"} stroke={mat.color} strokeWidth={1.5} rx={4} />
+ <rect x={bandL} y={Ev_y - 10} width={bandR - bandL} height={20} fill={tint(mat.color, "22")} stroke={mat.color} strokeWidth={1.5} rx={4} />
  <text x={bandL - 5} y={Ev_y + 5} textAnchor="end" fill={mat.color} fontSize={12} fontFamily="monospace">VB</text>
 
  {/* Band gap label */}
@@ -7422,8 +7423,8 @@ function InsulatorExplorer() {
  const arrowLen = Math.min(voltageRatio * (Ev_y - Ec_y - 30), Ev_y - Ec_y - 30);
  return (
  <g key={i} opacity={0.4 + voltageRatio * 0.6}>
- <line x1={ax} y1={Ev_y - 15} x2={ax} y2={Ev_y - 15 - arrowLen} stroke="#378695" strokeWidth={2} />
- <polygon points={`${ax},${Ev_y - 15 - arrowLen - 5} ${ax - 4},${Ev_y - 15 - arrowLen + 3} ${ax + 4},${Ev_y - 15 - arrowLen + 3}`} fill="#378695" />
+ <line x1={ax} y1={Ev_y - 15} x2={ax} y2={Ev_y - 15 - arrowLen} stroke="var(--ch-accent)" strokeWidth={2} />
+ <polygon points={`${ax},${Ev_y - 15 - arrowLen - 5} ${ax - 4},${Ev_y - 15 - arrowLen + 3} ${ax + 4},${Ev_y - 15 - arrowLen + 3}`} fill="var(--ch-accent)" />
  </g>
  );
  })}
@@ -7432,13 +7433,13 @@ function InsulatorExplorer() {
  {isBreakdown && Array.from({ length: 12 }, (_, i) => {
  const ex = bandL + 20 + (i * 23) % (bandR - bandL - 40);
  const ey = Ec_y + 10 + ((frame * 3 + i * 17) % (Ev_y - Ec_y - 20));
- return <circle key={i} cx={ex} cy={ey} r={4} fill="#378695" opacity={0.6 + 0.4 * Math.sin(frame * 0.1 + i)}>
+ return <circle key={i} cx={ex} cy={ey} r={4} fill="var(--ch-accent)" opacity={0.6 + 0.4 * Math.sin(frame * 0.1 + i)}>
  <animate attributeName="r" values="3;6;3" dur="0.5s" repeatCount="indefinite" />
  </circle>;
  })}
 
  {isBreakdown && (
- <text x={170} y={gapMid} textAnchor="middle" fill="#378695" fontSize={18} fontWeight="500" fontFamily="monospace">
+ <text x={170} y={gapMid} textAnchor="middle" fill="var(--ch-accent)" fontSize={18} fontWeight="500" fontFamily="monospace">
  BREAKDOWN!
  </text>
  )}
@@ -7485,7 +7486,7 @@ function CeramicExplorer() {
  };
 
  const cer = ceramics[selected];
- const mainColor = "#378695";
+ const mainColor = "var(--ch-accent)";
 
  // Radar chart
  const stats = [
@@ -7506,7 +7507,7 @@ function CeramicExplorer() {
  const radarPath = radarPoints.map((p, i) => `${i === 0 ? "M" : "L"}${p.x},${p.y}`).join(" ") + "Z";
 
  return (
- <div style={{ background: T.panel, borderRadius: 10, padding: 14, border: `1.5px solid ${mainColor}33` }}>
+ <div style={{ background: T.panel, borderRadius: 10, padding: 14, border: `1.5px solid ${tint(mainColor, "33")}` }}>
  <div style={{ fontSize: 13, fontWeight: 500, color: mainColor, marginBottom: 10, textAlign: "center" }}>Interactive Ceramic Property Explorer</div>
  <div style={{ fontSize: 12, color: T.muted, marginBottom: 10, lineHeight: 1.6, textAlign: "center" }}>
  Select a ceramic to compare properties on the radar chart.
@@ -7517,7 +7518,7 @@ function CeramicExplorer() {
  {Object.entries(ceramics).map(([id, c]) => (
  <button key={id} onClick={() => setSelected(id)} style={{
  padding: "5px 10px", borderRadius: 6, fontSize: 12, fontWeight: 500,
- background: id === selected ? mainColor + "22" : T.surface,
+ background: id === selected ? tint(mainColor, "22") : T.surface,
  border: `1.5px solid ${id === selected ? mainColor : T.border}`,
  color: id === selected ? mainColor : T.muted, cursor: "pointer"
  }}>{c.label}</button>
@@ -7551,7 +7552,7 @@ function CeramicExplorer() {
  })}
 
  {/* Data polygon */}
- <path d={radarPath} fill={mainColor + "22"} stroke={mainColor} strokeWidth={2} />
+ <path d={radarPath} fill={tint(mainColor, "22")} stroke={mainColor} strokeWidth={2} />
  {radarPoints.map((p, i) => (
  <circle key={i} cx={p.x} cy={p.y} r={4} fill={mainColor} />
  ))}
@@ -7589,11 +7590,11 @@ function MaterialClassesSection() {
  }, []);
 
  const matTypes = [
- { id: "metal", label: "Metal", color: "#378695", bandGap: 0, example: "Cu, Al, Fe", conductivity: "10⁶ – 10⁸ S/m" },
- { id: "semiconductor", label: "Semiconductor", color: "#378695", bandGap: 0.5, example: "Si, GaAs, CdTe", conductivity: "10⁻⁶ – 10⁴ S/m" },
- { id: "insulator", label: "Insulator", color: "#378695", bandGap: 5.0, example: "SiO₂, Diamond, Al₂O₃", conductivity: "< 10⁻¹⁰ S/m" },
- { id: "polymer", label: "Polymer", color: "#378695", bandGap: 3.5, example: "PE, PMMA, Kevlar", conductivity: "10⁻¹⁴ – 10⁻¹⁰ S/m" },
- { id: "ceramic", label: "Ceramic", color: "#378695", bandGap: 4.0, example: "Al₂O₃, ZrO₂, SiC", conductivity: "10⁻¹² – 10² S/m" },
+ { id: "metal", label: "Metal", color: "var(--ch-accent)", bandGap: 0, example: "Cu, Al, Fe", conductivity: "10⁶ – 10⁸ S/m" },
+ { id: "semiconductor", label: "Semiconductor", color: "var(--ch-accent)", bandGap: 0.5, example: "Si, GaAs, CdTe", conductivity: "10⁻⁶ – 10⁴ S/m" },
+ { id: "insulator", label: "Insulator", color: "var(--ch-accent)", bandGap: 5.0, example: "SiO₂, Diamond, Al₂O₃", conductivity: "< 10⁻¹⁰ S/m" },
+ { id: "polymer", label: "Polymer", color: "var(--ch-accent)", bandGap: 3.5, example: "PE, PMMA, Kevlar", conductivity: "10⁻¹⁴ – 10⁻¹⁰ S/m" },
+ { id: "ceramic", label: "Ceramic", color: "var(--ch-accent)", bandGap: 4.0, example: "Al₂O₃, ZrO₂, SiC", conductivity: "10⁻¹² – 10² S/m" },
  ];
 
  const sel = matTypes.find(m => m.id === selected);
@@ -7710,7 +7711,7 @@ function MaterialClassesSection() {
  {matTypes.map(m => (
  <button key={m.id} onClick={() => setSelected(m.id)} style={{
  flex: "1 1 auto", padding: "8px 12px", borderRadius: 8, fontSize: 12, fontWeight: 500,
- background: selected === m.id ? m.color + "18" : T.surface,
+ background: selected === m.id ? tint(m.color, "18") : T.surface,
  border: `1.5px solid ${selected === m.id ? m.color : T.border}`,
  color: selected === m.id ? m.color : T.muted, cursor: "pointer",
  transition: "all 0.2s"
@@ -7721,18 +7722,18 @@ function MaterialClassesSection() {
  <div style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 10 }}>
  {/* ── ANIMATED VISUALIZATION ── */}
  <div style={{ flexShrink: 0 }}>
- <svg viewBox={`0 0 ${W} ${H}`} style={{ display: "block", width: "100%", maxWidth: 385, margin: "0 auto", background: T.surface, borderRadius: 10, border: `1.5px solid ${sel.color}33` }}>
+ <svg viewBox={`0 0 ${W} ${H}`} style={{ display: "block", width: "100%", maxWidth: 385, margin: "0 auto", background: T.surface, borderRadius: 10, border: `1.5px solid ${tint(sel.color, "33")}` }}>
  {/* Title */}
  <text x={W / 2} y={20} textAnchor="middle" fill={sel.color} fontSize={13} fontWeight="500">{sel.label} Band Structure</text>
 
  {/* Conduction band */}
  <rect x={bandL} y={CBbot - bandH} width={bandW} height={bandH} rx={4}
- fill={T.eo_cond + "22"} stroke={T.eo_cond} strokeWidth={1.5} />
+ fill={tint(T.eo_cond, "22")} stroke={T.eo_cond} strokeWidth={1.5} />
  <text x={W / 2} y={CBbot - bandH - 6} textAnchor="middle" fill={T.eo_cond} fontSize={11} fontWeight="500">Conduction Band (CBM)</text>
 
  {/* Band gap label */}
  {gapPx > 10 && <>
- <rect x={bandL} y={CBbot} width={bandW} height={gapPx} fill={T.accent + "08"} />
+ <rect x={bandL} y={CBbot} width={bandW} height={gapPx} fill={tint(T.accent, "08")} />
  <line x1={bandR + 8} y1={CBbot} x2={bandR + 8} y2={VBtop} stroke={T.accent} strokeWidth={1.5} />
  <line x1={bandR + 4} y1={CBbot} x2={bandR + 12} y2={CBbot} stroke={T.accent} strokeWidth={1} />
  <line x1={bandR + 4} y1={VBtop} x2={bandR + 12} y2={VBtop} stroke={T.accent} strokeWidth={1} />
@@ -7743,7 +7744,7 @@ function MaterialClassesSection() {
 
  {/* Valence band */}
  <rect x={bandL} y={VBtop} width={bandW} height={bandH} rx={4}
- fill={T.eo_valence + "22"} stroke={T.eo_valence} strokeWidth={1.5} />
+ fill={tint(T.eo_valence, "22")} stroke={T.eo_valence} strokeWidth={1.5} />
  <text x={W / 2} y={VBtop + bandH + 14} textAnchor="middle" fill={T.eo_valence} fontSize={11} fontWeight="500">Valence Band (VBM)</text>
 
  {/* Overlap indicator for metals */}
@@ -7789,7 +7790,7 @@ function MaterialClassesSection() {
  fill="none" stroke={sel.color} strokeWidth={3} strokeLinecap="round" opacity={0.7} />
  {chainPts.map(([x, y], i) => (
  <circle key={i} cx={x} cy={y} r={i % 3 === 0 ? 6 : 4}
- fill={i % 3 === 0 ? sel.color : sel.color + "66"} />
+ fill={i % 3 === 0 ? sel.color : tint(sel.color, "66")} />
  ))}
  <text x={W / 2} y={H - 10} textAnchor="middle" fill={T.muted} fontSize={11}>Wiggling polymer chain (weak inter-chain forces)</text>
  </g>
@@ -7807,7 +7808,7 @@ function MaterialClassesSection() {
  {ceramicAtoms.map((a, i) => (
  <g key={i}>
  <circle cx={a.x} cy={a.y} r={a.isIon ? 10 : 7}
- fill={a.isIon ? sel.color + "33" : T.eo_gap + "33"}
+ fill={a.isIon ? tint(sel.color, "33") : tint(T.eo_gap, "33")}
  stroke={a.isIon ? sel.color : T.eo_gap} strokeWidth={1.5} />
  <text x={a.x} y={a.y + 3.5} textAnchor="middle" fill={a.isIon ? sel.color : T.eo_gap}
  fontSize={a.isIon ? 8 : 7} fontWeight="500">{a.isIon ? "+" : "–"}</text>
@@ -7844,8 +7845,8 @@ function MaterialClassesSection() {
  {/* ── DETAILS ── */}
  <div style={{ width: "100%", overflow: "hidden" }}>
  {/* Analogy for selected material */}
- <div style={{ background: "#37869508", border: "1.5px solid #37869533", borderRadius: 10, padding: "12px 16px", marginBottom: 12 }}>
- <div style={{ fontSize: 12, fontWeight: 500, color: "#378695", marginBottom: 4 }}>{sel.label} Analogy</div>
+ <div style={{ background: "color-mix(in srgb, var(--ch-accent) 3%, transparent)", border: "1.5px solid color-mix(in srgb, var(--ch-accent) 20%, transparent)", borderRadius: 10, padding: "12px 16px", marginBottom: 12 }}>
+ <div style={{ fontSize: 12, fontWeight: 500, color: "var(--ch-accent)", marginBottom: 4 }}>{sel.label} Analogy</div>
  <div style={{ fontSize: 12, lineHeight: 1.8, color: T.ink }}>{cur.analogy}</div>
  </div>
 
@@ -7860,11 +7861,11 @@ function MaterialClassesSection() {
  <div style={{ fontSize: 11, fontWeight: 500, color: T.ink, marginBottom: 4 }}>Band Structure</div>
  <div style={{ fontSize: 11, lineHeight: 1.7, color: T.muted }}>{cur.bandDesc}</div>
  <div style={{ display: "flex", gap: 8, marginTop: 8 }}>
- <div style={{ flex: 1, textAlign: "center", padding: "6px 8px", background: sel.color + "11", borderRadius: 6, border: `1px solid ${sel.color}33` }}>
+ <div style={{ flex: 1, textAlign: "center", padding: "6px 8px", background: tint(sel.color, "11"), borderRadius: 6, border: `1px solid ${tint(sel.color, "33")}` }}>
  <div style={{ fontSize: 10, color: T.muted }}>Band Gap</div>
  <div style={{ fontSize: 16, fontWeight: 500, color: sel.color, fontFamily: "monospace" }}>{sel.bandGap} eV</div>
  </div>
- <div style={{ flex: 1, textAlign: "center", padding: "6px 8px", background: sel.color + "11", borderRadius: 6, border: `1px solid ${sel.color}33` }}>
+ <div style={{ flex: 1, textAlign: "center", padding: "6px 8px", background: tint(sel.color, "11"), borderRadius: 6, border: `1px solid ${tint(sel.color, "33")}` }}>
  <div style={{ fontSize: 10, color: T.muted }}>Conductivity</div>
  <div style={{ fontSize: 12, fontWeight: 500, color: sel.color, fontFamily: "monospace" }}>{sel.conductivity}</div>
  </div>
@@ -8104,10 +8105,10 @@ function Synthesis3DView({ selected, frame }) {
  const t = frame * 0.03;
  const cfg = {
  graphene: { color: "var(--muted)", temp: "1050°C", sub: "Cu foil", desc: "CH₄ → C honeycomb on Cu" },
- MoS2: { color: "#378695", temp: "700°C", sub: "SiO₂/Si", desc: "MoO₃ + S → MoS₂ triangles" },
- hBN: { color: "#378695", temp: "1000°C", sub: "Cu/Ni foil", desc: "Borazine → hBN honeycomb" },
- WS2: { color: "#378695", temp: "800°C", sub: "SiO₂/Si", desc: "WO₃ + S → WS₂ monolayer" },
- blackP: { color: "#378695", temp: "200°C / 1 GPa", sub: "Anvil press", desc: "Red P → Black P layers" }
+ MoS2: { color: "var(--ch-accent)", temp: "700°C", sub: "SiO₂/Si", desc: "MoO₃ + S → MoS₂ triangles" },
+ hBN: { color: "var(--ch-accent)", temp: "1000°C", sub: "Cu/Ni foil", desc: "Borazine → hBN honeycomb" },
+ WS2: { color: "var(--ch-accent)", temp: "800°C", sub: "SiO₂/Si", desc: "WO₃ + S → WS₂ monolayer" },
+ blackP: { color: "var(--ch-accent)", temp: "200°C / 1 GPa", sub: "Anvil press", desc: "Red P → Black P layers" }
  }[selected];
 
  const W = 240, H = 200;
@@ -8141,8 +8142,8 @@ function Synthesis3DView({ selected, frame }) {
 
  return (
  <div>
- <svg viewBox={`0 0 ${W} ${H}`} style={{ width: "100%", background: `linear-gradient(180deg, #0f2428 0%, #0f2428 100%)`, borderRadius: 8, display: "block", border: `1.5px solid ${cfg.color}33` }}>
- <text x={W / 2} y={14} textAnchor="middle" fontSize={9} fill="#378695" fontWeight="500" fontFamily="monospace">{cfg.temp}</text>
+ <svg viewBox={`0 0 ${W} ${H}`} style={{ width: "100%", background: `linear-gradient(180deg, #161411 0%, #161411 100%)`, borderRadius: 8, display: "block", border: `1.5px solid ${tint(cfg.color, "33")}` }}>
+ <text x={W / 2} y={14} textAnchor="middle" fontSize={9} fill="var(--ch-accent)" fontWeight="500" fontFamily="monospace">{cfg.temp}</text>
 
  {/* Gas precursors */}
  {gas.map((g, i) => (
@@ -8153,8 +8154,8 @@ function Synthesis3DView({ selected, frame }) {
  ))}
 
  {/* Substrate base line */}
- <rect x={20} y={cy + 50} width={W - 40} height={18} rx={3} fill="#37869511" stroke="#37869533" strokeWidth={0.5} />
- <text x={W / 2} y={cy + 63} textAnchor="middle" fontSize={8} fill="#378695" fontFamily="monospace">{cfg.sub}</text>
+ <rect x={20} y={cy + 50} width={W - 40} height={18} rx={3} fill="color-mix(in srgb, var(--ch-accent) 7%, transparent)" stroke="color-mix(in srgb, var(--ch-accent) 20%, transparent)" strokeWidth={0.5} />
+ <text x={W / 2} y={cy + 63} textAnchor="middle" fontSize={8} fill="var(--ch-accent)" fontFamily="monospace">{cfg.sub}</text>
 
  {/* Honeycomb lattice growing outward */}
  {hexAtoms.map((atom, i) => {
@@ -8180,7 +8181,7 @@ function Synthesis3DView({ selected, frame }) {
  <circle cx={cx} cy={cy} r={growRadius} fill="none" stroke={cfg.color} strokeWidth={0.8} opacity={0.2} strokeDasharray="3,3" />
 
  {/* Label */}
- <text x={W / 2} y={H - 6} textAnchor="middle" fontSize={8} fill="#9fc2c9" fontFamily="monospace">{cfg.desc}</text>
+ <text x={W / 2} y={H - 6} textAnchor="middle" fontSize={8} fill="var(--muted)" fontFamily="monospace">{cfg.desc}</text>
  </svg>
  </div>
  );
@@ -8216,8 +8217,8 @@ function TwoDMaterialsSection() {
  },
  MoS2: {
  label: "MoS₂", formula: "MoS₂", year: "2011 (monolayer transistor demonstrated)",
- bandGap: 1.8, gapType: "Direct (monolayer)", color: "#378695",
- atomColors: { Mo: "#378695", S: "#378695" },
+ bandGap: 1.8, gapType: "Direct (monolayer)", color: "var(--ch-accent)",
+ atomColors: { Mo: "var(--ch-accent)", S: "var(--ch-accent)" },
  properties: ["Direct band gap in monolayer (1.8 eV)", "Strong photoluminescence", "High on/off ratio in transistors", "Valley polarization for valleytronics"],
  applications: "Photodetectors, transistors, catalysis (HER), flexible optoelectronics",
  synthesis: "Mechanical exfoliation, CVD, liquid-phase exfoliation",
@@ -8232,8 +8233,8 @@ function TwoDMaterialsSection() {
  },
  hBN: {
  label: "hBN", formula: "BN", year: "2004 (2D form studied alongside graphene)",
- bandGap: 6.0, gapType: "Indirect", color: "#378695",
- atomColors: { B: "#378695", N: "#378695" },
+ bandGap: 6.0, gapType: "Indirect", color: "var(--ch-accent)",
+ atomColors: { B: "var(--ch-accent)", N: "var(--ch-accent)" },
  properties: ["Ultrawide band gap insulator (6 eV)", "Atomically flat surface — ideal substrate", "Chemically inert and thermally stable", "Deep UV emitter"],
  applications: "Substrate/encapsulant for 2D devices, deep UV LEDs, tunneling barriers",
  synthesis: "CVD, mechanical exfoliation, high-pressure synthesis",
@@ -8248,8 +8249,8 @@ function TwoDMaterialsSection() {
  },
  WS2: {
  label: "WS₂", formula: "WS₂", year: "2012 (monolayer PL demonstrated)",
- bandGap: 2.1, gapType: "Direct (monolayer)", color: "#378695",
- atomColors: { W: "#378695", S: "#378695" },
+ bandGap: 2.1, gapType: "Direct (monolayer)", color: "var(--ch-accent)",
+ atomColors: { W: "var(--ch-accent)", S: "var(--ch-accent)" },
  properties: ["Largest direct band gap among TMDs (2.1 eV)", "Strong spin-orbit coupling", "Excellent valley coherence", "High quantum yield PL"],
  applications: "LEDs, photodetectors, spintronic devices, sensors",
  synthesis: "CVD, mechanical exfoliation, MOCVD",
@@ -8264,8 +8265,8 @@ function TwoDMaterialsSection() {
  },
  blackP: {
  label: "Black Phosphorus", formula: "P", year: "2014 (FET demonstrated)",
- bandGap: 2.0, gapType: "Direct (tunable)", color: "#378695",
- atomColors: { P: "#378695" },
+ bandGap: 2.0, gapType: "Direct (tunable)", color: "var(--ch-accent)",
+ atomColors: { P: "var(--ch-accent)" },
  properties: ["Tunable band gap: 0.3 eV (bulk) to 2.0 eV (monolayer)", "High carrier mobility (~1000 cm²/Vs)", "Anisotropic electrical/optical properties", "Puckered structure gives unique mechanics"],
  applications: "IR photodetectors, flexible electronics, thermoelectrics",
  synthesis: "Mechanical exfoliation, CVD (challenging), liquid exfoliation",
@@ -8316,7 +8317,7 @@ function TwoDMaterialsSection() {
  if (d < hR * 1.9) {
  const p1 = iso3d(a.fx, a.fy, 0);
  const p2 = iso3d(b.fx, b.fy, 0);
- bonds.push(<line key={`b-${i}-${j}`} x1={p1.px} y1={p1.py} x2={p2.px} y2={p2.py} stroke="#6c7b7e55" strokeWidth={1.5} />);
+ bonds.push(<line key={`b-${i}-${j}`} x1={p1.px} y1={p1.py} x2={p2.px} y2={p2.py} stroke="color-mix(in srgb, var(--ch-stone) 33%, transparent)" strokeWidth={1.5} />);
  }
  });
  });
@@ -8327,13 +8328,13 @@ function TwoDMaterialsSection() {
  <g key={`a-${i}`}>
  <circle cx={px} cy={py + 1} r={6} fill="#00000020" /> {/* shadow */}
  <circle cx={px} cy={py} r={6} fill="var(--muted)" stroke="var(--muted)" strokeWidth={1} />
- <circle cx={px - 1.5} cy={py - 1.5} r={2} fill="#d0dfe2" opacity={0.6} /> {/* highlight */}
+ <circle cx={px - 1.5} cy={py - 1.5} r={2} fill="var(--line)" opacity={0.6} /> {/* highlight */}
  </g>
  );
  });
  } else if (selected === "MoS2" || selected === "WS2") {
- const mCol = selected === "MoS2" ? "#378695" : "#378695";
- const sCol = "#378695";
+ const mCol = selected === "MoS2" ? "var(--ch-accent)" : "var(--ch-accent)";
+ const sCol = "var(--ch-accent)";
  const mLabel = selected === "MoS2" ? "Mo" : "W";
  // 3 layers: S top (z=12), Metal mid (z=0), S bottom (z=-12)
  [{ z: -12, col: sCol, label: "S", r: 5 }, { z: 0, col: mCol, label: mLabel, r: 6.5 }, { z: 12, col: sCol, label: "S", r: 5 }].forEach((layer, li) => {
@@ -8346,14 +8347,14 @@ function TwoDMaterialsSection() {
  if (j <= i || Math.abs(b.q) + Math.abs(b.r) + Math.abs(b.q + b.r) > maxRing * 2 - 1) return;
  if (Math.hypot(a.fx - b.fx, a.fy - b.fy) < hR * 1.9) {
  const p2 = iso3d(b.fx, b.fy, layer.z);
- bonds.push(<line key={`mb-${i}-${j}`} x1={px} y1={py} x2={p2.px} y2={p2.py} stroke={mCol + "33"} strokeWidth={1} />);
+ bonds.push(<line key={`mb-${i}-${j}`} x1={px} y1={py} x2={p2.px} y2={p2.py} stroke={tint(mCol, "33")} strokeWidth={1} />);
  }
  });
  }
  atoms.push(
  <g key={`l${li}-${i}`}>
  <circle cx={px} cy={py + 1} r={layer.r} fill="#00000015" />
- <circle cx={px} cy={py} r={layer.r} fill={layer.col + "cc"} stroke={layer.col} strokeWidth={0.8} />
+ <circle cx={px} cy={py} r={layer.r} fill={tint(layer.col, "cc")} stroke={layer.col} strokeWidth={0.8} />
  <circle cx={px - 1} cy={py - 1} r={layer.r * 0.35} fill="#ffffff33" />
  </g>
  );
@@ -8369,18 +8370,18 @@ function TwoDMaterialsSection() {
  if (Math.hypot(a.fx - b.fx, a.fy - b.fy) < hR * 1.9) {
  const p1 = iso3d(a.fx, a.fy, 0);
  const p2 = iso3d(b.fx, b.fy, 0);
- bonds.push(<line key={`b-${i}-${j}`} x1={p1.px} y1={p1.py} x2={p2.px} y2={p2.py} stroke="#37869533" strokeWidth={1.5} />);
+ bonds.push(<line key={`b-${i}-${j}`} x1={p1.px} y1={p1.py} x2={p2.px} y2={p2.py} stroke="color-mix(in srgb, var(--ch-accent) 20%, transparent)" strokeWidth={1.5} />);
  }
  });
  });
  positions.forEach((a, i) => {
  const isB = (a.q + a.r + 100) % 2 === 0;
- const col = isB ? "#378695" : "#378695";
+ const col = isB ? "var(--ch-accent)" : "var(--ch-accent)";
  const { px, py } = iso3d(a.fx, a.fy, 0);
  atoms.push(
  <g key={`a-${i}`}>
  <circle cx={px} cy={py + 1} r={5.5} fill="#00000018" />
- <circle cx={px} cy={py} r={5.5} fill={col + "cc"} stroke={col} strokeWidth={0.8} />
+ <circle cx={px} cy={py} r={5.5} fill={tint(col, "cc")} stroke={col} strokeWidth={0.8} />
  <circle cx={px - 1} cy={py - 1} r={2} fill="#ffffff33" />
  <text x={px} y={py + 3} textAnchor="middle" fill="#fff" fontSize={6} fontWeight="500">{isB ? "B" : "N"}</text>
  </g>
@@ -8403,7 +8404,7 @@ function TwoDMaterialsSection() {
  if (Math.hypot(a.fx - b.fx, a.fy - b.fy) < 22) {
  const p1 = iso3d(a.fx, a.fy, a.z);
  const p2 = iso3d(b.fx, b.fy, b.z);
- bonds.push(<line key={`b-${i}-${j}`} x1={p1.px} y1={p1.py} x2={p2.px} y2={p2.py} stroke="#37869533" strokeWidth={1.5} />);
+ bonds.push(<line key={`b-${i}-${j}`} x1={p1.px} y1={p1.py} x2={p2.px} y2={p2.py} stroke="color-mix(in srgb, var(--ch-accent) 20%, transparent)" strokeWidth={1.5} />);
  }
  });
  });
@@ -8412,7 +8413,7 @@ function TwoDMaterialsSection() {
  atoms.push(
  <g key={`a-${i}`}>
  <circle cx={px} cy={py + 1} r={6} fill="#00000018" />
- <circle cx={px} cy={py} r={6} fill="#378695cc" stroke="#378695" strokeWidth={0.8} />
+ <circle cx={px} cy={py} r={6} fill="color-mix(in srgb, var(--ch-accent) 80%, transparent)" stroke="var(--ch-accent)" strokeWidth={0.8} />
  <circle cx={px - 1.5} cy={py - 1.5} r={2} fill="#ffffff33" />
  </g>
  );
@@ -8432,7 +8433,7 @@ function TwoDMaterialsSection() {
  {Object.entries(materials2D).map(([id, m]) => (
  <button key={id} onClick={() => setSelected(id)} style={{
  padding: "6px 12px", borderRadius: 8, fontSize: 12, fontWeight: 500,
- background: id === selected ? m.color + "22" : T.surface,
+ background: id === selected ? tint(m.color, "22") : T.surface,
  border: `1.5px solid ${id === selected ? m.color : T.border}`,
  color: id === selected ? m.color : T.muted, cursor: "pointer"
  }}>{m.label}</button>
@@ -8444,11 +8445,11 @@ function TwoDMaterialsSection() {
  {/* Structure / Synthesis toggle */}
  <div style={{ width: "100%", maxWidth: 374 }}>
  {/* Toggle buttons */}
- <div style={{ display: "flex", marginBottom: 6, borderRadius: 6, overflow: "hidden", border: `1.5px solid ${mat.color}44` }}>
+ <div style={{ display: "flex", marginBottom: 6, borderRadius: 6, overflow: "hidden", border: `1.5px solid ${tint(mat.color, "44")}` }}>
  {["structure", "synthesis"].map(mode => (
  <button key={mode} onClick={() => setViewMode(mode)} style={{
  flex: 1, padding: "5px 8px", fontSize: 11, fontWeight: 500, border: "none", cursor: "pointer",
- background: viewMode === mode ? mat.color + "22" : T.surface,
+ background: viewMode === mode ? tint(mat.color, "22") : T.surface,
  color: viewMode === mode ? mat.color : T.muted,
  borderBottom: `2px solid ${viewMode === mode ? mat.color : "transparent"}`
  }}>{mode === "structure" ? "Crystal Structure" : "Synthesis Animation"}</button>
@@ -8456,7 +8457,7 @@ function TwoDMaterialsSection() {
  </div>
 
  {viewMode === "structure" ? (
- <svg viewBox="0 0 240 210" style={{ width: "100%", background: `radial-gradient(ellipse at center, ${mat.color}08 0%, ${T.surface} 70%)`, borderRadius: 10, border: `1.5px solid ${mat.color}33` }}>
+ <svg viewBox="0 0 240 210" style={{ width: "100%", background: `radial-gradient(ellipse at center, ${tint(mat.color, "08")} 0%, ${T.surface} 70%)`, borderRadius: 10, border: `1.5px solid ${tint(mat.color, "33")}` }}>
  {drawHexLattice()}
  <text x={120} y={200} textAnchor="middle" fill={mat.color} fontSize={10} fontWeight="500" fontFamily="monospace">
  {mat.label} — 3D Structure
@@ -8470,7 +8471,7 @@ function TwoDMaterialsSection() {
  {/* Right: Info panels */}
  <div style={{ width: "100%", display: "flex", flexDirection: "column", gap: 10 }}>
  {/* Basic info */}
- <div style={{ background: T.panel, borderRadius: 10, padding: 12, border: `1.5px solid ${mat.color}33` }}>
+ <div style={{ background: T.panel, borderRadius: 10, padding: 12, border: `1.5px solid ${tint(mat.color, "33")}` }}>
  <div style={{ fontSize: 14, fontWeight: 500, color: mat.color, marginBottom: 6 }}>{mat.label}</div>
  <div style={{ fontSize: 12, color: T.muted, marginBottom: 2, fontFamily: "monospace" }}>Formula: {mat.formula}</div>
  <div style={{ fontSize: 12, color: T.muted, marginBottom: 2 }}>Isolated: {mat.year}</div>
@@ -8500,8 +8501,8 @@ function TwoDMaterialsSection() {
  {mat.synthSteps.map((s, i, arr) => (
  <div key={i} style={{ display: "flex", gap: 8, alignItems: "stretch" }}>
  <div style={{ display: "flex", flexDirection: "column", alignItems: "center", width: 16, flexShrink: 0 }}>
- <div style={{ width: 10, height: 10, borderRadius: "50%", background: mat.color, border: `2px solid ${T.panel}`, boxShadow: `0 0 0 1.5px ${mat.color}40`, flexShrink: 0, marginTop: 4 }} />
- {i < arr.length - 1 && <div style={{ width: 1.5, flex: 1, background: mat.color + "30" }} />}
+ <div style={{ width: 10, height: 10, borderRadius: "50%", background: mat.color, border: `2px solid ${T.panel}`, boxShadow: `0 0 0 1.5px ${tint(mat.color, "40")}`, flexShrink: 0, marginTop: 4 }} />
+ {i < arr.length - 1 && <div style={{ width: 1.5, flex: 1, background: tint(mat.color, "30") }} />}
  </div>
  <div style={{ paddingBottom: 8 }}>
  <div style={{ fontSize: 11, fontWeight: 500, color: T.ink }}>{s.step}</div>
@@ -8513,7 +8514,7 @@ function TwoDMaterialsSection() {
  </div>
 
  {/* Thin Film Growth mini-panel */}
- <div style={{ background: T.panel, borderRadius: 10, padding: 12, border: `1.5px solid ${mat.color}33` }}>
+ <div style={{ background: T.panel, borderRadius: 10, padding: 12, border: `1.5px solid ${tint(mat.color, "33")}` }}>
  <div style={{ fontSize: 12, fontWeight: 500, color: mat.color, marginBottom: 6 }}>Thin Film Growth — Band Gap vs Thickness</div>
  <div style={{ fontSize: 12, color: T.muted, marginBottom: 6 }}>Layers: {layers}</div>
  <input type="range" min={1} max={10} value={layers} onChange={e => setLayers(Number(e.target.value))}
@@ -8552,7 +8553,7 @@ function TwoDMaterialsSection() {
  { prop: "Strength", vals: ["130 GPa", "23 GPa", "~30 GPa", "~22 GPa", "~18 GPa"] },
  { prop: "Key Use", vals: ["Electronics", "Transistors", "Substrate", "LEDs", "IR detectors"] },
  ].map((row, i) => {
- const colors = ["var(--muted)", "#378695", "#378695", "#378695", "#378695"];
+ const colors = ["var(--muted)", "var(--ch-accent)", "var(--ch-accent)", "var(--ch-accent)", "var(--ch-accent)"];
  return (
  <tr key={i} style={{ borderBottom: `1px solid ${T.border}`, background: i % 2 === 0 ? T.surface : T.panel }}>
  <td style={{ padding: "5px 8px", fontWeight: 500, color: T.ink, fontSize: 12 }}>{row.prop}</td>
@@ -8789,7 +8790,7 @@ function SemiconductorDopingSection() {
  const pvVal = dopingType === "p-type" ? 1e17 : dopingType === "n-type" ? 1e10 : 1e10;
 
  return (
- <div style={{ display: "flex", flexDirection: "column", gap: 14, fontFamily: "monospace", color: T.ink }}>
+ <div style={{ display: "flex", flexDirection: "column", gap: 14, fontFamily: "var(--sans)", color: T.ink }}>
  <AnalogyBox>
  Doping means adding a tiny amount of different atoms into a semiconductor. If the added atom has one extra electron (n-type), there is now a free electron that can carry current. If the added atom has one fewer electron (p-type), it leaves an empty spot (hole) that also carries current. Even a tiny amount of doping changes how well the material conducts.
  </AnalogyBox>
@@ -8896,7 +8897,7 @@ function SemiconductorDopingSection() {
  padding: "5px 10px", borderRadius: 5, fontSize: 11, fontFamily: "monospace",
  cursor: "pointer", border: `1px solid ${dopingType === dt ? T.eo_core : T.border}`,
  background: dopingType === dt ? T.eo_core : T.panel,
- color: dopingType === dt ? "#fff" : T.ink
+ color: dopingType === dt ? "var(--ch-on-accent)" : T.ink
  }}>
  {dt}
  </button>
@@ -8945,7 +8946,7 @@ function SemiconductorDopingSection() {
  </div>
 
  <div style={{
- background: `${T.eo_photon}11`, border: `1px solid ${T.eo_photon}44`,
+ background: `${tint(T.eo_photon, "11")}`, border: `1px solid ${tint(T.eo_photon, "44")}`,
  borderRadius: 8, padding: 14, fontSize: 12, lineHeight: 1.6
  }}>
  <div style={{ fontWeight: "500", color: T.eo_photon, marginBottom: 4 }}>Coming Next: Carrier Transport {"→"}</div>
@@ -9017,7 +9018,7 @@ function CarrierTransportSection() {
  ] : [];
 
  return (
- <div style={{ display: "flex", flexDirection: "column", gap: 14, fontFamily: "monospace", color: T.ink }}>
+ <div style={{ display: "flex", flexDirection: "column", gap: 14, fontFamily: "var(--sans)", color: T.ink }}>
  <AnalogyBox>
  Electrons move through a material in two main ways. In drift, an electric field pushes them in one direction, like a slope makes a ball roll. In diffusion, electrons spread out from crowded areas to empty areas, like a drop of ink spreading in water. How fast they move depends on how many obstacles are in the way.
  </AnalogyBox>
@@ -9103,7 +9104,7 @@ function CarrierTransportSection() {
  padding: "5px 10px", borderRadius: 5, fontSize: 11, fontFamily: "monospace",
  cursor: "pointer", border: `1px solid ${mode === m ? T.eo_e : T.border}`,
  background: mode === m ? T.eo_e : T.panel,
- color: mode === m ? "#fff" : T.ink
+ color: mode === m ? "var(--ch-on-accent)" : T.ink
  }}>
  {label}
  </button>
@@ -9157,7 +9158,7 @@ function CarrierTransportSection() {
  </div>
 
  <div style={{
- background: `${T.eo_photon}11`, border: `1px solid ${T.eo_photon}44`,
+ background: `${tint(T.eo_photon, "11")}`, border: `1px solid ${tint(T.eo_photon, "44")}`,
  borderRadius: 8, padding: 14, fontSize: 12, lineHeight: 1.6
  }}>
  <div style={{ fontWeight: "500", color: T.eo_photon, marginBottom: 4 }}>Coming Next: Thermodynamics {"→"}</div>
@@ -9241,7 +9242,7 @@ function ThermodynamicsSection() {
  const dgColor = dG < 0 ? T.eo_valence : T.eo_gap;
 
  return (
- <div style={{ display: "flex", flexDirection: "column", gap: 8, fontFamily: "monospace", color: T.ink }}>
+ <div style={{ display: "flex", flexDirection: "column", gap: 8, fontFamily: "var(--sans)", color: T.ink }}>
  <AnalogyBox>
  Thermodynamics is about energy and change. Energy is never created or destroyed (first law). Things naturally move toward more disorder (second law). Free energy tells you if a change will happen on its own: if it goes down, the change is natural. Temperature matters because higher temperature makes disorder more important.
  </AnalogyBox>
@@ -9315,7 +9316,7 @@ function ThermodynamicsSection() {
  onChange={e => setTempK(+e.target.value)}
  style={{ width: "100%" }} />
 
- <div style={{ fontSize: 11, marginTop: 12, lineHeight: 1.8, color: T.muted }}>
+ <div style={{ fontSize: 11, marginTop: 12, lineHeight: 1.8, color: T.muted, fontFamily: "monospace", textAlign: "left" }}>
  dH = <span style={{ color: T.eo_e }}>{dH.toFixed(3)} eV</span><br />
  dS = <span style={{ color: T.eo_valence }}>{dS.toFixed(4)} eV/K</span><br />
  TdS = <span style={{ color: T.eo_photon }}>{(tempK * dS).toFixed(3)} eV</span><br />
@@ -9515,7 +9516,7 @@ function ThermodynamicsSection() {
  </NCard>
 
  <div style={{
- background: `${T.eo_e}11`, border: `1px solid ${T.eo_e}44`,
+ background: `${tint(T.eo_e, "11")}`, border: `1px solid ${tint(T.eo_e, "44")}`,
  borderRadius: 8, padding: 14, fontSize: 12, lineHeight: 1.6
  }}>
  <div style={{ fontWeight: "500", color: T.eo_e, marginBottom: 4 }}>Coming Next: Kinetics {"→"}</div>
@@ -9667,7 +9668,7 @@ function KineticsSection() {
  {arrheniusExamples.map((ex, i) => {
  const r = 1e13 * Math.exp(-ex.ea / (kB * temp));
  return (
- <div key={i} style={{ display: "flex", justifyContent: "space-between", fontSize: 10, padding: "2px 0", borderBottom: `1px solid ${T.border}44` }}>
+ <div key={i} style={{ display: "flex", justifyContent: "space-between", fontSize: 10, padding: "2px 0", borderBottom: `1px solid ${tint(T.border, "44")}` }}>
  <span style={{ color: ex.color, fontWeight: 500 }}>{ex.name}</span>
  <span style={{ color: T.ink, fontFamily: "monospace" }}>Eₐ={ex.ea} eV → k={r.toExponential(1)} s⁻¹</span>
  </div>
@@ -9704,8 +9705,8 @@ function KineticsSection() {
 
  {/* ── LE CHATELIER'S PRINCIPLE ── */}
  <div style={{ fontSize: 14, fontWeight: 500, color: T.eo_e, marginBottom: 8 }}>Le Chatelier{"'"}s Principle</div>
- <div style={{ background: "#37869508", border: "1.5px solid #37869533", borderRadius: 10, padding: "12px 16px", marginBottom: 12 }}>
- <div style={{ fontSize: 12, fontWeight: 500, color: "#378695", marginBottom: 4 }}>The Principle</div>
+ <div style={{ background: "color-mix(in srgb, var(--ch-accent) 3%, transparent)", border: "1.5px solid color-mix(in srgb, var(--ch-accent) 20%, transparent)", borderRadius: 10, padding: "12px 16px", marginBottom: 12 }}>
+ <div style={{ fontSize: 12, fontWeight: 500, color: "var(--ch-accent)", marginBottom: 4 }}>The Principle</div>
  <div style={{ fontSize: 12, lineHeight: 1.8, color: T.ink }}>
  When a system at equilibrium is subjected to a change in concentration, temperature, or pressure,
  the system shifts to partially counteract the imposed change and establish a new equilibrium.
@@ -10055,7 +10056,7 @@ function KineticsSection() {
 
  {/* Coming Next */}
  <div style={{
- background: `${T.eo_e}11`, border: `1px solid ${T.eo_e}44`,
+ background: `${tint(T.eo_e, "11")}`, border: `1px solid ${tint(T.eo_e, "44")}`,
  borderRadius: 8, padding: 14, fontSize: 12, lineHeight: 1.6
  }}>
  <div style={{ fontWeight: "500", color: T.eo_e, marginBottom: 4 }}>Coming Next: Phase Diagrams {"→"}</div>
@@ -10148,7 +10149,7 @@ function PhaseDiagramSection() {
  const pulse = 0.5 + 0.3 * Math.sin(frame * 0.1);
 
  return (
- <div style={{ display: "flex", flexDirection: "column", gap: 8, fontFamily: "monospace", color: T.ink }}>
+ <div style={{ display: "flex", flexDirection: "column", gap: 8, fontFamily: "var(--sans)", color: T.ink }}>
  <AnalogyBox>
  A phase diagram is like a map that shows which form of a material is stable at different temperatures and mixtures. Cross a boundary on the map and the material changes form (like ice melting to water). Engineers use these maps to know the right conditions for making materials.
  </AnalogyBox>
@@ -10247,10 +10248,10 @@ function PhaseDiagramSection() {
  fill={stage === i ? T.eo_e : T.dim} fontWeight={stage === i ? 500 : 400}>{s}</text>
  ))}
  {/* Zn bottle */}
- <rect x={znX} y={bottleY} width={30} height={40} rx={3} fill={T.eo_cond + "25"} stroke={T.eo_cond} strokeWidth={1} />
+ <rect x={znX} y={bottleY} width={30} height={40} rx={3} fill={tint(T.eo_cond, "25")} stroke={T.eo_cond} strokeWidth={1} />
  <text x={znX + 15} y={bottleY + 25} textAnchor="middle" fontSize={13} fill={T.eo_cond} fontWeight={500} fontFamily="monospace">Zn</text>
  {/* Te bottle */}
- <rect x={teX} y={bottleY} width={30} height={40} rx={3} fill={T.eo_photon + "25"} stroke={T.eo_photon} strokeWidth={1} />
+ <rect x={teX} y={bottleY} width={30} height={40} rx={3} fill={tint(T.eo_photon, "25")} stroke={T.eo_photon} strokeWidth={1} />
  <text x={teX + 15} y={bottleY + 25} textAnchor="middle" fontSize={13} fill={T.eo_photon} fontWeight={500} fontFamily="monospace">Te</text>
  {/* Arrows */}
  {stage >= 1 && <>
@@ -10260,7 +10261,7 @@ function PhaseDiagramSection() {
  {/* Flask */}
  <rect x={flaskX + (flaskW - neckW) / 2} y={flaskY - neckH} width={neckW} height={neckH} rx={2} fill="none" stroke={T.border} strokeWidth={1.5} />
  <path d={`M${flaskX + (flaskW - neckW) / 2},${flaskY} L${flaskX},${flaskY + 20} L${flaskX},${flaskY + flaskH} L${flaskX + flaskW},${flaskY + flaskH} L${flaskX + flaskW},${flaskY + 20} L${flaskX + (flaskW + neckW) / 2},${flaskY} Z`}
- fill={stage >= 2 ? (temp > 700 ? T.eo_gap + "12" : T.eo_photon + "08") : T.surface} stroke={T.border} strokeWidth={1.5} />
+ fill={stage >= 2 ? (temp > 700 ? tint(T.eo_gap, "12") : tint(T.eo_photon, "08")) : T.surface} stroke={T.border} strokeWidth={1.5} />
  {/* Flames */}
  {stage === 2 && [0, 1, 2].map(i => {
  const fx = flaskX + 20 + i * 18;
@@ -10287,11 +10288,11 @@ function PhaseDiagramSection() {
  <ellipse cx={productX + 30} cy={productY + 35} rx={35} ry={10} fill="none" stroke={T.border} strokeWidth={1} />
  <path d={`M${productX - 5},${productY + 35} Q${productX + 30},${productY + 55} ${productX + 65},${productY + 35}`} fill="none" stroke={T.border} strokeWidth={1} />
  {stage >= 4 && <>
- <ellipse cx={productX + 30} cy={productY + 30} rx={22} ry={6} fill={T.eo_valence + "40"} />
+ <ellipse cx={productX + 30} cy={productY + 30} rx={22} ry={6} fill={tint(T.eo_valence, "40")} />
  <text x={productX + 30} y={productY + 22} textAnchor="middle" fontSize={13} fill={T.eo_valence} fontWeight={500} fontFamily="monospace">ZnTe</text>
  </>}
  {/* Temp */}
- <rect x={275} y={120} width={70} height={20} rx={3} fill={tempColor + "15"} stroke={tempColor} strokeWidth={1} />
+ <rect x={275} y={120} width={70} height={20} rx={3} fill={tint(tempColor, "15")} stroke={tempColor} strokeWidth={1} />
  <text x={310} y={134} textAnchor="middle" fontSize={12} fill={tempColor} fontWeight={500} fontFamily="monospace">{temp.toFixed(0)} K</text>
  {/* Equation */}
  <text x={200} y={170} textAnchor="middle" fontSize={13} fill={T.ink} fontFamily="monospace" fontWeight={500}>Zn + Te → ZnTe</text>
@@ -10549,7 +10550,7 @@ function PhaseDiagramSection() {
  <div style={{ display: "flex", justifyContent: "center", marginBottom: 14 }}>
  <svg viewBox="0 0 440 420" style={{ width: "100%", maxWidth: 440, background: T.surface, borderRadius: 8, border: `1px solid ${T.border}` }}>
  {/* Tetrahedron edges */}
- <polygon points="220,30 40,360 400,360" fill={T.accent + "06"} stroke={T.accent} strokeWidth={2} />
+ <polygon points="220,30 40,360 400,360" fill={tint(T.accent, "06")} stroke={T.accent} strokeWidth={2} />
  <line x1={220} y1={30} x2={290} y2={210} stroke={T.accent} strokeWidth={1.5} strokeDasharray="5,4" />
  <line x1={40} y1={360} x2={290} y2={210} stroke={T.accent} strokeWidth={1.5} strokeDasharray="5,4" />
  <line x1={400} y1={360} x2={290} y2={210} stroke={T.accent} strokeWidth={1.5} strokeDasharray="5,4" />
@@ -10814,7 +10815,7 @@ function PhaseDiagramSection() {
  </NCard>
 
  <div style={{
- background: `${T.accent}11`, border: `1px solid ${T.accent}44`,
+ background: `${tint(T.accent, "11")}`, border: `1px solid ${tint(T.accent, "44")}`,
  borderRadius: 8, padding: 14, fontSize: 12, lineHeight: 1.6
  }}>
  <div style={{ fontWeight: "500", color: T.accent, marginBottom: 4 }}>Coming Next: Chemical Potential</div>
@@ -10897,7 +10898,7 @@ function ChemicalPotentialSection() {
  const pulse = 0.5 + 0.3 * Math.sin(frame * 0.12);
 
  return (
- <div style={{ display: "flex", flexDirection: "column", gap: 8, fontFamily: "monospace", color: T.ink }}>
+ <div style={{ display: "flex", flexDirection: "column", gap: 8, fontFamily: "var(--sans)", color: T.ink }}>
  <AnalogyBox>
  Chemical potential tells you how much the energy changes when you add one more atom. Think of pouring water into connected cups {"—"} water flows until all cups reach the same level. Similarly, atoms move between phases until the chemical potential is equal everywhere. This decides which crystal structures are stable.
  </AnalogyBox>
@@ -10978,18 +10979,18 @@ function ChemicalPotentialSection() {
  <rect x={chX} y={chY} width={chW} height={chH} rx={5} fill={"color-mix(in srgb, var(--ink) 2%, transparent)"} stroke={T.border} strokeWidth={1.5} />
  <text x={chX + chW / 2} y={chY - 3} textAnchor="middle" fontSize={12} fill={T.muted} fontFamily="monospace">MBE Chamber</text>
  {/* Source A */}
- <path d={`M${srcAx},${srcY + 16} L${srcAx},${srcY} L${srcAx + 30},${srcY} L${srcAx + 30},${srcY + 16}`} fill={T.eo_cond + "25"} stroke={T.eo_cond} strokeWidth={1} />
+ <path d={`M${srcAx},${srcY + 16} L${srcAx},${srcY} L${srcAx + 30},${srcY} L${srcAx + 30},${srcY + 16}`} fill={tint(T.eo_cond, "25")} stroke={T.eo_cond} strokeWidth={1} />
  <text x={srcAx + 15} y={srcY + 11} textAnchor="middle" fontSize={12} fill={T.eo_cond} fontWeight={500} fontFamily="monospace">Cu</text>
  <ellipse cx={srcAx + 15} cy={srcY + 18} rx={13} ry={3} fill={T.eo_gap} opacity={0.1 + aFrac * 0.35} />
  {/* Source B */}
- <path d={`M${srcBx},${srcY + 16} L${srcBx},${srcY} L${srcBx + 30},${srcY} L${srcBx + 30},${srcY + 16}`} fill={T.eo_photon + "25"} stroke={T.eo_photon} strokeWidth={1} />
+ <path d={`M${srcBx},${srcY + 16} L${srcBx},${srcY} L${srcBx + 30},${srcY} L${srcBx + 30},${srcY + 16}`} fill={tint(T.eo_photon, "25")} stroke={T.eo_photon} strokeWidth={1} />
  <text x={srcBx + 15} y={srcY + 11} textAnchor="middle" fontSize={12} fill={T.eo_photon} fontWeight={500} fontFamily="monospace">Zn</text>
  <ellipse cx={srcBx + 15} cy={srcY + 18} rx={13} ry={3} fill={T.eo_gap} opacity={0.1 + bFrac * 0.35} />
  {/* Substrate */}
  <rect x={chX + 30} y={subY} width={chW - 60} height={6} rx={2} fill={T.eo_core} />
  <text x={chX + chW / 2} y={subY + 16} textAnchor="middle" fontSize={12} fill={T.eo_core} fontFamily="monospace">Substrate</text>
  {/* Film */}
- <rect x={chX + 32} y={subY - 4} width={chW - 64} height={4} rx={1} fill={isBalanced ? T.eo_valence : isARich ? T.eo_cond + "80" : T.eo_photon + "80"} />
+ <rect x={chX + 32} y={subY - 4} width={chW - 64} height={4} rx={1} fill={isBalanced ? T.eo_valence : isARich ? tint(T.eo_cond, "80") : tint(T.eo_photon, "80")} />
  {/* A atoms */}
  {[...Array(nA)].map((_, i) => {
  const p = ((t * 0.8 + i * 1.2) % 4) / 4;
@@ -11012,7 +11013,7 @@ function ChemicalPotentialSection() {
  <rect x={280} y={58} width={Math.max(4, bFrac * 100)} height={12} rx={2} fill={T.eo_photon} opacity={0.7} />
  <text x={220} y={90} fontSize={12} fill={T.muted} fontFamily="monospace">T_sub: 600 K</text>
  <rect x={215} y={100} width={170} height={22} rx={5}
- fill={isBalanced ? T.eo_valence + "18" : isARich ? T.eo_cond + "18" : T.eo_photon + "18"}
+ fill={isBalanced ? tint(T.eo_valence, "18") : isARich ? tint(T.eo_cond, "18") : tint(T.eo_photon, "18")}
  stroke={isBalanced ? T.eo_valence : isARich ? T.eo_cond : T.eo_photon} strokeWidth={1} />
  <text x={300} y={115} textAnchor="middle" fontSize={12}
  fill={isBalanced ? T.eo_valence : isARich ? T.eo_cond : T.eo_photon}
@@ -11272,7 +11273,7 @@ function ChemicalPotentialSection() {
  </NCard>
 
  <div style={{
- background: `${T.eo_e}11`, border: `1px solid ${T.eo_e}44`,
+ background: `${tint(T.eo_e, "11")}`, border: `1px solid ${tint(T.eo_e, "44")}`,
  borderRadius: 8, padding: 14, fontSize: 12, lineHeight: 1.6
  }}>
  <div style={{ fontWeight: "500", color: T.eo_e, marginBottom: 4 }}>Coming Next: From Atom to Device {"→"}</div>
@@ -11313,7 +11314,7 @@ function DefectSection() {
  q: -1, label: "q = −1",
  nelect: "default + 1",
  filling: [2, 2, 2, 1],
- color: "#378695",
+ color: "var(--ch-accent)",
  desc: "One extra electron. Three full, one half-filled dangling bond state.",
  te_dist: "2.78 Å (inward)"
  },
@@ -11359,13 +11360,13 @@ function DefectSection() {
 
  {/* Valence band */}
  <rect x={20} y={VBtop} width={220} height={50} rx={4}
- fill={T.eo_valence + "22"} stroke={T.eo_valence} strokeWidth={1.5} />
+ fill={tint(T.eo_valence, "22")} stroke={T.eo_valence} strokeWidth={1.5} />
  <text x={30} y={VBtop + 22} fill={T.eo_valence} fontSize={12} fontWeight="500">Valence Band</text>
  <text x={30} y={VBtop + 38} fill={T.muted} fontSize={12}>fully occupied (from Zn+Te atoms)</text>
 
  {/* Conduction band */}
  <rect x={20} y={40} width={220} height={35} rx={4}
- fill={T.eo_cond + "11"} stroke={T.eo_cond} strokeWidth={1.5} />
+ fill={tint(T.eo_cond, "11")} stroke={T.eo_cond} strokeWidth={1.5} />
  <text x={30} y={60} fill={T.eo_cond} fontSize={12} fontWeight="500">Conduction Band</text>
 
  {/* Gap label */}
@@ -11413,7 +11414,7 @@ function DefectSection() {
 
  {/* Vacancy site */}
  <rect x={60} y={260} width={160} height={50} rx={8}
- fill={cs.color + "11"} stroke={cs.color} strokeWidth={1.5} strokeDasharray="4 3" />
+ fill={tint(cs.color, "11")} stroke={cs.color} strokeWidth={1.5} strokeDasharray="4 3" />
  <text x={140} y={281} textAnchor="middle" fill={cs.color} fontSize={13} fontWeight="500">
  V_Zn vacancy
  </text>
@@ -11432,7 +11433,7 @@ function DefectSection() {
  {chargeStates.map((c, i) => (
  <button key={i} onClick={() => setCharge(c.q)} style={{
  flex: 1, padding: "7px 2px", fontSize: 11, borderRadius: 7,
- background: charge === c.q ? c.color + "22" : T.surface,
+ background: charge === c.q ? tint(c.color, "22") : T.surface,
  border: `1px solid ${charge === c.q ? c.color : T.border}`,
  color: charge === c.q ? c.color : T.muted,
  cursor: "pointer"
@@ -11466,7 +11467,7 @@ function DefectSection() {
  ].map(({ label, state, color }) => (
  <div key={label} style={{
  padding: "8px 10px", borderRadius: 8,
- background: color + "11", border: `1px solid ${color}33`
+ background: tint(color, "11"), border: `1px solid ${tint(color, "33")}`
  }}>
  <div style={{ fontSize: 10, color: T.muted, marginBottom: 4 }}>{label}</div>
  <div style={{ fontSize: 12, color, fontFamily: "monospace" }}>{state}</div>
@@ -11486,8 +11487,8 @@ function DefectSection() {
  <div key={bq} style={{
  display: "flex", alignItems: "center", gap: 10,
  padding: "5px 8px", marginBottom: 4, borderRadius: 6,
- background: charge === bq ? color + "15" : "transparent",
- border: `1px solid ${charge === bq ? color + "44" : "transparent"}`
+ background: charge === bq ? tint(color, "15") : "transparent",
+ border: `1px solid ${charge === bq ? tint(color, "44") : "transparent"}`
  }}>
  <div style={{ fontSize: 11, color, minWidth: 55, fontFamily: "monospace" }}>q={bq > 0 ? "+" : ""}{bq}</div>
  <div style={{ fontSize: 12, color: T.ink, fontFamily: "monospace" }}>{te}e per Te atom</div>
@@ -11568,7 +11569,7 @@ function DefectThermodynamicsSection() {
  const pulse = Math.sin(frame * 0.12) * 0.5 + 0.5;
 
  return (
- <div style={{ display: "flex", flexDirection: "column", gap: 14, fontFamily: "monospace", color: T.ink }}>
+ <div style={{ display: "flex", flexDirection: "column", gap: 14, fontFamily: "var(--sans)", color: T.ink }}>
  <AnalogyBox>
  Creating a defect costs energy (formation energy). But defects also add disorder, which nature likes. At any temperature, there is a balance between the cost and the benefit of disorder. Higher temperature means more defects form naturally. The Fermi level controls the charge state of each defect.
  </AnalogyBox>
@@ -11687,7 +11688,7 @@ function DefectThermodynamicsSection() {
  <div style={{ fontSize: 10, color: T.muted, marginTop: 4 }}>Drag the dot on the diagram to change Fermi level.</div>
  </div>
 
- <div style={{ background: "#37869508", padding: 10, borderRadius: 6, border: "1px solid #378695", fontSize: 11, lineHeight: 1.5 }}>
+ <div style={{ background: "color-mix(in srgb, var(--ch-accent) 3%, transparent)", padding: 10, borderRadius: 6, border: "1px solid var(--ch-accent)", fontSize: 11, lineHeight: 1.5 }}>
  <strong>Key insight:</strong> Low formation energy → defect forms easily. Deep transition levels → defect traps carriers → bad for solar cells. Shallow levels → good dopant.
  </div>
  </div>
@@ -11763,7 +11764,7 @@ function PhononsSection() {
  const freqVal = mode === "acoustic" ? acousticBranch(k) : opticalBranch(k);
 
  return (
- <div style={{ display: "flex", flexDirection: "column", gap: 14, fontFamily: "monospace", color: T.ink }}>
+ <div style={{ display: "flex", flexDirection: "column", gap: 14, fontFamily: "var(--sans)", color: T.ink }}>
  <AnalogyBox>
  Phonons are vibrations that travel through a crystal, like a wave passing through a line of people. Each atom shakes a little and passes the motion to the next. Low-frequency vibrations (acoustic) are like a gentle sway. High-frequency vibrations (optical) are like neighbors moving in opposite directions. Phonons carry heat through the material.
  </AnalogyBox>
@@ -11840,7 +11841,7 @@ function PhononsSection() {
  <button key={m} onClick={() => setMode(m)}
  style={{
  flex: 1, padding: "6px 0", borderRadius: 4, border: `1px solid ${mode === m ? T.eo_e : T.border}`,
- background: mode === m ? T.eo_e : T.panel, color: mode === m ? "#fff" : T.ink,
+ background: mode === m ? T.eo_e : T.panel, color: mode === m ? "var(--ch-on-accent)" : T.ink,
  cursor: "pointer", fontFamily: "monospace", fontSize: 11, fontWeight: "500"
  }}>
  {m === "acoustic" ? "Acoustic (LA/TA)" : "Optical (LO/TO)"}
@@ -11890,7 +11891,7 @@ function PhononsSection() {
  </div>
  </div>
 
- <div style={{ background: "#37869508", padding: 10, borderRadius: 6, border: "1px solid #378695", fontSize: 11, lineHeight: 1.5 }}>
+ <div style={{ background: "color-mix(in srgb, var(--ch-accent) 3%, transparent)", padding: 10, borderRadius: 6, border: "1px solid var(--ch-accent)", fontSize: 11, lineHeight: 1.5 }}>
  <strong>Key insight:</strong> Phonons determine thermal stability and thermal conductivity. Soft phonon modes can indicate structural instability.
  </div>
  </div>
@@ -11917,17 +11918,17 @@ function OpticalPropertiesSection() {
  const svgW = 340, svgH = 320;
 
  const eToColor = (e) => {
- if (e < 1.65) return "#378695";
- if (e < 1.9) return "#378695";
- if (e < 2.0) return "#378695";
- if (e < 2.1) return "#378695";
- if (e < 2.3) return "#378695";
- if (e < 2.6) return "#378695";
- if (e < 2.8) return "#378695";
- if (e < 3.1) return "#378695";
- return "#378695";
+ if (e < 1.65) return "var(--ch-accent)";
+ if (e < 1.9) return "var(--ch-accent)";
+ if (e < 2.0) return "var(--ch-accent)";
+ if (e < 2.1) return "var(--ch-accent)";
+ if (e < 2.3) return "var(--ch-accent)";
+ if (e < 2.6) return "var(--ch-accent)";
+ if (e < 2.8) return "var(--ch-accent)";
+ if (e < 3.1) return "var(--ch-accent)";
+ return "var(--ch-accent)";
  };
- const photonColor = photonE < 1.65 ? "#378695" : photonE > 3.1 ? "#378695" : eToColor(photonE);
+ const photonColor = photonE < 1.65 ? "var(--ch-accent)" : photonE > 3.1 ? "var(--ch-accent)" : eToColor(photonE);
 
  const eToWavelength = (e) => Math.round(1240 / e);
 
@@ -11978,7 +11979,7 @@ function OpticalPropertiesSection() {
  const indicatorX = specLeft + ((photonE - 0.5) / 3.5) * specW;
 
  return (
- <div style={{ display: "flex", flexDirection: "column", gap: 14, fontFamily: "monospace", color: T.ink }}>
+ <div style={{ display: "flex", flexDirection: "column", gap: 14, fontFamily: "var(--sans)", color: T.ink }}>
  <AnalogyBox>
  When light hits a material, what happens depends on the light{"'"}s energy compared to the band gap. If the energy is big enough, the light is absorbed and the material is not see-through. If the energy is too small, the light passes through and the material is clear. If the light bounces back, the material looks shiny.
  </AnalogyBox>
@@ -11990,10 +11991,10 @@ function OpticalPropertiesSection() {
  Photon Absorption ({gapType} gap)
  </text>
 
- <rect x={bandLeft} y={25} width={bandRight - bandLeft} height={bandTop - 25} rx={4} fill="#37869508" stroke={T.eo_cond} strokeWidth={1.5} />
+ <rect x={bandLeft} y={25} width={bandRight - bandLeft} height={bandTop - 25} rx={4} fill="color-mix(in srgb, var(--ch-accent) 3%, transparent)" stroke={T.eo_cond} strokeWidth={1.5} />
  <text x={(bandLeft + bandRight) / 2} y={bandTop - 8} textAnchor="middle" fontSize={12} fill={T.eo_cond}>Conduction Band</text>
 
- <rect x={bandLeft} y={vbTop} width={bandRight - bandLeft} height={35} rx={4} fill="#37869508" stroke={T.eo_valence} strokeWidth={1.5} />
+ <rect x={bandLeft} y={vbTop} width={bandRight - bandLeft} height={35} rx={4} fill="color-mix(in srgb, var(--ch-accent) 3%, transparent)" stroke={T.eo_valence} strokeWidth={1.5} />
  <text x={(bandLeft + bandRight) / 2} y={vbTop + 22} textAnchor="middle" fontSize={12} fill={T.eo_valence}>Valence Band</text>
 
  <text x={(bandLeft + bandRight) / 2} y={(cbBottom + vbTop) / 2 + 4} textAnchor="middle" fontSize={12} fill={T.eo_gap}>
@@ -12065,7 +12066,7 @@ function OpticalPropertiesSection() {
  <button key={g} onClick={() => setGapType(g)}
  style={{
  flex: 1, padding: "6px 0", borderRadius: 4, border: `1px solid ${gapType === g ? T.eo_e : T.border}`,
- background: gapType === g ? T.eo_e : T.panel, color: gapType === g ? "#fff" : T.ink,
+ background: gapType === g ? T.eo_e : T.panel, color: gapType === g ? "var(--ch-on-accent)" : T.ink,
  cursor: "pointer", fontFamily: "monospace", fontSize: 11, fontWeight: "500"
  }}>
  {g}
@@ -12086,7 +12087,7 @@ function OpticalPropertiesSection() {
  </div>
  </div>
 
- <div style={{ background: "#37869508", padding: 10, borderRadius: 6, border: "1px solid #378695", fontSize: 11, lineHeight: 1.5 }}>
+ <div style={{ background: "color-mix(in srgb, var(--ch-accent) 3%, transparent)", padding: 10, borderRadius: 6, border: "1px solid var(--ch-accent)", fontSize: 11, lineHeight: 1.5 }}>
  <strong>Key insight:</strong> This is why some materials are better solar absorbers than others. CdTe (direct, 1.5eV) absorbs sunlight in 1μm. Si (indirect, 1.1eV) needs 100μm.
  </div>
  </div>
@@ -12171,7 +12172,7 @@ function DielectricResponseSection() {
  const pArrowLen = fieldStrength * 60;
 
  return (
- <div style={{ display: "flex", flexDirection: "column", gap: 14, fontFamily: "monospace", color: T.ink }}>
+ <div style={{ display: "flex", flexDirection: "column", gap: 14, fontFamily: "var(--sans)", color: T.ink }}>
  <AnalogyBox>
  When you apply an electric field to a material, the charges inside shift a little. Positive charges move one way, negative charges the other. This shifting is called polarization. Materials that shift a lot have a high dielectric constant. This property matters for capacitors and transistors.
  </AnalogyBox>
@@ -12189,7 +12190,7 @@ function DielectricResponseSection() {
  {charges.map((ch, i) => (
  <g key={i}>
  <circle cx={ch.x} cy={ch.y} r={ch.r}
- fill={ch.isPositive ? "#37869512" : "#3786950a"} stroke={ch.isPositive ? T.eo_e : T.eo_hole} strokeWidth={1.5} />
+ fill={ch.isPositive ? "color-mix(in srgb, var(--ch-accent) 7%, transparent)" : "color-mix(in srgb, var(--ch-accent) 4%, transparent)"} stroke={ch.isPositive ? T.eo_e : T.eo_hole} strokeWidth={1.5} />
  <text x={ch.x} y={ch.y + 4} textAnchor="middle" fontSize={ch.isPositive ? 14 : 12} fontWeight="500"
  fill={ch.isPositive ? T.eo_e : T.eo_hole}>
  {ch.isPositive ? "+" : "−"}
@@ -12246,7 +12247,7 @@ function DielectricResponseSection() {
  style={{
  width: "100%", padding: "8px 0", borderRadius: 4,
  border: `1px solid ${fieldOn ? T.eo_gap : T.border}`,
- background: fieldOn ? T.eo_gap : T.panel, color: fieldOn ? "#fff" : T.ink,
+ background: fieldOn ? T.eo_gap : T.panel, color: fieldOn ? "var(--ch-on-accent)" : T.ink,
  cursor: "pointer", fontFamily: "monospace", fontSize: 12, fontWeight: "500"
  }}>
  {fieldOn ? "E-Field ON" : "No Field"}
@@ -12277,7 +12278,7 @@ function DielectricResponseSection() {
  </div>
  </div>
 
- <div style={{ background: "#37869508", padding: 10, borderRadius: 6, border: "1px solid #378695", fontSize: 11, lineHeight: 1.5 }}>
+ <div style={{ background: "color-mix(in srgb, var(--ch-accent) 3%, transparent)", padding: 10, borderRadius: 6, border: "1px solid var(--ch-accent)", fontSize: 11, lineHeight: 1.5 }}>
  <strong>Key insight:</strong> ChalcoDB computes dielectric constants to predict defect tolerance. Materials with high ε tend to have better defect tolerance.
  </div>
  </div>
@@ -12327,12 +12328,12 @@ function RecombinationSection() {
  return (
  <g key={mech} opacity={isActive ? 1 : 0.35}>
  <rect x={panelX} y={py} width={panelW} height={panelH} rx={6}
- fill={isActive ? "#37869506" : T.surface} stroke={isActive ? colors[mech] : T.border} strokeWidth={isActive ? 2 : 1} />
+ fill={isActive ? "color-mix(in srgb, var(--ch-accent) 2%, transparent)" : T.surface} stroke={isActive ? colors[mech] : T.border} strokeWidth={isActive ? 2 : 1} />
 
- <rect x={panelX + 10} y={cbY} width={panelW - 80} height={8} rx={2} fill="#37869512" stroke={T.eo_cond} strokeWidth={0.8} />
+ <rect x={panelX + 10} y={cbY} width={panelW - 80} height={8} rx={2} fill="color-mix(in srgb, var(--ch-accent) 7%, transparent)" stroke={T.eo_cond} strokeWidth={0.8} />
  <text x={panelX + panelW - 65} y={cbY + 7} fontSize={13} fill={T.eo_cond}>CB</text>
 
- <rect x={panelX + 10} y={vbY - 4} width={panelW - 80} height={8} rx={2} fill="#3786950a" stroke={T.eo_valence} strokeWidth={0.8} />
+ <rect x={panelX + 10} y={vbY - 4} width={panelW - 80} height={8} rx={2} fill="color-mix(in srgb, var(--ch-accent) 4%, transparent)" stroke={T.eo_valence} strokeWidth={0.8} />
  <text x={panelX + panelW - 65} y={vbY + 3} fontSize={13} fill={T.eo_valence}>VB</text>
 
  <text x={panelX + panelW - 60} y={midY + 4} fontSize={13} fontWeight="500" fill={colors[mech]}>
@@ -12400,7 +12401,7 @@ function RecombinationSection() {
  };
 
  return (
- <div style={{ display: "flex", flexDirection: "column", gap: 14, fontFamily: "monospace", color: T.ink }}>
+ <div style={{ display: "flex", flexDirection: "column", gap: 14, fontFamily: "var(--sans)", color: T.ink }}>
  <AnalogyBox>
  When an electron gets enough energy, it jumps from the valence band to the conduction band. Recombination is when it falls back down. The energy it releases can come out as light (used in LEDs) or as heat (wasted energy). Defects in the crystal create stepping stones that make electrons fall back faster.
  </AnalogyBox>
@@ -12423,7 +12424,7 @@ function RecombinationSection() {
  padding: "6px 10px", borderRadius: 4, textAlign: "left",
  border: `1px solid ${mechanism === m ? colors[m] : T.border}`,
  background: mechanism === m ? colors[m] : T.panel,
- color: mechanism === m ? "#fff" : T.ink,
+ color: mechanism === m ? "var(--ch-on-accent)" : T.ink,
  cursor: "pointer", fontFamily: "monospace", fontSize: 11, fontWeight: "500"
  }}>
  {labels[m]}
@@ -12459,7 +12460,7 @@ function RecombinationSection() {
  </div>
  </div>
 
- <div style={{ background: "#37869508", padding: 10, borderRadius: 6, border: "1px solid #378695", fontSize: 11, lineHeight: 1.5 }}>
+ <div style={{ background: "color-mix(in srgb, var(--ch-accent) 3%, transparent)", padding: 10, borderRadius: 6, border: "1px solid var(--ch-accent)", fontSize: 11, lineHeight: 1.5 }}>
  <strong>Key insight:</strong> This is why defect tolerance matters! Materials where defects create only shallow levels avoid SRH recombination.
  </div>
  </div>
@@ -12544,8 +12545,8 @@ function AtomToDeviceSection() {
 
  const drawBands = (cx, cy, active) => (
  <g opacity={active ? 1 : 0.4}>
- <rect x={cx - 18} y={cy + 5} width={36} height={10} rx={2} fill="#3786950a" stroke={T.eo_valence} strokeWidth={1} />
- <rect x={cx - 18} y={cy - 18} width={36} height={10} rx={2} fill="#37869512" stroke={T.eo_cond} strokeWidth={1} />
+ <rect x={cx - 18} y={cy + 5} width={36} height={10} rx={2} fill="color-mix(in srgb, var(--ch-accent) 4%, transparent)" stroke={T.eo_valence} strokeWidth={1} />
+ <rect x={cx - 18} y={cy - 18} width={36} height={10} rx={2} fill="color-mix(in srgb, var(--ch-accent) 7%, transparent)" stroke={T.eo_cond} strokeWidth={1} />
  <text x={cx} y={cy + 2} textAnchor="middle" fontSize={12} fill={T.eo_gap}>gap</text>
  </g>
  );
@@ -12571,8 +12572,8 @@ function AtomToDeviceSection() {
 
  const drawSolarCell = (cx, cy, active) => (
  <g opacity={active ? 1 : 0.4}>
- <rect x={cx - 18} y={cy - 16} width={18} height={32} rx={2} fill="#37869512" stroke={T.eo_cond} strokeWidth={1} />
- <rect x={cx} y={cy - 16} width={18} height={32} rx={2} fill="#3786950a" stroke={T.eo_hole} strokeWidth={1} />
+ <rect x={cx - 18} y={cy - 16} width={18} height={32} rx={2} fill="color-mix(in srgb, var(--ch-accent) 7%, transparent)" stroke={T.eo_cond} strokeWidth={1} />
+ <rect x={cx} y={cy - 16} width={18} height={32} rx={2} fill="color-mix(in srgb, var(--ch-accent) 4%, transparent)" stroke={T.eo_hole} strokeWidth={1} />
  <text x={cx - 9} y={cy + 3} textAnchor="middle" fontSize={13} fontWeight="500" fill={T.eo_cond}>n</text>
  <text x={cx + 9} y={cy + 3} textAnchor="middle" fontSize={13} fontWeight="500" fill={T.eo_hole}>p</text>
  <path d={`M${cx - 28},${cy - 8} Q${cx - 24},${cy - 14} ${cx - 20},${cy - 8}`} fill="none" stroke={T.eo_photon} strokeWidth={1.5} />
@@ -12584,7 +12585,7 @@ function AtomToDeviceSection() {
  const iconY = 140;
 
  return (
- <div style={{ display: "flex", flexDirection: "column", gap: 14, fontFamily: "monospace", color: T.ink }}>
+ <div style={{ display: "flex", flexDirection: "column", gap: 14, fontFamily: "var(--sans)", color: T.ink }}>
  <AnalogyBox>
  Building a device starts from the smallest piece: the atom. First you understand how atoms work. Then how they connect. Then how they form crystals. Then how electrons flow in those crystals. Each step builds on the one before, until you can design real devices like solar cells and transistors.
  </AnalogyBox>
@@ -12609,7 +12610,7 @@ function AtomToDeviceSection() {
 
  {stages.map((s, i) => (
  <g key={i}>
- <circle cx={s.x} cy={iconY} r={26} fill={i <= activeStage ? "#37869508" : T.surface}
+ <circle cx={s.x} cy={iconY} r={26} fill={i <= activeStage ? "color-mix(in srgb, var(--ch-accent) 3%, transparent)" : T.surface}
  stroke={i <= activeStage ? s.color : T.border} strokeWidth={i === activeStage ? 2.5 : 1} />
  {drawFns[i](s.x, iconY, i <= activeStage)}
  <text x={s.x} y={iconY + 38} textAnchor="middle" fontSize={13}
@@ -12665,7 +12666,7 @@ function AtomToDeviceSection() {
 
  <div style={{ background: T.panel, padding: 14, borderRadius: 8, border: `1px solid ${T.border}` }}>
  <div style={{ fontWeight: "500", fontSize: 13, marginBottom: 6 }}>Everything Connects</div>
- <div style={{ fontSize: 10, lineHeight: 1.7, color: T.muted }}>
+ <div style={{ fontSize: 11, lineHeight: 1.7, color: T.muted, fontFamily: "monospace", textAlign: "left" }}>
  <div>Atomic properties</div>
  <div style={{ color: T.muted }}>{' └→'} bond type</div>
  <div style={{ color: T.muted }}>{' └→'} crystal structure</div>
@@ -12675,12 +12676,12 @@ function AtomToDeviceSection() {
  </div>
  </div>
 
- <div style={{ background: "#37869508", padding: 10, borderRadius: 6, border: "1px solid #378695", fontSize: 11, lineHeight: 1.5 }}>
+ <div style={{ background: "color-mix(in srgb, var(--ch-accent) 3%, transparent)", padding: 10, borderRadius: 6, border: "1px solid var(--ch-accent)", fontSize: 11, lineHeight: 1.5 }}>
  <strong>Key insight:</strong> Understanding this full chain is what enables rational materials design for solar energy.
  </div>
 
  <div style={{
- background: `${T.eo_e}11`, border: `1px solid ${T.eo_e}44`,
+ background: `${tint(T.eo_e, "11")}`, border: `1px solid ${tint(T.eo_e, "44")}`,
  borderRadius: 8, padding: 14, fontSize: 12, lineHeight: 1.6
  }}>
  <div style={{ fontWeight: "500", color: T.eo_e, marginBottom: 4 }}>Full Circle {"→"}</div>
@@ -12703,16 +12704,16 @@ function FAQAccordion({ title, color, isOpen, onClick, children }) {
  return (
  <div style={{ borderRadius: 12, border: `1.5px solid ${isOpen ? color : T.border}`, overflow: "hidden", transition: "all 0.2s" }}>
  <button onClick={onClick} style={{
- width: "100%", padding: "12px 16px", background: isOpen ? color + "12" : T.surface,
+ width: "100%", padding: "12px 16px", background: isOpen ? tint(color, "12") : T.surface,
  border: "none", cursor: "pointer", display: "flex", alignItems: "center", gap: 10,
  fontFamily: "inherit", textAlign: "left"
  }}>
  <span style={{ fontSize: 14, color: isOpen ? color : T.muted, fontWeight: 500, transition: "transform 0.2s", transform: isOpen ? "rotate(90deg)" : "rotate(0deg)" }}></span>
  <span style={{ fontSize: 13, fontWeight: 500, color: isOpen ? color : T.ink, flex: 1 }}>{title}</span>
- {isOpen && <span style={{ fontSize: 10, color, fontWeight: 500, padding: "2px 8px", background: color + "15", borderRadius: 6 }}>Open</span>}
+ {isOpen && <span style={{ fontSize: 10, color, fontWeight: 500, padding: "2px 8px", background: tint(color, "15"), borderRadius: 6 }}>Open</span>}
  </button>
  {isOpen && (
- <div style={{ padding: "12px 16px", borderTop: `1px solid ${color}20`, background: T.surface, fontSize: 12, lineHeight: 1.7 }}>
+ <div style={{ padding: "12px 16px", borderTop: `1px solid ${tint(color, "20")}`, background: T.surface, fontSize: 12, lineHeight: 1.7 }}>
  {children}
  </div>
  )}
@@ -12727,7 +12728,7 @@ function FAQAccordion({ title, color, isOpen, onClick, children }) {
 function AtomsBigQuestionsSection() {
  const [openQ, setOpenQ] = useState("AQ1");
  const toggle = (q) => setOpenQ(openQ === q ? null : q);
- const mb = { fontFamily: "monospace", fontSize: 11, lineHeight: 1.7, background: T.surface, borderRadius: 10, padding: "10px 14px", border: `1px solid ${T.border}40`, marginBottom: 8 };
+ const mb = { fontFamily: "monospace", fontSize: 11, lineHeight: 1.7, background: T.surface, borderRadius: 10, padding: "10px 14px", border: `1px solid ${tint(T.border, "40")}`, marginBottom: 8 };
 
  return (
  <div style={{ display: "flex", flexDirection: "column", gap: 6 }}>
@@ -12735,7 +12736,7 @@ function AtomsBigQuestionsSection() {
  {/* ── AQ1-AQ6: Atomic Models ── */}
 
  <FAQAccordion title="AQ1: Why doesn't the electron fall into the nucleus?" color={T.eo_core} isOpen={openQ === "AQ1"} onClick={() => toggle("AQ1")}>
- <div style={{ background: T.eo_core + "10", borderRadius: 10, padding: 14, marginBottom: 10 }}>
+ <div style={{ background: tint(T.eo_core, "10"), borderRadius: 10, padding: 14, marginBottom: 10 }}>
  <b> Analogy:</b> Imagine a guitar string. You can pluck it, but it can only vibrate at certain frequencies — the fundamental, harmonics, etc. It cannot vibrate at "zero frequency" (a flat, motionless string with tension is the lowest energy, but it still has some vibration at the quantum level). Similarly, an electron is a standing wave around the nucleus. The lowest energy state still has a finite spread — it cannot "collapse" to a point.
  </div>
  <p><b>Simple English:</b> In classical physics, an orbiting charge should radiate energy and spiral inward. But quantum mechanics says the electron is not a point particle orbiting — it is a wave. The Heisenberg uncertainty principle forbids confining it to an infinitely small space. If you tried to squeeze it onto the nucleus, its momentum uncertainty would skyrocket, giving it enormous kinetic energy that pushes it back out. The ground state (1s orbital) is the balance point between electrostatic attraction pulling it in and quantum kinetic energy pushing it out.</p>
@@ -12749,7 +12750,7 @@ function AtomsBigQuestionsSection() {
  </FAQAccordion>
 
  <FAQAccordion title="AQ2: What exactly is wave-particle duality?" color={T.eo_core} isOpen={openQ === "AQ2"} onClick={() => toggle("AQ2")}>
- <div style={{ background: T.eo_core + "10", borderRadius: 10, padding: 14, marginBottom: 10 }}>
+ <div style={{ background: tint(T.eo_core, "10"), borderRadius: 10, padding: 14, marginBottom: 10 }}>
  <b> Analogy:</b> Think of a coin. Heads or tails? It depends on how you look. But a coin is ALWAYS a coin — it has both sides simultaneously. An electron is always a quantum object. When you do a "which slit" experiment, you see the particle face. When you let it propagate freely, you see the wave face. It is not switching — your measurement picks which aspect you observe.
  </div>
  <p><b>Simple English:</b> Every quantum object (electron, photon, neutron, even molecules) behaves like a wave when propagating and like a particle when detected. The de Broglie relation connects the two: a particle with momentum p has a wavelength λ = h/p. This is not a metaphor — electrons literally create interference patterns in the double-slit experiment, just like water waves.</p>
@@ -12763,7 +12764,7 @@ function AtomsBigQuestionsSection() {
  </FAQAccordion>
 
  <FAQAccordion title="AQ3: What does |ψ|² really mean?" color={T.eo_core} isOpen={openQ === "AQ3"} onClick={() => toggle("AQ3")}>
- <div style={{ background: T.eo_core + "10", borderRadius: 10, padding: 14, marginBottom: 10 }}>
+ <div style={{ background: tint(T.eo_core, "10"), borderRadius: 10, padding: 14, marginBottom: 10 }}>
  <b> Analogy:</b> Imagine throwing darts at a board blindfolded millions of times. Each dart lands at a random spot, but after millions of throws, a pattern emerges — more darts near the center, fewer at the edges. |ψ|² is like the dart-density map: it does not tell you where the next dart will land, but it tells you the probability of landing in each region.
  </div>
  <p><b>Simple English:</b> ψ (psi) is the wavefunction — a complex-valued function of position and time. It has no direct physical meaning by itself. But |ψ(r)|² gives the probability density of finding the particle at position r. If you multiply by a small volume dV, you get the probability of finding the electron in that tiny volume: P = |ψ|²dV. The total probability over all space must equal 1 (the electron is somewhere).</p>
@@ -12778,7 +12779,7 @@ function AtomsBigQuestionsSection() {
  </FAQAccordion>
 
  <FAQAccordion title="AQ4: How does the Heisenberg Uncertainty Principle actually work?" color={T.eo_core} isOpen={openQ === "AQ4"} onClick={() => toggle("AQ4")}>
- <div style={{ background: T.eo_core + "10", borderRadius: 10, padding: 14, marginBottom: 10 }}>
+ <div style={{ background: tint(T.eo_core, "10"), borderRadius: 10, padding: 14, marginBottom: 10 }}>
  <b> Analogy:</b> Think of a musical note. A pure tone (single frequency) goes on forever in time — you know the frequency perfectly but cannot say "when" the note is. A sharp clap is perfectly localized in time but contains ALL frequencies. You cannot have both a perfectly defined pitch and a perfectly defined moment. This is exactly the uncertainty principle for waves.
  </div>
  <p><b>Simple English:</b> The uncertainty principle is not about measurement clumsiness or instrument limitations. It is a fundamental property of waves. Position and momentum are "conjugate variables" — their operators do not commute. A state with well-defined position is a superposition of many momenta, and vice versa. This is mathematically identical to the bandwidth theorem in signal processing.</p>
@@ -12794,7 +12795,7 @@ function AtomsBigQuestionsSection() {
  </FAQAccordion>
 
  <FAQAccordion title="AQ5: What are orbitals, really? Are they orbits?" color={T.eo_core} isOpen={openQ === "AQ5"} onClick={() => toggle("AQ5")}>
- <div style={{ background: T.eo_core + "10", borderRadius: 10, padding: 14, marginBottom: 10 }}>
+ <div style={{ background: tint(T.eo_core, "10"), borderRadius: 10, padding: 14, marginBottom: 10 }}>
  <b> Analogy:</b> An orbit is the path a planet takes around the Sun — a defined trajectory. An orbital is more like the region where a bee buzzes around a flower. You cannot predict where the bee is at any moment, but you can draw a cloud showing where it spends most of its time. The shape of that cloud IS the orbital.
  </div>
  <p><b>Simple English:</b> An orbital is a solution to the Schrödinger equation for an electron in the atom. It is a mathematical function ψ(r,θ,φ) that describes the quantum state. The shape we draw (the 3D lobes) is an isosurface of |ψ|² that encloses ~90% of the probability. Different orbitals (s, p, d, f) have different shapes because they correspond to different angular momentum quantum numbers.</p>
@@ -12808,7 +12809,7 @@ function AtomsBigQuestionsSection() {
  </FAQAccordion>
 
  <FAQAccordion title="AQ6: Why do s orbitals fill before p orbitals?" color={T.eo_core} isOpen={openQ === "AQ6"} onClick={() => toggle("AQ6")}>
- <div style={{ background: T.eo_core + "10", borderRadius: 10, padding: 14, marginBottom: 10 }}>
+ <div style={{ background: tint(T.eo_core, "10"), borderRadius: 10, padding: 14, marginBottom: 10 }}>
  <b> Analogy:</b> Imagine two bowling lanes. Lane S goes straight to the pins (the nucleus) — the ball gets close and feels the full force. Lane P has a bumper that keeps the ball farther away. Even if both balls are on the same "level" (same n), the S ball interacts more strongly with the pins because it penetrates closer. It is "more bound" and therefore lower energy.
  </div>
  <p><b>Simple English:</b> In hydrogen (one electron), all orbitals with the same n have the same energy (they are degenerate). But in multi-electron atoms, inner electrons shield outer electrons from the nuclear charge. An s electron penetrates closer to the nucleus than a p electron (the s wavefunction is nonzero at r=0), so it "sees" more nuclear charge through the inner electron cloud. This makes s orbitals lower in energy than p orbitals of the same n.</p>
@@ -12823,7 +12824,7 @@ function AtomsBigQuestionsSection() {
  {/* ── AQ7-AQ10: Quantum Numbers ── */}
 
  <FAQAccordion title="AQ7: What do the four quantum numbers physically mean?" color={T.eo_e} isOpen={openQ === "AQ7"} onClick={() => toggle("AQ7")}>
- <div style={{ background: T.eo_e + "10", borderRadius: 10, padding: 14, marginBottom: 10 }}>
+ <div style={{ background: tint(T.eo_e, "10"), borderRadius: 10, padding: 14, marginBottom: 10 }}>
  <b> Analogy:</b> Think of quantum numbers as an address system. n = the floor (energy level), l = the apartment type (shape — studio, 1BR, 2BR), mₗ = the apartment number on that floor (orientation), and mₛ = which bed in the apartment (spin up or down). No two electrons can have the exact same address.
  </div>
  <p><b>Simple English:</b> Each quantum number corresponds to a physical property. n determines energy and average distance from nucleus. l determines the shape of the orbital and angular momentum. mₗ determines the spatial orientation. mₛ determines the intrinsic spin angular momentum (up +½ or down -½). Together, they uniquely identify every electron state in an atom.</p>
@@ -12840,7 +12841,7 @@ function AtomsBigQuestionsSection() {
  </FAQAccordion>
 
  <FAQAccordion title="AQ8: Why can't two electrons have the same quantum numbers? (Pauli Exclusion)" color={T.eo_e} isOpen={openQ === "AQ8"} onClick={() => toggle("AQ8")}>
- <div style={{ background: T.eo_e + "10", borderRadius: 10, padding: 14, marginBottom: 10 }}>
+ <div style={{ background: tint(T.eo_e, "10"), borderRadius: 10, padding: 14, marginBottom: 10 }}>
  <b> Analogy:</b> Imagine identical twins at a costume party where the rule is "no two people can wear the exact same costume." Since the twins already look alike, they MUST differ in at least one accessory — maybe one wears a red hat and the other blue. Electrons are identical fermions, so they MUST differ in at least one quantum number.
  </div>
  <p><b>Simple English:</b> The Pauli exclusion principle comes from the antisymmetry requirement for fermion wavefunctions. When you swap two identical fermions, the total wavefunction must change sign: ψ(1,2) = -ψ(2,1). If both are in the same state, then ψ(1,2) = -ψ(1,2), which means ψ = 0 — the state does not exist. This is why each orbital (defined by n, l, mₗ) holds at most 2 electrons (spin up and spin down).</p>
@@ -12854,7 +12855,7 @@ function AtomsBigQuestionsSection() {
  </FAQAccordion>
 
  <FAQAccordion title="AQ9: What is orbital degeneracy and when does it break?" color={T.eo_e} isOpen={openQ === "AQ9"} onClick={() => toggle("AQ9")}>
- <div style={{ background: T.eo_e + "10", borderRadius: 10, padding: 14, marginBottom: 10 }}>
+ <div style={{ background: tint(T.eo_e, "10"), borderRadius: 10, padding: 14, marginBottom: 10 }}>
  <b> Analogy:</b> Imagine a perfectly round drum — it vibrates at certain frequencies, and some different vibration patterns happen to have the exact same frequency (degenerate). Now dent the drum — the symmetry is broken, and those previously equal frequencies split apart. In atoms, the spherical symmetry of hydrogen makes same-n orbitals degenerate, but other electrons or external fields break this symmetry.
  </div>
  <p><b>Simple English:</b> "Degenerate" means "same energy." In hydrogen, the 2s and 2p orbitals have the same energy because the potential is purely 1/r (perfect spherical symmetry). In multi-electron atoms, electron-electron repulsion breaks this degeneracy: 2s becomes lower than 2p. External magnetic fields split the mₗ sublevels (Zeeman effect). Crystal fields in solids split d orbitals into eg and t2g sets.</p>
@@ -12868,7 +12869,7 @@ function AtomsBigQuestionsSection() {
  </FAQAccordion>
 
  <FAQAccordion title="AQ10: What is electron spin? Does the electron actually spin?" color={T.eo_e} isOpen={openQ === "AQ10"} onClick={() => toggle("AQ10")}>
- <div style={{ background: T.eo_e + "10", borderRadius: 10, padding: 14, marginBottom: 10 }}>
+ <div style={{ background: tint(T.eo_e, "10"), borderRadius: 10, padding: 14, marginBottom: 10 }}>
  <b> Analogy:</b> Spin is like a property of a playing card being face-up or face-down. It is not that the card is literally spinning — it is just an intrinsic two-state property. Similarly, electron spin is not physical rotation. It is an intrinsic quantum property that gives the electron a magnetic moment, as if it were a tiny bar magnet that can only point up or down.
  </div>
  <p><b>Simple English:</b> Electron spin is an intrinsic angular momentum with no classical analogue. If the electron were literally spinning, its surface would need to move faster than light to account for the observed magnetic moment. Spin emerges naturally from the Dirac equation (relativistic quantum mechanics). It has exactly two states: +ℏ/2 (spin-up) and -ℏ/2 (spin-down). Spin is what makes electrons fermions and is responsible for magnetism in materials.</p>
@@ -12884,7 +12885,7 @@ function AtomsBigQuestionsSection() {
  {/* ── AQ11-AQ14: Aufbau & Periodic Trends ── */}
 
  <FAQAccordion title="AQ11: Why does 4s fill before 3d?" color={T.eo_valence} isOpen={openQ === "AQ11"} onClick={() => toggle("AQ11")}>
- <div style={{ background: T.eo_valence + "10", borderRadius: 10, padding: 14, marginBottom: 10 }}>
+ <div style={{ background: tint(T.eo_valence, "10"), borderRadius: 10, padding: 14, marginBottom: 10 }}>
  <b> Analogy:</b> Imagine hiking. There are two trails to the summit: a direct steep path (3d) and a longer winding path (4s). Even though the winding path goes to a higher "floor," it actually requires less total energy because the terrain is easier. The 4s orbital is farther from the nucleus but penetrates more effectively, making it lower energy than 3d for elements K and Ca.
  </div>
  <p><b>Simple English:</b> The Madelung (n+l) rule says orbitals fill in order of increasing n+l (and for equal n+l, increasing n). 4s has n+l = 4+0 = 4, while 3d has n+l = 3+2 = 5. So 4s fills first. However, after 3d starts filling (Sc onward), the 3d orbital actually drops below 4s in energy due to increasing nuclear charge. This is why transition metals lose 4s electrons first when forming ions.</p>
@@ -12898,7 +12899,7 @@ function AtomsBigQuestionsSection() {
  </FAQAccordion>
 
  <FAQAccordion title="AQ12: What is electronegativity and why does it trend the way it does?" color={T.eo_valence} isOpen={openQ === "AQ12"} onClick={() => toggle("AQ12")}>
- <div style={{ background: T.eo_valence + "10", borderRadius: 10, padding: 14, marginBottom: 10 }}>
+ <div style={{ background: tint(T.eo_valence, "10"), borderRadius: 10, padding: 14, marginBottom: 10 }}>
  <b> Analogy:</b> Imagine a tug-of-war between two atoms over shared electrons. The stronger player (higher electronegativity) pulls the electron rope closer to itself. Fluorine is the strongest puller (3.98), while cesium barely tries (0.79). In a bond, electrons spend more time near the more electronegative atom.
  </div>
  <p><b>Simple English:</b> Electronegativity measures how strongly an atom attracts bonding electrons. It increases going right across a period (more protons, same shell → stronger pull) and up a group (electrons closer to nucleus → stronger pull). Fluorine is the most electronegative element. The electronegativity difference between bonding atoms determines bond polarity: small difference → covalent, large difference → ionic.</p>
@@ -12912,7 +12913,7 @@ function AtomsBigQuestionsSection() {
  </FAQAccordion>
 
  <FAQAccordion title="AQ13: Why does ionization energy increase across a period?" color={T.eo_valence} isOpen={openQ === "AQ13"} onClick={() => toggle("AQ13")}>
- <div style={{ background: T.eo_valence + "10", borderRadius: 10, padding: 14, marginBottom: 10 }}>
+ <div style={{ background: tint(T.eo_valence, "10"), borderRadius: 10, padding: 14, marginBottom: 10 }}>
  <b> Analogy:</b> Imagine pulling a metal ball off a magnet. A stronger magnet (more protons in the nucleus) holds the ball tighter, requiring more energy to remove it. Across a period, the nuclear charge increases but the shielding stays roughly the same, so each successive element holds its outer electrons more tightly.
  </div>
  <p><b>Simple English:</b> Ionization energy (IE) is the energy needed to remove the outermost electron. Across a period (left to right), the nuclear charge Z increases by 1 for each element while electrons go into the same shell. The effective nuclear charge Z<sub>eff</sub> increases, pulling electrons closer and binding them tighter. Exceptions occur at groups 3 and 6 due to subshell effects (p electron easier to remove than s; half-filled stability).</p>
@@ -12926,7 +12927,7 @@ function AtomsBigQuestionsSection() {
  </FAQAccordion>
 
  <FAQAccordion title="AQ14: Why do atoms get smaller across a period but larger down a group?" color={T.eo_valence} isOpen={openQ === "AQ14"} onClick={() => toggle("AQ14")}>
- <div style={{ background: T.eo_valence + "10", borderRadius: 10, padding: 14, marginBottom: 10 }}>
+ <div style={{ background: tint(T.eo_valence, "10"), borderRadius: 10, padding: 14, marginBottom: 10 }}>
  <b> Analogy:</b> Imagine a balloon on a string. Pulling the string tighter (increasing nuclear charge across a period) shrinks the balloon. Adding more layers of string (new electron shells down a group) makes the balloon bigger despite the string tension. Atomic radius decreases across periods and increases down groups.
  </div>
  <p><b>Simple English:</b> Across a period, electrons are added to the same shell while nuclear charge increases. Greater Z<sub>eff</sub> pulls the electron cloud inward, shrinking the atom. Down a group, a new principal shell is added, which is farther from the nucleus. Even though Z increases, the new inner shell provides significant shielding, so the outer electrons are farther away and the atom is larger.</p>
@@ -12942,7 +12943,7 @@ function AtomsBigQuestionsSection() {
  {/* ── AQ15-AQ18: Chemical Bonding ── */}
 
  <FAQAccordion title="AQ15: What is the real difference between ionic, covalent, and metallic bonds?" color={T.eo_valence} isOpen={openQ === "AQ15"} onClick={() => toggle("AQ15")}>
- <div style={{ background: T.eo_valence + "10", borderRadius: 10, padding: 14, marginBottom: 10 }}>
+ <div style={{ background: tint(T.eo_valence, "10"), borderRadius: 10, padding: 14, marginBottom: 10 }}>
  <b> Analogy:</b> Think of electrons as money. Ionic bonding: one atom gives money to another (electron transfer, like a donation). Covalent bonding: atoms share money equally or unequally (electron sharing, like a joint bank account). Metallic bonding: everyone puts money in a communal pool that all atoms draw from (delocalized electron sea, like a commune).
  </div>
  <p><b>Simple English:</b> These three are not distinct categories but points on a bonding triangle. Ionic bonds form between atoms with large electronegativity differences — one atom essentially takes electrons from another, creating charged ions attracted by Coulomb forces. Covalent bonds share electrons between atoms with similar electronegativities. Metallic bonds delocalize valence electrons over the entire crystal. Real bonds are often mixtures.</p>
@@ -12957,7 +12958,7 @@ function AtomsBigQuestionsSection() {
  </FAQAccordion>
 
  <FAQAccordion title="AQ16: What is a chemical bond in quantum mechanical terms?" color={T.eo_valence} isOpen={openQ === "AQ16"} onClick={() => toggle("AQ16")}>
- <div style={{ background: T.eo_valence + "10", borderRadius: 10, padding: 14, marginBottom: 10 }}>
+ <div style={{ background: tint(T.eo_valence, "10"), borderRadius: 10, padding: 14, marginBottom: 10 }}>
  <b> Analogy:</b> Imagine two tuning forks near each other. Separately, each vibrates at its own frequency. Together, they couple and create two new frequencies — one lower (bonding) and one higher (antibonding). A chemical bond is when electrons occupy the lower-frequency (lower-energy) coupled state, making the system more stable than two separate atoms.
  </div>
  <p><b>Simple English:</b> A chemical bond forms when atomic orbitals overlap and combine into molecular orbitals. The bonding MO has lower energy than the original atomic orbitals because electron density builds up between the nuclei, reducing the potential energy. The key insight: it is not just about electrostatic attraction. The kinetic energy also decreases because the electron wavefunction spreads over a larger region (both atoms), lowering the kinetic energy via the uncertainty principle.</p>
@@ -12971,7 +12972,7 @@ function AtomsBigQuestionsSection() {
  </FAQAccordion>
 
  <FAQAccordion title="AQ17: What is bond order and why does it matter?" color={T.eo_valence} isOpen={openQ === "AQ17"} onClick={() => toggle("AQ17")}>
- <div style={{ background: T.eo_valence + "10", borderRadius: 10, padding: 14, marginBottom: 10 }}>
+ <div style={{ background: tint(T.eo_valence, "10"), borderRadius: 10, padding: 14, marginBottom: 10 }}>
  <b> Analogy:</b> Bond order is like the number of ropes connecting two boats. One rope (single bond) is weak and the boats can drift apart easily. Two ropes (double bond) are stronger and hold them closer. Three ropes (triple bond) — very strong, very short. Zero ropes — no connection, the boats float apart.
  </div>
  <p><b>Simple English:</b> Bond order = (bonding electrons - antibonding electrons)/2. It tells you the net number of chemical bonds. Higher bond order means shorter, stronger, stiffer bonds. A bond order of zero means no stable bond forms (like He₂). Fractional bond orders are possible (e.g., O₃ has bond order 1.5).</p>
@@ -12985,7 +12986,7 @@ function AtomsBigQuestionsSection() {
  </FAQAccordion>
 
  <FAQAccordion title="AQ18: How does electronegativity difference determine bond type?" color={T.eo_valence} isOpen={openQ === "AQ18"} onClick={() => toggle("AQ18")}>
- <div style={{ background: T.eo_valence + "10", borderRadius: 10, padding: 14, marginBottom: 10 }}>
+ <div style={{ background: tint(T.eo_valence, "10"), borderRadius: 10, padding: 14, marginBottom: 10 }}>
  <b> Analogy:</b> Imagine two people of different strengths pulling on a spring with a ball in the middle. If equal strength (Δχ≈0), the ball stays centered — pure covalent. If one is much stronger (Δχ large), the ball moves almost entirely to one side — ionic. In between — polar covalent, with partial charges δ+ and δ−.
  </div>
  <p><b>Simple English:</b> The Pauling electronegativity difference Δχ between two bonded atoms predicts the ionic character of the bond. This is actually a continuous spectrum, not discrete categories. The percent ionic character can be estimated from Δχ. For materials science, this determines properties like dielectric constant, solubility, melting point, and band gap.</p>
@@ -13001,7 +13002,7 @@ function AtomsBigQuestionsSection() {
  {/* ── AQ19-AQ22: Hybridization ── */}
 
  <FAQAccordion title="AQ19: What is hybridization physically — do orbitals really mix?" color={T.eo_cond} isOpen={openQ === "AQ19"} onClick={() => toggle("AQ19")}>
- <div style={{ background: T.eo_cond + "10", borderRadius: 10, padding: 14, marginBottom: 10 }}>
+ <div style={{ background: tint(T.eo_cond, "10"), borderRadius: 10, padding: 14, marginBottom: 10 }}>
  <b> Analogy:</b> Imagine mixing red and blue paint. You do not get red OR blue — you get purple, a genuinely new color. Hybridization is mixing s and p orbitals to create new hybrid orbitals that are genuinely different from either parent. These new orbitals point in specific directions, optimizing bond overlap.
  </div>
  <p><b>Simple English:</b> Hybridization is a mathematical mixing (linear combination) of atomic orbitals on the SAME atom to create new orbitals better suited for bonding. It is a bookkeeping device from Valence Bond theory. The atom does not "decide" to hybridize — rather, when we analyze the bonding, we find that describing the atom's orbitals as hybrids better matches the observed molecular geometry. In MO theory, hybridization emerges naturally.</p>
@@ -13016,7 +13017,7 @@ function AtomsBigQuestionsSection() {
  </FAQAccordion>
 
  <FAQAccordion title="AQ20: Why is sp3 tetrahedral, sp2 planar, and sp linear?" color={T.eo_cond} isOpen={openQ === "AQ20"} onClick={() => toggle("AQ20")}>
- <div style={{ background: T.eo_cond + "10", borderRadius: 10, padding: 14, marginBottom: 10 }}>
+ <div style={{ background: tint(T.eo_cond, "10"), borderRadius: 10, padding: 14, marginBottom: 10 }}>
  <b> Analogy:</b> Tie balloons to a central point. Two balloons (sp) point in opposite directions — linear. Three balloons (sp²) spread into a flat Y — trigonal planar. Four balloons (sp³) form a 3D pyramid — tetrahedral. The balloons repel each other and settle into the geometry that maximizes the distance between them.
  </div>
  <p><b>Simple English:</b> The geometry comes from maximizing the overlap with bonding partners while minimizing electron-electron repulsion. sp³ mixes one s and three p orbitals to make four equivalent hybrids pointing to tetrahedral corners (109.5° apart). sp² mixes one s and two p orbitals for three planar hybrids at 120°, leaving one p orbital for π bonding. sp mixes one s and one p for two linear hybrids at 180°, leaving two p orbitals for π bonds.</p>
@@ -13030,7 +13031,7 @@ function AtomsBigQuestionsSection() {
  </FAQAccordion>
 
  <FAQAccordion title="AQ21: Why does carbon hybridize so readily?" color={T.eo_cond} isOpen={openQ === "AQ21"} onClick={() => toggle("AQ21")}>
- <div style={{ background: T.eo_cond + "10", borderRadius: 10, padding: 14, marginBottom: 10 }}>
+ <div style={{ background: tint(T.eo_cond, "10"), borderRadius: 10, padding: 14, marginBottom: 10 }}>
  <b> Analogy:</b> Carbon is like a versatile Lego brick with exactly 4 connectors. It can use all 4 equally (sp³, like diamond), use 3 and keep one special (sp², like graphite), or use 2 and keep two special (sp, like acetylene). No other element balances the s-p energy gap and number of valence electrons so perfectly for this versatility.
  </div>
  <p><b>Simple English:</b> Carbon has 4 valence electrons (2s² 2p²) and the 2s-2p energy gap is small enough (~4 eV) that the energy cost of promoting one electron from 2s to 2p is more than compensated by forming an additional bond (~3-4 eV per bond). Carbon can form 2, 3, or 4 bonds with nearly equal ease. Silicon, below carbon, has a larger s-p gap and prefers sp³. Nitrogen (5 valence e⁻) usually does sp³ with a lone pair.</p>
@@ -13044,7 +13045,7 @@ function AtomsBigQuestionsSection() {
  </FAQAccordion>
 
  <FAQAccordion title="AQ22: What is the real difference between sigma and pi bonds?" color={T.eo_cond} isOpen={openQ === "AQ22"} onClick={() => toggle("AQ22")}>
- <div style={{ background: T.eo_cond + "10", borderRadius: 10, padding: 14, marginBottom: 10 }}>
+ <div style={{ background: tint(T.eo_cond, "10"), borderRadius: 10, padding: 14, marginBottom: 10 }}>
  <b> Analogy:</b> A sigma bond is like a head-on handshake — the orbitals meet face-to-face along the bond axis, creating strong overlap. A pi bond is like linking arms side-by-side — the orbitals overlap laterally, above and below the bond axis. The handshake (σ) is stronger than linking arms (π), which is why π bonds are always the "second" bond in a double bond.
  </div>
  <p><b>Simple English:</b> σ bonds have cylindrical symmetry around the bond axis — the electron density is concentrated between the nuclei. π bonds have a nodal plane along the bond axis — electron density is above and below (or in front of and behind) the internuclear line. σ bonds can rotate freely; π bonds lock the molecule into a planar geometry because rotation would break the lateral overlap.</p>
@@ -13061,7 +13062,7 @@ function AtomsBigQuestionsSection() {
  {/* ── AQ23-AQ26: Molecular Orbitals ── */}
 
  <FAQAccordion title="AQ23: What is the difference between bonding and antibonding orbitals?" color={T.eo_cond} isOpen={openQ === "AQ23"} onClick={() => toggle("AQ23")}>
- <div style={{ background: T.eo_cond + "10", borderRadius: 10, padding: 14, marginBottom: 10 }}>
+ <div style={{ background: tint(T.eo_cond, "10"), borderRadius: 10, padding: 14, marginBottom: 10 }}>
  <b> Analogy:</b> Two speakers playing the same note. In phase (constructive interference) — the sound is louder in the middle. That is a bonding orbital: electron density builds up between nuclei. Out of phase (destructive interference) — silence in the middle. That is an antibonding orbital: a node between nuclei where the electron density is zero.
  </div>
  <p><b>Simple English:</b> When two atomic orbitals combine, they always produce two molecular orbitals — one bonding (lower energy, constructive overlap) and one antibonding (higher energy, destructive overlap, marked with *). The bonding MO has increased electron density between nuclei, stabilizing the molecule. The antibonding MO has a node between nuclei and actually destabilizes. The antibonding orbital is always raised MORE in energy than the bonding orbital is lowered.</p>
@@ -13076,7 +13077,7 @@ function AtomsBigQuestionsSection() {
  </FAQAccordion>
 
  <FAQAccordion title="AQ24: What is the Homo-Lumo gap and why does it matter?" color={T.eo_cond} isOpen={openQ === "AQ24"} onClick={() => toggle("AQ24")}>
- <div style={{ background: T.eo_cond + "10", borderRadius: 10, padding: 14, marginBottom: 10 }}>
+ <div style={{ background: tint(T.eo_cond, "10"), borderRadius: 10, padding: 14, marginBottom: 10 }}>
  <b> Analogy:</b> HOMO is the highest occupied rung of a ladder (where the most energetic electron stands). LUMO is the next empty rung above. The gap between them determines how much energy is needed to "step up" — i.e., excite the molecule. A small gap means the molecule absorbs low-energy visible light (colored). A large gap means it is transparent.
  </div>
  <p><b>Simple English:</b> homo = Highest Occupied Molecular Orbital. lumo = Lowest Unoccupied Molecular Orbital. The homo-lumo gap determines the molecule's color (light absorption), chemical reactivity (small gap = more reactive), and electrical conductivity. In solids, this extends to the band gap between valence and conduction bands. The homo-lumo gap is the molecular analogue of the semiconductor band gap.</p>
@@ -13091,7 +13092,7 @@ function AtomsBigQuestionsSection() {
  </FAQAccordion>
 
  <FAQAccordion title="AQ25: Why is O₂ paramagnetic? (MO theory's triumph)" color={T.eo_cond} isOpen={openQ === "AQ25"} onClick={() => toggle("AQ25")}>
- <div style={{ background: T.eo_cond + "10", borderRadius: 10, padding: 14, marginBottom: 10 }}>
+ <div style={{ background: tint(T.eo_cond, "10"), borderRadius: 10, padding: 14, marginBottom: 10 }}>
  <b> Analogy:</b> Imagine assigning 12 students (electrons) to seats in a theater (molecular orbitals). The last two students arrive at a row with two equivalent seats (degenerate π* orbitals). Following Hund's rule, they each take a separate seat and both face the same direction (parallel spins). These unpaired spins make O₂ magnetic — attracted to a magnet!
  </div>
  <p><b>Simple English:</b> Lewis structures predict O₂ should have all electrons paired (O=O, double bond). But experimentally, liquid O₂ is attracted to magnets — it has unpaired electrons! MO theory explains this beautifully: O₂ has two electrons in degenerate π*₂p orbitals. By Hund's rule, they occupy separate orbitals with parallel spins, giving O₂ two unpaired electrons. This was a major validation of MO theory over Lewis structures.</p>
@@ -13105,7 +13106,7 @@ function AtomsBigQuestionsSection() {
  </FAQAccordion>
 
  <FAQAccordion title="AQ26: MO theory vs. Valence Bond theory — which is right?" color={T.eo_cond} isOpen={openQ === "AQ26"} onClick={() => toggle("AQ26")}>
- <div style={{ background: T.eo_cond + "10", borderRadius: 10, padding: 14, marginBottom: 10 }}>
+ <div style={{ background: tint(T.eo_cond, "10"), borderRadius: 10, padding: 14, marginBottom: 10 }}>
  <b> Analogy:</b> MO and VB theories are like two different maps of the same city. The street map (VB) is great for navigating neighborhoods (localized bonds, molecular geometry). The subway map (MO) is better for understanding long-distance connections (delocalization, spectroscopy, magnetism). Neither is "wrong" — they emphasize different aspects.
  </div>
  <p><b>Simple English:</b> Valence Bond theory builds molecules from localized two-center bonds using hybrid orbitals. It is intuitive for predicting molecular geometry and understanding organic chemistry. MO theory builds molecules from delocalized orbitals spread over the entire molecule. It correctly predicts paramagnetism, spectroscopic properties, and band structure. For solids and materials science, MO theory naturally extends to band theory, making it more useful.</p>
@@ -13123,7 +13124,7 @@ function AtomsBigQuestionsSection() {
  {/* ── AQ27-AQ30: Crystal Symmetry ── */}
 
  <FAQAccordion title="AQ27: What is the difference between a unit cell and a primitive cell?" color={T.eo_photon} isOpen={openQ === "AQ27"} onClick={() => toggle("AQ27")}>
- <div style={{ background: T.eo_photon + "10", borderRadius: 10, padding: 14, marginBottom: 10 }}>
+ <div style={{ background: tint(T.eo_photon, "10"), borderRadius: 10, padding: 14, marginBottom: 10 }}>
  <b> Analogy:</b> Imagine tiling a bathroom floor. The primitive cell is the smallest tile that can cover the entire floor by repetition. The conventional unit cell is like using a larger, more convenient tile shape that might contain 2-4 copies of the primitive tile. Larger, but easier to work with because it shows the symmetry more clearly.
  </div>
  <p><b>Simple English:</b> A primitive cell contains exactly one lattice point and is the smallest repeating unit. The conventional unit cell is chosen to display the crystal's full symmetry and may contain 1, 2, or 4 lattice points. For example, FCC has a conventional cubic unit cell with 4 atoms but a primitive rhombohedral cell with 1 atom. We use conventional cells because they make the symmetry obvious.</p>
@@ -13138,7 +13139,7 @@ function AtomsBigQuestionsSection() {
  </FAQAccordion>
 
  <FAQAccordion title="AQ28: What are Bravais lattices and why are there exactly 14?" color={T.eo_photon} isOpen={openQ === "AQ28"} onClick={() => toggle("AQ28")}>
- <div style={{ background: T.eo_photon + "10", borderRadius: 10, padding: 14, marginBottom: 10 }}>
+ <div style={{ background: tint(T.eo_photon, "10"), borderRadius: 10, padding: 14, marginBottom: 10 }}>
  <b> Analogy:</b> Think of all possible ways to arrange identical dots in 3D space such that every dot "sees" the same environment. It is like asking: how many fundamentally different wallpaper patterns exist in 3D? Mathematics proves the answer is exactly 14. Any crystal must use one of these 14 lattice types — there are no others possible.
  </div>
  <p><b>Simple English:</b> A Bravais lattice is an infinite set of points generated by three translation vectors, where every point has an identical environment. There are 7 crystal systems (based on axis lengths and angles: cubic, tetragonal, orthorhombic, hexagonal, trigonal, monoclinic, triclinic) and centering types (P, I, F, C). Combining these gives 14 unique Bravais lattices. Some combinations are redundant (e.g., face-centered tetragonal = body-centered tetragonal).</p>
@@ -13155,7 +13156,7 @@ function AtomsBigQuestionsSection() {
  </FAQAccordion>
 
  <FAQAccordion title="AQ29: What are point groups and space groups?" color={T.eo_photon} isOpen={openQ === "AQ29"} onClick={() => toggle("AQ29")}>
- <div style={{ background: T.eo_photon + "10", borderRadius: 10, padding: 14, marginBottom: 10 }}>
+ <div style={{ background: tint(T.eo_photon, "10"), borderRadius: 10, padding: 14, marginBottom: 10 }}>
  <b> Analogy:</b> Hold a snowflake. The ways you can rotate and flip it so it looks the same form its point group (rotations and reflections about a fixed point). Now imagine a wallpaper — it also has translation symmetry (slide it and it looks the same). Space groups combine both: the rotational/reflective symmetry of the motif PLUS the translational symmetry of the lattice.
  </div>
  <p><b>Simple English:</b> A point group describes all symmetry operations (rotations, reflections, inversions) that leave at least one point fixed. There are 32 crystallographic point groups in 3D. A space group adds translational symmetry (lattice translations, screw axes, glide planes). There are exactly 230 space groups in 3D. Every crystal structure belongs to one of these 230 space groups. Space group determines many physical properties.</p>
@@ -13170,7 +13171,7 @@ function AtomsBigQuestionsSection() {
  </FAQAccordion>
 
  <FAQAccordion title="AQ30: What are Miller indices and how do you read them?" color={T.eo_photon} isOpen={openQ === "AQ30"} onClick={() => toggle("AQ30")}>
- <div style={{ background: T.eo_photon + "10", borderRadius: 10, padding: 14, marginBottom: 10 }}>
+ <div style={{ background: tint(T.eo_photon, "10"), borderRadius: 10, padding: 14, marginBottom: 10 }}>
  <b> Analogy:</b> Imagine slicing a loaf of bread. Miller indices (hkl) describe HOW you make the cut. (100) slices perpendicular to the x-axis. (110) slices diagonally through x and y. (111) slices diagonally through all three axes. The indices tell you the orientation of the crystal plane, which determines surface properties, cleavage, and X-ray diffraction patterns.
  </div>
  <p><b>Simple English:</b> Miller indices (hkl) specify a crystal plane by taking the reciprocals of the fractional intercepts with the crystal axes. If a plane cuts the x-axis at 1/h, y-axis at 1/k, and z-axis at 1/l (in units of lattice parameters), the Miller index is (hkl). Negative intercepts get a bar over the number. The spacing between parallel (hkl) planes is d_hkl, which determines diffraction angles via Bragg's law.</p>
@@ -13188,7 +13189,7 @@ function AtomsBigQuestionsSection() {
  {/* ── AQ31-AQ33: Reciprocal Space ── */}
 
  <FAQAccordion title="AQ31: What is reciprocal space? Why can't we just use real space?" color={T.eo_gap} isOpen={openQ === "AQ31"} onClick={() => toggle("AQ31")}>
- <div style={{ background: T.eo_gap + "10", borderRadius: 10, padding: 14, marginBottom: 10 }}>
+ <div style={{ background: tint(T.eo_gap, "10"), borderRadius: 10, padding: 14, marginBottom: 10 }}>
  <b> Analogy:</b> Think of a musical chord. In "time space," you see a complicated oscillating wave. In "frequency space" (Fourier transform), you see three clean dots — one for each note. Reciprocal space is the frequency-domain version of a crystal. The messy repeating pattern in real space becomes elegant dots in reciprocal space, revealing the underlying periodicity.
  </div>
  <p><b>Simple English:</b> Reciprocal space (k-space) is the Fourier transform of the real-space lattice. Every crystal property that repeats with the lattice periodicity is naturally expressed in reciprocal space. Waves in the crystal (electrons, phonons, X-rays) are described by wavevectors k, which live in reciprocal space. X-ray diffraction patterns ARE reciprocal space images. Band structures plot E vs. k — that is reciprocal space. It is not just a mathematical trick; it is the natural language for periodic systems.</p>
@@ -13204,7 +13205,7 @@ function AtomsBigQuestionsSection() {
  </FAQAccordion>
 
  <FAQAccordion title="AQ32: What is the Brillouin zone and why do we care about it?" color={T.eo_gap} isOpen={openQ === "AQ32"} onClick={() => toggle("AQ32")}>
- <div style={{ background: T.eo_gap + "10", borderRadius: 10, padding: 14, marginBottom: 10 }}>
+ <div style={{ background: tint(T.eo_gap, "10"), borderRadius: 10, padding: 14, marginBottom: 10 }}>
  <b> Analogy:</b> In a city with a repeating grid, you do not need to explore every block — just understand one block and the rest are copies. The Brillouin zone is that "one unique block" in reciprocal space. All the physics of electrons in the crystal is contained within this zone. Going outside it just takes you to a copy.
  </div>
  <p><b>Simple English:</b> The first Brillouin zone (BZ) is the Wigner-Seitz cell of the reciprocal lattice — the region of k-space closer to the origin than to any other reciprocal lattice point. Due to Bloch's theorem, all unique electron states can be labeled by k vectors within the first BZ. Band structures plot energy E(k) along high-symmetry paths in the BZ. High-symmetry points have special names (Γ, X, L, K, M, etc.).</p>
@@ -13220,7 +13221,7 @@ function AtomsBigQuestionsSection() {
  </FAQAccordion>
 
  <FAQAccordion title="AQ33: What are k-points and why do DFT calculations need so many?" color={T.eo_gap} isOpen={openQ === "AQ33"} onClick={() => toggle("AQ33")}>
- <div style={{ background: T.eo_gap + "10", borderRadius: 10, padding: 14, marginBottom: 10 }}>
+ <div style={{ background: tint(T.eo_gap, "10"), borderRadius: 10, padding: 14, marginBottom: 10 }}>
  <b> Analogy:</b> Imagine measuring the average temperature of a room. You could put one thermometer in the center (1 k-point) and get a rough estimate, or place a grid of 100 thermometers throughout the room (10×10×10 k-grid) for an accurate average. k-points sample the Brillouin zone to compute properties like total energy, DOS, and charge density.
  </div>
  <p><b>Simple English:</b> In a DFT calculation, properties like total energy are integrals over the Brillouin zone: E = ∫E(k)dk. Since we cannot integrate analytically, we sample discrete k-points (usually a Monkhorst-Pack grid). More k-points = more accurate but more expensive. Metals need many more k-points than insulators because their Fermi surface has sharp features. Convergence testing means increasing k-points until the total energy stops changing.</p>
@@ -13237,7 +13238,7 @@ function AtomsBigQuestionsSection() {
  {/* ── AQ34-AQ37: Band Theory ── */}
 
  <FAQAccordion title="AQ34: Where do energy bands come from? (From atoms to bands)" color={T.eo_photon} isOpen={openQ === "AQ34"} onClick={() => toggle("AQ34")}>
- <div style={{ background: T.eo_photon + "10", borderRadius: 10, padding: 14, marginBottom: 10 }}>
+ <div style={{ background: tint(T.eo_photon, "10"), borderRadius: 10, padding: 14, marginBottom: 10 }}>
  <b> Analogy:</b> One tuning fork has one frequency (one atomic energy level). Two coupled tuning forks split into two frequencies. N coupled tuning forks split into N closely-spaced frequencies — a "band" of frequencies. A crystal has ~10²³ atoms, so each atomic level splits into ~10²³ closely-spaced levels, forming a quasi-continuous energy band.
  </div>
  <p><b>Simple English:</b> Start with N isolated atoms, each with discrete energy levels. Bring them together to form a crystal. Their atomic orbitals overlap and split into bonding/antibonding combinations, just like in molecules. With N atoms, each atomic level splits into N molecular-orbital-like states. For N ~ 10²³, these N states are so closely spaced they form a continuous band. The bandwidth depends on the orbital overlap — greater overlap → wider band.</p>
@@ -13254,7 +13255,7 @@ function AtomsBigQuestionsSection() {
  </FAQAccordion>
 
  <FAQAccordion title="AQ35: What is the difference between direct and indirect band gaps?" color={T.eo_photon} isOpen={openQ === "AQ35"} onClick={() => toggle("AQ35")}>
- <div style={{ background: T.eo_photon + "10", borderRadius: 10, padding: 14, marginBottom: 10 }}>
+ <div style={{ background: tint(T.eo_photon, "10"), borderRadius: 10, padding: 14, marginBottom: 10 }}>
  <b> Analogy:</b> Imagine shooting a basketball. In a direct gap (like GaAs), the hoop is right above you — shoot straight up (photon carries energy, no momentum change needed). In an indirect gap (like Si), the hoop is across the court — you need someone to pass you the ball sideways (a phonon provides the momentum) while you also jump (photon provides energy). Much harder, much less probable.
  </div>
  <p><b>Simple English:</b> In a direct band gap, the valence band maximum (VBM) and conduction band minimum (CBM) occur at the same k-point. An electron can be excited by absorbing just a photon (which carries energy but negligible momentum). In an indirect gap, VBM and CBM are at different k-points. The transition requires both a photon (for energy) and a phonon (for momentum). This makes indirect transitions ~1000× less probable.</p>
@@ -13270,7 +13271,7 @@ function AtomsBigQuestionsSection() {
  </FAQAccordion>
 
  <FAQAccordion title="AQ36: What is effective mass and why does it differ from real mass?" color={T.eo_photon} isOpen={openQ === "AQ36"} onClick={() => toggle("AQ36")}>
- <div style={{ background: T.eo_photon + "10", borderRadius: 10, padding: 14, marginBottom: 10 }}>
+ <div style={{ background: tint(T.eo_photon, "10"), borderRadius: 10, padding: 14, marginBottom: 10 }}>
  <b> Analogy:</b> An electron in a crystal is like a swimmer in a pool. In vacuum, the swimmer moves freely with their true mass. In a pool with currents (the periodic potential of the crystal), the swimmer seems lighter (moves faster, as if the current helps) or heavier (current fights them). The effective mass encodes how the crystal potential modifies the electron's response to forces.
  </div>
  <p><b>Simple English:</b> In a crystal, an electron is not truly free — it interacts with all the ions. But remarkably, we can describe it as a free particle with a modified mass, called the effective mass m*. This m* comes from the band curvature: a sharply curved band means small m* (light, fast carrier), a flat band means large m* (heavy, slow carrier). Near the band edge, m* = ℏ²/(d²E/dk²).</p>
@@ -13287,7 +13288,7 @@ function AtomsBigQuestionsSection() {
  </FAQAccordion>
 
  <FAQAccordion title="AQ37: What is the Fermi level and why is it so important?" color={T.eo_photon} isOpen={openQ === "AQ37"} onClick={() => toggle("AQ37")}>
- <div style={{ background: T.eo_photon + "10", borderRadius: 10, padding: 14, marginBottom: 10 }}>
+ <div style={{ background: tint(T.eo_photon, "10"), borderRadius: 10, padding: 14, marginBottom: 10 }}>
  <b> Analogy:</b> The Fermi level is like the water line in a harbor. Below the line — everything is filled (occupied states). Above the line — empty (unoccupied states). The water line determines what is submerged and what is exposed. The Fermi level determines which states are filled with electrons and which are empty, and it controls essentially all electronic properties.
  </div>
  <p><b>Simple English:</b> The Fermi level (E_F) is the energy at which the probability of occupation is exactly 50% at any temperature. At T=0, all states below E_F are filled and all above are empty. In metals, E_F lies within a band (partially filled band = conductor). In semiconductors, E_F lies in the gap. In insulators, E_F lies in a large gap. Doping shifts E_F toward the conduction band (n-type) or valence band (p-type).</p>
@@ -13305,7 +13306,7 @@ function AtomsBigQuestionsSection() {
  {/* ── AQ38-AQ40: DOS and Material Classes ── */}
 
  <FAQAccordion title="AQ38: What does the density of states (DOS) actually measure?" color={T.eo_gap} isOpen={openQ === "AQ38"} onClick={() => toggle("AQ38")}>
- <div style={{ background: T.eo_gap + "10", borderRadius: 10, padding: 14, marginBottom: 10 }}>
+ <div style={{ background: tint(T.eo_gap, "10"), borderRadius: 10, padding: 14, marginBottom: 10 }}>
  <b> Analogy:</b> Imagine a concert hall with seats at different heights (energies). DOS tells you how many seats exist at each height level. Many seats at a given energy = high DOS = many electrons can exist at that energy. No seats at a given energy = zero DOS = a gap. The DOS is like a histogram of available quantum states vs. energy.
  </div>
  <p><b>Simple English:</b> The density of states g(E) counts the number of available quantum states per unit energy per unit volume. It is the most fundamental quantity connecting band theory to measurable properties. The number of electrons at energy E is g(E)×f(E), where f(E) is the Fermi function. Integrating g(E)f(E) gives total electron density. DOS determines electronic specific heat, electrical conductivity, optical absorption, and more.</p>
@@ -13321,7 +13322,7 @@ function AtomsBigQuestionsSection() {
  </FAQAccordion>
 
  <FAQAccordion title="AQ39: Why do metals conduct electricity and insulators don't?" color={T.eo_gap} isOpen={openQ === "AQ39"} onClick={() => toggle("AQ39")}>
- <div style={{ background: T.eo_gap + "10", borderRadius: 10, padding: 14, marginBottom: 10 }}>
+ <div style={{ background: tint(T.eo_gap, "10"), borderRadius: 10, padding: 14, marginBottom: 10 }}>
  <b> Analogy:</b> Imagine a parking garage. Metals have a half-full level — cars (electrons) can easily rearrange and move (conduct). Insulators have completely full levels with a huge empty gap above — no car can move because there is no empty space, and jumping to the next level requires too much energy. Semiconductors have a modest gap — a few cars can jump with a thermal boost.
  </div>
  <p><b>Simple English:</b> Conduction requires that electrons change their states in response to an electric field — they need to accelerate to slightly higher energy/momentum states. In a metal, the band is partially filled, so empty states are immediately available just above the Fermi level. In an insulator, the band is completely filled. An electron cannot accelerate because all nearby states are occupied (Pauli exclusion). It would need to jump across the large band gap, which requires enormous energy.</p>
@@ -13337,7 +13338,7 @@ function AtomsBigQuestionsSection() {
  </FAQAccordion>
 
  <FAQAccordion title="AQ40: What really distinguishes a semiconductor from an insulator?" color={T.eo_gap} isOpen={openQ === "AQ40"} onClick={() => toggle("AQ40")}>
- <div style={{ background: T.eo_gap + "10", borderRadius: 10, padding: 14, marginBottom: 10 }}>
+ <div style={{ background: tint(T.eo_gap, "10"), borderRadius: 10, padding: 14, marginBottom: 10 }}>
  <b> Analogy:</b> Both semiconductors and insulators have a gap (a door between floors). In a semiconductor, the door is low enough that thermal energy (body heat) can occasionally push electrons through (~1 eV). In an insulator, the door is so high ({">"}4 eV) that thermal energy is hopeless. But there is no sharp line — it is a sliding scale. We call materials "semiconductors" when we can usefully control their conductivity by doping, temperature, or light.
  </div>
  <p><b>Simple English:</b> There is no fundamental physical difference — it is a matter of band gap size. Convention: band gap below ~3-4 eV is "semiconductor," above is "insulator." But the real distinction is practical: can we use the material in electronic devices? If doping can meaningfully change its conductivity, it is a useful semiconductor. Diamond (5.5 eV) is an insulator, but when doped with boron it becomes a p-type semiconductor. GaN (3.4 eV) was once called a "wide-gap semiconductor," now essential for blue LEDs.</p>

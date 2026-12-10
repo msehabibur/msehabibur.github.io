@@ -31,7 +31,18 @@
   --amber: #7a4f00;
   --green: #2f6b3a;
   --good: #2f6b3a;
-  --slate: #33566e;
+  --slate: #47527a;
+
+  /* Scientific Blog theme-aware accents (WCAG AA >= 4.5 on light paper/panel) */
+  --ch-accent: #b04a14;
+  --ch-accent-2: #8a360b;
+  --ch-amber: #855300;
+  --ch-sage: #286135;
+  --ch-indigo: #47527a;
+  --ch-plum: #6a3d85;
+  --ch-rust: #9e2b1c;
+  --ch-stone: #575046;
+  --ch-on-accent: #fbf8f1;
 
   --max: 1180px;
   --shadow: 0 1px 2px rgba(27, 26, 23, 0.05), 0 8px 24px -12px rgba(27, 26, 23, 0.16);
@@ -59,7 +70,18 @@
   --amber: #d8a33e;
   --green: #6eb579;
   --good: #6eb579;
-  --slate: #7ea9c7;
+  --slate: #9aa6d6;
+
+  /* Scientific Blog theme-aware accents (WCAG AA >= 6.5 on dark paper/panel) */
+  --ch-accent: #eb8c54;
+  --ch-accent-2: #f2a474;
+  --ch-amber: #e5b554;
+  --ch-sage: #78c989;
+  --ch-indigo: #9aa6d6;
+  --ch-plum: #c599e8;
+  --ch-rust: #f08273;
+  --ch-stone: #bdb4a4;
+  --ch-on-accent: #161411;
 
   --shadow: 0 1px 2px rgba(0, 0, 0, 0.45), 0 10px 28px -14px rgba(0, 0, 0, 0.72);
 }
@@ -1797,22 +1819,84 @@ input[type="range"], input[type="checkbox"], progress { accent-color: var(--acce
   max-height: 440px;
 }
 
-/* Justified body prose across portfolio and Scientific Blog */
+/* Justified body prose, titles, and metadata across portfolio */
 .sbb-lede,
 .sbb-summary-list li > span:last-child,
+.sbb-thesis-title,
+.sbb-wt-title,
+.sbb-wt-meta,
+.sbb-row-title,
+.sbb-row-authors,
+.sbb-row-journal,
+.sbb-table td.sbb-conf-venue,
+.sbb-table td.sbb-award-org,
+.sbb-blog-desc,
 .sbb-detail-abs,
 .sbb-detail-list li,
 .sbb-tl-body,
 .sbb-sw-sub,
-.cs-summary,
-.cs-next,
-.cs-aside ol li > span,
-.cs-stage p,
-.cs-stage li,
-.cs-stage div[style*="line-height: 1.7"],
-.cs-stage div[style*="line-height: 1.8"] {
+.cs-next {
   text-align: justify;
   text-justify: inter-word;
+}
+
+/* Justified full-width Scientific Blog paragraphs (zero-specificity so grid/flex/mono resets always win) */
+:where(
+  .cs-stage p,
+  .cs-stage li,
+  .cs-stage div[style*="line-height: 1.7"]:not([style*="display: flex"]):not([style*="display: grid"]):not([style*="text-indent"]):not([style*="monospace"]):not([style*="IBM Plex Mono"]):not([style*="white-space: pre"]):not([style*="text-align: center"]):not([style*="text-align: right"]),
+  .cs-stage div[style*="line-height: 1.8"]:not([style*="display: flex"]):not([style*="display: grid"]):not([style*="text-indent"]):not([style*="monospace"]):not([style*="IBM Plex Mono"]):not([style*="white-space: pre"]):not([style*="text-align: center"]):not([style*="text-align: right"]),
+  .cs-stage div[style*="line-height: 1.9"]:not([style*="display: flex"]):not([style*="display: grid"]):not([style*="text-indent"]):not([style*="monospace"]):not([style*="IBM Plex Mono"]):not([style*="white-space: pre"]):not([style*="text-align: center"]):not([style*="text-align: right"])
+) {
+  text-align: justify;
+  text-justify: inter-word;
+}
+
+/* Keep narrow grids, flex rows, equations, monospace/pre blocks, hanging-indent refs, and tables flush left */
+.cs-summary,
+.cs-aside ol li > span,
+.cs-stage div[style*="display: grid"] > *,
+.cs-stage div[style*="display: grid"] div,
+.cs-stage div[style*="display: grid"] p,
+.cs-stage div[style*="display: flex"]:not([style*="flex-direction: column"]) > *,
+.cs-stage div[style*="display: flex"]:not([style*="flex-direction: column"]) div,
+.cs-stage div[style*="display: flex"]:not([style*="flex-direction: column"]) p,
+.cs-stage [style*="monospace"],
+.cs-stage [style*="IBM Plex Mono"],
+.cs-stage [style*="white-space: pre"],
+.cs-stage [style*="text-indent"],
+.cs-stage pre,
+.cs-stage code,
+.cs-stage table,
+.cs-stage td,
+.cs-stage th,
+.cs-stage button {
+  text-align: left;
+}
+
+/* Clean list indentation and boundary safety inside Scientific Blog stage */
+.cs-stage,
+.cs-stage > * {
+  min-width: 0;
+  max-width: 100%;
+}
+.cs-stage ul {
+  list-style: disc;
+  padding-left: 1.4em;
+  margin: 6px 0;
+}
+.cs-stage ol {
+  list-style: decimal;
+  padding-left: 1.5em;
+  margin: 6px 0;
+}
+.cs-stage li {
+  margin-bottom: 4px;
+}
+.cs-stage pre,
+.cs-stage [style*="white-space: pre"] {
+  overflow-x: auto;
+  max-width: 100%;
 }
 
 /* Larger, more legible prose and captions across portfolio and Scientific Blog */

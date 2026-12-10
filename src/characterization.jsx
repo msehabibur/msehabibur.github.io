@@ -1,33 +1,34 @@
 import React, { useState, useEffect, useMemo } from "react";
+import { tint } from "./blogPalette.js";
 import ChapterShell from "./chapter_shell.jsx";
 import fx from "./fx.jsx";
 
 /* ─── Theme ─── */
 const T = {
   bg: "var(--paper)", panel: "var(--panel)", surface: "var(--sunk)", border: "var(--line)",
-  ink: "var(--ink)", muted: "var(--muted)", dim: "var(--line)", gold: "#50a1b1",
-  eo_e: "#0d3339", eo_hole: "#4b98a7", eo_photon: "#68adbb",
-  eo_valence: "#134650", eo_core: "#378695", eo_gap: "#347d8b", eo_cond: "#4f9faf"
+  ink: "var(--ink)", muted: "var(--muted)", dim: "var(--line)", gold: "var(--ch-amber)",
+  eo_e: "var(--ch-accent-2)", eo_hole: "var(--ch-indigo)", eo_photon: "var(--ch-amber)",
+  eo_valence: "var(--ch-stone)", eo_core: "var(--ch-accent)", eo_gap: "var(--ch-sage)", eo_cond: "var(--ch-sage)"
 };
 
 /* ─── Characterization colors ─── */
 const C = {
-  struct: "#388898",
-  surface: "#378695",
-  spec: "#2a8697",
-  micro: "#398a9a",
-  adv: "#347d8b",
-  accent: "#56a3b3"
+  struct: "var(--ch-indigo)",
+  surface: "var(--ch-accent)",
+  spec: "var(--ch-accent)",
+  micro: "var(--ch-indigo)",
+  adv: "var(--ch-sage)",
+  accent: "var(--ch-amber)"
 };
 
 /* ─── Helper Components ─── */
 function Card({ title, color, formula, children }) {
   return (
-    <div style={{ background: T.panel, border: `1.5px solid ${(color || T.border)}44`,  borderRadius: 10, padding: "16px 18px" }}>
+    <div style={{ background: T.panel, border: `1.5px solid ${tint((color || T.border), "44")}`,  borderRadius: 10, padding: "16px 18px" }}>
       {(title || formula) && (
         <div style={{ display: "flex", alignItems: "baseline", gap: 12, marginBottom: 10, flexWrap: "wrap" }}>
-          {title && <div style={{ fontSize: 12, letterSpacing: 2, color: color || "#398a9a", textTransform: "none", fontWeight: 500 }}>{fx(title)}</div>}
-          {formula && <div style={{ fontFamily: "'IBM Plex Mono', ui-monospace, monospace", fontSize: 14, color: T.ink, background: (color || "#398a9a") + "11", padding: "2px 10px", borderRadius: 4, border: `1px solid ${(color || "#398a9a")}33` }}>{fx(formula)}</div>}
+          {title && <div style={{ fontSize: 12, letterSpacing: 2, color: color || "var(--ch-indigo)", textTransform: "none", fontWeight: 500 }}>{fx(title)}</div>}
+          {formula && <div style={{ fontFamily: "'IBM Plex Mono', ui-monospace, monospace", fontSize: 14, color: T.ink, background: tint((color || "var(--ch-indigo)"), "11"), padding: "4px 11px", borderRadius: 4, border: `1px solid ${tint((color || "var(--ch-indigo)"), "33")}` }}>{fx(formula)}</div>}
         </div>
       )}
       {children}
@@ -50,7 +51,7 @@ function SliderRow({ label, value, min, max, step, onChange, color, unit, format
 
 function ResultBox({ label, value, color, sub }) {
   return (
-    <div style={{ background: (color || T.eo_e) + "0a", border: `1px solid ${(color || T.eo_e)}22`, borderRadius: 8, padding: "8px 12px", textAlign: "center" }}>
+    <div style={{ background: tint((color || T.eo_e), "0a"), border: `1px solid ${tint((color || T.eo_e), "22")}`, borderRadius: 8, padding: "8px 12px", textAlign: "center" }}>
       <div style={{ fontSize: 9, color: T.muted, letterSpacing: 1, marginBottom: 2 }}>{label}</div>
       <div style={{ fontSize: 16, fontWeight: 500, color: color || T.eo_e, fontFamily: "monospace" }}>{value}</div>
       {sub && <div style={{ fontSize: 9, color: T.muted, marginTop: 2 }}>{sub}</div>}
@@ -78,7 +79,7 @@ function AnalogyBox({ text }) {
 
 function InfoRow({ label, value }) {
   return (
-    <div style={{ display: "flex", justifyContent: "space-between", fontSize: 11, padding: "3px 0", borderBottom: `1px solid ${T.border}44` }}>
+    <div style={{ display: "flex", justifyContent: "space-between", fontSize: 11, padding: "3px 0", borderBottom: `1px solid ${tint(T.border, "44")}` }}>
       <span style={{ color: T.muted }}>{label}</span>
       <span style={{ color: T.ink, fontWeight: 500 }}>{value}</span>
     </div>
@@ -98,7 +99,7 @@ function XRDSection() {
   const [xrdPreset, setXrdPreset] = useState("Si");
 
   const xrdMaterials = useMemo(() => ({
-    Si: { label: "Silicon", color: "#398a9a", peaks: [
+    Si: { label: "Silicon", color: "var(--ch-indigo)", peaks: [
       { twoTheta: 28.44, hkl: "(111)", intensity: 100, d: 3.135 },
       { twoTheta: 47.30, hkl: "(220)", intensity: 55, d: 1.920 },
       { twoTheta: 56.12, hkl: "(311)", intensity: 30, d: 1.637 },
@@ -106,14 +107,14 @@ function XRDSection() {
       { twoTheta: 76.38, hkl: "(331)", intensity: 11, d: 1.246 },
       { twoTheta: 88.03, hkl: "(422)", intensity: 12, d: 1.109 },
     ]},
-    Cu: { label: "Copper", color: "#1a5a66", peaks: [
+    Cu: { label: "Copper", color: "var(--ch-accent-2)", peaks: [
       { twoTheta: 43.30, hkl: "(111)", intensity: 100, d: 2.088 },
       { twoTheta: 50.43, hkl: "(200)", intensity: 46, d: 1.808 },
       { twoTheta: 74.13, hkl: "(220)", intensity: 20, d: 1.278 },
       { twoTheta: 89.93, hkl: "(311)", intensity: 17, d: 1.090 },
       { twoTheta: 95.14, hkl: "(222)", intensity: 5, d: 1.044 },
     ]},
-    NaCl: { label: "NaCl", color: "#1a5a66", peaks: [
+    NaCl: { label: "NaCl", color: "var(--ch-accent-2)", peaks: [
       { twoTheta: 27.37, hkl: "(111)", intensity: 13, d: 3.258 },
       { twoTheta: 31.70, hkl: "(200)", intensity: 100, d: 2.821 },
       { twoTheta: 45.45, hkl: "(220)", intensity: 55, d: 1.994 },
@@ -122,7 +123,7 @@ function XRDSection() {
       { twoTheta: 66.23, hkl: "(400)", intensity: 12, d: 1.410 },
       { twoTheta: 75.30, hkl: "(420)", intensity: 8, d: 1.261 },
     ]},
-    CdTe: { label: "CdTe", color: "#347d8b", peaks: [
+    CdTe: { label: "CdTe", color: "var(--ch-sage)", peaks: [
       { twoTheta: 23.76, hkl: "(111)", intensity: 100, d: 3.742 },
       { twoTheta: 39.31, hkl: "(220)", intensity: 60, d: 2.290 },
       { twoTheta: 46.43, hkl: "(311)", intensity: 30, d: 1.954 },
@@ -166,9 +167,9 @@ function XRDSection() {
           {/* Crystal planes */}
           {[0, 1, 2].map(i => (
             <g key={i}>
-              <line x1={80} y1={100 + i * 50} x2={380} y2={100 + i * 50} stroke={C.struct + "44"} strokeWidth={1} strokeDasharray="4,4" />
+              <line x1={80} y1={100 + i * 50} x2={380} y2={100 + i * 50} stroke={tint(C.struct, "44")} strokeWidth={1} strokeDasharray="4,4" />
               {[0, 1, 2, 3, 4, 5, 6].map(j => (
-                <circle key={j} cx={100 + j * 45} cy={100 + i * 50} r={5} fill={C.struct + "66"} stroke={C.struct} strokeWidth={1} />
+                <circle key={j} cx={100 + j * 45} cy={100 + i * 50} r={5} fill={tint(C.struct, "66")} stroke={C.struct} strokeWidth={1} />
               ))}
               {i < 2 && (
                 <text x={45} y={128 + i * 50} fontSize={10} fill={T.muted} textAnchor="middle">d</text>
@@ -306,7 +307,7 @@ function XRDSection() {
           {Object.entries(xrdMaterials).map(([key, mat]) => (
             <button key={key} onClick={() => setXrdPreset(key)} style={{
               padding: "5px 10px", borderRadius: 6, fontSize: 10, fontWeight: 500, cursor: "pointer", fontFamily: "inherit",
-              background: xrdPreset === key ? mat.color + "18" : T.surface,
+              background: xrdPreset === key ? tint(mat.color, "18") : T.surface,
               border: xrdPreset === key ? `1.5px solid ${mat.color}` : `1px solid ${T.border}`,
               color: xrdPreset === key ? mat.color : T.muted
             }}>{mat.label}</button>
@@ -343,7 +344,7 @@ function XRDSection() {
               <g key={i}>
                 {/* Peak shape (Gaussian-like) */}
                 <path d={`M${x - w * 2.5} 180 Q${x - w} ${180 - peakH * 0.3} ${x} ${180 - peakH} Q${x + w} ${180 - peakH * 0.3} ${x + w * 2.5} 180`}
-                  fill={matCol + "33"} stroke={matCol} strokeWidth={1.5} />
+                  fill={tint(matCol, "33")} stroke={matCol} strokeWidth={1.5} />
                 {/* hkl label */}
                 <text x={x} y={180 - peakH - 8} textAnchor="middle" fontSize={8} fill={matCol} fontWeight={500}>{pk.hkl}</text>
                 {/* 2theta value */}
@@ -355,7 +356,7 @@ function XRDSection() {
           {/* Animated scan line */}
           {(() => {
             const scanX = 50 + (animFrame / 120) * 430;
-            return <line x1={scanX} y1={20} x2={scanX} y2={180} stroke={C.accent + "44"} strokeWidth={1} />;
+            return <line x1={scanX} y1={20} x2={scanX} y2={180} stroke={tint(C.accent, "44")} strokeWidth={1} />;
           })()}
 
           <text x={265} y={15} textAnchor="middle" fontSize={11} fill={xrdMaterials[xrdPreset].color} fontWeight={500}>
@@ -679,7 +680,7 @@ function EBSDSection() {
   }, []);
 
   const grainColors = useMemo(() => {
-    const cols = ["#478f9d", "#78b6c2", "#b0cdd3", "#4a96a5", "#6cb0bd", "#9abfc6", "#95bbc3", "#59a5b4", "#adcbd1"];
+    const cols = ["var(--ch-accent)", "var(--ch-amber)", "var(--ch-sage)", "var(--ch-sage)", "var(--ch-plum)", "var(--ch-accent-2)", "var(--ch-stone)", "var(--ch-rust)", "var(--ch-amber)"];
     return cols;
   }, []);
 
@@ -725,7 +726,7 @@ function EBSDSection() {
             return (
               <g key={i}>
                 <ellipse cx={g.x} cy={g.y} rx={r * pulse * 1.1} ry={r * pulse * 0.9}
-                  fill={g.col + "55"} stroke={g.col} strokeWidth={1.5}
+                  fill={tint(g.col, "55")} stroke={g.col} strokeWidth={1.5}
                   transform={`rotate(${g.euler[0] * 0.5}, ${g.x}, ${g.y})`} />
                 <text x={g.x} y={g.y + 3} textAnchor="middle" fontSize={7} fill={T.ink}>
                   {g.euler[0]}°
@@ -770,9 +771,9 @@ function EBSDSection() {
           {/* IPF triangle legend */}
           <g transform="translate(352, 182)">
             <polygon points="0,0 50,0 25,-43" fill="none" stroke={T.ink} strokeWidth={1} />
-            <circle cx={0} cy={0} r={3} fill="#478f9d" />
-            <circle cx={50} cy={0} r={3} fill="#78b6c2" />
-            <circle cx={25} cy={-43} r={3} fill="#b0cdd3" />
+            <circle cx={0} cy={0} r={3} fill="var(--ch-accent)" />
+            <circle cx={50} cy={0} r={3} fill="var(--ch-amber)" />
+            <circle cx={25} cy={-43} r={3} fill="var(--ch-sage)" />
             <text x={-3} y={12} fontSize={7} fill={T.muted}>[001]</text>
             <text x={43} y={12} fontSize={7} fill={T.muted}>[101]</text>
             <text x={18} y={-47} fontSize={7} fill={T.muted}>[111]</text>
@@ -1113,7 +1114,7 @@ function TEMDiffractionSection() {
           <g transform="translate(30, 10)">
             <text x={40} y={10} textAnchor="middle" fontSize={9} fill={C.struct} fontWeight={500}>TEM Column</text>
             {/* Electron gun */}
-            <polygon points="25,20 55,20 40,30" fill={C.struct + "44"} stroke={C.struct} strokeWidth={1} />
+            <polygon points="25,20 55,20 40,30" fill={tint(C.struct, "44")} stroke={C.struct} strokeWidth={1} />
             <text x={70} y={28} fontSize={7} fill={T.muted}>gun</text>
             {/* Beam */}
             <line x1={40} y1={30} x2={40} y2={90} stroke={C.struct} strokeWidth={1.5} />
@@ -1121,7 +1122,7 @@ function TEMDiffractionSection() {
             <ellipse cx={40} cy={50} rx={20} ry={4} fill="none" stroke={C.accent} strokeWidth={1} />
             <text x={70} y={53} fontSize={7} fill={T.muted}>cond.</text>
             {/* Specimen */}
-            <rect x={25} y={88} width={30} height={4} fill={C.struct + "66"} stroke={C.struct} strokeWidth={1} />
+            <rect x={25} y={88} width={30} height={4} fill={tint(C.struct, "66")} stroke={C.struct} strokeWidth={1} />
             <text x={70} y={93} fontSize={7} fill={T.muted}>specimen</text>
             {/* Objective lens */}
             <ellipse cx={40} cy={110} rx={22} ry={4} fill="none" stroke={C.accent} strokeWidth={1} />
@@ -1134,7 +1135,7 @@ function TEMDiffractionSection() {
             <line x1={40} y1={92} x2={55} y2={200} stroke={C.accent} strokeWidth={0.8} opacity={0.6} />
             <line x1={40} y1={92} x2={25} y2={200} stroke={C.accent} strokeWidth={0.8} opacity={0.6} />
             {/* Screen */}
-            <rect x={15} y={198} width={50} height={4} fill={C.struct + "22"} stroke={C.struct} strokeWidth={1} />
+            <rect x={15} y={198} width={50} height={4} fill={tint(C.struct, "22")} stroke={C.struct} strokeWidth={1} />
             <text x={70} y={204} fontSize={7} fill={T.muted}>screen</text>
             {/* Labels */}
             <text x={5} y={150} fontSize={7} fill={C.accent}>L</text>
@@ -1143,7 +1144,7 @@ function TEMDiffractionSection() {
 
           {/* Diffraction pattern - right */}
           <g transform="translate(250, 130)">
-            <circle cx={0} cy={0} r={95} fill="#0f2428" stroke={T.border} strokeWidth={1} />
+            <circle cx={0} cy={0} r={95} fill="#161411" stroke={T.border} strokeWidth={1} />
             {/* Reciprocal lattice spots */}
             {[-3, -2, -1, 0, 1, 2, 3].map(h =>
               [-3, -2, -1, 0, 1, 2, 3].map(k => {
@@ -1488,20 +1489,20 @@ function XPSSection() {
 
   const xpsElements = useMemo(() => ({
     C: { be: 284.6, label: "C 1s", color: "var(--ink)", peaks: [{ be: 284.6, label: "C 1s" }] },
-    O: { be: 531.0, label: "O 1s", color: "#347d8b", peaks: [{ be: 531.0, label: "O 1s" }] },
-    Si: { be: 99.3, label: "Si 2p", color: "#398a9a", peaks: [{ be: 99.3, label: "Si 2p" }, { be: 103.3, label: "SiO₂" }] },
-    Cu: { be: 932.7, label: "Cu 2p₃/₂", color: "#1a5a66", peaks: [{ be: 932.7, label: "Cu 2p₃/₂" }, { be: 952.5, label: "Cu 2p₁/₂" }] },
+    O: { be: 531.0, label: "O 1s", color: "var(--ch-sage)", peaks: [{ be: 531.0, label: "O 1s" }] },
+    Si: { be: 99.3, label: "Si 2p", color: "var(--ch-indigo)", peaks: [{ be: 99.3, label: "Si 2p" }, { be: 103.3, label: "SiO₂" }] },
+    Cu: { be: 932.7, label: "Cu 2p₃/₂", color: "var(--ch-accent-2)", peaks: [{ be: 932.7, label: "Cu 2p₃/₂" }, { be: 952.5, label: "Cu 2p₁/₂" }] },
     Zn: { be: 1021.8, label: "Zn 2p₃/₂", color: "var(--muted)", peaks: [{ be: 1021.8, label: "Zn 2p₃/₂" }, { be: 1044.9, label: "Zn 2p₁/₂" }] },
-    Cd: { be: 405.0, label: "Cd 3d₅/₂", color: "#378695", peaks: [{ be: 405.0, label: "Cd 3d₅/₂" }, { be: 411.7, label: "Cd 3d₃/₂" }] },
-    Te: { be: 572.9, label: "Te 3d₅/₂", color: "#1a5a66", peaks: [{ be: 572.9, label: "Te 3d₅/₂" }, { be: 583.3, label: "Te 3d₃/₂" }] },
-    S: { be: 162.0, label: "S 2p", color: "#1a5a66", peaks: [{ be: 162.0, label: "S 2p" }] }
+    Cd: { be: 405.0, label: "Cd 3d₅/₂", color: "var(--ch-accent)", peaks: [{ be: 405.0, label: "Cd 3d₅/₂" }, { be: 411.7, label: "Cd 3d₃/₂" }] },
+    Te: { be: 572.9, label: "Te 3d₅/₂", color: "var(--ch-accent-2)", peaks: [{ be: 572.9, label: "Te 3d₅/₂" }, { be: 583.3, label: "Te 3d₃/₂" }] },
+    S: { be: 162.0, label: "S 2p", color: "var(--ch-accent-2)", peaks: [{ be: 162.0, label: "S 2p" }] }
   }), []);
 
   const chemShiftPeaks = useMemo(() => [
     { be: 284.6, label: "C-C", color: "var(--ink)", desc: "sp³ carbon" },
-    { be: 286.5, label: "C-O", color: "#398a9a", desc: "alcohol/ether" },
-    { be: 288.0, label: "C=O", color: "#1a5a66", desc: "carbonyl" },
-    { be: 289.5, label: "O-C=O", color: "#347d8b", desc: "carboxyl" },
+    { be: 286.5, label: "C-O", color: "var(--ch-indigo)", desc: "alcohol/ether" },
+    { be: 288.0, label: "C=O", color: "var(--ch-accent-2)", desc: "carbonyl" },
+    { be: 289.5, label: "O-C=O", color: "var(--ch-sage)", desc: "carboxyl" },
   ], []);
 
   useEffect(() => {
@@ -1533,13 +1534,13 @@ function XPSSection() {
           {/* Atom model */}
           <g transform="translate(120, 140)">
             {/* Nucleus */}
-            <circle cx={0} cy={0} r={12} fill={C.surface + "44"} stroke={C.surface} strokeWidth={1.5} />
+            <circle cx={0} cy={0} r={12} fill={tint(C.surface, "44")} stroke={C.surface} strokeWidth={1.5} />
             <text x={0} y={3} textAnchor="middle" fontSize={8} fill={C.surface} fontWeight={500}>+</text>
             {/* Core shell */}
-            <circle cx={0} cy={0} r={30} fill="none" stroke={C.surface + "44"} strokeWidth={1} strokeDasharray="3,3" />
+            <circle cx={0} cy={0} r={30} fill="none" stroke={tint(C.surface, "44")} strokeWidth={1} strokeDasharray="3,3" />
             <text x={35} y={-25} fontSize={7} fill={T.muted}>1s (core)</text>
             {/* Valence shell */}
-            <circle cx={0} cy={0} r={55} fill="none" stroke={C.spec + "44"} strokeWidth={1} strokeDasharray="3,3" />
+            <circle cx={0} cy={0} r={55} fill="none" stroke={tint(C.spec, "44")} strokeWidth={1} strokeDasharray="3,3" />
             <text x={55} y={-50} fontSize={7} fill={T.muted}>valence</text>
             {/* Core electrons */}
             {[0, 180].map((ang, i) => {
@@ -1625,7 +1626,7 @@ function XPSSection() {
               return (
                 <g key={i}>
                   <path d={`M${x - pk.w} 90 Q${x} ${90 - pk.h} ${x + pk.w} 90`}
-                    fill={pk.highlight ? C.surface + "44" : C.surface + "22"} stroke={pk.highlight ? C.surface : C.surface + "66"} strokeWidth={pk.highlight ? 1.5 : 0.8} />
+                    fill={pk.highlight ? tint(C.surface, "44") : tint(C.surface, "22")} stroke={pk.highlight ? C.surface : tint(C.surface, "66")} strokeWidth={pk.highlight ? 1.5 : 0.8} />
                   {(pk.highlight || Math.abs(pk.be - eBind) > 55) && (
                     <text x={x} y={85 - pk.h} textAnchor="middle" fontSize={6} fill={pk.highlight ? C.surface : T.muted}>{pk.label}</text>
                   )}
@@ -1701,7 +1702,7 @@ function XPSSection() {
           {Object.entries(xpsElements).map(([key, el]) => (
             <button key={key} onClick={() => setXpsElement(key)} style={{
               padding: "5px 10px", borderRadius: 6, fontSize: 10, fontWeight: 500, cursor: "pointer", fontFamily: "inherit",
-              background: xpsElement === key ? C.surface + "18" : T.surface,
+              background: xpsElement === key ? tint(C.surface, "18") : T.surface,
               border: xpsElement === key ? `1.5px solid ${C.surface}` : `1px solid ${T.border}`,
               color: xpsElement === key ? C.surface : T.muted
             }}>{key} ({el.label})</button>
@@ -1729,7 +1730,7 @@ function XPSSection() {
             return (
               <g key={`bg${i}`}>
                 <path d={`M${x - pk.w} 155 Q${x} ${155 - pk.h} ${x + pk.w} 155`}
-                  fill={C.surface + "15"} stroke={C.surface + "44"} strokeWidth={0.8} />
+                  fill={tint(C.surface, "15")} stroke={tint(C.surface, "44")} strokeWidth={0.8} />
                 <text x={x} y={150 - pk.h} textAnchor="middle" fontSize={6} fill={T.muted}>{pk.label}</text>
               </g>
             );
@@ -1742,7 +1743,7 @@ function XPSSection() {
             return (
               <g key={`sel${i}`}>
                 <path d={`M${x - 8} 155 Q${x} ${155 - h} ${x + 8} 155`}
-                  fill={C.surface + "33"} stroke={C.surface} strokeWidth={1.5} />
+                  fill={tint(C.surface, "33")} stroke={C.surface} strokeWidth={1.5} />
                 <text x={x} y={148 - h} textAnchor="middle" fontSize={8} fill={C.surface} fontWeight={500}>{pk.label}</text>
                 <text x={x} y={138 - h} textAnchor="middle" fontSize={7} fill={T.muted}>{pk.be} eV</text>
               </g>
@@ -1754,7 +1755,7 @@ function XPSSection() {
         <div style={{ marginTop: 12 }}>
           <button onClick={() => setShowChemShift(!showChemShift)} style={{
             padding: "5px 10px", borderRadius: 6, fontSize: 10, fontWeight: 500, cursor: "pointer", fontFamily: "inherit",
-            background: showChemShift ? C.accent + "18" : T.surface,
+            background: showChemShift ? tint(C.accent, "18") : T.surface,
             border: showChemShift ? `1.5px solid ${C.accent}` : `1px solid ${T.border}`,
             color: showChemShift ? C.accent : T.muted
           }}>
@@ -1784,7 +1785,7 @@ function XPSSection() {
                 return (
                   <g key={i}>
                     <path d={`M${x - 12} 130 Q${x} ${130 - h} ${x + 12} 130`}
-                      fill={pk.color + "22"} stroke={pk.color} strokeWidth={1.5} />
+                      fill={tint(pk.color, "22")} stroke={pk.color} strokeWidth={1.5} />
                     <text x={x} y={122 - h} textAnchor="middle" fontSize={8} fill={pk.color} fontWeight={500}>{pk.label}</text>
                     <text x={x} y={112 - h} textAnchor="middle" fontSize={7} fill={T.muted}>{pk.be} eV</text>
                     <text x={x} y={102 - h} textAnchor="middle" fontSize={6} fill={T.muted}>{pk.desc}</text>
@@ -2174,7 +2175,7 @@ function AESSection() {
               return (
                 <g key={i}>
                   <path d={`M${x - 6} 60 Q${x - 2} 35 ${x} 60 Q${x + 2} 80 ${x + 6} 60`}
-                    fill="none" stroke={i === 2 ? C.surface : C.surface + "66"} strokeWidth={i === 2 ? 1.5 : 0.8} />
+                    fill="none" stroke={i === 2 ? C.surface : tint(C.surface, "66")} strokeWidth={i === 2 ? 1.5 : 0.8} />
                   <text x={x} y={i === 2 ? 20 : 32} textAnchor="middle" fontSize={6} fill={C.surface}>{pk.label}</text>
                 </g>
               );
@@ -2489,11 +2490,11 @@ function SIMSSection() {
 
         <svg viewBox="0 0 420 250" style={{ width: "100%", background: T.surface, borderRadius: 8, border: `1px solid ${T.border}` }}>
           {/* Surface cross-section */}
-          <rect x={80} y={140} width={260} height={60} fill={C.surface + "11"} stroke={C.surface + "44"} strokeWidth={1} />
+          <rect x={80} y={140} width={260} height={60} fill={tint(C.surface, "11")} stroke={tint(C.surface, "44")} strokeWidth={1} />
           {/* Layers */}
-          <rect x={80} y={150} width={260} height={10} fill={C.spec + "22"} />
-          <rect x={80} y={160} width={260} height={15} fill={C.accent + "22"} />
-          <rect x={80} y={175} width={260} height={25} fill={C.struct + "22"} />
+          <rect x={80} y={150} width={260} height={10} fill={tint(C.spec, "22")} />
+          <rect x={80} y={160} width={260} height={15} fill={tint(C.accent, "22")} />
+          <rect x={80} y={175} width={260} height={25} fill={tint(C.struct, "22")} />
           <text x={350} y={158} fontSize={7} fill={C.spec}>Layer A</text>
           <text x={350} y={170} fontSize={7} fill={C.accent}>Layer B</text>
           <text x={350} y={188} fontSize={7} fill={C.struct}>Substrate</text>
@@ -2849,16 +2850,16 @@ function EDSSection() {
         <svg viewBox="0 0 420 260" style={{ width: "100%", background: T.surface, borderRadius: 8, border: `1px solid ${T.border}` }}>
           {/* Atom with shells */}
           <g transform="translate(100, 130)">
-            <circle cx={0} cy={0} r={10} fill={C.surface + "44"} stroke={C.surface} strokeWidth={1} />
+            <circle cx={0} cy={0} r={10} fill={tint(C.surface, "44")} stroke={C.surface} strokeWidth={1} />
             <text x={0} y={3} textAnchor="middle" fontSize={8} fill={C.surface}>Z={zElement}</text>
             {/* K shell */}
-            <circle cx={0} cy={0} r={25} fill="none" stroke={C.surface + "66"} strokeWidth={1} />
+            <circle cx={0} cy={0} r={25} fill="none" stroke={tint(C.surface, "66")} strokeWidth={1} />
             <text x={28} y={-20} fontSize={7} fill={T.muted}>K</text>
             {/* L shell */}
-            <circle cx={0} cy={0} r={42} fill="none" stroke={C.spec + "66"} strokeWidth={1} />
+            <circle cx={0} cy={0} r={42} fill="none" stroke={tint(C.spec, "66")} strokeWidth={1} />
             <text x={45} y={-37} fontSize={7} fill={T.muted}>L</text>
             {/* M shell */}
-            <circle cx={0} cy={0} r={58} fill="none" stroke={C.accent + "66"} strokeWidth={1} />
+            <circle cx={0} cy={0} r={58} fill="none" stroke={tint(C.accent, "66")} strokeWidth={1} />
             <text x={60} y={-53} fontSize={7} fill={T.muted}>M</text>
 
             {/* Electrons */}
@@ -2935,7 +2936,7 @@ function EDSSection() {
               return (
                 <g key={i}>
                   <path d={`M${x - 4} 115 Q${x} ${115 - pk.h} ${x + 4} 115`}
-                    fill={pk.highlight ? C.surface + "44" : C.surface + "22"} stroke={pk.highlight ? C.surface : C.surface + "66"} strokeWidth={pk.highlight ? 1.5 : 0.8} />
+                    fill={pk.highlight ? tint(C.surface, "44") : tint(C.surface, "22")} stroke={pk.highlight ? C.surface : tint(C.surface, "66")} strokeWidth={pk.highlight ? 1.5 : 0.8} />
                   <text
                     x={pk.label === "Lα" ? x + 10 : pk.label === "Si K" ? x + 12 : x}
                     y={pk.label === "Lα" ? 115 - pk.h - 2 : pk.label === "O K" ? 102 - pk.h : 110 - pk.h}
@@ -3248,9 +3249,9 @@ function XANESSection() {
   const [showOxComparison, setShowOxComparison] = useState(false);
 
   const xanesEdges = useMemo(() => ({
-    Cu_K: { label: "Cu K-edge", energy: 8979, color: "#1a5a66", R: 2.55, N: 4 },
-    Fe_K: { label: "Fe K-edge", energy: 7112, color: "#347d8b", R: 2.48, N: 6 },
-    Ti_K: { label: "Ti K-edge", energy: 4966, color: "#398a9a", R: 1.96, N: 6 },
+    Cu_K: { label: "Cu K-edge", energy: 8979, color: "var(--ch-accent-2)", R: 2.55, N: 4 },
+    Fe_K: { label: "Fe K-edge", energy: 7112, color: "var(--ch-sage)", R: 2.48, N: 6 },
+    Ti_K: { label: "Ti K-edge", energy: 4966, color: "var(--ch-indigo)", R: 1.96, N: 6 },
     Zn_K: { label: "Zn K-edge", energy: 9659, color: "var(--muted)", R: 2.35, N: 4 }
   }), []);
 
@@ -3327,7 +3328,7 @@ function XANESSection() {
           {/* Scattering diagram */}
           <g transform="translate(100, 180)">
             {/* Central absorbing atom */}
-            <circle cx={0} cy={0} r={10} fill={C.spec + "44"} stroke={C.spec} strokeWidth={1.5} />
+            <circle cx={0} cy={0} r={10} fill={tint(C.spec, "44")} stroke={C.spec} strokeWidth={1.5} />
             <text x={0} y={3} textAnchor="middle" fontSize={7} fill={C.spec}>abs.</text>
             {/* Neighbor atoms */}
             {Array.from({ length: N }, (_, i) => {
@@ -3336,7 +3337,7 @@ function XANESSection() {
               const ny = R * 25 * Math.sin(angle);
               return (
                 <g key={i}>
-                  <circle cx={nx} cy={ny} r={7} fill={C.accent + "44"} stroke={C.accent} strokeWidth={1} />
+                  <circle cx={nx} cy={ny} r={7} fill={tint(C.accent, "44")} stroke={C.accent} strokeWidth={1} />
                   <text x={nx} y={ny + 3} textAnchor="middle" fontSize={6} fill={C.accent}>nb</text>
                 </g>
               );
@@ -3400,7 +3401,7 @@ function XANESSection() {
           {Object.entries(xanesEdges).map(([key, edge]) => (
             <button key={key} onClick={() => setXanesEdge(key)} style={{
               padding: "5px 10px", borderRadius: 6, fontSize: 10, fontWeight: 500, cursor: "pointer", fontFamily: "inherit",
-              background: xanesEdge === key ? edge.color + "18" : T.surface,
+              background: xanesEdge === key ? tint(edge.color, "18") : T.surface,
               border: xanesEdge === key ? `1.5px solid ${edge.color}` : `1px solid ${T.border}`,
               color: xanesEdge === key ? edge.color : T.muted
             }}>{edge.label} ({edge.energy} eV)</button>
@@ -3435,7 +3436,7 @@ function XANESSection() {
                   return `${x},${Math.max(30, y)}`;
                 }).join(" ")} fill="none" stroke={col} strokeWidth={2} />
                 {/* Edge position marker */}
-                <line x1={50 + (30 / 120) * 420} y1={30} x2={50 + (30 / 120) * 420} y2={170} stroke={col + "44"} strokeWidth={1} strokeDasharray="3,3" />
+                <line x1={50 + (30 / 120) * 420} y1={30} x2={50 + (30 / 120) * 420} y2={170} stroke={tint(col, "44")} strokeWidth={1} strokeDasharray="3,3" />
                 <text x={50 + (30 / 120) * 420} y={28} textAnchor="middle" fontSize={8} fill={col}>E₀ = {e0} eV</text>
                 {/* Pre-edge feature */}
                 <text x={80} y={155} fontSize={7} fill={T.muted}>pre-edge</text>
@@ -3450,7 +3451,7 @@ function XANESSection() {
         <div style={{ marginTop: 10 }}>
           <button onClick={() => setShowOxComparison(!showOxComparison)} style={{
             padding: "5px 10px", borderRadius: 6, fontSize: 10, fontWeight: 500, cursor: "pointer", fontFamily: "inherit",
-            background: showOxComparison ? C.adv + "18" : T.surface,
+            background: showOxComparison ? tint(C.adv, "18") : T.surface,
             border: showOxComparison ? `1.5px solid ${C.adv}` : `1px solid ${T.border}`,
             color: showOxComparison ? C.adv : T.muted
           }}>
@@ -3478,7 +3479,7 @@ function XANESSection() {
               else if (rel < 5) mu = 0.7 + 0.15 * Math.sin(rel * 1.0);
               else mu = 0.75 + 0.08 * Math.sin(rel * 0.3) * Math.exp(-rel * 0.05);
               return `${x},${150 - mu * 110}`;
-            }).join(" ")} fill="none" stroke="#398a9a" strokeWidth={1.8} />
+            }).join(" ")} fill="none" stroke="var(--ch-indigo)" strokeWidth={1.8} />
             {/* Fe3+ spectrum (shifted ~3 eV higher) */}
             <polyline points={Array.from({ length: 150 }, (_, i) => {
               const e = 7100 + i * 0.5;
@@ -3491,12 +3492,12 @@ function XANESSection() {
               else if (rel < 5) mu = 0.85 + 0.2 * Math.sin(rel * 1.2);
               else mu = 0.85 + 0.08 * Math.sin(rel * 0.3) * Math.exp(-rel * 0.05);
               return `${x},${150 - mu * 110}`;
-            }).join(" ")} fill="none" stroke="#347d8b" strokeWidth={1.8} />
+            }).join(" ")} fill="none" stroke="var(--ch-sage)" strokeWidth={1.8} />
             {/* Legend */}
-            <line x1={350} y1={40} x2={380} y2={40} stroke="#398a9a" strokeWidth={2} />
-            <text x={385} y={43} fontSize={8} fill="#398a9a">Fe²⁺ (7112 eV)</text>
-            <line x1={350} y1={55} x2={380} y2={55} stroke="#347d8b" strokeWidth={2} />
-            <text x={385} y={58} fontSize={8} fill="#347d8b">Fe³⁺ (7115 eV)</text>
+            <line x1={350} y1={40} x2={380} y2={40} stroke="var(--ch-indigo)" strokeWidth={2} />
+            <text x={385} y={43} fontSize={8} fill="var(--ch-indigo)">Fe²⁺ (7112 eV)</text>
+            <line x1={350} y1={55} x2={380} y2={55} stroke="var(--ch-sage)" strokeWidth={2} />
+            <text x={385} y={58} fontSize={8} fill="var(--ch-sage)">Fe³⁺ (7115 eV)</text>
             {/* Shift arrow */}
             <line x1={50 + (12 / 75) * 420} y1={130} x2={50 + (15 / 75) * 420} y2={130} stroke={C.accent} strokeWidth={2} markerEnd="url(#arrow)" />
             <text x={50 + (13.5 / 75) * 420} y={126} textAnchor="middle" fontSize={7} fill={C.accent}>~3 eV shift</text>
@@ -3765,14 +3766,14 @@ function RamanSection() {
   const [ramanPreset, setRamanPreset] = useState("Si");
 
   const ramanMaterials = useMemo(() => ({
-    Si: { label: "Silicon", color: "#398a9a", peaks: [{ shift: 520, label: "Si-Si", intensity: 100 }] },
+    Si: { label: "Silicon", color: "var(--ch-indigo)", peaks: [{ shift: 520, label: "Si-Si", intensity: 100 }] },
     Diamond: { label: "Diamond", color: "var(--muted)", peaks: [{ shift: 1332, label: "sp³ C", intensity: 100 }] },
-    Graphene: { label: "Graphene", color: "#1a5a66", peaks: [
+    Graphene: { label: "Graphene", color: "var(--ch-accent-2)", peaks: [
       { shift: 1350, label: "D", intensity: 10 },
       { shift: 1580, label: "G", intensity: 70 },
       { shift: 2680, label: "2D", intensity: 100 },
     ]},
-    CdS: { label: "CdS", color: "#1a5a66", peaks: [
+    CdS: { label: "CdS", color: "var(--ch-accent-2)", peaks: [
       { shift: 300, label: "1LO", intensity: 100 },
       { shift: 600, label: "2LO", intensity: 35 },
       { shift: 900, label: "3LO", intensity: 10 },
@@ -3826,8 +3827,8 @@ function RamanSection() {
 
             {/* Rayleigh */}
             <g transform="translate(30, 0)">
-              <line x1={0} y1={200} x2={0} y2={60} stroke={C.spec + "88"} strokeWidth={1.5} />
-              <line x1={0} y1={60} x2={0} y2={200} stroke={C.spec + "88"} strokeWidth={1.5} strokeDasharray="4,2" />
+              <line x1={0} y1={200} x2={0} y2={60} stroke={tint(C.spec, "88")} strokeWidth={1.5} />
+              <line x1={0} y1={60} x2={0} y2={200} stroke={tint(C.spec, "88")} strokeWidth={1.5} strokeDasharray="4,2" />
               <circle cx={0} cy={60 + (animFrame % 30) * 4.7} r={3} fill={C.spec} opacity={0.6} />
               <text x={0} y={215} textAnchor="middle" fontSize={7} fill={T.muted}>Rayleigh</text>
             </g>
@@ -3835,7 +3836,7 @@ function RamanSection() {
             {/* Stokes */}
             <g transform="translate(75, 0)">
               <line x1={0} y1={200} x2={0} y2={60} stroke={C.accent} strokeWidth={1.5} />
-              <line x1={0} y1={60} x2={0} y2={175} stroke="#347d8b" strokeWidth={1.5} strokeDasharray="4,2" />
+              <line x1={0} y1={60} x2={0} y2={175} stroke="var(--ch-sage)" strokeWidth={1.5} strokeDasharray="4,2" />
               <circle cx={0} cy={60 + Math.min(115, (animFrame % 40) * 3.5)} r={3} fill={C.accent} opacity={0.6} />
               <text x={0} y={215} textAnchor="middle" fontSize={7} fill={C.accent}>Stokes</text>
               <text x={0} y={225} textAnchor="middle" fontSize={6} fill={T.muted}>(-ΔE)</text>
@@ -3843,10 +3844,10 @@ function RamanSection() {
 
             {/* Anti-Stokes */}
             <g transform="translate(120, 0)">
-              <line x1={0} y1={175} x2={0} y2={60} stroke="#398a9a" strokeWidth={1.5} />
-              <line x1={0} y1={60} x2={0} y2={200} stroke="#50a1b1" strokeWidth={1.5} strokeDasharray="4,2" />
-              <circle cx={0} cy={Math.max(60, 175 - (animFrame % 40) * 3.5)} r={3} fill="#398a9a" opacity={0.6} />
-              <text x={0} y={215} textAnchor="middle" fontSize={7} fill="#398a9a">Anti-Stokes</text>
+              <line x1={0} y1={175} x2={0} y2={60} stroke="var(--ch-indigo)" strokeWidth={1.5} />
+              <line x1={0} y1={60} x2={0} y2={200} stroke="var(--ch-amber)" strokeWidth={1.5} strokeDasharray="4,2" />
+              <circle cx={0} cy={Math.max(60, 175 - (animFrame % 40) * 3.5)} r={3} fill="var(--ch-indigo)" opacity={0.6} />
+              <text x={0} y={215} textAnchor="middle" fontSize={7} fill="var(--ch-indigo)">Anti-Stokes</text>
               <text x={0} y={225} textAnchor="middle" fontSize={6} fill={T.muted}>(+ΔE)</text>
             </g>
           </g>
@@ -3860,7 +3861,7 @@ function RamanSection() {
             <text x={90} y={126} textAnchor="middle" fontSize={7} fill={T.muted}>Raman Shift (cm⁻¹)</text>
 
             {/* Rayleigh peak (center) */}
-            <path d={`M85 105 Q90 30 95 105`} fill={C.spec + "22"} stroke={C.spec} strokeWidth={1} />
+            <path d={`M85 105 Q90 30 95 105`} fill={tint(C.spec, "22")} stroke={C.spec} strokeWidth={1} />
             <text x={90} y={25} textAnchor="middle" fontSize={6} fill={C.spec}>Rayleigh</text>
 
             {/* Stokes peaks */}
@@ -3871,7 +3872,7 @@ function RamanSection() {
               return (
                 <g key={`s${i}`}>
                   <path d={`M${x - 3} 105 Q${x} ${105 - h} ${x + 3} 105`}
-                    fill={C.accent + "22"} stroke={C.accent} strokeWidth={i === 0 ? 1.2 : 0.8} />
+                    fill={tint(C.accent, "22")} stroke={C.accent} strokeWidth={i === 0 ? 1.2 : 0.8} />
                   {i === 0 && <text x={x} y={105 - h - 4} textAnchor="middle" fontSize={6} fill={C.accent}>{shift} cm⁻¹</text>}
                 </g>
               );
@@ -3884,13 +3885,13 @@ function RamanSection() {
               return (
                 <g key={`as${i}`}>
                   <path d={`M${x - 3} 105 Q${x} ${105 - h} ${x + 3} 105`}
-                    fill={"#398a9a22"} stroke={"#398a9a"} strokeWidth={0.8} />
+                    fill={"color-mix(in srgb, var(--ch-indigo) 13%, transparent)"} stroke={"var(--ch-indigo)"} strokeWidth={0.8} />
                 </g>
               );
             })}
 
             <text x={130} y={100} fontSize={6} fill={C.accent}>Stokes</text>
-            <text x={45} y={100} fontSize={6} fill={"#398a9a"}>Anti-Stokes</text>
+            <text x={45} y={100} fontSize={6} fill={"var(--ch-indigo)"}>Anti-Stokes</text>
           </g>
 
           {/* Molecule vibration */}
@@ -3900,9 +3901,9 @@ function RamanSection() {
               const dx = Math.sin(animFrame * 0.15) * 8;
               return (
                 <g>
-                  <circle cx={20 - dx} cy={30} r={8} fill={C.spec + "44"} stroke={C.spec} strokeWidth={1} />
+                  <circle cx={20 - dx} cy={30} r={8} fill={tint(C.spec, "44")} stroke={C.spec} strokeWidth={1} />
                   <line x1={28 - dx} y1={30} x2={52 + dx} y2={30} stroke={T.ink} strokeWidth={2} />
-                  <circle cx={60 + dx} cy={30} r={8} fill={C.accent + "44"} stroke={C.accent} strokeWidth={1} />
+                  <circle cx={60 + dx} cy={30} r={8} fill={tint(C.accent, "44")} stroke={C.accent} strokeWidth={1} />
                   <text x={40} y={55} textAnchor="middle" fontSize={7} fill={T.muted}>stretch mode</text>
                 </g>
               );
@@ -3951,7 +3952,7 @@ function RamanSection() {
           {Object.entries(ramanMaterials).map(([key, mat]) => (
             <button key={key} onClick={() => setRamanPreset(key)} style={{
               padding: "5px 10px", borderRadius: 6, fontSize: 10, fontWeight: 500, cursor: "pointer", fontFamily: "inherit",
-              background: ramanPreset === key ? mat.color + "18" : T.surface,
+              background: ramanPreset === key ? tint(mat.color, "18") : T.surface,
               border: ramanPreset === key ? `1.5px solid ${mat.color}` : `1px solid ${T.border}`,
               color: ramanPreset === key ? mat.color : T.muted
             }}>{mat.label}</button>
@@ -3978,7 +3979,7 @@ function RamanSection() {
             );
           })}
           {/* Rayleigh line */}
-          <path d="M50 170 Q53 60 56 170" fill={C.spec + "11"} stroke={C.spec + "44"} strokeWidth={0.8} />
+          <path d="M50 170 Q53 60 56 170" fill={tint(C.spec, "11")} stroke={tint(C.spec, "44")} strokeWidth={0.8} />
           <text x={53} y={55} textAnchor="middle" fontSize={6} fill={T.dim}>Rayleigh</text>
           {/* Material peaks */}
           {ramanMaterials[ramanPreset].peaks.map((pk, i) => {
@@ -3989,7 +3990,7 @@ function RamanSection() {
             return (
               <g key={i}>
                 <path d={`M${x - w} 170 Q${x} ${170 - h} ${x + w} 170`}
-                  fill={matCol + "33"} stroke={matCol} strokeWidth={1.5} />
+                  fill={tint(matCol, "33")} stroke={matCol} strokeWidth={1.5} />
                 <text x={x} y={170 - h - 8} textAnchor="middle" fontSize={9} fill={matCol} fontWeight={500}>{pk.label}</text>
                 <text x={x} y={170 - h - 18} textAnchor="middle" fontSize={7} fill={T.muted}>{pk.shift} cm⁻¹</text>
               </g>
@@ -4299,11 +4300,11 @@ function PLSection() {
             <text x={75} y={0} textAnchor="middle" fontSize={9} fill={C.spec} fontWeight={500}>Band Diagram</text>
 
             {/* Conduction band */}
-            <rect x={10} y={30} width={140} height={8} fill={C.micro + "22"} stroke={C.micro} strokeWidth={1} />
+            <rect x={10} y={30} width={140} height={8} fill={tint(C.micro, "22")} stroke={C.micro} strokeWidth={1} />
             <text x={160} y={37} fontSize={7} fill={C.micro}>CB</text>
 
             {/* Valence band */}
-            <rect x={10} y={130} width={140} height={8} fill={C.spec + "22"} stroke={C.spec} strokeWidth={1} />
+            <rect x={10} y={130} width={140} height={8} fill={tint(C.spec, "22")} stroke={C.spec} strokeWidth={1} />
             <text x={160} y={137} fontSize={7} fill={C.spec}>VB</text>
 
             {/* Bandgap */}
@@ -4371,7 +4372,7 @@ function PLSection() {
                   return (
                     <g>
                       <path d={`M${px - 10} 105 Q${px} ${105 - h} ${px + 10} 105`}
-                        fill={C.spec + "33"} stroke={C.spec} strokeWidth={1.5} />
+                        fill={tint(C.spec, "33")} stroke={C.spec} strokeWidth={1.5} />
                       <text x={px} y={100 - h} textAnchor="middle" fontSize={6} fill={C.spec}>
                         {emWL.toFixed(0)} nm
                       </text>
@@ -4386,7 +4387,7 @@ function PLSection() {
                     return (
                       <g>
                         <path d={`M${px - 12} 105 Q${px} ${105 - h} ${px + 12} 105`}
-                          fill={C.adv + "22"} stroke={C.adv} strokeWidth={0.8} />
+                          fill={tint(C.adv, "22")} stroke={C.adv} strokeWidth={0.8} />
                         <text x={px} y={100 - h} textAnchor="middle" fontSize={6} fill={C.adv}>defect</text>
                       </g>
                     );
@@ -4473,7 +4474,7 @@ function PLSection() {
         <div style={{ display: "flex", gap: 6, marginBottom: 10 }}>
           <button onClick={() => setShowDefectPL(!showDefectPL)} style={{
             padding: "5px 10px", borderRadius: 6, fontSize: 10, fontWeight: 500, cursor: "pointer", fontFamily: "inherit",
-            background: showDefectPL ? C.adv + "18" : T.surface,
+            background: showDefectPL ? tint(C.adv, "18") : T.surface,
             border: showDefectPL ? `1.5px solid ${C.adv}` : `1px solid ${T.border}`,
             color: showDefectPL ? C.adv : T.muted
           }}>{showDefectPL ? "Defect Peak: ON" : "Defect Peak: OFF"}</button>
@@ -4513,7 +4514,7 @@ function PLSection() {
                   const gauss = intensity * Math.exp(-0.5 * Math.pow((e - peakE) / (fwhm * 0.5), 2));
                   const y = 190 - gauss * 140;
                   return (i === 0 ? "M" : "L") + `${x},${y}`;
-                }).join(" ")} fill={C.spec + "33"} stroke={C.spec} strokeWidth={1.5} />
+                }).join(" ")} fill={tint(C.spec, "33")} stroke={C.spec} strokeWidth={1.5} />
                 <text x={peakX} y={190 - peakH - 8} textAnchor="middle" fontSize={8} fill={C.spec} fontWeight={500}>
                   Band-edge: {peakE.toFixed(3)} eV
                 </text>
@@ -4539,7 +4540,7 @@ function PLSection() {
                   const gauss = defInt * Math.exp(-0.5 * Math.pow((e - defE) / (defFwhm * 0.5), 2));
                   const y = 190 - gauss * 140;
                   return (i === 0 ? "M" : "L") + `${x},${y}`;
-                }).join(" ")} fill={C.adv + "22"} stroke={C.adv} strokeWidth={1.2} />
+                }).join(" ")} fill={tint(C.adv, "22")} stroke={C.adv} strokeWidth={1.2} />
                 <text x={defX} y={190 - defInt * 140 - 8} textAnchor="middle" fontSize={8} fill={C.adv}>Defect: {defE.toFixed(2)} eV</text>
               </g>
             );
@@ -4833,7 +4834,7 @@ function UVVisSection() {
             <text x={55} y={0} textAnchor="middle" fontSize={9} fill={C.spec} fontWeight={500}>Beer-Lambert</text>
 
             {/* Light source */}
-            <circle cx={0} cy={60} r={12} fill={C.accent + "44"} stroke={C.accent} strokeWidth={1} />
+            <circle cx={0} cy={60} r={12} fill={tint(C.accent, "44")} stroke={C.accent} strokeWidth={1} />
             <text x={0} y={63} textAnchor="middle" fontSize={7} fill={C.accent}>I₀</text>
 
             {/* Light beam going in */}
@@ -4853,7 +4854,7 @@ function UVVisSection() {
 
             {/* Transmitted light */}
             <line x1={80} y1={60} x2={110} y2={60} stroke={C.accent} strokeWidth={1} opacity={transmittance / 100} />
-            <circle cx={115} cy={60} r={8} fill={C.accent + "22"} stroke={C.accent} strokeWidth={0.8} />
+            <circle cx={115} cy={60} r={8} fill={tint(C.accent, "22")} stroke={C.accent} strokeWidth={0.8} />
             <text x={115} y={63} textAnchor="middle" fontSize={6} fill={C.accent}>I</text>
 
             {/* Path length arrow */}
@@ -4897,7 +4898,7 @@ function UVVisSection() {
 
           {/* Toggle direct/indirect */}
           <g transform="translate(220, 150)">
-            <rect x={0} y={0} width={80} height={22} rx={11} fill={isDirect ? C.spec + "22" : T.surface}
+            <rect x={0} y={0} width={80} height={22} rx={11} fill={isDirect ? tint(C.spec, "22") : T.surface}
               stroke={C.spec} strokeWidth={1} cursor="pointer"
               onClick={() => setIsDirect(!isDirect)} />
             <circle cx={isDirect ? 60 : 20} cy={11} r={8} fill={C.spec} />
@@ -4962,14 +4963,14 @@ function UVVisSection() {
         </div>
         <div style={{ display: "flex", gap: 6, flexWrap: "wrap", marginBottom: 10 }}>
           {[
-            { id: "CdTe", label: "CdTe", eg: 1.5, direct: true, color: "#347d8b" },
-            { id: "Si", label: "Si", eg: 1.1, direct: false, color: "#398a9a" },
-            { id: "ZnO", label: "ZnO", eg: 3.3, direct: true, color: "#1a5a66" },
-            { id: "TiO2", label: "TiO₂", eg: 3.2, direct: false, color: "#378695" },
+            { id: "CdTe", label: "CdTe", eg: 1.5, direct: true, color: "var(--ch-sage)" },
+            { id: "Si", label: "Si", eg: 1.1, direct: false, color: "var(--ch-indigo)" },
+            { id: "ZnO", label: "ZnO", eg: 3.3, direct: true, color: "var(--ch-accent-2)" },
+            { id: "TiO2", label: "TiO₂", eg: 3.2, direct: false, color: "var(--ch-accent)" },
           ].map(m => (
             <button key={m.id} onClick={() => { setUvPreset(m.id); setBg(m.eg); setIsDirect(m.direct); setTaucLineX(null); }} style={{
               padding: "5px 10px", borderRadius: 6, fontSize: 10, fontWeight: 500, cursor: "pointer", fontFamily: "inherit",
-              background: uvPreset === m.id ? m.color + "18" : T.surface,
+              background: uvPreset === m.id ? tint(m.color, "18") : T.surface,
               border: uvPreset === m.id ? `1.5px solid ${m.color}` : `1px solid ${T.border}`,
               color: uvPreset === m.id ? m.color : T.muted
             }}>{m.label} ({m.eg} eV, {m.direct ? "direct" : "indirect"})</button>
@@ -5016,7 +5017,7 @@ function UVVisSection() {
             const bgx = 50 + (bg - 0.5) / 5.0 * 420;
             return (
               <g>
-                <line x1={bgx} y1={220} x2={bgx} y2={30} stroke={C.adv + "44"} strokeWidth={1} strokeDasharray="4,4" />
+                <line x1={bgx} y1={220} x2={bgx} y2={30} stroke={tint(C.adv, "44")} strokeWidth={1} strokeDasharray="4,4" />
                 <circle cx={bgx} cy={220} r={5} fill={C.adv} />
                 <text x={bgx} y={215} textAnchor="middle" fontSize={9} fill={C.adv} fontWeight={500}>Eg = {bg} eV</text>
               </g>
@@ -5336,7 +5337,7 @@ function SEMSection() {
           {/* SEM column */}
           <g transform="translate(100, 10)">
             {/* Electron gun */}
-            <polygon points="0,-5 20,-5 10,5" fill={C.micro + "44"} stroke={C.micro} strokeWidth={1} />
+            <polygon points="0,-5 20,-5 10,5" fill={tint(C.micro, "44")} stroke={C.micro} strokeWidth={1} />
             <text x={30} y={2} fontSize={7} fill={T.muted}>FEG</text>
 
             {/* Condenser lens */}
@@ -5356,8 +5357,8 @@ function SEMSection() {
             <text x={25} y={63 + wd * 1.5} fontSize={7} fill={T.muted}>WD={wd}mm</text>
 
             {/* Scan coils */}
-            <rect x={-5} y={45} width={8} height={10} fill={C.accent + "22"} stroke={C.accent} strokeWidth={0.5} />
-            <rect x={17} y={45} width={8} height={10} fill={C.accent + "22"} stroke={C.accent} strokeWidth={0.5} />
+            <rect x={-5} y={45} width={8} height={10} fill={tint(C.accent, "22")} stroke={C.accent} strokeWidth={0.5} />
+            <rect x={17} y={45} width={8} height={10} fill={tint(C.accent, "22")} stroke={C.accent} strokeWidth={0.5} />
             <text x={30} y={53} fontSize={6} fill={T.muted}>scan</text>
           </g>
 
@@ -5371,17 +5372,17 @@ function SEMSection() {
           {/* Interaction volume (pear shape) */}
           <g transform="translate(180, 140)">
             <ellipse cx={0} cy={Math.min(54, interactionDepth * 65)} rx={voltage * 1.2} ry={Math.min(54, interactionDepth * 65)}
-              fill={C.micro + "11"} stroke={C.micro + "44"} strokeWidth={1} />
+              fill={tint(C.micro, "11")} stroke={tint(C.micro, "44")} strokeWidth={1} />
             <text x={0} y={Math.min(54, interactionDepth * 65) * 2 + 12} textAnchor="middle" fontSize={7} fill={C.micro}>
               {(interactionDepth * 1000).toFixed(0)} nm depth
             </text>
 
             {/* SE emission zone */}
-            <ellipse cx={0} cy={5} rx={8} ry={5} fill={C.spec + "22"} stroke={C.spec} strokeWidth={0.8} />
+            <ellipse cx={0} cy={5} rx={8} ry={5} fill={tint(C.spec, "22")} stroke={C.spec} strokeWidth={0.8} />
             <text x={-25} y={8} fontSize={6} fill={C.spec}>SE</text>
 
             {/* BSE emission zone */}
-            <ellipse cx={0} cy={15} rx={15} ry={10} fill={C.accent + "11"} stroke={C.accent} strokeWidth={0.5} />
+            <ellipse cx={0} cy={15} rx={15} ry={10} fill={tint(C.accent, "11")} stroke={C.accent} strokeWidth={0.5} />
           </g>
 
           {/* SE flying off */}
@@ -5394,7 +5395,7 @@ function SEMSection() {
             );
           })}
           <text x={140} y={110} fontSize={7} fill={C.spec}>SE detector</text>
-          <rect x={120} y={112} width={25} height={15} fill={C.spec + "22"} stroke={C.spec} strokeWidth={0.8} rx={3} />
+          <rect x={120} y={112} width={25} height={15} fill={tint(C.spec, "22")} stroke={C.spec} strokeWidth={0.8} rx={3} />
 
           {/* Beam scanning indicator */}
           {(() => {
@@ -5460,7 +5461,7 @@ function SEMSection() {
           {["SE", "BSE"].map(mode => (
             <button key={mode} onClick={() => setSemMode(mode)} style={{
               padding: "5px 10px", borderRadius: 6, fontSize: 10, fontWeight: 500, cursor: "pointer", fontFamily: "inherit",
-              background: semMode === mode ? C.micro + "18" : T.surface,
+              background: semMode === mode ? tint(C.micro, "18") : T.surface,
               border: semMode === mode ? `1.5px solid ${C.micro}` : `1px solid ${T.border}`,
               color: semMode === mode ? C.micro : T.muted
             }}>{mode === "SE" ? "Secondary Electron (SE)" : "Backscatter Electron (BSE)"}</button>
@@ -5507,14 +5508,14 @@ function SEMSection() {
           <line x1={380} y1={185} x2={450} y2={185} stroke="#fff" strokeWidth={2} />
           <text x={415} y={180} textAnchor="middle" fontSize={8} fill="#fff">10 μm</text>
           {/* Info overlay */}
-          <text x={30} y={195} fontSize={8} fill="#999">
+          <text x={30} y={195} fontSize={8} fill="var(--muted)">
             {semMode === "SE" ? "Topographic contrast — edges bright" : "Z-contrast — heavy elements bright"}
           </text>
-          <text x={470} y={195} textAnchor="end" fontSize={8} fill="#999">{voltage} kV</text>
+          <text x={470} y={195} textAnchor="end" fontSize={8} fill="var(--muted)">{voltage} kV</text>
         </svg>
 
         <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 8, marginTop: 10 }}>
-          <div style={{ background: (semMode === "SE" ? C.spec : C.accent) + "08", border: `1px solid ${semMode === "SE" ? C.spec : C.accent}22`, borderRadius: 8, padding: "10px 12px" }}>
+          <div style={{ background: tint((semMode === "SE" ? C.spec : C.accent), "08"), border: `1px solid ${tint(semMode === "SE" ? C.spec : C.accent, "22")}`, borderRadius: 8, padding: "10px 12px" }}>
             <div style={{ fontSize: 10, fontWeight: 500, color: semMode === "SE" ? C.spec : C.accent, marginBottom: 4 }}>
               {semMode === "SE" ? "SE Mode Details" : "BSE Mode Details"}
             </div>
@@ -5805,7 +5806,7 @@ function TEMImagingSection() {
           {/* TEM column schematic */}
           <g transform="translate(60, 10)">
             {/* Gun */}
-            <polygon points="30,0 50,0 40,12" fill={C.micro + "66"} stroke={C.micro} strokeWidth={1} />
+            <polygon points="30,0 50,0 40,12" fill={tint(C.micro, "66")} stroke={C.micro} strokeWidth={1} />
             <text x={55} y={8} fontSize={7} fill={T.muted}>{voltage} kV</text>
 
             {/* C1 lens */}
@@ -5820,7 +5821,7 @@ function TEMImagingSection() {
             <line x1={50} y1={65} x2={50} y2={100} stroke={C.micro} strokeWidth={0.8} />
 
             {/* Specimen */}
-            <rect x={15} y={100} width={50} height={5} fill={C.struct + "44"} stroke={C.struct} strokeWidth={1.5} />
+            <rect x={15} y={100} width={50} height={5} fill={tint(C.struct, "44")} stroke={C.struct} strokeWidth={1.5} />
             <text x={70} y={105} fontSize={7} fill={C.struct}>specimen</text>
 
             {/* Objective lens */}
@@ -5842,7 +5843,7 @@ function TEMImagingSection() {
             <line x1={40} y1={105} x2={40} y2={230} stroke={C.micro} strokeWidth={0.5} opacity={0.4} />
 
             {/* Screen */}
-            <rect x={10} y={228} width={60} height={5} fill={C.accent + "22"} stroke={C.accent} strokeWidth={1} />
+            <rect x={10} y={228} width={60} height={5} fill={tint(C.accent, "22")} stroke={C.accent} strokeWidth={1} />
             <text x={72} y={234} fontSize={6} fill={T.muted}>screen/ccd</text>
           </g>
 
@@ -6205,15 +6206,15 @@ function AFMSection() {
                   <line x1={30} y1={60} x2={100} y2={60 + osc * 0.3} stroke={C.micro} strokeWidth={2} />
                   {/* Tip */}
                   <polygon points={`95,${60 + osc * 0.3} 100,${tipY} 105,${60 + osc * 0.3}`}
-                    fill={C.micro + "44"} stroke={C.micro} strokeWidth={1} />
+                    fill={tint(C.micro, "44")} stroke={C.micro} strokeWidth={1} />
 
                   {/* Laser beam */}
-                  <line x1={140} y1={20} x2={90} y2={55 + osc * 0.3} stroke="#347d8b" strokeWidth={1} />
-                  <line x1={90} y1={55 + osc * 0.3} x2={160} y2={55 + osc * 0.3 - 20} stroke="#347d8b" strokeWidth={1} strokeDasharray="3,3" />
-                  <circle cx={140} cy={20} r={5} fill="#337a8944" stroke="#347d8b" strokeWidth={0.8} />
-                  <text x={148} y={18} fontSize={7} fill="#347d8b">laser</text>
+                  <line x1={140} y1={20} x2={90} y2={55 + osc * 0.3} stroke="var(--ch-sage)" strokeWidth={1} />
+                  <line x1={90} y1={55 + osc * 0.3} x2={160} y2={55 + osc * 0.3 - 20} stroke="var(--ch-sage)" strokeWidth={1} strokeDasharray="3,3" />
+                  <circle cx={140} cy={20} r={5} fill="color-mix(in srgb, var(--ch-sage) 27%, transparent)" stroke="var(--ch-sage)" strokeWidth={0.8} />
+                  <text x={148} y={18} fontSize={7} fill="var(--ch-sage)">laser</text>
                   {/* Detector */}
-                  <rect x={155} y={30 + osc * 0.3} width={15} height={15} fill={C.accent + "22"} stroke={C.accent} strokeWidth={0.8} />
+                  <rect x={155} y={30 + osc * 0.3} width={15} height={15} fill={tint(C.accent, "22")} stroke={C.accent} strokeWidth={0.8} />
                   <text x={162} y={55} fontSize={6} fill={C.accent}>PD</text>
 
                   {/* Surface */}
@@ -6325,7 +6326,7 @@ function AFMSection() {
           ].map(m => (
             <button key={m.id} onClick={() => setAfmMode(m.id)} style={{
               padding: "5px 10px", borderRadius: 6, fontSize: 10, fontWeight: 500, cursor: "pointer", fontFamily: "inherit",
-              background: afmMode === m.id ? m.col + "18" : T.surface,
+              background: afmMode === m.id ? tint(m.col, "18") : T.surface,
               border: afmMode === m.id ? `1.5px solid ${m.col}` : `1px solid ${T.border}`,
               color: afmMode === m.id ? m.col : T.muted
             }}>{m.label}</button>
@@ -6350,7 +6351,7 @@ function AFMSection() {
                   <rect x={20} y={55} width={25} height={8} fill={"color-mix(in srgb, var(--ink) 27%, transparent)"} stroke={T.ink} strokeWidth={1} />
                   <line x1={45} y1={59} x2={120} y2={59 + osc * 0.2} stroke={modeCol} strokeWidth={2} />
                   <polygon points={`115,${59 + osc * 0.2} 120,${tipY} 125,${59 + osc * 0.2}`}
-                    fill={modeCol + "44"} stroke={modeCol} strokeWidth={1} />
+                    fill={tint(modeCol, "44")} stroke={modeCol} strokeWidth={1} />
                   {/* Surface */}
                   <path d={"M 10,110 " + Array.from({ length: 25 }, (_, i) => `L${10 + i * 9},${110 + Math.sin(i * 0.9) * 4}`).join(" ")}
                     fill={"color-mix(in srgb, var(--ink) 7%, transparent)"} stroke={T.ink} strokeWidth={1.5} />
@@ -6400,13 +6401,13 @@ function AFMSection() {
 
             {/* Highlight the active region */}
             {afmMode === "contact" && (
-              <rect x={40} y={30} width={55} height={60} fill={C.micro + "15"} stroke={C.micro} strokeWidth={1} strokeDasharray="3,3" rx={3} />
+              <rect x={40} y={30} width={55} height={60} fill={tint(C.micro, "15")} stroke={C.micro} strokeWidth={1} strokeDasharray="3,3" rx={3} />
             )}
             {afmMode === "tapping" && (
-              <rect x={60} y={55} width={50} height={80} fill={C.accent + "15"} stroke={C.accent} strokeWidth={1} strokeDasharray="3,3" rx={3} />
+              <rect x={60} y={55} width={50} height={80} fill={tint(C.accent, "15")} stroke={C.accent} strokeWidth={1} strokeDasharray="3,3" rx={3} />
             )}
             {afmMode === "noncontact" && (
-              <rect x={100} y={90} width={80} height={45} fill={C.spec + "15"} stroke={C.spec} strokeWidth={1} strokeDasharray="3,3" rx={3} />
+              <rect x={100} y={90} width={80} height={45} fill={tint(C.spec, "15")} stroke={C.spec} strokeWidth={1} strokeDasharray="3,3" rx={3} />
             )}
 
             {/* Force curve */}
@@ -6729,7 +6730,7 @@ function STMSection() {
           {/* STM tip */}
           <g transform="translate(80, 30)">
             {/* Tip */}
-            <polygon points="0,0 40,0 20,70" fill={C.micro + "44"} stroke={C.micro} strokeWidth={1.5} />
+            <polygon points="0,0 40,0 20,70" fill={tint(C.micro, "44")} stroke={C.micro} strokeWidth={1.5} />
             <text x={45} y={20} fontSize={8} fill={C.micro}>tip</text>
 
             {/* Gap */}
@@ -6806,13 +6807,13 @@ function STMSection() {
           <g transform="translate(30, 160)">
             <text x={60} y={0} textAnchor="middle" fontSize={8} fill={T.ink}>Energy Diagram</text>
             {/* Tip */}
-            <rect x={0} y={15} width={40} height={60} fill={C.micro + "11"} stroke={C.micro} strokeWidth={1} />
+            <rect x={0} y={15} width={40} height={60} fill={tint(C.micro, "11")} stroke={C.micro} strokeWidth={1} />
             <text x={20} y={80} textAnchor="middle" fontSize={6} fill={C.micro}>tip</text>
             {/* Barrier */}
-            <rect x={40} y={15} width={dist * 5} height={60} fill={C.accent + "08"} stroke={C.accent} strokeWidth={0.5} strokeDasharray="2,2" />
+            <rect x={40} y={15} width={dist * 5} height={60} fill={tint(C.accent, "08")} stroke={C.accent} strokeWidth={0.5} strokeDasharray="2,2" />
             <text x={40 + dist * 2.5} y={12} textAnchor="middle" fontSize={6} fill={C.accent}>φ = {phi} eV</text>
             {/* Sample */}
-            <rect x={40 + dist * 5} y={15 + bias * 15} width={40} height={60 - bias * 15} fill={C.spec + "11"} stroke={C.spec} strokeWidth={1} />
+            <rect x={40 + dist * 5} y={15 + bias * 15} width={40} height={60 - bias * 15} fill={tint(C.spec, "11")} stroke={C.spec} strokeWidth={1} />
             <text x={60 + dist * 5} y={80} textAnchor="middle" fontSize={6} fill={C.spec}>sample</text>
             {/* Fermi levels */}
             <line x1={0} y1={45} x2={40} y2={45} stroke={C.micro} strokeWidth={1} />
@@ -6864,7 +6865,7 @@ function STMSection() {
         <div style={{ display: "flex", gap: 8, marginBottom: 10 }}>
           <button onClick={() => { setStmScanning(true); setStmScanLine(0); setStmScanData([]); }} style={{
             padding: "5px 10px", borderRadius: 6, fontSize: 10, fontWeight: 500, cursor: "pointer", fontFamily: "inherit",
-            background: stmScanning ? C.micro + "18" : C.micro + "08",
+            background: stmScanning ? tint(C.micro, "18") : tint(C.micro, "08"),
             border: `1.5px solid ${C.micro}`, color: C.micro
           }}>{stmScanning ? "Scanning..." : "Run Scan"}</button>
           <button onClick={() => { setStmScanning(false); setStmScanLine(0); setStmScanData([]); }} style={{
@@ -6901,10 +6902,10 @@ function STMSection() {
               {stmScanData.length >= 19 && Array.from({ length: 5 }, (_, i) =>
                 Array.from({ length: 5 }, (_, j) => (
                   <circle key={`a${i}-${j}`} cx={20 + i * 40 + 20} cy={20 + j * 40 + 20} r={12}
-                    fill="none" stroke={C.accent + "33"} strokeWidth={0.5} strokeDasharray="2,2" />
+                    fill="none" stroke={tint(C.accent, "33")} strokeWidth={0.5} strokeDasharray="2,2" />
                 ))
               )}
-              <text x={110} y={215} textAnchor="middle" fontSize={8} fill="#666">
+              <text x={110} y={215} textAnchor="middle" fontSize={8} fill="var(--muted)">
                 {stmScanData.length}/20 lines scanned
               </text>
             </svg>
@@ -7233,7 +7234,7 @@ function SynchrotronSection() {
               const my = 60 * Math.sin(rad);
               return (
                 <g key={i}>
-                  <rect x={mx - 6} y={my - 4} width={12} height={8} fill={C.accent + "44"} stroke={C.accent} strokeWidth={1} rx={2}
+                  <rect x={mx - 6} y={my - 4} width={12} height={8} fill={tint(C.accent, "44")} stroke={C.accent} strokeWidth={1} rx={2}
                     transform={`rotate(${ang}, ${mx}, ${my})`} />
                   {/* Beamline */}
                   <line x1={mx} y1={my} x2={mx + Math.cos(rad + Math.PI / 2) * 30} y2={my + Math.sin(rad + Math.PI / 2) * 30}
@@ -7286,7 +7287,7 @@ function SynchrotronSection() {
               { label: "4th gen (FEL)", val: 25, col: C.adv },
             ].map((s, i) => (
               <g key={i} transform={`translate(0, ${15 + i * 30})`}>
-                <rect x={0} y={0} width={s.val * 4.5} height={16} fill={s.col + "22"} stroke={s.col} strokeWidth={0.8} rx={3} />
+                <rect x={0} y={0} width={s.val * 4.5} height={16} fill={tint(s.col, "22")} stroke={s.col} strokeWidth={0.8} rx={3} />
                 <text x={5} y={12} fontSize={7} fill={s.col} fontWeight={500}>10^{s.val}</text>
                 <text x={0} y={25} fontSize={6} fill={T.muted}>{s.label}</text>
               </g>
@@ -7608,7 +7609,7 @@ function InSituTEMSection() {
             </text>
 
             {/* Parent matrix */}
-            <rect x={0} y={15} width={340} height={160} fill={C.struct + "11"} stroke={C.struct} strokeWidth={1} rx={4} />
+            <rect x={0} y={15} width={340} height={160} fill={tint(C.struct, "11")} stroke={C.struct} strokeWidth={1} rx={4} />
 
             {/* Parent crystal grid */}
             {Array.from({ length: 20 }, (_, i) =>
@@ -7624,8 +7625,8 @@ function InSituTEMSection() {
                 return (
                   <circle key={`${i}-${j}`} cx={x + jitter} cy={y + jitter * 0.5}
                     r={transformed ? 3.5 : 2.5}
-                    fill={transformed ? C.adv + "88" : C.struct + "44"}
-                    stroke={transformed ? C.adv : C.struct + "66"} strokeWidth={0.5} />
+                    fill={transformed ? tint(C.adv, "88") : tint(C.struct, "44")}
+                    stroke={transformed ? C.adv : tint(C.struct, "66")} strokeWidth={0.5} />
                 );
               })
             )}
@@ -7656,7 +7657,7 @@ function InSituTEMSection() {
           {/* Timeline bar */}
           <g transform="translate(30, 200)">
             <rect x={0} y={0} width={340} height={20} fill={T.panel} stroke={T.border} strokeWidth={0.8} rx={3} />
-            <rect x={0} y={0} width={340 * (animFrame / 150)} height={20} fill={C.adv + "22"} rx={3} />
+            <rect x={0} y={0} width={340 * (animFrame / 150)} height={20} fill={tint(C.adv, "22")} rx={3} />
             {/* Stage markers */}
             <line x1={0} y1={22} x2={0} y2={30} stroke={C.struct} strokeWidth={1} />
             <text x={0} y={38} fontSize={6} fill={C.struct}>start</text>
@@ -7997,7 +7998,7 @@ function APTSection() {
             {/* Specimen base */}
             <rect x={-10} y={100} width={30} height={24} fill={"color-mix(in srgb, var(--ink) 13%, transparent)"} stroke={T.ink} strokeWidth={1} />
             {/* Needle */}
-            <polygon points="-8,100 18,100 10,20 2,20" fill={C.adv + "44"} stroke={C.adv} strokeWidth={1.5} />
+            <polygon points="-8,100 18,100 10,20 2,20" fill={tint(C.adv, "44")} stroke={C.adv} strokeWidth={1.5} />
             {/* Tip atoms */}
             {Array.from({ length: 6 }, (_, i) =>
               Array.from({ length: Math.max(1, 4 - i) }, (_, j) => {
@@ -8006,7 +8007,7 @@ function APTSection() {
                 const evaporating = i === 0 && j === Math.floor(animFrame / 30) % Math.max(1, 4 - i);
                 return (
                   <circle key={`${i}-${j}`} cx={x} cy={y} r={2}
-                    fill={evaporating ? C.accent : C.adv + "88"} stroke={evaporating ? C.accent : C.adv} strokeWidth={0.5}>
+                    fill={evaporating ? C.accent : tint(C.adv, "88")} stroke={evaporating ? C.accent : C.adv} strokeWidth={0.5}>
                     {evaporating && <animate attributeName="r" values="2;1;2" dur="0.3s" repeatCount="indefinite" />}
                   </circle>
                 );
@@ -8149,7 +8150,7 @@ function APTSection() {
           ].map(el => (
             <button key={el.id} onClick={() => el.set(!el.show)} style={{
               padding: "5px 10px", borderRadius: 6, fontSize: 10, fontWeight: 500, cursor: "pointer", fontFamily: "inherit",
-              background: el.show ? el.color + "18" : T.surface,
+              background: el.show ? tint(el.color, "18") : T.surface,
               border: el.show ? `1.5px solid ${el.color}` : `1px solid ${T.border}`,
               color: el.show ? el.color : T.muted
             }}>{el.show ? "✓ " : ""}{el.label}</button>
@@ -8241,7 +8242,7 @@ function APTSection() {
               )}
               {/* Slice position marker */}
               <line x1={30 + (aptSlicePos / 100) * 170} y1={25} x2={30 + (aptSlicePos / 100) * 170} y2={210}
-                stroke={C.accent + "66"} strokeWidth={1} strokeDasharray="3,3" />
+                stroke={tint(C.accent, "66")} strokeWidth={1} strokeDasharray="3,3" />
               {/* Legend */}
               <g transform="translate(130, 30)">
                 {aptShowFe && <><line x1={0} y1={0} x2={15} y2={0} stroke={C.adv} strokeWidth={2} /><text x={18} y={3} fontSize={7} fill={C.adv}>Fe</text></>}

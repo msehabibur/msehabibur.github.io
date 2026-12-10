@@ -190,8 +190,10 @@
 // ══════════════════════════════════════════════════════════════════════════════
 
 
+import { CH, tint } from "./blogPalette.js";
+
 // ── Single accent color ──────────────────────────────────────────────────────
-const ACCENT = "#b04a14"; // terracotta — matches the archival editorial accent token
+const ACCENT = CH.accent; // theme-aware terracotta matching the archival editorial accent token
 
 // ══════════════════════════════════════════════════════════════════════════════
 // 1. THEME COLORS
@@ -252,10 +254,10 @@ export const LAYOUT = {
 // ══════════════════════════════════════════════════════════════════════════════
 export const ANALOGY = {
   box: {
-    background: ACCENT + "08",
-    border: `1.5px solid ${ACCENT}33`,
+    background: tint(ACCENT, "0d"),
+    border: `1.5px solid ${tint(ACCENT, "33")}`,
     borderRadius: LAYOUT.radiusXl,
-    padding: "10px 16px",
+    padding: "12px 16px",
     marginBottom: 12,
     width: "100%",
     flexShrink: 0,
@@ -286,15 +288,15 @@ export const BUTTON = {
     borderRadius: LAYOUT.radiusSm,
   },
   toggle: (isActive) => ({
-    padding: "5px 8px",
+    padding: "5px 9px",
     borderRadius: LAYOUT.radiusSm,
     border: `1px solid ${isActive ? ACCENT : T.border}`,
     background: isActive ? ACCENT : T.panel,
-    color: isActive ? "#fff" : T.ink,
+    color: isActive ? CH.onAccent : T.ink,
     fontFamily: 'var(--sans)',
     fontSize: FONT.sm,
     cursor: "pointer",
-    lineHeight: 1.2,
+    lineHeight: 1.25,
   }),
 };
 
@@ -335,7 +337,7 @@ export const PANEL = {
 export const NCARD = {
   container: () => ({
     background: T.panel,
-    border: `1.5px solid ${ACCENT}44`,
+    border: `1.5px solid ${tint(ACCENT, "44")}`,
     borderLeft: `4px solid ${ACCENT}`,
     borderRadius: LAYOUT.radiusXl,
     padding: "16px 18px",
@@ -343,18 +345,18 @@ export const NCARD = {
   }),
   title: () => ({
     fontSize: FONT.base,
-    letterSpacing: 2,
+    letterSpacing: 1.5,
     color: ACCENT,
     fontWeight: 500,
   }),
   formula: () => ({
-    fontFamily: "'Georgia',serif",
+    fontFamily: "'IBM Plex Mono', ui-monospace, monospace",
     fontSize: FONT.lg,
     color: T.ink,
-    background: ACCENT + "11",
-    padding: "2px 10px",
+    background: tint(ACCENT, "14"),
+    padding: "4px 11px",
     borderRadius: LAYOUT.radiusSm,
-    border: `1px solid ${ACCENT}33`,
+    border: `1px solid ${tint(ACCENT, "33")}`,
   }),
 };
 

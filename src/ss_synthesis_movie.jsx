@@ -7,23 +7,23 @@ import { useState, useEffect, useRef, useCallback } from "react";
 // ═══════════════════════════════════════════════════════════════════════════
 
 const P = {
-  bg:      "#0f2428",
-  panel:   "#0f2428",
-  surface: "#0f2428",
-  border:  "#18393f",
-  ink:     "#f0f5f6",
-  muted:   "#60a9b8",
-  dim:     "#1f4a53",
-  lit:     "#2a8697",   // literature / pipeline
-  bert:    "#2a8697",   // MatBERT
-  gpt:     "#2a8697",   // GPT-4o
-  data:    "#2a8697",   // dataset
-  pure:    "#2a8697",   // phase-pure
-  impure:  "#22707e",   // phase-impure
-  ok:      "#bcd5da",
-  warn:    "#2a8697",
-  thermo:  "#2a8697",   // thermodynamics
-  target:  "#b9d3d8"
+  bg:      "#161411",
+  panel:   "#161411",
+  surface: "#161411",
+  border:  "#3a342b",
+  ink:     "#f1ece0",
+  muted:   "#c2b8a6",
+  dim:     "#7a7062",
+  lit:     "#eb8c54",   // literature / pipeline
+  bert:    "#9aa6d6",   // MatBERT
+  gpt:     "#c599e8",   // GPT-4o
+  data:    "#eb8c54",   // dataset
+  pure:    "#78c989",   // phase-pure
+  impure:  "#f08273",   // phase-impure
+  ok:      "#8cd49b",
+  warn:    "#eb8c54",
+  thermo:  "#e5b554",   // thermodynamics
+  target:  "#9aa6d6"
 };
 
 const SCENES = [
@@ -959,7 +959,7 @@ export default function SSSynthesisMovieModule() {
   const globalProgress = elapsed / totalDuration;
 
   return (
-    <div style={{ maxWidth: 1100, margin: "0 auto", padding: "24px 20px", fontFamily: '"Arial Narrow", "Archivo Narrow", "Roboto Condensed", Arial, sans-serif' }}>
+    <div style={{ maxWidth: 1100, margin: "0 auto", padding: "20px 22px", background: P.bg, color: P.ink, borderRadius: 14, border: `1px solid ${P.border}`, fontFamily: 'var(--sans)' }}>
       {/* Header */}
       <div style={{ marginBottom: 20 }}>
         <div style={{ fontSize: 10, letterSpacing: 4, color: P.muted, textTransform: "none", marginBottom: 4 }}>
