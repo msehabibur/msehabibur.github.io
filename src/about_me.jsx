@@ -2301,47 +2301,8 @@ export default function AboutMeModule({ dark, onToggleDark }) {
               </div>
             </section>
 
-            {/* 3-column tinted summary band (exact SBB .parts) */}
-            <section className="sbb-parts" aria-label="Research record overview">
-              <button
-                type="button"
-                className="sbb-part"
-                onClick={() => selectTab("publications")}
-              >
-                <span className="sbb-part-label">Publications</span>
-                <span className="sbb-part-stat">{stats.totalCitations} citations</span>
-                <span className="sbb-part-desc">
-                  h-index {stats.hIndex} and i10-index {stats.i10Index}
-                </span>
-              </button>
-
-              <button
-                type="button"
-                className="sbb-part"
-                onClick={() => selectTab("software")}
-              >
-                <span className="sbb-part-label">Tools</span>
-                <span className="sbb-part-stat">5+ Open Source tools</span>
-                <span className="sbb-part-desc">
-                  DefectLevelDB, DefectDB, ChalcoDB, Materials Informatics Studio, and open scientific tools.
-                </span>
-              </button>
-
-              <button
-                type="button"
-                className="sbb-part"
-                onClick={() => selectTab("research")}
-              >
-                <span className="sbb-part-label">Experience</span>
-                <span className="sbb-part-stat">5+ years</span>
-                <span className="sbb-part-desc">
-                  Lawrence Berkeley National Laboratory, GE Aerospace, and Purdue University.
-                </span>
-              </button>
-            </section>
-
             {/* 2-column main + aside */}
-            <section className="sbb-grid-main">
+            <section className="sbb-grid-main" style={{ marginTop: 12 }}>
               <div>
                 <h2 className="sbb-section-head">Summary & honors</h2>
                 <ul className="sbb-summary-list">
