@@ -6335,7 +6335,7 @@ function AFMSection() {
         {/* Mode-specific animation and force curve region */}
         <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 10 }}>
           {/* Cantilever animation */}
-          <svg viewBox="0 0 240 180" style={{ width: "100%", background: T.surface, borderRadius: 8, border: `1px solid ${T.border}` }}>
+          <svg viewBox="0 0 240 180" style={{ width: "100%", maxWidth: 340, background: T.surface, borderRadius: 8, border: `1px solid ${T.border}` }}>
             <text x={120} y={15} textAnchor="middle" fontSize={9} fill={afmMode === "contact" ? C.micro : afmMode === "tapping" ? C.accent : C.spec} fontWeight={500}>
               {afmMode === "contact" ? "Contact Mode" : afmMode === "tapping" ? "Tapping Mode" : "Non-contact Mode"}
             </text>
@@ -6390,7 +6390,7 @@ function AFMSection() {
           </svg>
 
           {/* Force curve with highlighted region */}
-          <svg viewBox="0 0 240 180" style={{ width: "100%", background: T.surface, borderRadius: 8, border: `1px solid ${T.border}` }}>
+          <svg viewBox="0 0 240 180" style={{ width: "100%", maxWidth: 340, background: T.surface, borderRadius: 8, border: `1px solid ${T.border}` }}>
             <text x={120} y={15} textAnchor="middle" fontSize={9} fill={T.ink} fontWeight={500}>Force-Distance Regime</text>
             <rect x={20} y={25} width={200} height={130} fill={T.panel} stroke={T.border} strokeWidth={1} rx={4} />
             <line x1={40} y1={90} x2={200} y2={90} stroke={T.ink} strokeWidth={0.8} />
@@ -6820,7 +6820,7 @@ function STMSection() {
             <text x={-5} y={42} fontSize={6} fill={C.micro}>E_F</text>
             <text x={85 + dist * 5} y={48 + bias * 15} fontSize={6} fill={C.spec}>E_F</text>
             {/* eV label */}
-            <text x={40 + dist * 2.5} y={48} textAnchor="middle" fontSize={7} fill={C.accent}>eV = {bias} V</text>
+            <text x={40 + dist * 2.5} y={88} textAnchor="middle" fontSize={7} fill={C.accent}>eV = {bias} V</text>
           </g>
 
           <text x={210} y={252} textAnchor="middle" fontSize={10} fill={T.muted}>
@@ -6877,7 +6877,7 @@ function STMSection() {
           {/* STM Image building up */}
           <div>
             <div style={{ fontSize: 10, color: T.muted, marginBottom: 4 }}>STM Topography Image</div>
-            <svg viewBox="0 0 220 220" style={{ width: "100%", background: "#111", borderRadius: 8, border: `1px solid ${T.border}` }}>
+            <svg viewBox="0 0 220 220" style={{ width: "100%", maxWidth: 310, background: "#111", borderRadius: 8, border: `1px solid ${T.border}` }}>
               {/* Built up scan lines */}
               {stmScanData.map((line, row) =>
                 line.map((val, col) => {
@@ -6913,7 +6913,7 @@ function STMSection() {
           {/* Tunneling current trace */}
           <div>
             <div style={{ fontSize: 10, color: T.muted, marginBottom: 4 }}>Tunneling Current (last scan line)</div>
-            <svg viewBox="0 0 220 220" style={{ width: "100%", background: T.surface, borderRadius: 8, border: `1px solid ${T.border}` }}>
+            <svg viewBox="0 0 220 220" style={{ width: "100%", maxWidth: 310, background: T.surface, borderRadius: 8, border: `1px solid ${T.border}` }}>
               <line x1={20} y1={190} x2={210} y2={190} stroke={T.ink} strokeWidth={0.8} />
               <line x1={20} y1={190} x2={20} y2={20} stroke={T.ink} strokeWidth={0.8} />
               <text x={115} y={210} textAnchor="middle" fontSize={8} fill={T.muted}>Position (Å)</text>
@@ -8160,7 +8160,7 @@ function APTSection() {
           {/* 3D Reconstruction */}
           <div>
             <div style={{ fontSize: 10, color: T.muted, marginBottom: 4 }}>3D Atom Map</div>
-            <svg viewBox="0 0 220 240" style={{ width: "100%", background: T.panel, borderRadius: 8, border: `1px solid ${T.border}` }}>
+            <svg viewBox="0 0 220 240" style={{ width: "100%", maxWidth: 310, background: T.panel, borderRadius: 8, border: `1px solid ${T.border}` }}>
               <rect x={10} y={10} width={200} height={200} fill={T.surface} stroke={T.border} strokeWidth={1} rx={4} />
               {/* Atoms */}
               {(() => {
@@ -8190,7 +8190,7 @@ function APTSection() {
               {/* Slice indicator */}
               <line x1={10} y1={10 + aptSlicePos * 2} x2={210} y2={10 + aptSlicePos * 2}
                 stroke={C.accent} strokeWidth={1} strokeDasharray="4,4" opacity={0.6} />
-              <text x={215} y={14 + aptSlicePos * 2} fontSize={7} fill={C.accent}>z = {aptSlicePos}%</text>
+              <text x={206} y={Math.max(19, 6 + aptSlicePos * 2)} textAnchor="end" fontSize={7} fill={C.accent}>z = {aptSlicePos}%</text>
               {/* Legend */}
               <g transform="translate(15, 218)">
                 {aptShowFe && <><circle cx={5} cy={0} r={2} fill={C.adv} /><text x={10} y={3} fontSize={6} fill={T.muted}>Fe</text></>}
@@ -8203,7 +8203,7 @@ function APTSection() {
           {/* Composition profile */}
           <div>
             <div style={{ fontSize: 10, color: T.muted, marginBottom: 4 }}>1D Composition Profile</div>
-            <svg viewBox="0 0 220 240" style={{ width: "100%", background: T.surface, borderRadius: 8, border: `1px solid ${T.border}` }}>
+            <svg viewBox="0 0 220 240" style={{ width: "100%", maxWidth: 310, background: T.surface, borderRadius: 8, border: `1px solid ${T.border}` }}>
               <text x={110} y={15} textAnchor="middle" fontSize={9} fill={T.ink} fontWeight={500}>Composition vs Depth</text>
               <line x1={30} y1={210} x2={200} y2={210} stroke={T.ink} strokeWidth={0.8} />
               <line x1={30} y1={210} x2={30} y2={25} stroke={T.ink} strokeWidth={0.8} />

@@ -1,13 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
-  <rect x="3" y="3" width="94" height="94" rx="14" fill="#ffffff" stroke="#cfc7b5" stroke-width="3.5"/>
-  <text
-    x="50"
-    y="67"
-    text-anchor="middle"
-    font-family="Georgia, 'Times New Roman', serif"
-    font-size="48"
-    font-weight="700"
-    letter-spacing="-1"
-    fill="#1b1a17"
-  >HR</text>
+  <rect width="100" height="100" rx="18" fill="#ffffff"/>
+  <path d="M18 22 V78 M50 22 V78 M12 22 H26 M12 78 H26 M44 22 H66 C78 22 84 29 84 38 C84 47 78 53 66 53 H50 M62 53 L83 78 M75 78 H89 M44 78 H57" fill="none" stroke="#1b1a17" stroke-width="6.5" stroke-linecap="square" stroke-linejoin="round"/>
+  <line x1="18" y1="50" x2="50" y2="50" stroke="#b04a14" stroke-width="6.5"/>
 </svg>

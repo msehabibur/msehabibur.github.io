@@ -115,25 +115,21 @@ const BLOG_CHAPTERS = [
 function BrandMark() {
   return (
     <svg
-      width="34"
-      height="34"
+      width="32"
+      height="32"
       viewBox="0 0 100 100"
       aria-hidden="true"
       focusable="false"
     >
-      <rect x="3" y="3" width="94" height="94" rx="14" fill="#ffffff" stroke="#cfc7b5" strokeWidth="3.5" />
-      <text
-        x="50"
-        y="66"
-        textAnchor="middle"
-        fontFamily="var(--serif-display)"
-        fontSize="45"
-        fontWeight="900"
-        letterSpacing="-1"
-        fill="#1b1a17"
-      >
-        HR
-      </text>
+      <path
+        d="M18 22 V78 M50 22 V78 M12 22 H26 M12 78 H26 M44 22 H66 C78 22 84 29 84 38 C84 47 78 53 66 53 H50 M62 53 L83 78 M75 78 H89 M44 78 H57"
+        fill="none"
+        stroke="var(--ink)"
+        strokeWidth="6.5"
+        strokeLinecap="square"
+        strokeLinejoin="round"
+      />
+      <line x1="18" y1="50" x2="50" y2="50" stroke="var(--accent)" strokeWidth="6.5" />
     </svg>
   );
 }

@@ -2315,8 +2315,8 @@ function SchrodingerSection() {
  )}
 
  {/* Energy level diagram (centered below R(r) curve) */}
- <rect x={80} y={320} width={160} height={185} rx={6} fill={T.bg} stroke={T.border} strokeWidth={0.5} />
- <text x={160} y={335} textAnchor="middle" fontSize={12} fill={T.muted} fontWeight="500">Energy Level Diagram (eV)</text>
+ <rect x={42} y={320} width={236} height={194} rx={6} fill={T.bg} stroke={T.border} strokeWidth={0.5} />
+ <text x={160} y={335} textAnchor="middle" fontSize={11.5} fill={T.muted} fontWeight="500">Energy Level Diagram (eV)</text>
  {[1, 2, 3, 4].map(n => {
  const eN = energyN(n);
  const yE = 345 + [135, 85, 55, 35][n - 1];

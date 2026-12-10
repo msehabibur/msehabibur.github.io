@@ -680,13 +680,6 @@ const PUBLICATIONS = [
   },
 ];
 
-const FEATURED_IDS = [
-  "defect-ff-2026",
-  "chalco-solar-2026",
-  "defect-review-2025",
-  "gnn-defects-2024",
-];
-
 const SUMMARY_ITEMS = [
   "5+ years of experience in data-driven materials discovery and atomistic modeling, with publications in top-tier journals.",
   "5+ Open Source tools and AI models developed and deployed on nanoHUB and GitHub.",
@@ -1283,30 +1276,47 @@ function SolarCellDesignSchematic() {
             strokeDasharray="3 2"
             opacity="0.45"
           />
-          {/* Rich scatter cloud hugging parity line */}
+          {/* Rich 5-charge scatter cloud (q = +2, +1, 0, -1, -2) hugging parity line */}
           {[
-            [923, 187, false], [926, 184, true],  [929, 183, false],
-            [932, 178, true],  [934, 180, false], [937, 174, true],
-            [940, 175, false], [943, 170, true],  [945, 172, false],
-            [948, 166, true],  [950, 168, false], [953, 162, true],
-            [955, 163, false], [958, 158, true],  [960, 160, false],
-            [962, 155, true],  [965, 157, false], [967, 152, true],
-            [970, 153, false], [972, 148, true],  [975, 150, false],
-            [977, 145, true],  [980, 146, false], [982, 141, true],
-            [985, 142, false], [988, 137, true],  [990, 139, false],
-            [993, 134, true],  [996, 132, false], [999, 127, true],
-            [1002, 128, false], [1006, 123, true], [1010, 120, false],
-            [1015, 116, true],
-          ].map(([px, py, acc], idx) => (
+            [923, 187, "#2b5c8a"], [926, 184, "#b04a14"], [929, 182, "#2e7266"],
+            [932, 179, "#d08a22"], [935, 178, "#6f685c"], [937, 174, "#b04a14"],
+            [940, 175, "#2b5c8a"], [943, 170, "#2e7266"], [945, 171, "#d08a22"],
+            [948, 166, "#6f685c"], [950, 167, "#b04a14"], [953, 162, "#2b5c8a"],
+            [955, 163, "#2e7266"], [958, 158, "#d08a22"], [960, 159, "#6f685c"],
+            [962, 155, "#b04a14"], [965, 156, "#2b5c8a"], [967, 151, "#2e7266"],
+            [970, 152, "#d08a22"], [972, 147, "#6f685c"], [975, 149, "#b04a14"],
+            [977, 144, "#2b5c8a"], [980, 145, "#2e7266"], [982, 140, "#d08a22"],
+            [985, 141, "#6f685c"], [988, 136, "#b04a14"], [990, 138, "#2b5c8a"],
+            [993, 133, "#2e7266"], [996, 132, "#d08a22"], [999, 127, "#6f685c"],
+            [1002, 128, "#b04a14"], [1005, 124, "#2b5c8a"], [1008, 122, "#2e7266"],
+            [1012, 118, "#d08a22"], [1016, 115, "#b04a14"],
+          ].map(([px, py, col], idx) => (
             <circle
               key={idx}
               cx={px}
               cy={py}
               r="2.2"
-              fill={acc ? "var(--accent)" : "var(--ink)"}
-              opacity="0.82"
+              fill={col}
+              opacity="0.9"
             />
           ))}
+          {/* Compact charge-state legend (q = +2 to -2) */}
+          <g>
+            {[
+              { q: "q = +2", col: "#b04a14", y: 120 },
+              { q: "+1", col: "#d08a22", y: 129 },
+              { q: "0", col: "#6f685c", y: 138 },
+              { q: "-1", col: "#2e7266", y: 147 },
+              { q: "-2", col: "#2b5c8a", y: 156 },
+            ].map((item) => (
+              <g key={item.q}>
+                <circle cx="924" cy={item.y - 2.5} r="2.2" fill={item.col} />
+                <text x="929" y={item.y} fontFamily="var(--mono)" fontSize="7.2" fill="var(--ink)">
+                  {item.q}
+                </text>
+              </g>
+            ))}
+          </g>
           {/* Axis labels */}
           <text
             x="904"
@@ -1343,8 +1353,7 @@ function SolarCellDesignSchematic() {
           fill="var(--accent-ink)"
           fontWeight="600"
         >
-          Screens 10<tspan dy="-4" fontSize="9">4</tspan>
-          <tspan dy="4">+ defects &amp; MD at near-DFT accuracy</tspan>
+          Screens thousands of defects at DFT accuracy
         </text>
       </g>
 
@@ -1992,25 +2001,21 @@ function SolarCellDesignSchematic() {
 function BrandMark() {
   return (
     <svg
-      width="34"
-      height="34"
+      width="32"
+      height="32"
       viewBox="0 0 100 100"
       aria-hidden="true"
       focusable="false"
     >
-      <rect x="3" y="3" width="94" height="94" rx="14" fill="#ffffff" stroke="#cfc7b5" strokeWidth="3.5" />
-      <text
-        x="50"
-        y="66"
-        textAnchor="middle"
-        fontFamily="var(--serif-display)"
-        fontSize="45"
-        fontWeight="900"
-        letterSpacing="-1"
-        fill="#1b1a17"
-      >
-        HR
-      </text>
+      <path
+        d="M18 22 V78 M50 22 V78 M12 22 H26 M12 78 H26 M44 22 H66 C78 22 84 29 84 38 C84 47 78 53 66 53 H50 M62 53 L83 78 M75 78 H89 M44 78 H57"
+        fill="none"
+        stroke="var(--ink)"
+        strokeWidth="6.5"
+        strokeLinecap="square"
+        strokeLinejoin="round"
+      />
+      <line x1="18" y1="50" x2="50" y2="50" stroke="var(--accent)" strokeWidth="6.5" />
     </svg>
   );
 }
@@ -2053,7 +2058,10 @@ export default function AboutMeModule({ dark, onToggleDark }) {
   const stats = useMemo(() => computeStats(PUBLICATIONS), []);
 
   const featuredPubs = useMemo(
-    () => FEATURED_IDS.map((id) => PUBLICATIONS.find((p) => p.id === id)).filter(Boolean),
+    () =>
+      [...PUBLICATIONS]
+        .sort((a, b) => (b.citations || 0) - (a.citations || 0) || Number(b.year) - Number(a.year))
+        .slice(0, 4),
     []
   );
 
@@ -2442,12 +2450,14 @@ export default function AboutMeModule({ dark, onToggleDark }) {
           <section>
             <header className="sbb-board-head">
               <h1 className="sbb-page-title">Research</h1>
-              <p className="sbb-sub">
-                Atomistic simulations, machine learning force fields, and agentic workflows for materials discovery.
-              </p>
             </header>
 
-            <h2 className="sbb-section-head">Atomistic simulations &amp; physics-based solar cell design</h2>
+            <h2
+              className="sbb-section-head"
+              style={{ borderBottom: 0, paddingBottom: 0, marginBottom: 10 }}
+            >
+              Atomistic simulations &amp; physics-based solar cell design
+            </h2>
             <div className="sbb-schematic-wrap">
               <div className="sbb-schematic-frame">
                 <SolarCellDesignSchematic />

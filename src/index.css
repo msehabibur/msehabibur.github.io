@@ -1742,6 +1742,24 @@ img {
 input[type="range"], input[type="checkbox"], progress { accent-color: var(--accent) !important; }
 
 .cs-stage svg[style*="background"] {
-  max-width: 100% !important;
-  max-height: 560px;
+  max-width: min(100%, 560px);
+  max-height: 440px;
+}
+
+/* Justified body prose across portfolio and Scientific Blog */
+.sbb-lede,
+.sbb-summary-list li > span:last-child,
+.sbb-detail-abs,
+.sbb-detail-list li,
+.sbb-tl-body,
+.sbb-sw-sub,
+.cs-summary,
+.cs-next,
+.cs-aside ol li > span,
+.cs-stage p,
+.cs-stage li,
+.cs-stage div[style*="line-height: 1.7"],
+.cs-stage div[style*="line-height: 1.8"] {
+  text-align: justify;
+  text-justify: inter-word;
 }

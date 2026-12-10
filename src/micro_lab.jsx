@@ -3474,7 +3474,7 @@ const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 
 // ── SVG PLOT ─────────────────────────────────────────────────────────────────
 function Plot({ data, xMin, xMax, yMin, yMax, color, markerX, width=340, height=180, xLabel="", yLabel="", extra=[] }) {
-  const pad = { l:44, r:22, t:12, b:30 };
+  const pad = { l:44, r:22, t:12, b:34 };
   const W = width - pad.l - pad.r;
   const H = height - pad.t - pad.b;
 
@@ -3518,7 +3518,7 @@ function Plot({ data, xMin, xMax, yMin, yMax, color, markerX, width=340, height=
           </g>
         );
       })}
-      <text x={pad.l+W/2} y={height-2} textAnchor="middle" fill={T.muted} fontSize={10}>{xLabel}</text>
+      <text x={pad.l+W/2} y={height-5} textAnchor="middle" fill={T.muted} fontSize={10}>{xLabel}</text>
       <text x={10} y={pad.t+H/2} textAnchor="middle" fill={T.muted} fontSize={10}
         transform={`rotate(-90, 10, ${pad.t+H/2})`}>{yLabel}</text>
       {extra.map(({pts:ep, color:ec, dash}, i) => (
@@ -3690,20 +3690,23 @@ function AngleSection() {
             {/* Bonds */}
             <line x1={cx} y1={cy} x2={ax1} y2={ay1} stroke={T.ff_angle} strokeWidth={3}/>
             <line x1={cx} y1={cy} x2={ax2} y2={ay2} stroke={T.ff_angle} strokeWidth={3}/>
-            {/* Arc */}
-            <path d={`M ${cx+25*Math.cos(ang1)} ${cy+25*Math.sin(ang1)} A 25 25 0 ${theta>180?1:0} 1 ${cx+25*Math.cos(ang2)} ${cy+25*Math.sin(ang2)}`}
-              fill="none" stroke={T.gold} strokeWidth={2}/>
-            {/* Atoms */}
-            <circle cx={cx} cy={cy} r={16} fill={T.ff_angle+"33"} stroke={T.ff_angle} strokeWidth={2}/>
-            <text x={cx} y={cy+4} textAnchor="middle" fill={T.ff_angle} fontSize={11} fontWeight="500">Zn</text>
-            <circle cx={ax1} cy={ay1} r={13} fill={T.ff_vdw+"33"} stroke={T.ff_vdw} strokeWidth={2}/>
-            <text x={ax1} y={ay1+4} textAnchor="middle" fill={T.ff_vdw} fontSize={11} fontWeight="500">Te</text>
-            <circle cx={ax2} cy={ay2} r={13} fill={T.ff_vdw+"33"} stroke={T.ff_vdw} strokeWidth={2}/>
-            <text x={ax2} y={ay2+4} textAnchor="middle" fill={T.ff_vdw} fontSize={11} fontWeight="500">Te</text>
-            <text x={200} y={32} fill={T.gold} fontSize={13} fontWeight="500">θ={theta.toFixed(1)}°</text>
             {/* Equilibrium dashed */}
             <line x1={cx} y1={cy} x2={cx+r1*Math.cos(ang1+toRad(theta0))} y2={cy+r1*Math.sin(ang1+toRad(theta0))}
               stroke={T.dim} strokeWidth={1.5} strokeDasharray="5 3"/>
+            {/* Arc */}
+            <path d={`M ${cx+25*Math.cos(ang1)} ${cy+25*Math.sin(ang1)} A 25 25 0 ${theta>180?1:0} 1 ${cx+25*Math.cos(ang2)} ${cy+25*Math.sin(ang2)}`}
+              fill="none" stroke={T.gold} strokeWidth={2}/>
+            {/* Atoms (opaque backing so bond lines never strike through text) */}
+            <circle cx={cx} cy={cy} r={16} fill={T.surface} />
+            <circle cx={cx} cy={cy} r={16} fill={T.ff_angle+"33"} stroke={T.ff_angle} strokeWidth={2}/>
+            <text x={cx} y={cy+4} textAnchor="middle" fill={T.ff_angle} fontSize={11} fontWeight="500">Zn</text>
+            <circle cx={ax1} cy={ay1} r={13} fill={T.surface} />
+            <circle cx={ax1} cy={ay1} r={13} fill={T.ff_vdw+"33"} stroke={T.ff_vdw} strokeWidth={2}/>
+            <text x={ax1} y={ay1+4} textAnchor="middle" fill={T.ff_vdw} fontSize={11} fontWeight="500">Te</text>
+            <circle cx={ax2} cy={ay2} r={13} fill={T.surface} />
+            <circle cx={ax2} cy={ay2} r={13} fill={T.ff_vdw+"33"} stroke={T.ff_vdw} strokeWidth={2}/>
+            <text x={ax2} y={ay2+4} textAnchor="middle" fill={T.ff_vdw} fontSize={11} fontWeight="500">Te</text>
+            <text x={200} y={32} fill={T.gold} fontSize={13} fontWeight="500">θ={theta.toFixed(1)}°</text>
             <text x={200} y={50} fill={T.muted} fontSize={10}>dashed = θ₀={theta0.toFixed(0)}°</text>
           </svg>
         </div>
@@ -3986,7 +3989,7 @@ function DihedralSection() {
             color={T.ff_dih} markerX={phi} width={340} height={170} xLabel="ϕ (degrees)" yLabel="U (eV)"/>
 
           {/* 4-atom side + end view */}
-          <svg viewBox="0 0 340 120" style={{ marginTop:6, background:T.surface, borderRadius:8, border:`1px solid ${T.border}`, display:"block", width:"100%", maxWidth:340 }}>
+          <svg viewBox="0 0 340 138" style={{ marginTop:6, background:T.surface, borderRadius:8, border:`1px solid ${T.border}`, display:"block", width:"100%", maxWidth:340 }}>
             {/* side view */}
             <text x={85} y={15} textAnchor="middle" fill={T.muted} fontSize={9}>Side view</text>
             <line x1={atom1[0]} y1={atom1[1]} x2={atom2[0]} y2={atom2[1]} stroke={T.ff_dih} strokeWidth={2}/>
@@ -3994,6 +3997,7 @@ function DihedralSection() {
             <line x1={atom3[0]} y1={atom3[1]} x2={atom4[0]} y2={atom4[1]} stroke={T.ff_dih} strokeWidth={2}/>
             {[atom1,atom2,atom3,atom4].map(([ax,ay],i)=>(
               <g key={i}>
+                <circle cx={ax} cy={ay} r={13} fill={T.surface}/>
                 <circle cx={ax} cy={ay} r={13} fill={[T.ff_vdw,T.ff_dih,T.ff_dih,T.ff_vdw][i]+"33"}
                   stroke={[T.ff_vdw,T.ff_dih,T.ff_dih,T.ff_vdw][i]} strokeWidth={1.5}/>
                 <text x={ax} y={ay+4} textAnchor="middle"
@@ -4006,20 +4010,24 @@ function DihedralSection() {
             {/* end view — looking down C2-C3 */}
             <text x={265} y={15} textAnchor="middle" fill={T.muted} fontSize={9}>End view</text>
             <circle cx={265} cy={70} r={30} fill="none" stroke={T.dim} strokeWidth={1} strokeDasharray="3 3"/>
-            {/* C2 at centre (black dot) */}
-            <circle cx={265} cy={70} r={8} fill={T.ff_dih+"55"} stroke={T.ff_dih} strokeWidth={2}/>
+            {/* C4 fixed at bottom (back bond, r=44) drawn behind front bond */}
+            <line x1={265} y1={70} x2={265} y2={70+44}
+              stroke={T.ff_vdw} strokeWidth={2}/>
+            <circle cx={265} cy={70+44} r={9} fill={T.surface}/>
+            <circle cx={265} cy={70+44} r={9} fill={T.ff_vdw+"44"} stroke={T.ff_vdw} strokeWidth={1.5}/>
+            <text x={265} y={70+44+3.5} textAnchor="middle" fill={T.ff_vdw} fontSize={8.5}>C4</text>
             {/* C1 rotated by phi (front bond, r=24 so eclipsed C1/C4 never collide) */}
             <line x1={265} y1={70} x2={265+24*Math.cos(Math.PI/2+phiR)} y2={70+24*Math.sin(Math.PI/2+phiR)}
               stroke={T.ff_vdw} strokeWidth={2}/>
+            {/* C2 at centre */}
+            <circle cx={265} cy={70} r={8} fill={T.surface}/>
+            <circle cx={265} cy={70} r={8} fill={T.ff_dih+"55"} stroke={T.ff_dih} strokeWidth={2}/>
+            {/* C1 front atom */}
+            <circle cx={265+24*Math.cos(Math.PI/2+phiR)} cy={70+24*Math.sin(Math.PI/2+phiR)} r={9} fill={T.surface}/>
             <circle cx={265+24*Math.cos(Math.PI/2+phiR)} cy={70+24*Math.sin(Math.PI/2+phiR)}
               r={9} fill={T.ff_vdw+"44"} stroke={T.ff_vdw} strokeWidth={1.5}/>
             <text x={265+24*Math.cos(Math.PI/2+phiR)} y={70+24*Math.sin(Math.PI/2+phiR)+3.5}
               textAnchor="middle" fill={T.ff_vdw} fontSize={8.5}>C1</text>
-            {/* C4 fixed at bottom (back bond, r=44) */}
-            <line x1={265} y1={70} x2={265} y2={70+44}
-              stroke={T.ff_vdw} strokeWidth={2}/>
-            <circle cx={265} cy={70+44} r={9} fill={T.ff_vdw+"44"} stroke={T.ff_vdw} strokeWidth={1.5}/>
-            <text x={265} y={70+44+3.5} textAnchor="middle" fill={T.ff_vdw} fontSize={8.5}>C4</text>
             {/* angle arc */}
             <text x={265+18} y={70-8} fill={T.gold} fontSize={10} fontWeight="500">ϕ={phi.toFixed(0)}°</text>
           </svg>
@@ -4351,10 +4359,10 @@ function MLFFSection() {
 
   // Pipeline boxes
   const boxes = [
-    { label: "Atomic\nPositions", sub: "{rᵢ}", color: T.ff_bond, x: 10 },
-    { label: "Symmetry\nDescriptors", sub: "G₁, G₂, G₄", color: T.ff_angle, x: 85 },
-    { label: "Neural\nNetwork", sub: "hidden layers", color: T.ff_mlff, x: 165 },
-    { label: "Energy", sub: "E_pred", color: T.ff_vdw, x: 245 },
+    { label: "Atomic\nPositions", sub: "{rᵢ}", color: T.ff_bond, x: 14 },
+    { label: "Symmetry\nDescriptors", sub: "G₁, G₂, G₄", color: T.ff_angle, x: 112 },
+    { label: "Neural\nNetwork", sub: "hidden layers", color: T.ff_mlff, x: 210 },
+    { label: "Energy", sub: "E_pred", color: T.ff_vdw, x: 308 },
   ];
 
   return (
@@ -4368,57 +4376,48 @@ function MLFFSection() {
       <div style={{ display: "flex", gap: 18, flexWrap: "wrap" }}>
         <div style={{ flex: "0 0 380px" }}>
           {/* Pipeline diagram */}
-          <svg viewBox="0 0 370 160" style={{ display: "block", background: T.surface, borderRadius: 8, border: `1px solid ${T.border}`, width: "100%", maxWidth: 370 }}>
+          <svg viewBox="0 0 404 176" style={{ display: "block", background: T.surface, borderRadius: 8, border: `1px solid ${T.border}`, width: "100%", maxWidth: 460 }}>
             {/* Pipeline boxes */}
             {boxes.map((b, i) => (
               <g key={i}>
-                <rect x={b.x} y={12} width={68} height={55} rx={6}
+                <rect x={b.x} y={14} width={82} height={56} rx={6}
                   fill={b.color + "15"} stroke={b.color} strokeWidth={1.5} />
                 {b.label.split("\n").map((line, li) => (
-                  <text key={li} x={b.x + 34} y={30 + li * 13} textAnchor="middle" fill={b.color} fontSize={9} fontWeight="500">
+                  <text key={li} x={b.x + 41} y={32 + li * 13} textAnchor="middle" fill={b.color} fontSize={9.5} fontWeight="500">
                     {line}
                   </text>
                 ))}
-                <text x={b.x + 34} y={58} textAnchor="middle" fill={T.muted} fontSize={8}>{b.sub}</text>
+                <text x={b.x + 41} y={60} textAnchor="middle" fill={T.muted} fontSize={8}>{b.sub}</text>
                 {i < boxes.length - 1 && (
                   <g>
-                    <line x1={b.x + 70} y1={39} x2={boxes[i + 1].x - 2} y2={39}
-                      stroke={T.dim} strokeWidth={1.5} markerEnd="url(#mlffArrow)" />
+                    <line x1={b.x + 84} y1={42} x2={boxes[i + 1].x - 3} y2={42}
+                      stroke={T.muted} strokeWidth={1.4} markerEnd="url(#mlffArrow)" />
                   </g>
                 )}
               </g>
             ))}
             {/* Arrow to Forces */}
-            <rect x={245} y={80} width={68} height={40} rx={6}
+            <rect x={308} y={96} width={82} height={44} rx={6}
               fill={T.ff_dih + "15"} stroke={T.ff_dih} strokeWidth={1.5} />
-            <text x={279} y={96} textAnchor="middle" fill={T.ff_dih} fontSize={9} fontWeight="500">Forces</text>
-            <text x={279} y={111} textAnchor="middle" fill={T.muted} fontSize={8}>Fᵢ = −∂E/∂rᵢ</text>
-            <line x1={279} y1={67} x2={279} y2={78} stroke={T.dim} strokeWidth={1.5} markerEnd="url(#mlffArrow)" />
-            <text x={295} y={76} fill={T.muted} fontSize={7}>gradient</text>
+            <text x={349} y={113} textAnchor="middle" fill={T.ff_dih} fontSize={9.5} fontWeight="500">Forces</text>
+            <text x={349} y={129} textAnchor="middle" fill={T.muted} fontSize={8}>Fᵢ = −∂E/∂rᵢ</text>
+            <line x1={349} y1={70} x2={349} y2={93} stroke={T.muted} strokeWidth={1.4} markerEnd="url(#mlffArrow)" />
+            <text x={356} y={85} fill={T.muted} fontSize={7.5}>gradient</text>
 
-            {/* NN hidden layers visualization */}
-            {[0, 1, 2].map(layer => {
-              const lx = 175 + layer * 18;
-              return [0, 1, 2, 3].map(node => {
-                const ny = 20 + node * 12;
-                return <circle key={`${layer}-${node}`} cx={lx} cy={ny} r={3}
-                  fill={T.ff_mlff} opacity={0.3 + layer * 0.2} />;
-              });
-            })}
-
-            {/* Loss label */}
-            <rect x={10} y={80} width={120} height={40} rx={6}
+            {/* Loss box (wide enough for full equation) */}
+            <rect x={14} y={96} width={220} height={44} rx={6}
               fill={T.ff_fit + "15"} stroke={T.ff_fit} strokeWidth={1.5} />
-            <text x={70} y={96} textAnchor="middle" fill={T.ff_fit} fontSize={9} fontWeight="500">Loss Function</text>
-            <text x={70} y={111} textAnchor="middle" fill={T.muted} fontSize={7}>|E_pred − E_DFT|² + λ|F_pred − F_DFT|²</text>
+            <text x={124} y={113} textAnchor="middle" fill={T.ff_fit} fontSize={9.5} fontWeight="500">Loss Function</text>
+            <text x={124} y={129} textAnchor="middle" fill={T.muted} fontSize={8}>|E_pred − E_DFT|² + λ|F_pred − F_DFT|²</text>
 
-            <line x1={130} y1={100} x2={243} y2={100} stroke={T.dim} strokeWidth={1} strokeDasharray="3 3" />
-            <line x1={130} y1={100} x2={243} y2={45} stroke={T.dim} strokeWidth={1} strokeDasharray="3 3" />
+            {/* Clean orthogonal feedback paths (zero overlap with boxes) */}
+            <line x1={308} y1={118} x2={237} y2={118} stroke={T.muted} strokeWidth={1.1} strokeDasharray="3 3" markerEnd="url(#mlffArrow)" />
+            <path d="M 326 70 V 83 H 124 V 93" fill="none" stroke={T.muted} strokeWidth={1.1} strokeDasharray="3 3" markerEnd="url(#mlffArrow)" />
 
-            <text x={185} y={145} textAnchor="middle" fill={T.muted} fontSize={8}>backprop updates NN weights</text>
+            <text x={202} y={162} textAnchor="middle" fill={T.muted} fontSize={8.5}>backprop updates NN weights</text>
             <defs>
               <marker id="mlffArrow" markerWidth="6" markerHeight="6" refX="5" refY="3" orient="auto">
-                <path d="M0,0 L0,6 L6,3 z" fill={T.dim} />
+                <path d="M0,0 L0,6 L6,3 z" fill={T.muted} />
               </marker>
             </defs>
           </svg>
@@ -10994,7 +10993,7 @@ const DFT_SECTIONS = [
   { id: "na_example",   block: "examples", label: "Na Atom Example",  color: T.dft_accent, Component: DFTNaExampleSection, nextReason: "Na atom done. The next example walks through every single SCF step with actual numbers — guessing the initial density, building v_KS, solving the eigenvalue problem with Davidson iteration, and checking convergence." },
   { id: "scf_walkthrough", block: "examples", label: "SCF Step by Step", color: T.dft_main, Component: DFTSCFWalkthroughSection, nextReason: "Full SCF walkthrough complete. The DFT Movie ties everything together — animated scenes of electron clouds, SCF convergence, and equation-by-equation derivations from scratch." },
 
-  { id: "dft_movie",   block: "movies", label: "DFT Movie",          color: T.dft_main, Component: () => <div style={{ maxWidth: 980, margin: "0 auto", borderRadius: 14, overflow: "hidden", border: `2px solid ${T.dft_main}50`, boxShadow: `0 4px 24px ${T.dft_main}20` }}><DFTMovieModule /></div>, nextReason: "DFT is fully grounded. Chapter 7 (MLFF Pipeline) builds on DFT as a data source: graph neural networks learn to reproduce DFT-quality energies ~1000× faster, enabling the large-scale simulations that DFT alone cannot reach." },
+  { id: "dft_movie",   block: "movies", label: "DFT Movie",          color: T.dft_main, Component: () => <div style={{ maxWidth: 740, margin: "0 auto", borderRadius: 14, overflow: "hidden", border: `2px solid ${T.dft_main}50`, boxShadow: `0 4px 24px ${T.dft_main}20` }}><DFTMovieModule /></div>, nextReason: "DFT is fully grounded. Chapter 7 (MLFF Pipeline) builds on DFT as a data source: graph neural networks learn to reproduce DFT-quality energies ~1000× faster, enabling the large-scale simulations that DFT alone cannot reach." },
   { id: "faq",      block: "movies", label: "Big Questions",    color: T.dft_accent, Component: DFTFAQSection, nextReason: "These fundamental questions set the stage. Now let’s see the full many-body problem that quantum mechanics poses for materials — and why it’s so impossibly hard that we need DFT." },
 ];
 
@@ -14952,9 +14951,9 @@ function CZTSSynthesisAnimation() {
         ))}
       </div>
 
-      <div style={{ display: "flex", gap: 16, flexWrap: "wrap" }}>
+      <div style={{ display: "flex", gap: 16, flexWrap: "wrap", alignItems: "flex-start", justifyContent: "center" }}>
         {/* LEFT: Chemical potential diagram with animated point */}
-        <div style={{ flex: "0 0 210px" }}>
+        <div style={{ flex: "0 1 220px" }}>
           <div style={{ fontSize: 10, color: T.muted, marginBottom: 4, letterSpacing: 1 }}>Chemical potential space</div>
           <svg width={DW} height={DH} style={{ background: T.surface, borderRadius: 8, border: `1px solid ${T.border}` }}>
             {/* Axes */}
@@ -14990,20 +14989,20 @@ function CZTSSynthesisAnimation() {
         </div>
 
         {/* MIDDLE: Animated furnace */}
-        <div style={{ flex: "0 0 300px" }}>
-          <div style={{ fontSize: 10, color: T.muted, marginBottom: 4, letterSpacing: 1 }}>ANNEALING FURNACE (550°C)</div>
-          <svg viewBox="0 0 300 160" style={{ display: "block", background: T.surface, borderRadius: 8, border: `1px solid ${T.border}`, width: "100%" }}>
+        <div style={{ flex: "0 1 360px", maxWidth: 380 }}>
+          <div style={{ fontSize: 10, color: T.muted, marginBottom: 4, letterSpacing: 1 }}>Annealing furnace (550°C)</div>
+          <svg viewBox="0 0 300 172" style={{ display: "block", background: T.surface, borderRadius: 8, border: `1px solid ${T.border}`, width: "100%", maxWidth: 380 }}>
             {/* Furnace walls */}
-            <rect x={5} y={5} width={290} height={150} rx={10} fill="none" stroke="#31758333" strokeWidth={3} />
-            <rect x={5} y={5} width={290} height={150} rx={10} fill="#31758308" />
+            <rect x={5} y={5} width={290} height={146} rx={10} fill="none" stroke="#31758333" strokeWidth={3} />
+            <rect x={5} y={5} width={290} height={146} rx={10} fill="#31758308" />
             {/* Temperature gradient */}
             <linearGradient id="heatGrad" x1="0" y1="0" x2="0" y2="1">
               <stop offset="0%" stopColor="#4993a1" stopOpacity={0.05} />
               <stop offset="100%" stopColor="#4993a1" stopOpacity={0.15} />
             </linearGradient>
-            <rect x={8} y={8} width={284} height={144} rx={8} fill="url(#heatGrad)" />
+            <rect x={8} y={8} width={284} height={140} rx={8} fill="url(#heatGrad)" />
             {/* Atmosphere label */}
-            <text x={150} y={155} textAnchor="middle" fill={T.muted} fontSize={7}>
+            <text x={150} y={166} textAnchor="middle" fill={T.muted} fontSize={8}>
               {condition === "snPoor" ? "N₂ atmosphere (no SnS₂ cap)" : "SnS₂ + S₂ atmosphere"}
             </text>
             {/* Atoms */}
@@ -15032,8 +15031,9 @@ function CZTSSynthesisAnimation() {
               <g>
                 {[{ x: 60, y: 80 }, { x: 200, y: 60 }, { x: 250, y: 100 }].map((p, i) => (
                   <g key={i}>
-                    <rect x={p.x - 12} y={p.y - 8} width={24} height={16} rx={3} fill="#347d8b44" stroke="#347d8b" strokeWidth={1} />
-                    <text x={p.x} y={p.y + 3} textAnchor="middle" fill="#347d8b" fontSize={6} fontWeight={500}>Cu₂S</text>
+                    <rect x={p.x - 14} y={p.y - 8} width={28} height={16} rx={3} fill={T.surface} />
+                    <rect x={p.x - 14} y={p.y - 8} width={28} height={16} rx={3} fill="#347d8b28" stroke="#347d8b" strokeWidth={1} />
+                    <text x={p.x} y={p.y + 2.5} textAnchor="middle" fill="#347d8b" fontSize={6.5} fontWeight={500}>Cu₂S</text>
                   </g>
                 ))}
               </g>
@@ -15043,8 +15043,9 @@ function CZTSSynthesisAnimation() {
               <g>
                 {[{ x: 130, y: 70 }, { x: 220, y: 100 }].map((p, i) => (
                   <g key={i}>
-                    <rect x={p.x - 10} y={p.y - 7} width={20} height={14} rx={3} fill="#56a3b344" stroke="#56a3b3" strokeWidth={1} />
-                    <text x={p.x} y={p.y + 3} textAnchor="middle" fill="#56a3b3" fontSize={6} fontWeight={500}>ZnS</text>
+                    <rect x={p.x - 12} y={p.y - 7} width={24} height={14} rx={3} fill={T.surface} />
+                    <rect x={p.x - 12} y={p.y - 7} width={24} height={14} rx={3} fill="#56a3b328" stroke="#56a3b3" strokeWidth={1} />
+                    <text x={p.x} y={p.y + 2.5} textAnchor="middle" fill="#56a3b3" fontSize={6.5} fontWeight={500}>ZnS</text>
                   </g>
                 ))}
               </g>
@@ -15052,9 +15053,10 @@ function CZTSSynthesisAnimation() {
             {/* Perfect CZTS crystal for optimal */}
             {condition === "optimal" && animFrame > 200 && (
               <g>
-                <rect x={115} y={55} width={70} height={50} rx={6} fill="#6fb1be22" stroke="#6fb1be" strokeWidth={2} />
-                <text x={150} y={75} textAnchor="middle" fill="#6fb1be" fontSize={10} fontWeight={500}>CZTS</text>
-                <text x={150} y={90} textAnchor="middle" fill="#6fb1be" fontSize={7}>kesterite</text>
+                <rect x={115} y={53} width={70} height={50} rx={6} fill={T.surface} opacity={0.94} />
+                <rect x={115} y={53} width={70} height={50} rx={6} fill="#6fb1be22" stroke="#6fb1be" strokeWidth={2} />
+                <text x={150} y={73} textAnchor="middle" fill="#1a5a66" fontSize={10} fontWeight={500}>CZTS</text>
+                <text x={150} y={89} textAnchor="middle" fill="#317583" fontSize={7.5}>kesterite</text>
               </g>
             )}
           </svg>
@@ -15099,8 +15101,8 @@ function CZTSSynthesisAnimation() {
         </div>
 
         {/* RIGHT: Experimental knobs */}
-        <div style={{ flex: 1, minWidth: 180 }}>
-          <div style={{ fontSize: 10, color: T.muted, marginBottom: 4, letterSpacing: 1 }}>μ ↔ EXPERIMENTAL knobs</div>
+        <div style={{ flex: "1 1 220px", minWidth: 210 }}>
+          <div style={{ fontSize: 10, color: T.muted, marginBottom: 4, letterSpacing: 1 }}>μ ↔ Experimental knobs</div>
           <div style={{ background: T.surface, borderRadius: 8, padding: 12, border: `1px solid ${T.border}`, marginBottom: 10 }}>
             {[
               { mu: `μ_Cu = ${cond.muCu.toFixed(2)} eV`, knob: "Cu precursor amount", how: condition === "cuRich" ? "Cu/(Zn+Sn) = 1.1 (too high)" : condition === "optimal" ? "Cu/(Zn+Sn) = 0.8 (optimal)" : "Cu/(Zn+Sn) = 0.7", color: atomColors.Cu },
@@ -20100,7 +20102,7 @@ function ShallowDeepSection() {
 
         {/* Band gap region */}
         <rect x={pad.l+20} y={cbmY} width={pw-40} height={ph} fill={T.surface} stroke={T.border} strokeWidth={0.5} strokeDasharray="3,3" />
-        <text x={pad.l+pw-15} y={pad.t+ph/2+4} textAnchor="end" fill={T.muted} fontSize={8} fontStyle="italic">Eg = {Eg.toFixed(1)} eV</text>
+        <text x={pad.l+pw-28} y={pad.t+ph/2+4} textAnchor="end" fill={T.muted} fontSize={8} fontStyle="italic">Eg = {Eg.toFixed(1)} eV</text>
 
         {/* CTL line */}
         <line x1={pad.l+30} y1={ctlY} x2={pad.l+pw-30} y2={ctlY} stroke={ctlColor} strokeWidth={2.5} />

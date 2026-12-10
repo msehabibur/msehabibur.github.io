@@ -962,17 +962,17 @@ function RandomForestSection() {
             <text x={svgW / 2} y={16} textAnchor="middle" fontSize={12} fill={T.muted} fontWeight={500}>Random Forest Regression: 3 Trees Predict InP Bandgap</text>
             {/* Draw each tree */}
             {treeSubsets.map((tree, i) => {
-              const tx = 100 + i * 150;
+              const tx = 86 + i * 164;
               const ty = 35;
               return (
                 <g key={i}>
-                  <rect x={tx - 55} y={ty} width={110} height={90} rx={6} fill={treeColors[i] + "10"} stroke={treeColors[i]} strokeWidth={1} />
-                  <text x={tx} y={ty + 14} textAnchor="middle" fontSize={12} fill={treeColors[i]} fontWeight={500}>Tree {tree.id}</text>
-                  <text x={tx} y={ty + 28} textAnchor="middle" fontSize={11} fill={T.muted}>
+                  <rect x={tx - 76} y={ty} width={152} height={90} rx={6} fill={treeColors[i] + "10"} stroke={treeColors[i]} strokeWidth={1} />
+                  <text x={tx} y={ty + 15} textAnchor="middle" fontSize={12} fill={treeColors[i]} fontWeight={500}>Tree {tree.id}</text>
+                  <text x={tx} y={ty + 30} textAnchor="middle" fontSize={9.5} fill={T.muted}>
                     Subset: {tree.indices.map(j => allMaterials[j].name).join(", ")}
                   </text>
-                  <text x={tx} y={ty + 48} textAnchor="middle" fontSize={11} fill={T.muted}>Predicts InP →</text>
-                  <text x={tx} y={ty + 68} textAnchor="middle" fontSize={14} fill={treeColors[i]} fontWeight={500}>
+                  <text x={tx} y={ty + 49} textAnchor="middle" fontSize={11} fill={T.muted}>Predicts InP →</text>
+                  <text x={tx} y={ty + 70} textAnchor="middle" fontSize={14} fill={treeColors[i]} fontWeight={500}>
                     {tree.pred.toFixed(2)} eV
                   </text>
                   {/* Arrow to average */}
