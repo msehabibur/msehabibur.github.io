@@ -825,6 +825,23 @@ const AWARDS = [
 
 const SOFTWARE = [
   {
+    name: "DefectLevelDB",
+    subtitle: "An LLM-Mined Defect Level Library Comparing Measured and Calculated Defect Energies Across Semiconductors",
+    meta: "Rahman, Habibur; Yang, Y. & Mannodi-Kanakkithodi, A. · Web Platform (2026)",
+    url: "https://defectleveldb.defect-informatics.org/defectleveldb/",
+    cta: "Open DefectLevelDB",
+    tags: [
+      { label: "LLM data mining", color: "#b04a14" },
+      { label: "461 semiconductors", color: "#2f6b3a" },
+    ],
+    features: [
+      "Searchable library of 32,118 defect levels mined from 1,256 papers across 461 semiconductors, spanning 8,327 unique defects",
+      "Combines 30,406 computational levels and 1,712 experimental levels with linked reference band edges, band gaps, charge states, and source passages",
+      "Interactive Parity (DFT vs experiment), Crystal, and Levels views for comparing calculated and measured defect levels",
+      "Independent multi-LLM extraction and cross-verification across five models, accompanied by downloadable data files (arXiv:2612.14243)",
+    ],
+  },
+  {
     name: "DefectDB",
     subtitle: "An Open-Source Infrastructure for Defect Thermodynamics in II-VI Semiconductors",
     meta: "Rahman, Md Habibur & Mannodi-Kanakkithodi, A. · nanoHUB Tool (2026)",
@@ -2306,7 +2323,7 @@ export default function AboutMeModule({ dark, onToggleDark }) {
                 <span className="sbb-part-label">Tools</span>
                 <span className="sbb-part-stat">5+ Open Source tools</span>
                 <span className="sbb-part-desc">
-                  DefectDB, ChalcoDB, Materials Informatics Studio, and open scientific tools on nanoHUB and GitHub.
+                  DefectLevelDB, DefectDB, ChalcoDB, Materials Informatics Studio, and open scientific tools.
                 </span>
               </button>
 
@@ -2918,7 +2935,7 @@ export default function AboutMeModule({ dark, onToggleDark }) {
                       rel="noopener noreferrer"
                       className="sbb-btn solid sbb-btn-sm"
                     >
-                      <span>Visit on nanoHUB</span>
+                      <span>{tool.cta || "Visit on nanoHUB"}</span>
                       <ExternalLink size={13} strokeWidth={1.8} />
                     </a>
                   </div>
