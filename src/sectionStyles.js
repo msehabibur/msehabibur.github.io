@@ -191,7 +191,7 @@
 
 
 // ── Single accent color ──────────────────────────────────────────────────────
-const ACCENT = "#2f7380"; // teal — matches the shell accent token
+const ACCENT = "#b04a14"; // terracotta — matches the archival editorial accent token
 
 // ══════════════════════════════════════════════════════════════════════════════
 // 1. THEME COLORS
@@ -225,7 +225,7 @@ export const LAYOUT = {
     display: "flex",
     flexDirection: "column",
     gap: 14,
-    fontFamily: '"Arial Narrow", "Archivo Narrow", "Roboto Condensed", Arial, sans-serif',
+    fontFamily: 'var(--sans)',
     color: T.ink,
   },
   svgWrapper: {
@@ -268,7 +268,7 @@ export const ANALOGY = {
     marginBottom: 4,
   },
   body: {
-    fontFamily: '"Arial Narrow", "Archivo Narrow", "Roboto Condensed", Arial, sans-serif',
+    fontFamily: 'var(--sans)',
     fontSize: FONT.md,
     lineHeight: 1.7,
     color: T.ink,
@@ -280,7 +280,7 @@ export const ANALOGY = {
 // ══════════════════════════════════════════════════════════════════════════════
 export const BUTTON = {
   base: {
-    fontFamily: '"Arial Narrow", "Archivo Narrow", "Roboto Condensed", Arial, sans-serif',
+    fontFamily: 'var(--sans)',
     fontSize: FONT.sm,
     cursor: "pointer",
     borderRadius: LAYOUT.radiusSm,
@@ -291,7 +291,7 @@ export const BUTTON = {
     border: `1px solid ${isActive ? ACCENT : T.border}`,
     background: isActive ? ACCENT : T.panel,
     color: isActive ? "#fff" : T.ink,
-    fontFamily: '"Arial Narrow", "Archivo Narrow", "Roboto Condensed", Arial, sans-serif',
+    fontFamily: 'var(--sans)',
     fontSize: FONT.sm,
     cursor: "pointer",
     lineHeight: 1.2,

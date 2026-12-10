@@ -233,7 +233,7 @@ function ChapterReferences({ chapterId }) {
   );
 }
 
-// UNIFIED THEME — Light gray, readable on any screen
+// UNIFIED THEME — Warm archival editorial palette
 // ═══════════════════════════════════════════════════════════════════════════
 const T = {
   bg:      "var(--paper)",
@@ -243,78 +243,78 @@ const T = {
   ink:     "var(--ink)",
   muted:   "var(--muted)",
   dim:     "var(--line)",
-  gold:    "#2a8697",
+  gold:    "#b04a14",
 
-  // DefectNet accents (darkened for light bg)
-  dn1: "#0d3339",
-  dn2: "#134650",
-  dn3: "#1a5a66",
-  dn4: "#22707e",
-  dn5: "#2a8697",
-  dn6: "#22707e",
+  // DefectNet accents
+  dn1: "#7a330d",
+  dn2: "#9a3f10",
+  dn3: "#b04a14",
+  dn4: "#7a4f00",
+  dn5: "#2f6b3a",
+  dn6: "#2b5c8a",
 
   // Electron Origins accents
-  eo_e:       "#1a5a66",
-  eo_hole:    "#22707e",
-  eo_photon:  "#2a8697",
-  eo_valence: "#329cb0",
-  eo_core:    "#134650",
-  eo_gap:     "#1a5a66",
-  eo_cond:    "#0d3339",
+  eo_e:       "#b04a14",
+  eo_hole:    "#2b5c8a",
+  eo_photon:  "#7a4f00",
+  eo_valence: "#2f6b3a",
+  eo_core:    "#555049",
+  eo_gap:     "#9a3f10",
+  eo_cond:    "#33566e",
 
   // Convex Hull accents
-  ch_main:   "#1a5a66",
-  ch_stable: "#22707e",
-  ch_unstab: "#2a8697",
-  ch_hull:   "#134650",
-  ch_accent: "#0d3339",
-  ch_warm:   "#329cb0",
+  ch_main:   "#b04a14",
+  ch_stable: "#2f6b3a",
+  ch_unstab: "#a52a1a",
+  ch_hull:   "#1b1a17",
+  ch_accent: "#9a3f10",
+  ch_warm:   "#7a4f00",
 
   // FNV Correction accents
-  fnv_main:   "#22707e",
-  fnv_elec:   "#1a5a66",
-  fnv_align:  "#134650",
-  fnv_warn:   "#329cb0",
-  fnv_accent: "#0d3339",
-  fnv_warm:   "#2a8697",
+  fnv_main:   "#b04a14",
+  fnv_elec:   "#2b5c8a",
+  fnv_align:  "#2f6b3a",
+  fnv_warn:   "#a52a1a",
+  fnv_accent: "#9a3f10",
+  fnv_warm:   "#7a4f00",
 
   // Force Field accents
-  ff_bond:  "#134650",
-  ff_angle: "#0d3339",
-  ff_vdw:   "#329cb0",
-  ff_coul:  "#134650",
-  ff_dih:   "#1a5a66",
-  ff_morse: "#2a8697",
-  ff_fit:   "#22707e",
-  ff_mlff:  "#2a8697",
+  ff_bond:  "#b04a14",
+  ff_angle: "#2b5c8a",
+  ff_vdw:   "#7a4f00",
+  ff_coul:  "#a52a1a",
+  ff_dih:   "#2f6b3a",
+  ff_morse: "#9a3f10",
+  ff_fit:   "#33566e",
+  ff_mlff:  "#6b3f8a",
 
   // DFT Basics accents
-  dft_main:   "#1a5a66",
-  dft_eqn:    "#1a5a66",
-  dft_xc:     "#329cb0",
-  dft_basis:  "#134650",
-  dft_warn:   "#2a8697",
-  dft_accent: "#0d3339",
-  dft_warm:   "#22707e",
+  dft_main:   "#b04a14",
+  dft_eqn:    "#1b1a17",
+  dft_xc:     "#2b5c8a",
+  dft_basis:  "#2f6b3a",
+  dft_warn:   "#a52a1a",
+  dft_accent: "#9a3f10",
+  dft_warm:   "#7a4f00",
 
   // Molecular Dynamics accents
-  md_main:    "#1a5a66",
-  md_newton:  "#1a5a66",
-  md_thermo:  "#2a8697",
-  md_aimd:    "#0d3339",
-  md_class:   "#134650",
-  md_prop:    "#22707e",
-  md_warn:    "#329cb0",
+  md_main:    "#b04a14",
+  md_newton:  "#2b5c8a",
+  md_thermo:  "#a52a1a",
+  md_aimd:    "#2f6b3a",
+  md_class:   "#555049",
+  md_prop:    "#33566e",
+  md_warn:    "#7a4f00",
 
   // Monte Carlo accents
-  mc_main:    "#22707e",
-  mc_metro:   "#2a8697",
-  mc_moves:   "#329cb0",
-  mc_ising:   "#1a5a66",
-  mc_ce:      "#134650",
-  mc_kmc:     "#1a5a66",
-  mc_accent:  "#0d3339",
-  mc_warn:    "#4b98a7"
+  mc_main:    "#b04a14",
+  mc_metro:   "#2b5c8a",
+  mc_moves:   "#7a4f00",
+  mc_ising:   "#2f6b3a",
+  mc_ce:      "#6b3f8a",
+  mc_kmc:     "#9a3f10",
+  mc_accent:  "#33566e",
+  mc_warn:    "#a52a1a"
 };
 
 // ═══════════════════════════════════════════════════════════════════════════
@@ -21280,37 +21280,43 @@ function LLMDataMiningModule() {
 // ═══════════════════════════════════════════════════════════════════════════
 // Dark theme overrides for the main shell
 const T_DARK = {
-  bg:      "#0f2428",
-  panel:   "#0f2428",
-  surface: "#132c32",
-  border:  "#193b41",
-  ink:     "#e8f0f1",
-  muted:   "#9fc2c9"
+  bg:      "#161411",
+  panel:   "#1c1915",
+  surface: "#201d18",
+  border:  "#3a342b",
+  ink:     "#f1ece0",
+  muted:   "#aba290"
 };
 
 export default function MicroLab({ initialModule = null, blogMode = false }) {
   const [module, setModule] = useState(initialModule);
-  const [dark, setDark] = useState(false);
+  const [dark, setDark] = useState(() => {
+    if (typeof window === "undefined") return false;
+    const param = new URLSearchParams(window.location.search).get("theme");
+    if (param === "dark") return true;
+    if (param === "light") return false;
+    try {
+      return window.localStorage.getItem("msehabibur-theme") === "dark";
+    } catch {
+      return false;
+    }
+  });
   const [chapOpen, setChapOpen] = useState(false);
 
-  // The reading shell reads its palette from CSS custom properties, so the
-  // theme toggle has to reach the document element too.
+  // Keep document root data-theme and localStorage synchronized.
   useEffect(() => {
     document.documentElement.setAttribute("data-theme", dark ? "dark" : "light");
+    try {
+      window.localStorage.setItem("msehabibur-theme", dark ? "dark" : "light");
+    } catch {
+      // Ignore storage errors in restricted environments.
+    }
   }, [dark]);
-
-  const shell = dark ? T_DARK : T; // shell colors for header/bg
 
   // Landing page — About Me as homepage
   if (module === null) {
     return (
-      <div style={{
-        minHeight: "100vh",
-        background: dark ? T_DARK.bg : T.bg,
-        fontFamily: '"Arial Narrow", "Archivo Narrow", "Roboto Condensed", Arial, sans-serif',
-        display: "flex",
-        flexDirection: "column"
-      }}>
+      <div className="sbb-shell">
         <AboutMeModule onNavigate={setModule} dark={dark} onToggleDark={() => setDark(d => !d)} />
       </div>
     );
