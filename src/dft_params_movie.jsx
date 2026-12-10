@@ -42,6 +42,23 @@ const ease    = t => t < 0.5 ? 2*t*t : -1+(4-2*t)*t;
 const lerp    = (a, b, t) => a + (b - a) * Math.max(0, Math.min(1, t));
 const clamp01 = t => Math.max(0, Math.min(1, t));
 
+const SVG_TOKEN = /([A-Za-z0-9\u03c1\u03bc\u03b5\u03c3\u03bb\u03bd\u03c9\u03b7\u03b1\u03b2\u03b3\u03b4\u03b8\u03ba\u03c4\u03c6\u03c7\u03c8\u0394\u03a3\u03a8\u03a6\u03a9\u0393\u039b\u03a0\u0398)\]|])(?:_(\{[^}]{1,14}\}|[A-Za-z0-9]{1,8})|\^(\{[^}]{1,14}\}|[+\-][A-Za-z0-9]{0,7}|[A-Za-z0-9]{1,8}))/g;
+function svgFx(s) {
+  if (typeof s !== "string" || !/[_^]/.test(s)) return s;
+  const out = [];
+  let last = 0, m, k = 0;
+  SVG_TOKEN.lastIndex = 0;
+  while ((m = SVG_TOKEN.exec(s)) !== null) {
+    out.push(s.slice(last, m.index) + m[1]);
+    const isSub = m[2] !== undefined;
+    const body = (isSub ? m[2] : m[3]).replace(/^\{|\}$/g, "");
+    out.push(<tspan key={k++} baselineShift={isSub ? "sub" : "super"} fontSize="0.72em">{body}</tspan>);
+    last = m.index + m[0].length;
+  }
+  out.push(s.slice(last));
+  return out;
+}
+
 export default function DFTParamsMovieModule() {
   const [sceneIdx, setSceneIdx]     = useState(0);
   const [progress, setProgress]     = useState(0);
@@ -108,8 +125,16 @@ export default function DFTParamsMovieModule() {
   // SCENE RENDERERS
   // ═══════════════════════════════════════════════════════════════════════
   const renderScene = () => {
-    const W = 760, H = 420;
-    const LX = 10, LW = 310, RX = 330, RW = 420;
+    const W = 760, H = 540;
+    const LX = 10, LW = 330, DIVX = 347, RX = 354, RW = 396;
+    const layoutLines = (lines, startY = 82, step = 21, blankStep = 9) => {
+      let y = startY;
+      return lines.map((ln) => {
+        const curY = y;
+        y += ln.text ? step : blankStep;
+        return { ...ln, y: curY };
+      });
+    };
 
     switch (scene.id) {
 
@@ -122,63 +147,64 @@ export default function DFTParamsMovieModule() {
 
       const tags = ["ENCUT", "KPOINTS", "ISMEAR", "SIGMA", "ALGO", "EDIFF", "EDIFFG", "PREC", "IBRION", "NSW", "LREAL", "LORBIT", "LWAVE", "LCHARG"];
       const tagPositions = tags.map((tag, i) => {
-        const angle = (i / tags.length) * Math.PI * 2 + t * Math.PI * 0.8;
-        const rx = 160 + (i % 3) * 30;
-        const ry = 80 + (i % 2) * 25;
+        const row = i < 7 ? 0 : 1;
+        const colIdx = i % 7;
+        const baseY = row === 0 ? 216 : 278;
+        const bob = 6 * Math.sin(t * Math.PI * 2 + i * 0.9);
         return {
           tag,
-          x: W / 2 + rx * Math.cos(angle + i * 0.45),
-          y: 210 + ry * Math.sin(angle + i * 0.45),
+          x: 68 + colIdx * 104,
+          y: baseY + bob,
           col: [P.blue, P.green, P.purple, P.amber, P.pink, P.teal, P.red][i % 7]
         };
       });
 
       return (
-        <svg viewBox={`0 0 ${W} ${H}`} style={{ width: "100%" }}>
+        <svg viewBox={`0 0 ${W} ${H}`} style={{ width: "100%", display: "block" }}>
           <rect width={W} height={H} fill={P.bg} />
-          {Array.from({ length: 20 }).map((_, i) => (
-            <line key={i} x1={0} y1={i * 22} x2={W} y2={i * 22} stroke={P.dim} strokeWidth="0.3" opacity={0.1} />
+          {Array.from({ length: 24 }).map((_, i) => (
+            <line key={i} x1={0} y1={i * 23} x2={W} y2={i * 23} stroke={P.dim} strokeWidth="0.3" opacity={0.1} />
           ))}
 
           {tagPositions.map((tp, i) => {
-            const op = ease(clamp01((t - 0.15 - i * 0.03) * 3));
+            const op = ease(clamp01((t - 0.12 - i * 0.025) * 3));
             return (
-              <g key={i} opacity={op * 0.6}>
-                <rect x={tp.x - 24} y={tp.y - 8} width={48} height={16} rx="4"
-                  fill={tp.col + "18"} stroke={tp.col + "40"} strokeWidth="1" />
-                <text x={tp.x} y={tp.y + 4} textAnchor="middle" fill={tp.col} fontSize="7"
+              <g key={i} opacity={op * 0.9}>
+                <rect x={tp.x - 44} y={tp.y - 14} width={88} height={28} rx="6"
+                  fill={tp.col + "18"} stroke={tp.col + "55"} strokeWidth="1" />
+                <text x={tp.x} y={tp.y + 4} textAnchor="middle" fill={tp.col} fontSize="11.5"
                   fontWeight="500" fontFamily="'Fira Code','Consolas',monospace">{tp.tag}</text>
               </g>
             );
           })}
 
-          <text x={W / 2} y={80} textAnchor="middle" fill={P.ink} fontSize="30" fontWeight="500"
+          <text x={W / 2} y={92} textAnchor="middle" fill={P.ink} fontSize="28" fontWeight="500"
             fontFamily="'Inter',sans-serif" opacity={tOp}>DFT Parameters &amp; Settings</text>
-          <rect x={W / 2 - ease(clamp01((t - 0.1) * 3)) * 180} y={90}
-            width={ease(clamp01((t - 0.1) * 3)) * 360} height={3} rx="1.5" fill={P.blue} opacity={tOp * 0.85} />
+          <rect x={W / 2 - ease(clamp01((t - 0.1) * 3)) * 190} y={104}
+            width={ease(clamp01((t - 0.1) * 3)) * 380} height={3} rx="1.5" fill={P.blue} opacity={tOp * 0.85} />
 
-          <text x={W / 2} y={118} textAnchor="middle" fill={P.muted} fontSize="14"
+          <text x={W / 2} y={136} textAnchor="middle" fill={P.muted} fontSize="15"
             fontFamily="'Inter',sans-serif" opacity={sOp}>
             VASP INCAR Tags — From Basis to Output
           </text>
-          <text x={W / 2} y={140} textAnchor="middle" fill={P.purple} fontSize="11"
-            fontFamily="'Inter',sans-serif" opacity={sOp * 0.85}>
-            ENCUT · KPOINTS · Ismear · ALGO · EDIFF · IBRION · prec · lorbit
+          <text x={W / 2} y={160} textAnchor="middle" fill={P.purple} fontSize="12"
+            fontFamily="'Inter',sans-serif" opacity={sOp * 0.92}>
+            ENCUT · KPOINTS · ISMEAR · ALGO · EDIFF · IBRION · PREC · LORBIT
           </text>
 
-          <rect x={W / 2 - 200} y={280} width={400} height={62} rx="10"
+          <rect x={W / 2 - 230} y={340} width={460} height={90} rx="10"
             fill={P.surface} stroke={P.border} strokeWidth="1.5" opacity={eqOp} />
-          <rect x={W / 2 - 200} y={280} width={400} height={3} rx="1.5" fill={P.green} opacity={eqOp} />
-          <text x={W / 2} y={300} textAnchor="middle" fill={P.muted} fontSize="9" fontWeight="500"
+          <rect x={W / 2 - 230} y={340} width={460} height={3} rx="1.5" fill={P.green} opacity={eqOp} />
+          <text x={W / 2} y={365} textAnchor="middle" fill={P.muted} fontSize="12" fontWeight="500"
             fontFamily="'Inter',sans-serif" opacity={eqOp}>Key convergence parameters control accuracy vs cost</text>
-          <text x={W / 2} y={320} textAnchor="middle" fill={P.green} fontSize="14" fontWeight="500"
-            fontFamily="'Fira Code','Consolas',monospace" opacity={eqOp}>ENCUT + kpoints → converge first!</text>
-          <text x={W / 2} y={336} textAnchor="middle" fill={P.muted} fontSize="9"
-            fontFamily="'Inter',sans-serif" opacity={eqOp * 0.8}>then ismear, ALGO, EDIFF, IBRION...</text>
+          <text x={W / 2} y={394} textAnchor="middle" fill={P.green} fontSize="15.5" fontWeight="500"
+            fontFamily="'Fira Code','Consolas',monospace" opacity={eqOp}>ENCUT + KPOINTS → converge first!</text>
+          <text x={W / 2} y={418} textAnchor="middle" fill={P.muted} fontSize="11.5"
+            fontFamily="'Inter',sans-serif" opacity={eqOp * 0.92}>then ISMEAR, ALGO, EDIFF, IBRION...</text>
 
-          <text x={W / 2} y={376} textAnchor="middle" fill={P.muted} fontSize="11"
+          <text x={W / 2} y={472} textAnchor="middle" fill={P.muted} fontSize="12.5"
             fontFamily="'Inter',sans-serif" opacity={aOp}>Habibur Rahman · Purdue University</text>
-          <text x={W / 2} y={396} textAnchor="middle" fill={P.dim} fontSize="10"
+          <text x={W / 2} y={496} textAnchor="middle" fill={P.dim} fontSize="11.5"
             fontFamily="'Inter',sans-serif" opacity={aOp}>mhrahman@lbl.gov</text>
         </svg>
       );
@@ -188,7 +214,7 @@ export default function DFTParamsMovieModule() {
     case "bz": {
       const tOp = ease(clamp01(t * 4));
 
-      const eqLines = [
+      const eqLines = layoutLines([
         { text: "Brillouin Zone (BZ)",             color: P.blue,   delay: 0.04 },
         { text: "",                                color: P.muted,  delay: 0.07 },
         { text: "Real lattice vectors: a₁, a₂, a₃", color: P.amber, delay: 0.10 },
@@ -211,9 +237,9 @@ export default function DFTParamsMovieModule() {
         { text: "",                                color: P.muted,  delay: 0.67 },
         { text: "aᵢ · bⱼ = 2πδᵢⱼ",                 color: P.pink,   delay: 0.70 },
         { text: "(orthogonality condition)",        color: P.muted,  delay: 0.74 },
-      ];
+      ]);
 
-      const bzCx = RX + RW / 2, bzCy = 175, bzR = 95;
+      const bzCx = RX + RW / 2, bzCy = 248, bzR = 96;
       const hexPts = Array.from({ length: 6 }, (_, i) => {
         const a = (i * 60 - 30) * Math.PI / 180;
         return { x: bzCx + bzR * Math.cos(a), y: bzCy + bzR * Math.sin(a) };
@@ -232,46 +258,46 @@ export default function DFTParamsMovieModule() {
       const pathProgress = clamp01((t - 0.50) * 2.5);
 
       return (
-        <svg viewBox={`0 0 ${W} ${H}`} style={{ width: "100%" }}>
+        <svg viewBox={`0 0 ${W} ${H}`} style={{ width: "100%", display: "block" }}>
           <rect width={W} height={H} fill={P.bg} />
-          <text x={W / 2} y={22} textAnchor="middle" fill={P.ink} fontSize="15" fontWeight="500"
+          <text x={W / 2} y={46} textAnchor="middle" fill={P.ink} fontSize="16" fontWeight="500"
             fontFamily="'Inter',sans-serif" opacity={tOp}>Brillouin Zone &amp; Reciprocal Space</text>
-          <line x1={LW + 20} y1={32} x2={LW + 20} y2={415} stroke={P.border} strokeWidth="1" opacity={tOp * 0.6} />
+          <line x1={DIVX} y1={58} x2={DIVX} y2={526} stroke={P.border} strokeWidth="1" opacity={tOp * 0.6} />
 
           {/* LEFT */}
-          <rect x={LX} y={32} width={LW} height={380} rx="7"
+          <rect x={LX} y={58} width={LW} height={468} rx="7"
             fill={P.surface} stroke={P.border} strokeWidth="1" opacity={tOp * 0.4} />
           {eqLines.map((ln, i) => {
             const op = ease(clamp01((t - ln.delay) * 5));
             if (!ln.text) return null;
             return (
-              <text key={i} x={LX + 10} y={50 + i * 16} fill={ln.color} fontSize="10"
-                fontFamily="'Fira Code','Consolas',monospace" opacity={op}>{ln.text}</text>
+              <text key={i} x={LX + 12} y={ln.y} fill={ln.color} fontSize="11.5"
+                fontFamily="'Fira Code','Consolas',monospace" opacity={op}>{svgFx(ln.text)}</text>
             );
           })}
 
           {/* RIGHT */}
-          <rect x={RX} y={32} width={RW} height={380} rx="7"
+          <rect x={RX} y={58} width={RW} height={468} rx="7"
             fill={P.surface} stroke={P.border} strokeWidth="1" opacity={tOp * 0.4} />
-          <text x={bzCx} y={52} textAnchor="middle" fill={P.blue} fontSize="11" fontWeight="500"
+          <text x={bzCx} y={82} textAnchor="middle" fill={P.blue} fontSize="13" fontWeight="500"
             fontFamily="'Inter',sans-serif" opacity={ease(clamp01((t - 0.05) * 5))}>
             Hexagonal Brillouin Zone
           </text>
 
           {/* Real→reciprocal transform arrows */}
           <g opacity={ease(clamp01((t - 0.12) * 5))}>
-            <rect x={RX + 20} y={62} width={80} height={30} rx="5"
+            <rect x={378} y={96} width={134} height={30} rx="5"
               fill={P.amber + "18"} stroke={P.amber + "50"} strokeWidth="1" />
-            <text x={RX + 60} y={81} textAnchor="middle" fill={P.amber} fontSize="9" fontWeight="500"
-              fontFamily="'Inter',sans-serif">Real: a₁,a₂,a₃</text>
-            <line x1={RX + 105} y1={77} x2={RX + 155} y2={77} stroke={P.green} strokeWidth="2" />
-            <polygon points={`${RX + 155},${73} ${RX + 155},${81} ${RX + 163},${77}`} fill={P.green} />
-            <text x={RX + 130} y={71} textAnchor="middle" fill={P.green} fontSize="7"
+            <text x={445} y={115} textAnchor="middle" fill={P.amber} fontSize="11.5" fontWeight="500"
+              fontFamily="'Inter',sans-serif">Real: a₁, a₂, a₃</text>
+            <line x1={518} y1={111} x2={572} y2={111} stroke={P.green} strokeWidth="2" />
+            <polygon points={`572,107 572,115 580,111`} fill={P.green} />
+            <text x={546} y={104} textAnchor="middle" fill={P.green} fontSize="11.5"
               fontFamily="'Inter',sans-serif">FT</text>
-            <rect x={RX + 168} y={62} width={100} height={30} rx="5"
+            <rect x={586} y={96} width={140} height={30} rx="5"
               fill={P.blue + "18"} stroke={P.blue + "50"} strokeWidth="1" />
-            <text x={RX + 218} y={81} textAnchor="middle" fill={P.blue} fontSize="9" fontWeight="500"
-              fontFamily="'Inter',sans-serif">Recip: b₁,b₂,b₃</text>
+            <text x={656} y={115} textAnchor="middle" fill={P.blue} fontSize="11.5" fontWeight="500"
+              fontFamily="'Inter',sans-serif">Recip: b₁, b₂, b₃</text>
           </g>
 
           {/* Hexagonal BZ */}
@@ -286,14 +312,14 @@ export default function DFTParamsMovieModule() {
 
           {/* Reciprocal lattice vectors b1, b2 */}
           <g opacity={ease(clamp01((t - 0.25) * 5))}>
-            <line x1={bzCx} y1={bzCy} x2={bzCx + 70} y2={bzCy - 40} stroke={P.green} strokeWidth="2" />
-            <polygon points={`${bzCx + 67},${bzCy - 44} ${bzCx + 73},${bzCy - 36} ${bzCx + 76},${bzCy - 46}`} fill={P.green} />
-            <text x={bzCx + 80} y={bzCy - 42} fill={P.green} fontSize="10" fontWeight="500"
+            <line x1={bzCx} y1={bzCy} x2={bzCx + 40} y2={bzCy - 69} stroke={P.green} strokeWidth="2" />
+            <polygon points={`${bzCx + 35},${bzCy - 67} ${bzCx + 44},${bzCy - 63} ${bzCx + 43},${bzCy - 74}`} fill={P.green} />
+            <text x={bzCx + 52} y={bzCy - 72} fill={P.green} fontSize="12" fontWeight="500"
               fontFamily="'Inter',sans-serif">b₁</text>
 
-            <line x1={bzCx} y1={bzCy} x2={bzCx - 70} y2={bzCy - 40} stroke={P.teal} strokeWidth="2" />
-            <polygon points={`${bzCx - 67},${bzCy - 44} ${bzCx - 73},${bzCy - 36} ${bzCx - 76},${bzCy - 46}`} fill={P.teal} />
-            <text x={bzCx - 88} y={bzCy - 42} fill={P.teal} fontSize="10" fontWeight="500"
+            <line x1={bzCx} y1={bzCy} x2={bzCx - 40} y2={bzCy - 69} stroke={P.teal} strokeWidth="2" />
+            <polygon points={`${bzCx - 35},${bzCy - 67} ${bzCx - 44},${bzCy - 63} ${bzCx - 43},${bzCy - 74}`} fill={P.teal} />
+            <text x={bzCx - 66} y={bzCy - 72} fill={P.teal} fontSize="12" fontWeight="500"
               fontFamily="'Inter',sans-serif">b₂</text>
           </g>
 
@@ -302,10 +328,8 @@ export default function DFTParamsMovieModule() {
             const op = ease(clamp01((t - 0.32 - i * 0.05) * 5));
             return (
               <g key={i} opacity={op}>
-                <circle cx={pt.x} cy={pt.y} r={8} fill={pt.col + "30"} stroke={pt.col} strokeWidth="2" />
-                <text x={pt.x} y={pt.y + 4} textAnchor="middle" fill={pt.col} fontSize="10" fontWeight="500"
-                  fontFamily="'Inter',sans-serif">{pt.label}</text>
-                <text x={pt.x + 12} y={pt.y - 8} fill={pt.col} fontSize="7" fontWeight="500"
+                <circle cx={pt.x} cy={pt.y} r={12} fill={P.bg} stroke={pt.col} strokeWidth="2" />
+                <text x={pt.x} y={pt.y + 4} textAnchor="middle" fill={pt.col} fontSize="11.5" fontWeight="500"
                   fontFamily="'Inter',sans-serif">{pt.label}</text>
               </g>
             );
@@ -339,21 +363,21 @@ export default function DFTParamsMovieModule() {
 
           {/* Orthogonality condition */}
           <g opacity={ease(clamp01((t - 0.75) * 4))}>
-            <rect x={RX + 30} y={300} width={RW - 60} height={50} rx="6"
+            <rect x={374} y={376} width={356} height={60} rx="6"
               fill={P.panel} stroke={P.border} strokeWidth="1" />
-            <text x={bzCx} y={318} textAnchor="middle" fill={P.pink} fontSize="11" fontWeight="500"
-              fontFamily="'Fira Code','Consolas',monospace">a_i · b_j = 2πδ_ij</text>
-            <text x={bzCx} y={338} textAnchor="middle" fill={P.muted} fontSize="9"
+            <text x={bzCx} y={400} textAnchor="middle" fill={P.pink} fontSize="12.5" fontWeight="500"
+              fontFamily="'Fira Code','Consolas',monospace">aᵢ · bⱼ = 2π δᵢⱼ</text>
+            <text x={bzCx} y={422} textAnchor="middle" fill={P.muted} fontSize="11.5"
               fontFamily="'Inter',sans-serif">Real &amp; reciprocal lattices are dual</text>
           </g>
 
           {/* Wigner-Seitz label */}
           <g opacity={ease(clamp01((t - 0.82) * 4))}>
-            <rect x={RX + 30} y={360} width={RW - 60} height={42} rx="6"
+            <rect x={374} y={448} width={356} height={64} rx="6"
               fill={P.blue + "10"} stroke={P.blue + "40"} strokeWidth="1" />
-            <text x={bzCx} y={378} textAnchor="middle" fill={P.blue} fontSize="10" fontWeight="500"
+            <text x={bzCx} y={472} textAnchor="middle" fill={P.blue} fontSize="12" fontWeight="500"
               fontFamily="'Inter',sans-serif">1st BZ = Wigner-Seitz cell in k-space</text>
-            <text x={bzCx} y={394} textAnchor="middle" fill={P.muted} fontSize="8.5"
+            <text x={bzCx} y={496} textAnchor="middle" fill={P.muted} fontSize="11.5"
               fontFamily="'Inter',sans-serif">Contains all unique k-points for Bloch states</text>
           </g>
         </svg>
@@ -364,7 +388,7 @@ export default function DFTParamsMovieModule() {
     case "kpoints": {
       const tOp = ease(clamp01(t * 4));
 
-      const eqLines = [
+      const eqLines = layoutLines([
         { text: "KPOINTS — k-point Sampling",      color: P.green,  delay: 0.04 },
         { text: "",                                color: P.muted,  delay: 0.07 },
         { text: "Monkhorst-Pack grid:",            color: P.blue,   delay: 0.10 },
@@ -387,48 +411,48 @@ export default function DFTParamsMovieModule() {
         { text: "",                                color: P.muted,  delay: 0.66 },
         { text: "Denser mesh = more accurate",     color: P.warn,   delay: 0.69 },
         { text: "but O(N_k) cost scaling",         color: P.warn,   delay: 0.73 },
-      ];
+      ]);
 
-      const bzCx = RX + RW / 2, bzCy = 150, bzR = 85;
+      const bzCx = RX + RW / 2, bzCy = 180, bzR = 82;
       const gridN = Math.min(6, 2 + Math.floor(ease(clamp01((t - 0.15) * 2)) * 4.99));
 
       // Convergence curve data
       const convData = [
-        { mesh: "2x2x2", E: -12.3 },
-        { mesh: "4x4x4", E: -12.85 },
-        { mesh: "6x6x6", E: -12.92 },
-        { mesh: "8x8x8", E: -12.945 },
-        { mesh: "10x10", E: -12.950 },
-        { mesh: "12x12", E: -12.951 },
+        { mesh: "2³", E: -12.3 },
+        { mesh: "4³", E: -12.85 },
+        { mesh: "6³", E: -12.92 },
+        { mesh: "8³", E: -12.945 },
+        { mesh: "10³", E: -12.950 },
+        { mesh: "12³", E: -12.951 },
       ];
-      const gX = RX + 40, gW = RW - 80, gYt = 280, gH = 95;
+      const gX = 392, gW = 304, gYt = 338, gH = 114;
       const Emin = -12.96, Emax = -12.2;
 
       return (
-        <svg viewBox={`0 0 ${W} ${H}`} style={{ width: "100%" }}>
+        <svg viewBox={`0 0 ${W} ${H}`} style={{ width: "100%", display: "block" }}>
           <rect width={W} height={H} fill={P.bg} />
-          <text x={W / 2} y={22} textAnchor="middle" fill={P.ink} fontSize="15" fontWeight="500"
-            fontFamily="'Inter',sans-serif" opacity={tOp}>Kpoints — Brillouin Zone Sampling</text>
-          <line x1={LW + 20} y1={32} x2={LW + 20} y2={415} stroke={P.border} strokeWidth="1" opacity={tOp * 0.6} />
+          <text x={W / 2} y={46} textAnchor="middle" fill={P.ink} fontSize="16" fontWeight="500"
+            fontFamily="'Inter',sans-serif" opacity={tOp}>KPOINTS — Brillouin Zone Sampling</text>
+          <line x1={DIVX} y1={58} x2={DIVX} y2={526} stroke={P.border} strokeWidth="1" opacity={tOp * 0.6} />
 
           {/* LEFT */}
-          <rect x={LX} y={32} width={LW} height={380} rx="7"
+          <rect x={LX} y={58} width={LW} height={468} rx="7"
             fill={P.surface} stroke={P.border} strokeWidth="1" opacity={tOp * 0.4} />
           {eqLines.map((ln, i) => {
             const op = ease(clamp01((t - ln.delay) * 5));
             if (!ln.text) return null;
             return (
-              <text key={i} x={LX + 10} y={50 + i * 16} fill={ln.color} fontSize="10"
-                fontFamily="'Fira Code','Consolas',monospace" opacity={op}>{ln.text}</text>
+              <text key={i} x={LX + 12} y={ln.y} fill={ln.color} fontSize="11.5"
+                fontFamily="'Fira Code','Consolas',monospace" opacity={op}>{svgFx(ln.text)}</text>
             );
           })}
 
           {/* RIGHT */}
-          <rect x={RX} y={32} width={RW} height={380} rx="7"
+          <rect x={RX} y={58} width={RW} height={468} rx="7"
             fill={P.surface} stroke={P.border} strokeWidth="1" opacity={tOp * 0.4} />
-          <text x={bzCx} y={52} textAnchor="middle" fill={P.green} fontSize="11" fontWeight="500"
+          <text x={bzCx} y={82} textAnchor="middle" fill={P.green} fontSize="13" fontWeight="500"
             fontFamily="'Inter',sans-serif" opacity={ease(clamp01((t - 0.05) * 5))}>
-            {gridN}x{gridN}x{gridN} Monkhorst-Pack Grid
+            {gridN}×{gridN}×{gridN} Monkhorst-Pack Grid
           </text>
 
           {/* Hexagonal BZ outline */}
@@ -456,30 +480,30 @@ export default function DFTParamsMovieModule() {
 
           {/* Gamma label */}
           <g opacity={ease(clamp01((t - 0.30) * 5))}>
-            <text x={bzCx + 10} y={bzCy - 8} fill={P.amber} fontSize="11" fontWeight="500"
+            <text x={bzCx + 14} y={bzCy - 10} fill={P.amber} fontSize="12" fontWeight="500"
               fontFamily="'Inter',sans-serif">{"\u0393"}</text>
           </g>
 
           {/* Grid density label */}
           <g opacity={ease(clamp01((t - 0.40) * 4))}>
-            <text x={bzCx} y={bzCy + bzR + 20} textAnchor="middle" fill={P.muted} fontSize="9"
+            <text x={bzCx} y={286} textAnchor="middle" fill={P.muted} fontSize="11.5"
               fontFamily="'Inter',sans-serif">Total k-points: {gridN * gridN * gridN} (irreducible: ~{Math.ceil(gridN * gridN * gridN / 8)})</text>
           </g>
 
           {/* Convergence curve */}
           <g opacity={ease(clamp01((t - 0.55) * 4))}>
-            <text x={bzCx} y={gYt - 8} textAnchor="middle" fill={P.teal} fontSize="10" fontWeight="500"
+            <text x={bzCx} y={322} textAnchor="middle" fill={P.teal} fontSize="12" fontWeight="500"
               fontFamily="'Inter',sans-serif">Energy vs k-mesh Density</text>
             <line x1={gX} y1={gYt} x2={gX} y2={gYt + gH} stroke={P.muted} strokeWidth="1" />
             <line x1={gX} y1={gYt + gH} x2={gX + gW} y2={gYt + gH} stroke={P.muted} strokeWidth="1" />
-            <text x={gX + gW / 2} y={gYt + gH + 15} textAnchor="middle" fill={P.muted} fontSize="8"
-              fontFamily="'Inter',sans-serif">k-mesh density</text>
+            <text x={gX + gW / 2} y={498} textAnchor="middle" fill={P.muted} fontSize="11.5"
+              fontFamily="'Inter',sans-serif">k-mesh density (N×N×N)</text>
             {/* Converged line */}
             <line x1={gX} y1={gYt + gH * (1 - (-12.951 - Emin) / (Emax - Emin))}
               x2={gX + gW} y2={gYt + gH * (1 - (-12.951 - Emin) / (Emax - Emin))}
-              stroke={P.ok} strokeWidth="0.8" strokeDasharray="4,3" opacity={0.5} />
-            <text x={gX + gW + 5} y={gYt + gH * (1 - (-12.951 - Emin) / (Emax - Emin)) + 3}
-              fill={P.ok} fontSize="7" fontFamily="'Inter',sans-serif">conv.</text>
+              stroke={P.ok} strokeWidth="0.9" strokeDasharray="4,3" opacity={0.6} />
+            <text x={gX + gW + 6} y={gYt + gH * (1 - (-12.951 - Emin) / (Emax - Emin)) + 4}
+              fill={P.ok} fontSize="11.5" fontFamily="'Inter',sans-serif">conv.</text>
             {/* Curve */}
             {convData.map((d, i) => {
               const px = gX + (i / (convData.length - 1)) * gW;
@@ -493,7 +517,7 @@ export default function DFTParamsMovieModule() {
                       x2={px} y2={py} stroke={P.green} strokeWidth="2" />
                   )}
                   <circle cx={px} cy={py} r={4} fill={i === convData.length - 1 ? P.ok : P.green} />
-                  <text x={px} y={gYt + gH + 10} textAnchor="middle" fill={P.muted} fontSize="6.5"
+                  <text x={px} y={gYt + gH + 18} textAnchor="middle" fill={P.muted} fontSize="11.5"
                     fontFamily="'Inter',sans-serif">{d.mesh}</text>
                 </g>
               );
@@ -507,7 +531,7 @@ export default function DFTParamsMovieModule() {
     case "encut": {
       const tOp = ease(clamp01(t * 4));
 
-      const eqLines = [
+      const eqLines = layoutLines([
         { text: "ENCUT — Plane Wave Cutoff",       color: P.amber,  delay: 0.04 },
         { text: "",                                color: P.muted,  delay: 0.07 },
         { text: "Plane wave expansion:",           color: P.blue,   delay: 0.10 },
@@ -531,12 +555,12 @@ export default function DFTParamsMovieModule() {
         { text: "  metals:  400 eV usually ok",    color: P.muted,  delay: 0.70 },
         { text: "",                                color: P.muted,  delay: 0.73 },
         { text: "ENCUT = 1.3 × ENMAX (POTCAR)",   color: P.warn,   delay: 0.76 },
-      ];
+      ]);
 
-      const circCx = RX + RW / 2, circCy = 145;
+      const circCx = RX + RW / 2, circCy = 180;
       const ecutProgress = ease(clamp01((t - 0.15) * 1.5));
       const currentENCUT = Math.round(lerp(100, 600, ecutProgress));
-      const maxR = 110;
+      const maxR = 84;
       const cutR = maxR * ecutProgress;
 
       // Convergence curve
@@ -548,45 +572,45 @@ export default function DFTParamsMovieModule() {
         { ecut: 600, E: -8.83 },
         { ecut: 700, E: -8.831 },
       ];
-      const gX = RX + 40, gW = RW - 80, gYt = 280, gH = 95;
+      const gX = 396, gW = 312, gYt = 308, gH = 104;
       const Emin = -8.85, Emax = -8.1;
 
       return (
-        <svg viewBox={`0 0 ${W} ${H}`} style={{ width: "100%" }}>
+        <svg viewBox={`0 0 ${W} ${H}`} style={{ width: "100%", display: "block" }}>
           <rect width={W} height={H} fill={P.bg} />
-          <text x={W / 2} y={22} textAnchor="middle" fill={P.ink} fontSize="15" fontWeight="500"
+          <text x={W / 2} y={46} textAnchor="middle" fill={P.ink} fontSize="16" fontWeight="500"
             fontFamily="'Inter',sans-serif" opacity={tOp}>ENCUT — Plane Wave Energy Cutoff</text>
-          <line x1={LW + 20} y1={32} x2={LW + 20} y2={415} stroke={P.border} strokeWidth="1" opacity={tOp * 0.6} />
+          <line x1={DIVX} y1={58} x2={DIVX} y2={526} stroke={P.border} strokeWidth="1" opacity={tOp * 0.6} />
 
           {/* LEFT */}
-          <rect x={LX} y={32} width={LW} height={380} rx="7"
+          <rect x={LX} y={58} width={LW} height={468} rx="7"
             fill={P.surface} stroke={P.border} strokeWidth="1" opacity={tOp * 0.4} />
           {eqLines.map((ln, i) => {
             const op = ease(clamp01((t - ln.delay) * 5));
             if (!ln.text) return null;
             return (
-              <text key={i} x={LX + 10} y={50 + i * 15.5} fill={ln.color} fontSize="10"
-                fontFamily="'Fira Code','Consolas',monospace" opacity={op}>{ln.text}</text>
+              <text key={i} x={LX + 12} y={ln.y} fill={ln.color} fontSize="11.5"
+                fontFamily="'Fira Code','Consolas',monospace" opacity={op}>{svgFx(ln.text)}</text>
             );
           })}
 
           {/* RIGHT */}
-          <rect x={RX} y={32} width={RW} height={380} rx="7"
+          <rect x={RX} y={58} width={RW} height={468} rx="7"
             fill={P.surface} stroke={P.border} strokeWidth="1" opacity={tOp * 0.4} />
-          <text x={circCx} y={52} textAnchor="middle" fill={P.amber} fontSize="11" fontWeight="500"
+          <text x={circCx} y={80} textAnchor="middle" fill={P.amber} fontSize="12.5" fontWeight="500"
             fontFamily="'Inter',sans-serif" opacity={ease(clamp01((t - 0.05) * 5))}>
             G-vector Sphere — ENCUT = {currentENCUT} eV
           </text>
 
           {/* Cutoff sphere */}
           <circle cx={circCx} cy={circCy} r={maxR} fill="none" stroke={P.dim} strokeWidth="1"
-            opacity={ease(clamp01((t - 0.10) * 5)) * 0.3} strokeDasharray="4,3" />
-          <circle cx={circCx} cy={circCy} r={cutR} fill={P.amber + "08"} stroke={P.amber + "50"}
+            opacity={ease(clamp01((t - 0.10) * 5)) * 0.35} strokeDasharray="4,3" />
+          <circle cx={circCx} cy={circCy} r={cutR} fill={P.amber + "08"} stroke={P.amber + "55"}
             strokeWidth="2" opacity={ease(clamp01((t - 0.15) * 5))} />
 
           {/* G-vector dots inside sphere */}
-          {Array.from({ length: 12 }, (_, ring) => {
-            const ringR = (ring + 1) * 9;
+          {Array.from({ length: 10 }, (_, ring) => {
+            const ringR = (ring + 1) * 8;
             if (ringR > cutR) return null;
             const nPts = 4 + ring * 2;
             return Array.from({ length: nPts }, (_, j) => {
@@ -603,29 +627,29 @@ export default function DFTParamsMovieModule() {
 
           {/* Center point */}
           <circle cx={circCx} cy={circCy} r={4} fill={P.amber} opacity={tOp} />
-          <text x={circCx + 8} y={circCy + 4} fill={P.amber} fontSize="8" fontWeight="500"
+          <text x={circCx - 12} y={circCy + 4} textAnchor="end" fill={P.amber} fontSize="11.5" fontWeight="500"
             fontFamily="'Inter',sans-serif" opacity={tOp}>k</text>
 
           {/* Cutoff radius label */}
           <g opacity={ease(clamp01((t - 0.35) * 5))}>
             <line x1={circCx} y1={circCy} x2={circCx + cutR} y2={circCy}
               stroke={P.green} strokeWidth="1.5" strokeDasharray="3,2" />
-            <text x={circCx + cutR / 2} y={circCy - 6} textAnchor="middle" fill={P.green}
-              fontSize="8" fontWeight="500" fontFamily="'Inter',sans-serif">|k+G|_max</text>
+            <text x={circCx + Math.max(46, cutR / 2)} y={circCy - 10} textAnchor="middle" fill={P.green}
+              fontSize="11.5" fontWeight="500" fontFamily="'Inter',sans-serif">{svgFx("|k+G|_max")}</text>
           </g>
 
           {/* Convergence curve */}
           <g opacity={ease(clamp01((t - 0.55) * 4))}>
-            <text x={circCx} y={gYt - 8} textAnchor="middle" fill={P.teal} fontSize="10" fontWeight="500"
+            <text x={circCx} y={292} textAnchor="middle" fill={P.teal} fontSize="12" fontWeight="500"
               fontFamily="'Inter',sans-serif">Total Energy vs ENCUT</text>
             <line x1={gX} y1={gYt} x2={gX} y2={gYt + gH} stroke={P.muted} strokeWidth="1" />
             <line x1={gX} y1={gYt + gH} x2={gX + gW} y2={gYt + gH} stroke={P.muted} strokeWidth="1" />
-            <text x={gX + gW / 2} y={gYt + gH + 15} textAnchor="middle" fill={P.muted} fontSize="8"
+            <text x={gX + gW / 2} y={454} textAnchor="middle" fill={P.muted} fontSize="11.5"
               fontFamily="'Inter',sans-serif">ENCUT (eV)</text>
             {/* Converged line */}
             <line x1={gX} y1={gYt + gH * (1 - (-8.831 - Emin) / (Emax - Emin))}
               x2={gX + gW} y2={gYt + gH * (1 - (-8.831 - Emin) / (Emax - Emin))}
-              stroke={P.ok} strokeWidth="0.8" strokeDasharray="4,3" opacity={0.5} />
+              stroke={P.ok} strokeWidth="0.9" strokeDasharray="4,3" opacity={0.6} />
             {convData.map((d, i) => {
               const px = gX + (i / (convData.length - 1)) * gW;
               const py = gYt + gH * (1 - (d.E - Emin) / (Emax - Emin));
@@ -638,7 +662,7 @@ export default function DFTParamsMovieModule() {
                       x2={px} y2={py} stroke={P.amber} strokeWidth="2" />
                   )}
                   <circle cx={px} cy={py} r={4} fill={i >= 4 ? P.ok : P.amber} />
-                  <text x={px} y={gYt + gH + 10} textAnchor="middle" fill={P.muted} fontSize="6.5"
+                  <text x={px} y={gYt + gH + 18} textAnchor="middle" fill={P.muted} fontSize="11.5"
                     fontFamily="'Inter',sans-serif">{d.ecut}</text>
                 </g>
               );
@@ -647,10 +671,10 @@ export default function DFTParamsMovieModule() {
 
           {/* ENMAX tip */}
           <g opacity={ease(clamp01((t - 0.85) * 4))}>
-            <rect x={RX + 30} y={388} width={RW - 60} height={20} rx="4"
-              fill={P.warn + "15"} stroke={P.warn + "40"} strokeWidth="1" />
-            <text x={circCx} y={402} textAnchor="middle" fill={P.warn} fontSize="8.5" fontWeight="500"
-              fontFamily="'Inter',sans-serif">Tip: ENCUT = 1.3 x enmax from potcar</text>
+            <rect x={374} y={472} width={356} height={36} rx="6"
+              fill={P.warn + "15"} stroke={P.warn + "45"} strokeWidth="1" />
+            <text x={circCx} y={495} textAnchor="middle" fill={P.warn} fontSize="11.5" fontWeight="500"
+              fontFamily="'Inter',sans-serif">Tip: ENCUT = 1.3 × ENMAX from POTCAR</text>
           </g>
         </svg>
       );
@@ -660,7 +684,7 @@ export default function DFTParamsMovieModule() {
     case "ismear": {
       const tOp = ease(clamp01(t * 4));
 
-      const eqLines = [
+      const eqLines = layoutLines([
         { text: "ISMEAR — Smearing Method",        color: P.pink,   delay: 0.04 },
         { text: "SIGMA — Smearing Width (eV)",     color: P.pink,   delay: 0.08 },
         { text: "",                                color: P.muted,  delay: 0.11 },
@@ -681,10 +705,10 @@ export default function DFTParamsMovieModule() {
         { text: "SIGMA too large → wrong entropy", color: P.warn,   delay: 0.60 },
         { text: "SIGMA too small → SCF issues",    color: P.warn,   delay: 0.64 },
         { text: "typical: SIGMA = 0.05-0.2 eV",    color: P.ok,     delay: 0.68 },
-      ];
+      ], 82, 22, 10);
 
-      const plotCx = RX + RW / 2, plotW = RW - 60, plotH = 120;
-      const plotX = RX + 30, plotY = 65;
+      const plotCx = RX + RW / 2, plotW = 332, plotH = 108;
+      const plotX = 398, plotY = 108;
 
       // Occupation functions
       const smearProgress = ease(clamp01((t - 0.20) * 2));
@@ -704,49 +728,49 @@ export default function DFTParamsMovieModule() {
       }
 
       return (
-        <svg viewBox={`0 0 ${W} ${H}`} style={{ width: "100%" }}>
+        <svg viewBox={`0 0 ${W} ${H}`} style={{ width: "100%", display: "block" }}>
           <rect width={W} height={H} fill={P.bg} />
-          <text x={W / 2} y={22} textAnchor="middle" fill={P.ink} fontSize="15" fontWeight="500"
-            fontFamily="'Inter',sans-serif" opacity={tOp}>Ismear &amp; sigma — Electronic Smearing</text>
-          <line x1={LW + 20} y1={32} x2={LW + 20} y2={415} stroke={P.border} strokeWidth="1" opacity={tOp * 0.6} />
+          <text x={W / 2} y={46} textAnchor="middle" fill={P.ink} fontSize="16" fontWeight="500"
+            fontFamily="'Inter',sans-serif" opacity={tOp}>ISMEAR &amp; SIGMA — Electronic Smearing</text>
+          <line x1={DIVX} y1={58} x2={DIVX} y2={526} stroke={P.border} strokeWidth="1" opacity={tOp * 0.6} />
 
           {/* LEFT */}
-          <rect x={LX} y={32} width={LW} height={380} rx="7"
+          <rect x={LX} y={58} width={LW} height={468} rx="7"
             fill={P.surface} stroke={P.border} strokeWidth="1" opacity={tOp * 0.4} />
           {eqLines.map((ln, i) => {
             const op = ease(clamp01((t - ln.delay) * 5));
             if (!ln.text) return null;
             return (
-              <text key={i} x={LX + 10} y={50 + i * 17} fill={ln.color} fontSize="10"
-                fontFamily="'Fira Code','Consolas',monospace" opacity={op}>{ln.text}</text>
+              <text key={i} x={LX + 12} y={ln.y} fill={ln.color} fontSize="11.5"
+                fontFamily="'Fira Code','Consolas',monospace" opacity={op}>{svgFx(ln.text)}</text>
             );
           })}
 
           {/* RIGHT */}
-          <rect x={RX} y={32} width={RW} height={380} rx="7"
+          <rect x={RX} y={58} width={RW} height={468} rx="7"
             fill={P.surface} stroke={P.border} strokeWidth="1" opacity={tOp * 0.4} />
-          <text x={plotCx} y={52} textAnchor="middle" fill={P.pink} fontSize="11" fontWeight="500"
+          <text x={plotCx} y={80} textAnchor="middle" fill={P.pink} fontSize="12.5" fontWeight="500"
             fontFamily="'Inter',sans-serif" opacity={ease(clamp01((t - 0.05) * 5))}>
-            Occupation Function f(ε) — σ={sigma.toFixed(3)} eV
+            Occupation Function f(ε) — σ = {sigma.toFixed(3)} eV
           </text>
 
           {/* Axes */}
           <g opacity={ease(clamp01((t - 0.10) * 5))}>
             <line x1={plotX} y1={plotY} x2={plotX} y2={plotY + plotH} stroke={P.muted} strokeWidth="1" />
             <line x1={plotX} y1={plotY + plotH} x2={plotX + plotW} y2={plotY + plotH} stroke={P.muted} strokeWidth="1" />
-            <text x={plotX + plotW / 2} y={plotY + plotH + 15} textAnchor="middle" fill={P.muted} fontSize="8"
+            <text x={plotX + plotW / 2} y={plotY + plotH + 20} textAnchor="middle" fill={P.muted} fontSize="11.5"
               fontFamily="'Inter',sans-serif">ε - μ (eV)</text>
-            <text x={plotX - 5} y={plotY + plotH / 2} textAnchor="end" fill={P.muted} fontSize="7.5"
-              fontFamily="'Inter',sans-serif" transform={`rotate(-90 ${plotX - 5} ${plotY + plotH / 2})`}>f(ε)</text>
+            <text x={plotX - 16} y={plotY + plotH / 2} textAnchor="middle" fill={P.muted} fontSize="11.5"
+              fontFamily="'Inter',sans-serif" transform={`rotate(-90 ${plotX - 16} ${plotY + plotH / 2})`}>f(ε)</text>
             {/* Fermi level line */}
             <line x1={plotX + plotW / 2} y1={plotY} x2={plotX + plotW / 2} y2={plotY + plotH}
               stroke={P.dim} strokeWidth="1" strokeDasharray="3,3" />
-            <text x={plotX + plotW / 2} y={plotY - 3} textAnchor="middle" fill={P.muted} fontSize="7"
+            <text x={plotX + plotW / 2} y={plotY - 6} textAnchor="middle" fill={P.muted} fontSize="11.5"
               fontFamily="'Inter',sans-serif">μ</text>
           </g>
 
           {/* Step function (no smearing) */}
-          <g opacity={ease(clamp01((t - 0.14) * 5)) * 0.5}>
+          <g opacity={ease(clamp01((t - 0.14) * 5)) * 0.55}>
             {Array.from({ length: 50 }, (_, i) => {
               const x0 = (i / 49) * 2 - 1;
               const x1 = ((i + 1) / 49) * 2 - 1;
@@ -790,32 +814,32 @@ export default function DFTParamsMovieModule() {
 
           {/* Legend */}
           <g opacity={ease(clamp01((t - 0.40) * 4))}>
-            <rect x={plotX + plotW - 135} y={plotY + 5} width={130} height={56} rx="5"
-              fill={P.bg + "cc"} stroke={P.border} strokeWidth="1" />
-            <line x1={plotX + plotW - 125} y1={plotY + 20} x2={plotX + plotW - 105} y2={plotY + 20} stroke={P.dim} strokeWidth="2" />
-            <text x={plotX + plotW - 100} y={plotY + 24} fill={P.dim} fontSize="7.5" fontFamily="'Inter',sans-serif">Step (T=0)</text>
-            <line x1={plotX + plotW - 125} y1={plotY + 35} x2={plotX + plotW - 105} y2={plotY + 35} stroke={P.amber} strokeWidth="2" />
-            <text x={plotX + plotW - 100} y={plotY + 39} fill={P.amber} fontSize="7.5" fontFamily="'Inter',sans-serif">Gaussian</text>
-            <line x1={plotX + plotW - 125} y1={plotY + 50} x2={plotX + plotW - 105} y2={plotY + 50} stroke={P.green} strokeWidth="2" strokeDasharray="5,2" />
-            <text x={plotX + plotW - 100} y={plotY + 54} fill={P.green} fontSize="7.5" fontFamily="'Inter',sans-serif">Fermi-Dirac</text>
+            <rect x={608} y={114} width={118} height={68} rx="5"
+              fill={P.bg + "dd"} stroke={P.border} strokeWidth="1" />
+            <line x1={616} y1={128} x2={632} y2={128} stroke={P.muted} strokeWidth="2" />
+            <text x={638} y={132} fill={P.muted} fontSize="11.5" fontFamily="'Inter',sans-serif">Step (T=0)</text>
+            <line x1={616} y1={148} x2={632} y2={148} stroke={P.amber} strokeWidth="2" />
+            <text x={638} y={152} fill={P.amber} fontSize="11.5" fontFamily="'Inter',sans-serif">Gaussian</text>
+            <line x1={616} y1={168} x2={632} y2={168} stroke={P.green} strokeWidth="2" strokeDasharray="5,2" />
+            <text x={638} y={172} fill={P.green} fontSize="11.5" fontFamily="'Inter',sans-serif">Fermi-Dirac</text>
           </g>
 
           {/* ISMEAR method comparison table */}
           <g opacity={ease(clamp01((t - 0.55) * 4))}>
-            <rect x={RX + 20} y={200} width={RW - 40} height={120} rx="6"
+            <rect x={368} y={250} width={368} height={146} rx="6"
               fill={P.panel} stroke={P.border} strokeWidth="1" />
-            <text x={plotCx} y={218} textAnchor="middle" fill={P.purple} fontSize="10" fontWeight="500"
-              fontFamily="'Inter',sans-serif">Ismear Method Guide</text>
+            <text x={plotCx} y={272} textAnchor="middle" fill={P.purple} fontSize="12.5" fontWeight="500"
+              fontFamily="'Inter',sans-serif">ISMEAR Method Guide</text>
             {[
-              { tag: "ISMEAR=-5", desc: "Tetrahedron — DOS, accurate", use: "insulators", col: P.teal },
-              { tag: "ISMEAR=-1", desc: "Fermi-Dirac — finite T", use: "metals (MD)", col: P.green },
-              { tag: "ISMEAR=0",  desc: "Gaussian — general purpose", use: "semiconductors", col: P.amber },
-              { tag: "ISMEAR=1",  desc: "Methfessel-Paxton — forces", use: "metals (relax)", col: P.purple },
+              { tag: "ISMEAR=-5", desc: "Tetrahedron — DOS, accurate", col: P.teal },
+              { tag: "ISMEAR=-1", desc: "Fermi-Dirac — finite T", col: P.green },
+              { tag: "ISMEAR=0",  desc: "Gaussian — general purpose", col: P.amber },
+              { tag: "ISMEAR=1",  desc: "Methfessel-Paxton — forces", col: P.purple },
             ].map((row, i) => (
               <g key={i}>
-                <text x={RX + 30} y={237 + i * 20} fill={row.col} fontSize="9" fontWeight="500"
+                <text x={380} y={298 + i * 26} fill={row.col} fontSize="11.5" fontWeight="500"
                   fontFamily="'Fira Code','Consolas',monospace">{row.tag}</text>
-                <text x={RX + 130} y={237 + i * 20} fill={P.ink} fontSize="8.5"
+                <text x={464} y={298 + i * 26} fill={P.ink} fontSize="11.5"
                   fontFamily="'Inter',sans-serif">{row.desc}</text>
               </g>
             ))}
@@ -823,16 +847,16 @@ export default function DFTParamsMovieModule() {
 
           {/* Sigma warning */}
           <g opacity={ease(clamp01((t - 0.75) * 4))}>
-            <rect x={RX + 20} y={332} width={RW - 40} height={72} rx="6"
-              fill={P.warn + "0a"} stroke={P.warn + "40"} strokeWidth="1.5" />
-            <text x={plotCx} y={350} textAnchor="middle" fill={P.warn} fontSize="10" fontWeight="500"
-              fontFamily="'Inter',sans-serif">Sigma Tradeoff</text>
-            <text x={RX + 35} y={370} fill={P.muted} fontSize="9"
+            <rect x={368} y={408} width={368} height={106} rx="6"
+              fill={P.warn + "0a"} stroke={P.warn + "45"} strokeWidth="1.5" />
+            <text x={plotCx} y={430} textAnchor="middle" fill={P.warn} fontSize="12" fontWeight="500"
+              fontFamily="'Inter',sans-serif">SIGMA Tradeoff</text>
+            <text x={382} y={454} fill={P.muted} fontSize="11.5"
               fontFamily="'Inter',sans-serif">σ too large → artificial entropy, wrong E</text>
-            <text x={RX + 35} y={388} fill={P.muted} fontSize="9"
-              fontFamily="'Inter',sans-serif">σ too small → noisy forces, SCF convergence issues</text>
-            <text x={plotCx} y={400} textAnchor="middle" fill={P.ok} fontSize="9" fontWeight="500"
-              fontFamily="'Inter',sans-serif">Check: entropy T*S &lt; 1 meV/atom</text>
+            <text x={382} y={476} fill={P.muted} fontSize="11.5"
+              fontFamily="'Inter',sans-serif">σ too small → noisy forces, poor SCF</text>
+            <text x={plotCx} y={500} textAnchor="middle" fill={P.ok} fontSize="11.5" fontWeight="500"
+              fontFamily="'Inter',sans-serif">Check: entropy T·S &lt; 1 meV/atom</text>
           </g>
         </svg>
       );
@@ -842,7 +866,7 @@ export default function DFTParamsMovieModule() {
     case "algo": {
       const tOp = ease(clamp01(t * 4));
 
-      const eqLines = [
+      const eqLines = layoutLines([
         { text: "ALGO — SCF Algorithm",            color: P.purple, delay: 0.04 },
         { text: "",                                color: P.muted,  delay: 0.07 },
         { text: "Electronic minimization:",        color: P.blue,   delay: 0.10 },
@@ -864,7 +888,7 @@ export default function DFTParamsMovieModule() {
         { text: "  most robust, hybrid functionals", color: P.muted, delay: 0.62 },
         { text: "",                                color: P.muted,  delay: 0.65 },
         { text: "NELM = max SCF steps (default 60)", color: P.warn, delay: 0.68 },
-      ];
+      ]);
 
       // SCF convergence trajectories
       const algos = [
@@ -873,40 +897,40 @@ export default function DFTParamsMovieModule() {
         { name: "VFast",  col: P.pink,   data: [1, 0.6, 0.2, 0.08, 0.015, 0.006, 0.002] },
         { name: "All",    col: P.teal,   data: [1, 0.45, 0.18, 0.07, 0.025, 0.01, 0.004, 0.002, 0.001] },
       ];
-      const gX = RX + 50, gW = RW - 90, gYt = 65, gH = 160;
+      const gX = 408, gW = 286, gYt = 96, gH = 152;
 
       // SCF loop diagram
-      const loopCx = RX + RW / 2, loopCy = 330, loopR = 55;
+      const loopCx = RX + RW / 2, loopCy = 414, loopR = 72;
       const loopNodes = [
         { label: "H\u03c8=E\u03c8", angle: -90, col: P.purple },
-        { label: "\u03c1_new",  angle: 0,   col: P.green },
-        { label: "Mix",       angle: 90,  col: P.amber },
-        { label: "V_KS",      angle: 180, col: P.blue },
+        { label: "\u03c1_new",      angle: 0,   col: P.green },
+        { label: "Mix",             angle: 90,  col: P.amber },
+        { label: "V_KS",            angle: 180, col: P.blue },
       ];
 
       return (
-        <svg viewBox={`0 0 ${W} ${H}`} style={{ width: "100%" }}>
+        <svg viewBox={`0 0 ${W} ${H}`} style={{ width: "100%", display: "block" }}>
           <rect width={W} height={H} fill={P.bg} />
-          <text x={W / 2} y={22} textAnchor="middle" fill={P.ink} fontSize="15" fontWeight="500"
+          <text x={W / 2} y={46} textAnchor="middle" fill={P.ink} fontSize="16" fontWeight="500"
             fontFamily="'Inter',sans-serif" opacity={tOp}>ALGO — SCF Algorithm Selection</text>
-          <line x1={LW + 20} y1={32} x2={LW + 20} y2={415} stroke={P.border} strokeWidth="1" opacity={tOp * 0.6} />
+          <line x1={DIVX} y1={58} x2={DIVX} y2={526} stroke={P.border} strokeWidth="1" opacity={tOp * 0.6} />
 
           {/* LEFT */}
-          <rect x={LX} y={32} width={LW} height={380} rx="7"
+          <rect x={LX} y={58} width={LW} height={468} rx="7"
             fill={P.surface} stroke={P.border} strokeWidth="1" opacity={tOp * 0.4} />
           {eqLines.map((ln, i) => {
             const op = ease(clamp01((t - ln.delay) * 5));
             if (!ln.text) return null;
             return (
-              <text key={i} x={LX + 10} y={50 + i * 16} fill={ln.color} fontSize="10"
-                fontFamily="'Fira Code','Consolas',monospace" opacity={op}>{ln.text}</text>
+              <text key={i} x={LX + 12} y={ln.y} fill={ln.color} fontSize="11.5"
+                fontFamily="'Fira Code','Consolas',monospace" opacity={op}>{svgFx(ln.text)}</text>
             );
           })}
 
           {/* RIGHT */}
-          <rect x={RX} y={32} width={RW} height={380} rx="7"
+          <rect x={RX} y={58} width={RW} height={468} rx="7"
             fill={P.surface} stroke={P.border} strokeWidth="1" opacity={tOp * 0.4} />
-          <text x={RX + RW / 2} y={55} textAnchor="middle" fill={P.purple} fontSize="11" fontWeight="500"
+          <text x={RX + RW / 2} y={80} textAnchor="middle" fill={P.purple} fontSize="13" fontWeight="500"
             fontFamily="'Inter',sans-serif" opacity={ease(clamp01((t - 0.05) * 5))}>
             SCF Convergence by Algorithm
           </text>
@@ -915,14 +939,14 @@ export default function DFTParamsMovieModule() {
           <g opacity={ease(clamp01((t - 0.15) * 5))}>
             <line x1={gX} y1={gYt} x2={gX} y2={gYt + gH} stroke={P.muted} strokeWidth="1" />
             <line x1={gX} y1={gYt + gH} x2={gX + gW} y2={gYt + gH} stroke={P.muted} strokeWidth="1" />
-            <text x={gX + gW / 2} y={gYt + gH + 15} textAnchor="middle" fill={P.muted} fontSize="8"
+            <text x={gX + gW / 2} y={gYt + gH + 20} textAnchor="middle" fill={P.muted} fontSize="11.5"
               fontFamily="'Inter',sans-serif">SCF Step</text>
-            <text x={gX - 5} y={gYt + gH / 2} textAnchor="end" fill={P.muted} fontSize="7.5"
-              fontFamily="'Inter',sans-serif" transform={`rotate(-90 ${gX - 5} ${gYt + gH / 2})`}>log(ΔE)</text>
+            <text x={gX - 20} y={gYt + gH / 2} textAnchor="middle" fill={P.muted} fontSize="11.5"
+              fontFamily="'Inter',sans-serif" transform={`rotate(-90 ${gX - 20} ${gYt + gH / 2})`}>log(ΔE)</text>
             {/* EDIFF threshold */}
             <line x1={gX} y1={gYt + gH * 0.85} x2={gX + gW} y2={gYt + gH * 0.85}
-              stroke={P.ok} strokeWidth="1" strokeDasharray="4,3" opacity={0.6} />
-            <text x={gX + gW + 5} y={gYt + gH * 0.85 + 3} fill={P.ok} fontSize="7"
+              stroke={P.ok} strokeWidth="1" strokeDasharray="4,3" opacity={0.65} />
+            <text x={gX + gW + 6} y={gYt + gH * 0.85 + 4} fill={P.ok} fontSize="11.5"
               fontFamily="'Inter',sans-serif">EDIFF</text>
           </g>
 
@@ -949,13 +973,13 @@ export default function DFTParamsMovieModule() {
 
           {/* Legend */}
           <g opacity={ease(clamp01((t - 0.50) * 4))}>
-            <rect x={gX + gW - 110} y={gYt + 5} width={108} height={70} rx="5"
-              fill={P.bg + "cc"} stroke={P.border} strokeWidth="1" />
+            <rect x={592} y={102} width={98} height={88} rx="5"
+              fill={P.bg + "dd"} stroke={P.border} strokeWidth="1" />
             {algos.map((algo, i) => (
               <g key={i}>
-                <line x1={gX + gW - 100} y1={gYt + 20 + i * 15} x2={gX + gW - 80} y2={gYt + 20 + i * 15}
+                <line x1={600} y1={118 + i * 20} x2={618} y2={118 + i * 20}
                   stroke={algo.col} strokeWidth="2" />
-                <text x={gX + gW - 75} y={gYt + 24 + i * 15} fill={algo.col} fontSize="8" fontWeight="500"
+                <text x={624} y={122 + i * 20} fill={algo.col} fontSize="11.5" fontWeight="500"
                   fontFamily="'Inter',sans-serif">{algo.name}</text>
               </g>
             ))}
@@ -963,10 +987,10 @@ export default function DFTParamsMovieModule() {
 
           {/* SCF loop mini diagram */}
           <g opacity={ease(clamp01((t - 0.62) * 4))}>
-            <text x={loopCx} y={loopCy - loopR - 12} textAnchor="middle" fill={P.blue} fontSize="9" fontWeight="500"
+            <text x={loopCx} y={306} textAnchor="middle" fill={P.blue} fontSize="12.5" fontWeight="500"
               fontFamily="'Inter',sans-serif">SCF Loop</text>
             <circle cx={loopCx} cy={loopCy} r={loopR} fill="none" stroke={P.dim}
-              strokeWidth="1" strokeDasharray="4,3" opacity={0.5} />
+              strokeWidth="1.2" strokeDasharray="4,3" opacity={0.55} />
             {/* Animated arc */}
             {(() => {
               const arcP = clamp01((t - 0.65) * 1.5);
@@ -977,7 +1001,7 @@ export default function DFTParamsMovieModule() {
               const lg = arcP > 0.5 ? 1 : 0;
               return arcP > 0 ? (
                 <path d={`M${x1},${y1} A${loopR},${loopR} 0 ${lg},1 ${x2},${y2}`}
-                  fill="none" stroke={P.purple} strokeWidth="2.5" opacity={0.6} />
+                  fill="none" stroke={P.purple} strokeWidth="2.5" opacity={0.65} />
               ) : null;
             })()}
             {loopNodes.map((node, i) => {
@@ -986,9 +1010,10 @@ export default function DFTParamsMovieModule() {
               const ny = loopCy + loopR * Math.sin(rad);
               return (
                 <g key={i}>
-                  <circle cx={nx} cy={ny} r={18} fill={node.col + "18"} stroke={node.col + "70"} strokeWidth="1.5" />
-                  <text x={nx} y={ny + 4} textAnchor="middle" fill={node.col} fontSize="7.5" fontWeight="500"
-                    fontFamily="'Inter',sans-serif">{node.label}</text>
+                  <rect x={nx - 34} y={ny - 15} width={68} height={30} rx="15"
+                    fill={P.bg} stroke={node.col + "85"} strokeWidth="1.5" />
+                  <text x={nx} y={ny + 4} textAnchor="middle" fill={node.col} fontSize="11.5" fontWeight="500"
+                    fontFamily="'Inter',sans-serif">{svgFx(node.label)}</text>
                 </g>
               );
             })}
@@ -1001,7 +1026,7 @@ export default function DFTParamsMovieModule() {
     case "ediff": {
       const tOp = ease(clamp01(t * 4));
 
-      const eqLines = [
+      const eqLines = layoutLines([
         { text: "EDIFF — Electronic Convergence",  color: P.blue,   delay: 0.04 },
         { text: "EDIFFG — Ionic Convergence",      color: P.green,  delay: 0.08 },
         { text: "",                                color: P.muted,  delay: 0.11 },
@@ -1023,10 +1048,10 @@ export default function DFTParamsMovieModule() {
         { text: "  |ΔE_ionic| < EDIFFG",            color: P.ink,    delay: 0.63 },
         { text: "",                                color: P.muted,  delay: 0.66 },
         { text: "Rule: EDIFF << EDIFFG always",    color: P.warn,   delay: 0.69 },
-      ];
+      ]);
 
       // SCF convergence animation
-      const gX = RX + 40, gW = RW - 80, gYt = 60, gH = 110;
+      const gX = 390, gW = 304, gYt = 96, gH = 120;
       const scfSteps = 10;
       const scfData = Array.from({ length: scfSteps }, (_, i) => {
         const decay = Math.exp(-i * 0.6) * 0.8;
@@ -1035,37 +1060,37 @@ export default function DFTParamsMovieModule() {
       });
       const Emin2 = -5.1, Emax2 = -4.1;
 
-      // Force vectors on atoms
+      // Force vectors on atoms inside crystal box [372..732] x [368..506]
       const atoms = [
-        { x: RX + 100, y: 330 },
-        { x: RX + 200, y: 310 },
-        { x: RX + 300, y: 340 },
-        { x: RX + 150, y: 370 },
-        { x: RX + 250, y: 380 },
+        { x: 432, y: 414 },
+        { x: 546, y: 398 },
+        { x: 658, y: 418 },
+        { x: 486, y: 460 },
+        { x: 600, y: 466 },
       ];
       const forceScale = 1 - ease(clamp01((t - 0.55) * 2));
 
       return (
-        <svg viewBox={`0 0 ${W} ${H}`} style={{ width: "100%" }}>
+        <svg viewBox={`0 0 ${W} ${H}`} style={{ width: "100%", display: "block" }}>
           <rect width={W} height={H} fill={P.bg} />
-          <text x={W / 2} y={22} textAnchor="middle" fill={P.ink} fontSize="15" fontWeight="500"
-            fontFamily="'Inter',sans-serif" opacity={tOp}>EDIFF &amp; ediffg — Convergence Criteria</text>
-          <line x1={LW + 20} y1={32} x2={LW + 20} y2={415} stroke={P.border} strokeWidth="1" opacity={tOp * 0.6} />
+          <text x={W / 2} y={46} textAnchor="middle" fill={P.ink} fontSize="16" fontWeight="500"
+            fontFamily="'Inter',sans-serif" opacity={tOp}>EDIFF &amp; EDIFFG — Convergence Criteria</text>
+          <line x1={DIVX} y1={58} x2={DIVX} y2={526} stroke={P.border} strokeWidth="1" opacity={tOp * 0.6} />
 
-          <rect x={LX} y={32} width={LW} height={380} rx="7"
+          <rect x={LX} y={58} width={LW} height={468} rx="7"
             fill={P.surface} stroke={P.border} strokeWidth="1" opacity={tOp * 0.4} />
           {eqLines.map((ln, i) => {
             const op = ease(clamp01((t - ln.delay) * 5));
             if (!ln.text) return null;
             return (
-              <text key={i} x={LX + 10} y={50 + i * 16} fill={ln.color} fontSize="10"
-                fontFamily="'Fira Code','Consolas',monospace" opacity={op}>{ln.text}</text>
+              <text key={i} x={LX + 12} y={ln.y} fill={ln.color} fontSize="11.5"
+                fontFamily="'Fira Code','Consolas',monospace" opacity={op}>{svgFx(ln.text)}</text>
             );
           })}
 
-          <rect x={RX} y={32} width={RW} height={380} rx="7"
+          <rect x={RX} y={58} width={RW} height={468} rx="7"
             fill={P.surface} stroke={P.border} strokeWidth="1" opacity={tOp * 0.4} />
-          <text x={RX + RW / 2} y={52} textAnchor="middle" fill={P.blue} fontSize="11" fontWeight="500"
+          <text x={RX + RW / 2} y={80} textAnchor="middle" fill={P.blue} fontSize="13" fontWeight="500"
             fontFamily="'Inter',sans-serif" opacity={ease(clamp01((t - 0.05) * 5))}>
             SCF Energy Convergence
           </text>
@@ -1074,7 +1099,7 @@ export default function DFTParamsMovieModule() {
           <g opacity={ease(clamp01((t - 0.12) * 5))}>
             <line x1={gX} y1={gYt} x2={gX} y2={gYt + gH} stroke={P.muted} strokeWidth="1" />
             <line x1={gX} y1={gYt + gH} x2={gX + gW} y2={gYt + gH} stroke={P.muted} strokeWidth="1" />
-            <text x={gX + gW / 2} y={gYt + gH + 15} textAnchor="middle" fill={P.muted} fontSize="8"
+            <text x={gX + gW / 2} y={gYt + gH + 20} textAnchor="middle" fill={P.muted} fontSize="11.5"
               fontFamily="'Inter',sans-serif">SCF Iteration</text>
             {/* EDIFF threshold */}
             {(() => {
@@ -1082,8 +1107,8 @@ export default function DFTParamsMovieModule() {
               return (
                 <g>
                   <line x1={gX} y1={threshY} x2={gX + gW} y2={threshY}
-                    stroke={P.ok} strokeWidth="1" strokeDasharray="4,3" opacity={0.6} />
-                  <text x={gX + gW + 5} y={threshY + 3} fill={P.ok} fontSize="7"
+                    stroke={P.ok} strokeWidth="1" strokeDasharray="4,3" opacity={0.65} />
+                  <text x={gX + gW + 6} y={threshY + 4} fill={P.ok} fontSize="11.5"
                     fontFamily="'Inter',sans-serif">EDIFF</text>
                 </g>
               );
@@ -1109,20 +1134,24 @@ export default function DFTParamsMovieModule() {
 
           {/* Ionic relaxation — EDIFFG */}
           <g opacity={ease(clamp01((t - 0.50) * 4))}>
-            <text x={RX + RW / 2} y={200} textAnchor="middle" fill={P.green} fontSize="10" fontWeight="500"
+            <text x={RX + RW / 2} y={270} textAnchor="middle" fill={P.green} fontSize="12.5" fontWeight="500"
               fontFamily="'Inter',sans-serif">Ionic Relaxation — Forces Shrinking</text>
-            <rect x={RX + 20} y={210} width={RW - 40} height={30} rx="5"
+            <rect x={372} y={282} width={360} height={32} rx="5"
               fill={P.panel} stroke={P.border} strokeWidth="1" />
-            <text x={RX + RW / 2} y={230} textAnchor="middle" fill={P.muted} fontSize="9"
-              fontFamily="'Inter',sans-serif">Ediffg = -0.02 eV/Å → forces converge to zero</text>
+            <text x={RX + RW / 2} y={302} textAnchor="middle" fill={P.muted} fontSize="11.5"
+              fontFamily="'Inter',sans-serif">EDIFFG = -0.02 eV/Å → forces converge to zero</text>
           </g>
 
           {/* Crystal with shrinking force arrows */}
           <g opacity={ease(clamp01((t - 0.55) * 4))}>
-            <rect x={RX + 30} y={250} width={RW - 60} height={150} rx="6"
+            <rect x={372} y={326} width={360} height={186} rx="6"
               fill={P.panel + "80"} stroke={P.border} strokeWidth="1" />
+            <text x={RX + RW / 2} y={352} textAnchor="middle" fill={forceScale < 0.1 ? P.ok : P.amber}
+              fontSize="12" fontWeight="500" fontFamily="'Inter',sans-serif">
+              {svgFx("|F_max|")} = {(forceScale * 0.5).toFixed(3)} eV/Å {forceScale < 0.1 ? "— Converged" : ""}
+            </text>
             {atoms.map((atom, i) => {
-              const fLen = 25 * forceScale * (1 + i * 0.15);
+              const fLen = 22 * forceScale * (1 + i * 0.12);
               const fAngle = (i * 1.3 + 0.5);
               const fx = fLen * Math.cos(fAngle);
               const fy = fLen * Math.sin(fAngle);
@@ -1139,10 +1168,6 @@ export default function DFTParamsMovieModule() {
                 </g>
               );
             })}
-            <text x={RX + RW / 2} y={280} textAnchor="middle" fill={forceScale < 0.1 ? P.ok : P.amber}
-              fontSize="10" fontWeight="500" fontFamily="'Inter',sans-serif">
-              |F_max| = {(forceScale * 0.5).toFixed(3)} eV/Å {forceScale < 0.1 ? "— CONVERGED!" : ""}
-            </text>
           </g>
         </svg>
       );
@@ -1152,7 +1177,7 @@ export default function DFTParamsMovieModule() {
     case "prec": {
       const tOp = ease(clamp01(t * 4));
 
-      const eqLines = [
+      const eqLines = layoutLines([
         { text: "PREC — Precision Setting",        color: P.teal,   delay: 0.04 },
         { text: "",                                color: P.muted,  delay: 0.07 },
         { text: "Controls FFT grid density and",   color: P.blue,   delay: 0.10 },
@@ -1175,37 +1200,37 @@ export default function DFTParamsMovieModule() {
         { text: "  coarse grid → E depends on",   color: P.muted,  delay: 0.65 },
         { text: "  atom position within grid",     color: P.muted,  delay: 0.68 },
         { text: "  → noisy forces!",               color: P.warn,   delay: 0.72 },
-      ];
+      ]);
 
-      const gridCx = RX + RW / 2, gridCy = 160;
+      const gridCx = RX + RW / 2, gridCy = 176;
       const coarseN = 6, fineN = 12;
-      const gridSize = 160;
+      const gridSize = 156;
       const precProgress = ease(clamp01((t - 0.25) * 1.8));
       const currentN = Math.round(lerp(coarseN, fineN, precProgress));
 
       return (
-        <svg viewBox={`0 0 ${W} ${H}`} style={{ width: "100%" }}>
+        <svg viewBox={`0 0 ${W} ${H}`} style={{ width: "100%", display: "block" }}>
           <rect width={W} height={H} fill={P.bg} />
-          <text x={W / 2} y={22} textAnchor="middle" fill={P.ink} fontSize="15" fontWeight="500"
-            fontFamily="'Inter',sans-serif" opacity={tOp}>Prec &amp; ngf — fft Grid Precision</text>
-          <line x1={LW + 20} y1={32} x2={LW + 20} y2={415} stroke={P.border} strokeWidth="1" opacity={tOp * 0.6} />
+          <text x={W / 2} y={46} textAnchor="middle" fill={P.ink} fontSize="16" fontWeight="500"
+            fontFamily="'Inter',sans-serif" opacity={tOp}>PREC &amp; NGF — FFT Grid Precision</text>
+          <line x1={DIVX} y1={58} x2={DIVX} y2={526} stroke={P.border} strokeWidth="1" opacity={tOp * 0.6} />
 
-          <rect x={LX} y={32} width={LW} height={380} rx="7"
+          <rect x={LX} y={58} width={LW} height={468} rx="7"
             fill={P.surface} stroke={P.border} strokeWidth="1" opacity={tOp * 0.4} />
           {eqLines.map((ln, i) => {
             const op = ease(clamp01((t - ln.delay) * 5));
             if (!ln.text) return null;
             return (
-              <text key={i} x={LX + 10} y={50 + i * 16} fill={ln.color} fontSize="10"
-                fontFamily="'Fira Code','Consolas',monospace" opacity={op}>{ln.text}</text>
+              <text key={i} x={LX + 12} y={ln.y} fill={ln.color} fontSize="11.5"
+                fontFamily="'Fira Code','Consolas',monospace" opacity={op}>{svgFx(ln.text)}</text>
             );
           })}
 
-          <rect x={RX} y={32} width={RW} height={380} rx="7"
+          <rect x={RX} y={58} width={RW} height={468} rx="7"
             fill={P.surface} stroke={P.border} strokeWidth="1" opacity={tOp * 0.4} />
-          <text x={gridCx} y={52} textAnchor="middle" fill={P.teal} fontSize="11" fontWeight="500"
+          <text x={gridCx} y={80} textAnchor="middle" fill={P.teal} fontSize="12.5" fontWeight="500"
             fontFamily="'Inter',sans-serif" opacity={ease(clamp01((t - 0.05) * 5))}>
-            FFT Grid: {currentN}x{currentN} ({precProgress < 0.3 ? "Coarse" : precProgress < 0.7 ? "Normal" : "Fine"})
+            FFT Grid: {currentN}×{currentN} ({precProgress < 0.3 ? "Coarse" : precProgress < 0.7 ? "Normal" : "Fine"})
           </text>
 
           {/* FFT grid */}
@@ -1242,29 +1267,27 @@ export default function DFTParamsMovieModule() {
 
           {/* Egg-box effect */}
           <g opacity={ease(clamp01((t - 0.60) * 4))}>
-            <text x={gridCx} y={gridCy + gridSize / 2 + 25} textAnchor="middle" fill={P.pink} fontSize="10" fontWeight="500"
+            <text x={gridCx} y={284} textAnchor="middle" fill={P.pink} fontSize="12.5" fontWeight="500"
               fontFamily="'Inter',sans-serif">Egg-box Effect</text>
             {/* Wavy energy line */}
             <g>
-              <line x1={gridCx - 120} y1={gridCy + gridSize / 2 + 55}
-                x2={gridCx - 120} y2={gridCy + gridSize / 2 + 105} stroke={P.muted} strokeWidth="1" />
-              <line x1={gridCx - 120} y1={gridCy + gridSize / 2 + 105}
-                x2={gridCx + 120} y2={gridCy + gridSize / 2 + 105} stroke={P.muted} strokeWidth="1" />
-              <text x={gridCx} y={gridCy + gridSize / 2 + 118} textAnchor="middle" fill={P.muted} fontSize="7.5"
+              <line x1={gridCx - 124} y1={298} x2={gridCx - 124} y2={366} stroke={P.muted} strokeWidth="1" />
+              <line x1={gridCx - 124} y1={366} x2={gridCx + 124} y2={366} stroke={P.muted} strokeWidth="1" />
+              <text x={gridCx} y={388} textAnchor="middle" fill={P.muted} fontSize="11.5"
                 fontFamily="'Inter',sans-serif">Atom position within grid cell</text>
               {/* Coarse: wavy */}
               {Array.from({ length: 60 }, (_, i) => {
                 if (i === 59) return null;
                 const x0 = -1 + (i / 59) * 2;
                 const x1 = -1 + ((i + 1) / 59) * 2;
-                const y0c = Math.sin(x0 * Math.PI * 6) * 12 * (1 - precProgress);
-                const y1c = Math.sin(x1 * Math.PI * 6) * 12 * (1 - precProgress);
+                const y0c = Math.sin(x0 * Math.PI * 6) * 14 * (1 - precProgress);
+                const y1c = Math.sin(x1 * Math.PI * 6) * 14 * (1 - precProgress);
                 return (
                   <line key={i}
-                    x1={gridCx - 110 + (i / 59) * 220}
-                    y1={gridCy + gridSize / 2 + 80 - y0c}
-                    x2={gridCx - 110 + ((i + 1) / 59) * 220}
-                    y2={gridCy + gridSize / 2 + 80 - y1c}
+                    x1={gridCx - 114 + (i / 59) * 228}
+                    y1={332 - y0c}
+                    x2={gridCx - 114 + ((i + 1) / 59) * 228}
+                    y2={332 - y1c}
                     stroke={precProgress < 0.5 ? P.warn : P.ok} strokeWidth="2" />
                 );
               })}
@@ -1274,15 +1297,17 @@ export default function DFTParamsMovieModule() {
           {/* PREC comparison boxes */}
           <g opacity={ease(clamp01((t - 0.80) * 4))}>
             {[
-              { label: "Low", col: P.warn, desc: "fast, noisy forces" },
+              { label: "Low", col: P.warn, desc: "fast, noisy" },
               { label: "Normal", col: P.amber, desc: "default" },
               { label: "Accurate", col: P.ok, desc: "recommended" },
             ].map((p, i) => (
               <g key={i}>
-                <rect x={RX + 30 + i * 125} y={388} width={115} height={20} rx="4"
+                <rect x={365 + i * 128} y={422} width={118} height={68} rx="6"
                   fill={p.col + "15"} stroke={p.col + "50"} strokeWidth="1" />
-                <text x={RX + 87 + i * 125} y={402} textAnchor="middle" fill={p.col} fontSize="8" fontWeight="500"
-                  fontFamily="'Inter',sans-serif">{p.label}: {p.desc}</text>
+                <text x={424 + i * 128} y={448} textAnchor="middle" fill={p.col} fontSize="12" fontWeight="500"
+                  fontFamily="'Inter',sans-serif">{p.label}</text>
+                <text x={424 + i * 128} y={472} textAnchor="middle" fill={P.muted} fontSize="11.5"
+                  fontFamily="'Inter',sans-serif">{p.desc}</text>
               </g>
             ))}
           </g>
@@ -1294,7 +1319,7 @@ export default function DFTParamsMovieModule() {
     case "ibrion": {
       const tOp = ease(clamp01(t * 4));
 
-      const eqLines = [
+      const eqLines = layoutLines([
         { text: "IBRION — Ionic Relaxation",       color: P.amber,  delay: 0.04 },
         { text: "NSW — Max Ionic Steps",           color: P.amber,  delay: 0.08 },
         { text: "",                                color: P.muted,  delay: 0.11 },
@@ -1318,14 +1343,14 @@ export default function DFTParamsMovieModule() {
         { text: "",                                color: P.muted,  delay: 0.69 },
         { text: "NSW = max ionic steps",           color: P.teal,   delay: 0.72 },
         { text: "  NSW=0 → single point",          color: P.muted,  delay: 0.75 },
-      ];
+      ]);
 
-      // PES with optimization path
-      const pesCx = RX + RW / 2, pesYt = 60, pesW = RW - 60, pesH = 130;
-      const pesX0 = RX + 30;
+      // PES with optimization path (proper downward energy well)
+      const pesCx = RX + RW / 2, pesYt = 94, pesW = 336, pesH = 118;
+      const pesX0 = 384;
       const pesFunc = (x) => {
         const nx = (x - pesX0) / pesW * 4 - 2;
-        return pesYt + pesH - 20 - (pesH - 40) * Math.exp(-nx * nx) + nx * nx * 8;
+        return pesYt + 20 + (pesH - 32) * Math.exp(-nx * nx * 0.85);
       };
 
       // Optimization path points
@@ -1342,35 +1367,35 @@ export default function DFTParamsMovieModule() {
       // Atoms moving
       const atomProgress = ease(clamp01((t - 0.50) * 2));
       const baseAtoms = [
-        { x0: RX + 90,  x1: RX + 110, y: 310 },
-        { x0: RX + 190, x1: RX + 180, y: 300 },
-        { x0: RX + 290, x1: RX + 270, y: 320 },
-        { x0: RX + 140, x1: RX + 155, y: 360 },
-        { x0: RX + 240, x1: RX + 230, y: 350 },
-        { x0: RX + 340, x1: RX + 320, y: 340 },
+        { x0: 420, x1: 438, y: 424 },
+        { x0: 510, x1: 498, y: 416 },
+        { x0: 604, x1: 586, y: 430 },
+        { x0: 462, x1: 476, y: 462 },
+        { x0: 554, x1: 544, y: 456 },
+        { x0: 662, x1: 644, y: 448 },
       ];
 
       return (
-        <svg viewBox={`0 0 ${W} ${H}`} style={{ width: "100%" }}>
+        <svg viewBox={`0 0 ${W} ${H}`} style={{ width: "100%", display: "block" }}>
           <rect width={W} height={H} fill={P.bg} />
-          <text x={W / 2} y={22} textAnchor="middle" fill={P.ink} fontSize="15" fontWeight="500"
+          <text x={W / 2} y={46} textAnchor="middle" fill={P.ink} fontSize="16" fontWeight="500"
             fontFamily="'Inter',sans-serif" opacity={tOp}>IBRION &amp; NSW — Ionic Relaxation</text>
-          <line x1={LW + 20} y1={32} x2={LW + 20} y2={415} stroke={P.border} strokeWidth="1" opacity={tOp * 0.6} />
+          <line x1={DIVX} y1={58} x2={DIVX} y2={526} stroke={P.border} strokeWidth="1" opacity={tOp * 0.6} />
 
-          <rect x={LX} y={32} width={LW} height={380} rx="7"
+          <rect x={LX} y={58} width={LW} height={468} rx="7"
             fill={P.surface} stroke={P.border} strokeWidth="1" opacity={tOp * 0.4} />
           {eqLines.map((ln, i) => {
             const op = ease(clamp01((t - ln.delay) * 5));
             if (!ln.text) return null;
             return (
-              <text key={i} x={LX + 10} y={50 + i * 15.5} fill={ln.color} fontSize="10"
-                fontFamily="'Fira Code','Consolas',monospace" opacity={op}>{ln.text}</text>
+              <text key={i} x={LX + 12} y={ln.y} fill={ln.color} fontSize="11.5"
+                fontFamily="'Fira Code','Consolas',monospace" opacity={op}>{svgFx(ln.text)}</text>
             );
           })}
 
-          <rect x={RX} y={32} width={RW} height={380} rx="7"
+          <rect x={RX} y={58} width={RW} height={468} rx="7"
             fill={P.surface} stroke={P.border} strokeWidth="1" opacity={tOp * 0.4} />
-          <text x={pesCx} y={52} textAnchor="middle" fill={P.amber} fontSize="11" fontWeight="500"
+          <text x={pesCx} y={80} textAnchor="middle" fill={P.amber} fontSize="12.5" fontWeight="500"
             fontFamily="'Inter',sans-serif" opacity={ease(clamp01((t - 0.05) * 5))}>
             Potential Energy Surface Optimization
           </text>
@@ -1379,7 +1404,7 @@ export default function DFTParamsMovieModule() {
           <g opacity={ease(clamp01((t - 0.12) * 5))}>
             <line x1={pesX0} y1={pesYt + pesH} x2={pesX0 + pesW} y2={pesYt + pesH} stroke={P.muted} strokeWidth="1" />
             <line x1={pesX0} y1={pesYt} x2={pesX0} y2={pesYt + pesH} stroke={P.muted} strokeWidth="1" />
-            <text x={pesCx} y={pesYt + pesH + 15} textAnchor="middle" fill={P.muted} fontSize="8"
+            <text x={pesCx} y={pesYt + pesH + 20} textAnchor="middle" fill={P.muted} fontSize="11.5"
               fontFamily="'Inter',sans-serif">Ionic coordinate</text>
             {Array.from({ length: 80 }, (_, i) => {
               if (i === 79) return null;
@@ -1409,24 +1434,24 @@ export default function DFTParamsMovieModule() {
                 </g>
               );
             })}
-            <text x={pesX0 + 0.5 * pesW + 15} y={pesFunc(pesX0 + 0.5 * pesW) - 8} fill={P.ok} fontSize="8" fontWeight="500"
+            <text x={pesX0 + 0.5 * pesW} y={pesFunc(pesX0 + 0.5 * pesW) - 16} textAnchor="middle" fill={P.ok} fontSize="11.5" fontWeight="500"
               fontFamily="'Inter',sans-serif" opacity={optProgress > 0.9 ? 1 : 0}>minimum</text>
           </g>
 
           {/* Method comparison */}
           <g opacity={ease(clamp01((t - 0.45) * 4))}>
-            <text x={pesCx} y={215} textAnchor="middle" fill={P.purple} fontSize="10" fontWeight="500"
+            <text x={pesCx} y={266} textAnchor="middle" fill={P.purple} fontSize="12.5" fontWeight="500"
               fontFamily="'Inter',sans-serif">Method Comparison</text>
             {[
               { name: "CG (IBRION=2)", desc: "safe, robust, zigzag path", col: P.blue },
-              { name: "quasi-Newton (1)", desc: "fast near min, uses Hessian", col: P.green },
-              { name: "MD (IBRION=0)", desc: "dynamics, explores phase space", col: P.pink },
+              { name: "Quasi-Newton (1)", desc: "fast near min, uses Hessian", col: P.green },
+              { name: "MD (IBRION=0)", desc: "explores phase space", col: P.pink },
             ].map((m, i) => (
               <g key={i}>
-                <circle cx={RX + 45} cy={235 + i * 22} r={4} fill={m.col} />
-                <text x={RX + 55} y={239 + i * 22} fill={m.col} fontSize="9" fontWeight="500"
+                <circle cx={374} cy={288 + i * 26} r={4} fill={m.col} />
+                <text x={386} y={292 + i * 26} fill={m.col} fontSize="11.5" fontWeight="500"
                   fontFamily="'Inter',sans-serif">{m.name}</text>
-                <text x={RX + 200} y={239 + i * 22} fill={P.muted} fontSize="8.5"
+                <text x={516} y={292 + i * 26} fill={P.muted} fontSize="11.5"
                   fontFamily="'Inter',sans-serif">{m.desc}</text>
               </g>
             ))}
@@ -1434,7 +1459,7 @@ export default function DFTParamsMovieModule() {
 
           {/* Atoms moving toward equilibrium */}
           <g opacity={ease(clamp01((t - 0.55) * 4))}>
-            <text x={pesCx} y={305} textAnchor="middle" fill={P.teal} fontSize="10" fontWeight="500"
+            <text x={pesCx} y={386} textAnchor="middle" fill={P.teal} fontSize="12.5" fontWeight="500"
               fontFamily="'Inter',sans-serif">Atoms Relaxing (forces → 0)</text>
             {baseAtoms.map((atom, i) => {
               const cx = lerp(atom.x0, atom.x1, atomProgress);
@@ -1450,10 +1475,10 @@ export default function DFTParamsMovieModule() {
                 </g>
               );
             })}
-            <text x={pesCx} y={395} textAnchor="middle"
-              fill={atomProgress > 0.9 ? P.ok : P.muted} fontSize="9" fontWeight="500"
+            <text x={pesCx} y={504} textAnchor="middle"
+              fill={atomProgress > 0.9 ? P.ok : P.muted} fontSize="11.5" fontWeight="500"
               fontFamily="'Inter',sans-serif">
-              NSW step {Math.floor(atomProgress * 20) + 1}/20 {atomProgress > 0.9 ? "— CONVERGED" : ""}
+              NSW step {Math.floor(atomProgress * 20) + 1}/20 {atomProgress > 0.9 ? "— Converged" : ""}
             </text>
           </g>
         </svg>
@@ -1464,7 +1489,7 @@ export default function DFTParamsMovieModule() {
     case "lreal": {
       const tOp = ease(clamp01(t * 4));
 
-      const eqLines = [
+      const eqLines = layoutLines([
         { text: "LREAL — Projection Space",        color: P.purple, delay: 0.04 },
         { text: "",                                color: P.muted,  delay: 0.07 },
         { text: "PAW projectors can be evaluated", color: P.blue,   delay: 0.10 },
@@ -1478,7 +1503,7 @@ export default function DFTParamsMovieModule() {
         { text: "",                                color: P.muted,  delay: 0.36 },
         { text: "LREAL=Auto:",                     color: P.amber,  delay: 0.39 },
         { text: "  real space projection",         color: P.muted,  delay: 0.43 },
-        { text: "  O(N_grid_local) per atom",      color: P.muted,  delay: 0.46 },
+        { text: "  O(N_{grid,loc}) per atom",      color: P.muted,  delay: 0.46 },
         { text: "  faster for large cells",        color: P.muted,  delay: 0.49 },
         { text: "  slight approximation error",    color: P.warn,   delay: 0.53 },
         { text: "",                                color: P.muted,  delay: 0.56 },
@@ -1487,106 +1512,106 @@ export default function DFTParamsMovieModule() {
         { text: "Crossover: ~20 atoms",            color: P.pink,   delay: 0.65 },
         { text: "  <20: LREAL=.FALSE.",             color: P.green,  delay: 0.69 },
         { text: "  >20: LREAL=Auto",               color: P.amber,  delay: 0.72 },
-      ];
+      ]);
 
       const plotCx = RX + RW / 2;
 
       return (
-        <svg viewBox={`0 0 ${W} ${H}`} style={{ width: "100%" }}>
+        <svg viewBox={`0 0 ${W} ${H}`} style={{ width: "100%", display: "block" }}>
           <rect width={W} height={H} fill={P.bg} />
-          <text x={W / 2} y={22} textAnchor="middle" fill={P.ink} fontSize="15" fontWeight="500"
-            fontFamily="'Inter',sans-serif" opacity={tOp}>Lreal — Real vs Reciprocal Projectors</text>
-          <line x1={LW + 20} y1={32} x2={LW + 20} y2={415} stroke={P.border} strokeWidth="1" opacity={tOp * 0.6} />
+          <text x={W / 2} y={46} textAnchor="middle" fill={P.ink} fontSize="16" fontWeight="500"
+            fontFamily="'Inter',sans-serif" opacity={tOp}>LREAL — Real vs Reciprocal Projectors</text>
+          <line x1={DIVX} y1={58} x2={DIVX} y2={526} stroke={P.border} strokeWidth="1" opacity={tOp * 0.6} />
 
-          <rect x={LX} y={32} width={LW} height={380} rx="7"
+          <rect x={LX} y={58} width={LW} height={468} rx="7"
             fill={P.surface} stroke={P.border} strokeWidth="1" opacity={tOp * 0.4} />
           {eqLines.map((ln, i) => {
             const op = ease(clamp01((t - ln.delay) * 5));
             if (!ln.text) return null;
             return (
-              <text key={i} x={LX + 10} y={50 + i * 16} fill={ln.color} fontSize="10"
-                fontFamily="'Fira Code','Consolas',monospace" opacity={op}>{ln.text}</text>
+              <text key={i} x={LX + 12} y={ln.y} fill={ln.color} fontSize="11.5"
+                fontFamily="'Fira Code','Consolas',monospace" opacity={op}>{svgFx(ln.text)}</text>
             );
           })}
 
-          <rect x={RX} y={32} width={RW} height={380} rx="7"
+          <rect x={RX} y={58} width={RW} height={468} rx="7"
             fill={P.surface} stroke={P.border} strokeWidth="1" opacity={tOp * 0.4} />
-          <text x={plotCx} y={52} textAnchor="middle" fill={P.purple} fontSize="11" fontWeight="500"
+          <text x={plotCx} y={80} textAnchor="middle" fill={P.purple} fontSize="13" fontWeight="500"
             fontFamily="'Inter',sans-serif" opacity={ease(clamp01((t - 0.05) * 5))}>
             Projector Functions
           </text>
 
           {/* Real space projector */}
           <g opacity={ease(clamp01((t - 0.15) * 5))}>
-            <text x={RX + RW / 4} y={72} textAnchor="middle" fill={P.green} fontSize="9.5" fontWeight="500"
+            <text x={456} y={104} textAnchor="middle" fill={P.green} fontSize="11.5" fontWeight="500"
               fontFamily="'Inter',sans-serif">Real Space</text>
-            <rect x={RX + 30} y={78} width={RW / 2 - 40} height={100} rx="5"
-              fill={P.panel} stroke={P.green + "40"} strokeWidth="1" />
+            <rect x={370} y={112} width={172} height={84} rx="5"
+              fill={P.panel} stroke={P.green + "45"} strokeWidth="1" />
             {/* Localized projector function */}
             {Array.from({ length: 60 }, (_, i) => {
               if (i === 59) return null;
               const x0 = (i / 59) * 2 - 1;
               const x1 = ((i + 1) / 59) * 2 - 1;
-              const y0 = Math.exp(-x0 * x0 * 8) * Math.cos(x0 * 8) * 30;
-              const y1 = Math.exp(-x1 * x1 * 8) * Math.cos(x1 * 8) * 30;
-              const pw = (RW / 2 - 40);
+              const y0 = Math.exp(-x0 * x0 * 8) * Math.cos(x0 * 8) * 26;
+              const y1 = Math.exp(-x1 * x1 * 8) * Math.cos(x1 * 8) * 26;
+              const pw = 172;
               return (
                 <line key={i}
-                  x1={RX + 30 + (i / 59) * pw} y1={128 - y0}
-                  x2={RX + 30 + ((i + 1) / 59) * pw} y2={128 - y1}
+                  x1={370 + (i / 59) * pw} y1={154 - y0}
+                  x2={370 + ((i + 1) / 59) * pw} y2={154 - y1}
                   stroke={P.green} strokeWidth="2" />
               );
             })}
-            <text x={RX + RW / 4} y={192} textAnchor="middle" fill={P.muted} fontSize="8"
+            <text x={456} y={216} textAnchor="middle" fill={P.muted} fontSize="11.5"
               fontFamily="'Inter',sans-serif">Localized, decays to 0</text>
           </g>
 
           {/* Reciprocal space projector */}
           <g opacity={ease(clamp01((t - 0.30) * 5))}>
-            <text x={RX + 3 * RW / 4} y={72} textAnchor="middle" fill={P.blue} fontSize="9.5" fontWeight="500"
+            <text x={648} y={104} textAnchor="middle" fill={P.blue} fontSize="11.5" fontWeight="500"
               fontFamily="'Inter',sans-serif">Reciprocal Space</text>
-            <rect x={RX + RW / 2 + 10} y={78} width={RW / 2 - 40} height={100} rx="5"
-              fill={P.panel} stroke={P.blue + "40"} strokeWidth="1" />
+            <rect x={562} y={112} width={172} height={84} rx="5"
+              fill={P.panel} stroke={P.blue + "45"} strokeWidth="1" />
             {/* Extended projector in k-space */}
             {Array.from({ length: 60 }, (_, i) => {
               if (i === 59) return null;
               const x0 = (i / 59) * 2 - 1;
               const x1 = ((i + 1) / 59) * 2 - 1;
-              const y0 = (Math.sin(x0 * 12) / (x0 * 12 + 0.001) + 0.3) * 25;
-              const y1 = (Math.sin(x1 * 12) / (x1 * 12 + 0.001) + 0.3) * 25;
-              const pw = (RW / 2 - 40);
+              const y0 = (Math.sin(x0 * 12) / (x0 * 12 + 0.001) + 0.3) * 22;
+              const y1 = (Math.sin(x1 * 12) / (x1 * 12 + 0.001) + 0.3) * 22;
+              const pw = 172;
               return (
                 <line key={i}
-                  x1={RX + RW / 2 + 10 + (i / 59) * pw} y1={128 - y0}
-                  x2={RX + RW / 2 + 10 + ((i + 1) / 59) * pw} y2={128 - y1}
+                  x1={562 + (i / 59) * pw} y1={154 - y0}
+                  x2={562 + ((i + 1) / 59) * pw} y2={154 - y1}
                   stroke={P.blue} strokeWidth="2" />
               );
             })}
-            <text x={RX + 3 * RW / 4} y={192} textAnchor="middle" fill={P.muted} fontSize="8"
+            <text x={648} y={216} textAnchor="middle" fill={P.muted} fontSize="11.5"
               fontFamily="'Inter',sans-serif">Extended, sinc-like</text>
           </g>
 
           {/* Cost scaling comparison */}
           <g opacity={ease(clamp01((t - 0.50) * 4))}>
-            <text x={plotCx} y={220} textAnchor="middle" fill={P.pink} fontSize="10" fontWeight="500"
+            <text x={plotCx} y={250} textAnchor="middle" fill={P.pink} fontSize="12.5" fontWeight="500"
               fontFamily="'Inter',sans-serif">Cost vs System Size</text>
             {/* Cost curves */}
-            <line x1={RX + 50} y1={235} x2={RX + 50} y2={340} stroke={P.muted} strokeWidth="1" />
-            <line x1={RX + 50} y1={340} x2={RX + RW - 30} y2={340} stroke={P.muted} strokeWidth="1" />
-            <text x={plotCx} y={355} textAnchor="middle" fill={P.muted} fontSize="8"
+            <line x1={394} y1={280} x2={394} y2={388} stroke={P.muted} strokeWidth="1" />
+            <line x1={394} y1={388} x2={722} y2={388} stroke={P.muted} strokeWidth="1" />
+            <text x={558} y={408} textAnchor="middle" fill={P.muted} fontSize="11.5"
               fontFamily="'Inter',sans-serif">Number of atoms</text>
             {/* Reciprocal: steeper */}
             {Array.from({ length: 50 }, (_, i) => {
               if (i === 49) return null;
               const x0 = i / 49;
               const x1 = (i + 1) / 49;
-              const cw = RW - 80;
-              const y0 = 340 - x0 * x0 * 95;
-              const y1 = 340 - x1 * x1 * 95;
+              const cw = 328;
+              const y0 = 388 - x0 * x0 * 96;
+              const y1 = 388 - x1 * x1 * 96;
               return (
                 <line key={`r-${i}`}
-                  x1={RX + 50 + x0 * cw} y1={y0}
-                  x2={RX + 50 + x1 * cw} y2={y1}
+                  x1={394 + x0 * cw} y1={y0}
+                  x2={394 + x1 * cw} y2={y1}
                   stroke={P.blue} strokeWidth="2" />
               );
             })}
@@ -1595,37 +1620,37 @@ export default function DFTParamsMovieModule() {
               if (i === 49) return null;
               const x0 = i / 49;
               const x1 = (i + 1) / 49;
-              const cw = RW - 80;
-              const y0 = 340 - x0 * 60;
-              const y1 = 340 - x1 * 60;
+              const cw = 328;
+              const y0 = 388 - x0 * 62;
+              const y1 = 388 - x1 * 62;
               return (
                 <line key={`a-${i}`}
-                  x1={RX + 50 + x0 * cw} y1={y0}
-                  x2={RX + 50 + x1 * cw} y2={y1}
+                  x1={394 + x0 * cw} y1={y0}
+                  x2={394 + x1 * cw} y2={y1}
                   stroke={P.green} strokeWidth="2" strokeDasharray="5,2" />
               );
             })}
             {/* Crossover */}
-            <line x1={RX + 50 + 0.35 * (RW - 80)} y1={235}
-              x2={RX + 50 + 0.35 * (RW - 80)} y2={340}
+            <line x1={394 + 0.35 * 328} y1={280}
+              x2={394 + 0.35 * 328} y2={388}
               stroke={P.pink} strokeWidth="1" strokeDasharray="4,3" />
-            <text x={RX + 50 + 0.35 * (RW - 80)} y={232} textAnchor="middle" fill={P.pink} fontSize="8" fontWeight="500"
+            <text x={394 + 0.35 * 328} y={274} textAnchor="middle" fill={P.pink} fontSize="11.5" fontWeight="500"
               fontFamily="'Inter',sans-serif">~20 atoms</text>
             {/* Legend */}
-            <line x1={RX + RW - 140} y1={248} x2={RX + RW - 120} y2={248} stroke={P.blue} strokeWidth="2" />
-            <text x={RX + RW - 115} y={252} fill={P.blue} fontSize="8" fontFamily="'Inter',sans-serif">reciprocal</text>
-            <line x1={RX + RW - 140} y1={262} x2={RX + RW - 120} y2={262} stroke={P.green} strokeWidth="2" strokeDasharray="5,2" />
-            <text x={RX + RW - 115} y={266} fill={P.green} fontSize="8" fontFamily="'Inter',sans-serif">real space</text>
+            <line x1={610} y1={294} x2={630} y2={294} stroke={P.blue} strokeWidth="2" />
+            <text x={636} y={298} fill={P.blue} fontSize="11.5" fontFamily="'Inter',sans-serif">reciprocal</text>
+            <line x1={610} y1={314} x2={630} y2={314} stroke={P.green} strokeWidth="2" strokeDasharray="5,2" />
+            <text x={636} y={318} fill={P.green} fontSize="11.5" fontFamily="'Inter',sans-serif">real space</text>
           </g>
 
           {/* Recommendation */}
           <g opacity={ease(clamp01((t - 0.80) * 4))}>
-            <rect x={RX + 30} y={365} width={RW - 60} height={40} rx="6"
-              fill={P.ok + "10"} stroke={P.ok + "40"} strokeWidth="1.5" />
-            <text x={plotCx} y={382} textAnchor="middle" fill={P.ok} fontSize="9.5" fontWeight="500"
-              fontFamily="'Inter',sans-serif">&lt;20 atoms: lreal=.false. | &gt;20 atoms: lreal=Auto</text>
-            <text x={plotCx} y={398} textAnchor="middle" fill={P.muted} fontSize="8"
-              fontFamily="'Inter',sans-serif">Lreal=Auto is safe for relaxation, less so for phonons</text>
+            <rect x={368} y={434} width={368} height={78} rx="6"
+              fill={P.ok + "10"} stroke={P.ok + "45"} strokeWidth="1.5" />
+            <text x={plotCx} y={462} textAnchor="middle" fill={P.ok} fontSize="11.5" fontWeight="500"
+              fontFamily="'Inter',sans-serif">&lt;20 atoms: LREAL=.FALSE. | &gt;20: Auto</text>
+            <text x={plotCx} y={488} textAnchor="middle" fill={P.muted} fontSize="11.5"
+              fontFamily="'Inter',sans-serif">LREAL=Auto is fine for relax, avoid for phonons</text>
           </g>
         </svg>
       );
@@ -1635,7 +1660,7 @@ export default function DFTParamsMovieModule() {
     case "output": {
       const tOp = ease(clamp01(t * 4));
 
-      const eqLines = [
+      const eqLines = layoutLines([
         { text: "LORBIT, LWAVE, LCHARG",           color: P.teal,   delay: 0.04 },
         { text: "— Output Control Flags",          color: P.teal,   delay: 0.08 },
         { text: "",                                color: P.muted,  delay: 0.11 },
@@ -1648,7 +1673,7 @@ export default function DFTParamsMovieModule() {
         { text: "  writes WAVECAR file",           color: P.muted,  delay: 0.34 },
         { text: "  needed for: band structure,",   color: P.muted,  delay: 0.37 },
         { text: "  GW, exact exchange, restart",   color: P.muted,  delay: 0.40 },
-        { text: "  WARNING: large file!",          color: P.warn,   delay: 0.44 },
+        { text: "  Note: large file!",             color: P.warn,   delay: 0.44 },
         { text: "",                                color: P.muted,  delay: 0.47 },
         { text: "LCHARG=.TRUE.:",                  color: P.purple, delay: 0.50 },
         { text: "  writes CHGCAR file",            color: P.muted,  delay: 0.54 },
@@ -1657,54 +1682,54 @@ export default function DFTParamsMovieModule() {
         { text: "  and charge density plots",      color: P.muted,  delay: 0.63 },
         { text: "",                                color: P.muted,  delay: 0.66 },
         { text: "NEDOS=2001: DOS grid points",     color: P.amber,  delay: 0.69 },
-      ];
+      ]);
 
       const plotCx = RX + RW / 2;
 
       return (
-        <svg viewBox={`0 0 ${W} ${H}`} style={{ width: "100%" }}>
+        <svg viewBox={`0 0 ${W} ${H}`} style={{ width: "100%", display: "block" }}>
           <rect width={W} height={H} fill={P.bg} />
-          <text x={W / 2} y={22} textAnchor="middle" fill={P.ink} fontSize="15" fontWeight="500"
-            fontFamily="'Inter',sans-serif" opacity={tOp}>Output Flags — lorbit, lwave, lcharg</text>
-          <line x1={LW + 20} y1={32} x2={LW + 20} y2={415} stroke={P.border} strokeWidth="1" opacity={tOp * 0.6} />
+          <text x={W / 2} y={46} textAnchor="middle" fill={P.ink} fontSize="16" fontWeight="500"
+            fontFamily="'Inter',sans-serif" opacity={tOp}>Output Flags — LORBIT, LWAVE, LCHARG</text>
+          <line x1={DIVX} y1={58} x2={DIVX} y2={526} stroke={P.border} strokeWidth="1" opacity={tOp * 0.6} />
 
-          <rect x={LX} y={32} width={LW} height={380} rx="7"
+          <rect x={LX} y={58} width={LW} height={468} rx="7"
             fill={P.surface} stroke={P.border} strokeWidth="1" opacity={tOp * 0.4} />
           {eqLines.map((ln, i) => {
             const op = ease(clamp01((t - ln.delay) * 5));
             if (!ln.text) return null;
             return (
-              <text key={i} x={LX + 10} y={50 + i * 16} fill={ln.color} fontSize="10"
-                fontFamily="'Fira Code','Consolas',monospace" opacity={op}>{ln.text}</text>
+              <text key={i} x={LX + 12} y={ln.y} fill={ln.color} fontSize="11.5"
+                fontFamily="'Fira Code','Consolas',monospace" opacity={op}>{svgFx(ln.text)}</text>
             );
           })}
 
-          <rect x={RX} y={32} width={RW} height={380} rx="7"
+          <rect x={RX} y={58} width={RW} height={468} rx="7"
             fill={P.surface} stroke={P.border} strokeWidth="1" opacity={tOp * 0.4} />
-          <text x={plotCx} y={52} textAnchor="middle" fill={P.teal} fontSize="11" fontWeight="500"
+          <text x={plotCx} y={80} textAnchor="middle" fill={P.teal} fontSize="13" fontWeight="500"
             fontFamily="'Inter',sans-serif" opacity={ease(clamp01((t - 0.05) * 5))}>
             DFT Output Files
           </text>
 
           {/* DOS Plot materializing */}
           <g opacity={ease(clamp01((t - 0.15) * 5))}>
-            <rect x={RX + 20} y={60} width={RW / 2 - 25} height={120} rx="6"
-              fill={P.panel} stroke={P.blue + "40"} strokeWidth="1" />
-            <text x={RX + 20 + (RW / 2 - 25) / 2} y={78} textAnchor="middle" fill={P.blue} fontSize="9" fontWeight="500"
-              fontFamily="'Inter',sans-serif">Projected DOS (lorbit=11)</text>
+            <rect x={366} y={92} width={180} height={124} rx="6"
+              fill={P.panel} stroke={P.blue + "45"} strokeWidth="1" />
+            <text x={456} y={112} textAnchor="middle" fill={P.blue} fontSize="11.5" fontWeight="500"
+              fontFamily="'Inter',sans-serif">PDOS (LORBIT=11)</text>
             {/* DOS curve */}
-            <line x1={RX + 30} y1={90} x2={RX + 30} y2={168} stroke={P.muted} strokeWidth="0.8" />
-            <line x1={RX + 30} y1={168} x2={RX + RW / 2 - 15} y2={168} stroke={P.muted} strokeWidth="0.8" />
+            <line x1={378} y1={126} x2={378} y2={204} stroke={P.muted} strokeWidth="0.8" />
+            <line x1={378} y1={204} x2={534} y2={204} stroke={P.muted} strokeWidth="0.8" />
             {/* s orbital */}
             {Array.from({ length: 40 }, (_, i) => {
               if (i === 39) return null;
               const x0 = i / 39, x1p = (i + 1) / 39;
-              const pw = RW / 2 - 55;
+              const pw = 148;
               const y0 = Math.exp(-((x0 - 0.3) ** 2) / 0.01) * 30 + Math.exp(-((x0 - 0.7) ** 2) / 0.02) * 20;
               const y1 = Math.exp(-((x1p - 0.3) ** 2) / 0.01) * 30 + Math.exp(-((x1p - 0.7) ** 2) / 0.02) * 20;
               const revealP = ease(clamp01((t - 0.18) * 3));
               return i / 39 < revealP ? (
-                <line key={`s-${i}`} x1={RX + 35 + x0 * pw} y1={165 - y0} x2={RX + 35 + x1p * pw} y2={165 - y1}
+                <line key={`s-${i}`} x1={382 + x0 * pw} y1={202 - y0} x2={382 + x1p * pw} y2={202 - y1}
                   stroke={P.blue} strokeWidth="1.5" />
               ) : null;
             })}
@@ -1712,75 +1737,75 @@ export default function DFTParamsMovieModule() {
             {Array.from({ length: 40 }, (_, i) => {
               if (i === 39) return null;
               const x0 = i / 39, x1p = (i + 1) / 39;
-              const pw = RW / 2 - 55;
+              const pw = 148;
               const y0 = Math.exp(-((x0 - 0.35) ** 2) / 0.015) * 40 + Math.exp(-((x0 - 0.75) ** 2) / 0.01) * 15;
               const y1 = Math.exp(-((x1p - 0.35) ** 2) / 0.015) * 40 + Math.exp(-((x1p - 0.75) ** 2) / 0.01) * 15;
               const revealP = ease(clamp01((t - 0.25) * 3));
               return i / 39 < revealP ? (
-                <line key={`p-${i}`} x1={RX + 35 + x0 * pw} y1={165 - y0} x2={RX + 35 + x1p * pw} y2={165 - y1}
+                <line key={`p-${i}`} x1={382 + x0 * pw} y1={202 - y0} x2={382 + x1p * pw} y2={202 - y1}
                   stroke={P.green} strokeWidth="1.5" />
               ) : null;
             })}
-            <text x={RX + 45} y={100} fill={P.blue} fontSize="7" fontFamily="'Inter',sans-serif">s</text>
-            <text x={RX + 65} y={95} fill={P.green} fontSize="7" fontFamily="'Inter',sans-serif">p</text>
+            <text x={394} y={140} fill={P.blue} fontSize="11.5" fontWeight="500" fontFamily="'Inter',sans-serif">s</text>
+            <text x={420} y={140} fill={P.green} fontSize="11.5" fontWeight="500" fontFamily="'Inter',sans-serif">p</text>
           </g>
 
           {/* Charge density isosurface */}
           <g opacity={ease(clamp01((t - 0.40) * 4))}>
-            <rect x={RX + RW / 2 + 5} y={60} width={RW / 2 - 25} height={120} rx="6"
-              fill={P.panel} stroke={P.purple + "40"} strokeWidth="1" />
-            <text x={RX + 3 * RW / 4 - 5} y={78} textAnchor="middle" fill={P.purple} fontSize="9" fontWeight="500"
-              fontFamily="'Inter',sans-serif">Charge Density (chgcar)</text>
+            <rect x={558} y={92} width={180} height={124} rx="6"
+              fill={P.panel} stroke={P.purple + "45"} strokeWidth="1" />
+            <text x={648} y={112} textAnchor="middle" fill={P.purple} fontSize="11.5" fontWeight="500"
+              fontFamily="'Inter',sans-serif">Charge (CHGCAR)</text>
             {/* Isosurface representation */}
             {[0.9, 0.7, 0.5, 0.3].map((op, i) => {
-              const cxp = RX + 3 * RW / 4 - 5;
-              const cyp = 130;
-              const r = 15 + i * 12;
+              const cxp = 648;
+              const cyp = 158;
+              const r = 10 + i * 7;
               const revealP = ease(clamp01((t - 0.43 - i * 0.05) * 4));
               return (
                 <ellipse key={i} cx={cxp} cy={cyp} rx={r * 1.2} ry={r * 0.8}
                   fill="none" stroke={P.purple} strokeWidth="1.5"
-                  opacity={revealP * op * 0.5} />
+                  opacity={revealP * op * 0.55} />
               );
             })}
-            <circle cx={RX + 3 * RW / 4 - 25} cy={130} r={6} fill={P.red + "50"} stroke={P.red} strokeWidth="1.5" />
-            <circle cx={RX + 3 * RW / 4 + 15} cy={130} r={6} fill={P.blue + "50"} stroke={P.blue} strokeWidth="1.5" />
-            <text x={RX + 3 * RW / 4 - 5} y={170} textAnchor="middle" fill={P.muted} fontSize="7.5"
+            <circle cx={630} cy={158} r={6} fill={P.red + "50"} stroke={P.red} strokeWidth="1.5" />
+            <circle cx={666} cy={158} r={6} fill={P.blue + "50"} stroke={P.blue} strokeWidth="1.5" />
+            <text x={648} y={204} textAnchor="middle" fill={P.muted} fontSize="11.5"
               fontFamily="'Inter',sans-serif">n(r) isosurface</text>
           </g>
 
           {/* WAVECAR / band structure */}
           <g opacity={ease(clamp01((t - 0.55) * 4))}>
-            <rect x={RX + 20} y={195} width={RW - 40} height={95} rx="6"
-              fill={P.panel} stroke={P.green + "40"} strokeWidth="1" />
-            <text x={plotCx} y={213} textAnchor="middle" fill={P.green} fontSize="9" fontWeight="500"
-              fontFamily="'Inter',sans-serif">Band Structure from wavecar (lwave=.true.)</text>
+            <rect x={366} y={228} width={372} height={124} rx="6"
+              fill={P.panel} stroke={P.green + "45"} strokeWidth="1" />
+            <text x={plotCx} y={248} textAnchor="middle" fill={P.green} fontSize="11.5" fontWeight="500"
+              fontFamily="'Inter',sans-serif">Band Structure (LWAVE=.TRUE.)</text>
             {/* Mini band structure */}
-            <line x1={RX + 40} y1={225} x2={RX + 40} y2={280} stroke={P.muted} strokeWidth="0.8" />
-            <line x1={RX + 40} y1={280} x2={RX + RW - 40} y2={280} stroke={P.muted} strokeWidth="0.8" />
+            <line x1={392} y1={262} x2={392} y2={324} stroke={P.muted} strokeWidth="0.8" />
+            <line x1={392} y1={324} x2={712} y2={324} stroke={P.muted} strokeWidth="0.8" />
             {/* Valence bands */}
             {[0, 1, 2].map((bi) => (
               <path key={`vb-${bi}`}
-                d={`M${RX + 40},${265 - bi * 8} Q${plotCx},${255 - bi * 8} ${RX + RW - 40},${268 - bi * 8}`}
+                d={`M392,${312 - bi * 8} Q${plotCx},${302 - bi * 8} 712,${315 - bi * 8}`}
                 fill="none" stroke={P.purple} strokeWidth="1.5" opacity={ease(clamp01((t - 0.60 - bi * 0.03) * 4))} />
             ))}
             {/* Conduction bands */}
             {[0, 1].map((bi) => (
               <path key={`cb-${bi}`}
-                d={`M${RX + 40},${240 - bi * 8} Q${plotCx},${232 - bi * 8} ${RX + RW - 40},${238 - bi * 8}`}
+                d={`M392,${282 - bi * 8} Q${plotCx},${274 - bi * 8} 712,${280 - bi * 8}`}
                 fill="none" stroke={P.blue} strokeWidth="1.5" opacity={ease(clamp01((t - 0.65 - bi * 0.03) * 4))} />
             ))}
             {["\u0393", "X", "M", "\u0393"].map((lbl, i) => (
-              <text key={i} x={RX + 40 + i * ((RW - 80) / 3)} y={290} textAnchor="middle" fill={P.muted}
-                fontSize="8" fontWeight="500" fontFamily="'Inter',sans-serif">{lbl}</text>
+              <text key={i} x={392 + i * (320 / 3)} y={342} textAnchor="middle" fill={P.muted}
+                fontSize="11.5" fontWeight="500" fontFamily="'Inter',sans-serif">{lbl}</text>
             ))}
           </g>
 
           {/* Output files table */}
           <g opacity={ease(clamp01((t - 0.75) * 4))}>
-            <rect x={RX + 20} y={300} width={RW - 40} height={105} rx="6"
+            <rect x={366} y={364} width={372} height={150} rx="6"
               fill={P.surface} stroke={P.border} strokeWidth="1" />
-            <text x={plotCx} y={318} textAnchor="middle" fill={P.amber} fontSize="10" fontWeight="500"
+            <text x={plotCx} y={386} textAnchor="middle" fill={P.amber} fontSize="12.5" fontWeight="500"
               fontFamily="'Inter',sans-serif">Key Output Files</text>
             {[
               { file: "DOSCAR", flag: "LORBIT=11", size: "~1 MB", col: P.blue },
@@ -1789,11 +1814,11 @@ export default function DFTParamsMovieModule() {
               { file: "vasprun.xml", flag: "always", size: "~10 MB", col: P.teal },
             ].map((f, i) => (
               <g key={i}>
-                <text x={RX + 35} y={338 + i * 16} fill={f.col} fontSize="9" fontWeight="500"
+                <text x={380} y={414 + i * 26} fill={f.col} fontSize="11.5" fontWeight="500"
                   fontFamily="'Fira Code','Consolas',monospace">{f.file}</text>
-                <text x={RX + 160} y={338 + i * 16} fill={P.muted} fontSize="8.5"
+                <text x={494} y={414 + i * 26} fill={P.muted} fontSize="11.5"
                   fontFamily="'Inter',sans-serif">{f.flag}</text>
-                <text x={RX + RW - 45} y={338 + i * 16} textAnchor="end" fill={P.dim} fontSize="8"
+                <text x={722} y={414 + i * 26} textAnchor="end" fill={P.muted} fontSize="11.5"
                   fontFamily="'Inter',sans-serif">{f.size}</text>
               </g>
             ))}
@@ -1807,7 +1832,7 @@ export default function DFTParamsMovieModule() {
       const tOp = ease(clamp01(t * 4));
 
       // INCAR file content
-      const incarLines = [
+      const incarLines = layoutLines([
         { text: "# === INCAR Recipe ===",            cat: "header",  delay: 0.04 },
         { text: "",                                  cat: "blank",   delay: 0.06 },
         { text: "# Basis set",                      cat: "basis",   delay: 0.08 },
@@ -1835,7 +1860,7 @@ export default function DFTParamsMovieModule() {
         { text: "LORBIT = 11",                       cat: "output",  delay: 0.64 },
         { text: "LWAVE  = .FALSE.",                  cat: "output",  delay: 0.67 },
         { text: "LCHARG = .TRUE.",                   cat: "output",  delay: 0.70 },
-      ];
+      ], 100, 18, 6.5);
 
       const catColors = {
         header: P.ink,
@@ -1851,16 +1876,16 @@ export default function DFTParamsMovieModule() {
       const plotCx = RX + RW / 2;
 
       return (
-        <svg viewBox={`0 0 ${W} ${H}`} style={{ width: "100%" }}>
+        <svg viewBox={`0 0 ${W} ${H}`} style={{ width: "100%", display: "block" }}>
           <rect width={W} height={H} fill={P.bg} />
-          <text x={W / 2} y={22} textAnchor="middle" fill={P.ink} fontSize="15" fontWeight="500"
-            fontFamily="'Inter',sans-serif" opacity={tOp}>Incar Recipe — Complete Parameter Set</text>
-          <line x1={LW + 20} y1={32} x2={LW + 20} y2={415} stroke={P.border} strokeWidth="1" opacity={tOp * 0.6} />
+          <text x={W / 2} y={46} textAnchor="middle" fill={P.ink} fontSize="16" fontWeight="500"
+            fontFamily="'Inter',sans-serif" opacity={tOp}>INCAR Recipe — Complete Parameter Set</text>
+          <line x1={DIVX} y1={58} x2={DIVX} y2={526} stroke={P.border} strokeWidth="1" opacity={tOp * 0.6} />
 
           {/* LEFT: INCAR file */}
-          <rect x={LX} y={32} width={LW} height={380} rx="7"
+          <rect x={LX} y={58} width={LW} height={468} rx="7"
             fill={P.surface} stroke={P.border} strokeWidth="1" opacity={tOp * 0.4} />
-          <text x={LX + LW / 2} y={48} textAnchor="middle" fill={P.ok} fontSize="10" fontWeight="500"
+          <text x={LX + LW / 2} y={78} textAnchor="middle" fill={P.ok} fontSize="12.5" fontWeight="500"
             fontFamily="'Inter',sans-serif" opacity={tOp}>INCAR</text>
           {incarLines.map((ln, i) => {
             const op = ease(clamp01((t - ln.delay) * 5));
@@ -1868,16 +1893,16 @@ export default function DFTParamsMovieModule() {
             const col = catColors[ln.cat] || P.muted;
             const isComment = ln.text.startsWith("#");
             return (
-              <text key={i} x={LX + 12} y={62 + i * 13} fill={isComment ? P.muted : col} fontSize="9.5"
+              <text key={i} x={LX + 14} y={ln.y} fill={isComment ? P.muted : col} fontSize="11.5"
                 fontWeight={isComment ? 400 : 500}
                 fontFamily="'Fira Code','Consolas',monospace" opacity={op}>{ln.text}</text>
             );
           })}
 
           {/* RIGHT */}
-          <rect x={RX} y={32} width={RW} height={380} rx="7"
+          <rect x={RX} y={58} width={RW} height={468} rx="7"
             fill={P.surface} stroke={P.border} strokeWidth="1" opacity={tOp * 0.4} />
-          <text x={plotCx} y={52} textAnchor="middle" fill={P.ok} fontSize="11" fontWeight="500"
+          <text x={plotCx} y={80} textAnchor="middle" fill={P.ok} fontSize="13" fontWeight="500"
             fontFamily="'Inter',sans-serif" opacity={ease(clamp01((t - 0.05) * 5))}>
             Convergence Testing Workflow
           </text>
@@ -1885,31 +1910,30 @@ export default function DFTParamsMovieModule() {
           {/* Flowchart */}
           {(() => {
             const steps = [
-              { label: "1. Converge ENCUT", sub: "fix k-points, vary ENCUT", col: P.amber, y: 70 },
-              { label: "2. Converge KPOINTS", sub: "fix ENCUT, vary k-mesh", col: P.green, y: 120 },
-              { label: "3. Set ISMEAR/SIGMA", sub: "metal vs insulator", col: P.pink, y: 170 },
-              { label: "4. Choose ALGO", sub: "Fast (default) or All (hybrid)", col: P.purple, y: 220 },
-              { label: "5. Set EDIFF/EDIFFG", sub: "1E-6 / -0.02 typical", col: P.blue, y: 270 },
-              { label: "6. Production Run", sub: "IBRION=2, NSW=100", col: P.ok, y: 320 },
+              { label: "1. Converge ENCUT", sub: "fix k-points, vary ENCUT", col: P.amber, y: 94 },
+              { label: "2. Converge KPOINTS", sub: "fix ENCUT, vary k-mesh", col: P.green, y: 150 },
+              { label: "3. Set ISMEAR/SIGMA", sub: "metal vs insulator", col: P.pink, y: 206 },
+              { label: "4. Choose ALGO", sub: "Fast (default) or All (hybrid)", col: P.purple, y: 262 },
+              { label: "5. Set EDIFF/EDIFFG", sub: "1E-6 / -0.02 typical", col: P.blue, y: 318 },
+              { label: "6. Production Run", sub: "IBRION=2, NSW=100", col: P.ok, y: 374 },
             ];
             return steps.map((step, i) => {
               const op = ease(clamp01((t - 0.12 - i * 0.08) * 5));
-              const bw = RW - 60;
               return (
                 <g key={i} opacity={op}>
-                  <rect x={RX + 30} y={step.y} width={bw} height={38} rx="6"
+                  <rect x={376} y={step.y} width={352} height={46} rx="6"
                     fill={step.col + "15"} stroke={step.col + "50"} strokeWidth="1.5" />
-                  <text x={RX + 42} y={step.y + 16} fill={step.col} fontSize="10" fontWeight="500"
+                  <text x={390} y={step.y + 19} fill={step.col} fontSize="12" fontWeight="500"
                     fontFamily="'Inter',sans-serif">{step.label}</text>
-                  <text x={RX + 42} y={step.y + 30} fill={P.muted} fontSize="8"
+                  <text x={390} y={step.y + 37} fill={P.muted} fontSize="11.5"
                     fontFamily="'Inter',sans-serif">{step.sub}</text>
                   {i > 0 && (
-                    <line x1={plotCx} y1={step.y - 12} x2={plotCx} y2={step.y}
-                      stroke={step.col + "60"} strokeWidth="1.5" />
+                    <line x1={plotCx} y1={step.y - 10} x2={plotCx} y2={step.y}
+                      stroke={step.col + "65"} strokeWidth="1.5" />
                   )}
                   {i > 0 && (
-                    <polygon points={`${plotCx - 4},${step.y} ${plotCx + 4},${step.y} ${plotCx},${step.y + 5}`}
-                      fill={step.col + "60"} transform={`translate(0,-5)`} />
+                    <polygon points={`${plotCx - 4},${step.y - 5} ${plotCx + 4},${step.y - 5} ${plotCx},${step.y}`}
+                      fill={step.col + "75"} />
                   )}
                 </g>
               );
@@ -1918,11 +1942,11 @@ export default function DFTParamsMovieModule() {
 
           {/* Key message */}
           <g opacity={ease(clamp01((t - 0.80) * 4))}>
-            <rect x={RX + 20} y={370} width={RW - 40} height={38} rx="6"
+            <rect x={368} y={438} width={368} height={74} rx="6"
               fill={P.ok + "12"} stroke={P.ok + "50"} strokeWidth="1.5" />
-            <text x={plotCx} y={388} textAnchor="middle" fill={P.ok} fontSize="11" fontWeight="500"
-              fontFamily="'Inter',sans-serif">Always converge ENCUT &amp; kpoints first!</text>
-            <text x={plotCx} y={402} textAnchor="middle" fill={P.muted} fontSize="8.5"
+            <text x={plotCx} y={466} textAnchor="middle" fill={P.ok} fontSize="12.5" fontWeight="500"
+              fontFamily="'Inter',sans-serif">Always converge ENCUT &amp; KPOINTS first!</text>
+            <text x={plotCx} y={492} textAnchor="middle" fill={P.muted} fontSize="11.5"
               fontFamily="'Inter',sans-serif">Then tune smearing, algorithm, and output flags</text>
           </g>
         </svg>
@@ -1945,18 +1969,17 @@ export default function DFTParamsMovieModule() {
       <div style={{
         background: P.bg, borderRadius: 16, overflow: "hidden",
         border: `2px solid ${P.border}`, position: "relative",
-        aspectRatio: "16/9",
         willChange: "transform",
         transform: "translateZ(0)",
         contain: "layout paint"
       }}>
         <div style={{ position: "absolute", top: 10, left: 14, zIndex: 2, display: "flex", alignItems: "center", gap: 8 }}>
-          <span style={{ padding: "3px 10px", fontSize: 10, fontWeight: 500, color: P.blue, letterSpacing: 1 }}>
+          <span style={{ padding: "3px 10px", fontSize: 13.5, fontWeight: 500, color: P.blue, letterSpacing: 1 }}>
             Scene {sceneIdx + 1}/{SCENES.length}
           </span>
-          <span style={{ fontSize: 12, fontWeight: 500, color: P.ink }}>{scene.label}</span>
+          <span style={{ fontSize: 14.5, fontWeight: 500, color: P.ink }}>{scene.label}</span>
         </div>
-        <div style={{ position: "absolute", top: 10, right: 14, zIndex: 2, fontSize: 11, color: "#fff", fontWeight: 500, opacity: 0.65 }}>
+        <div style={{ position: "absolute", top: 10, right: 14, zIndex: 2, fontSize: 13.5, color: P.muted, fontWeight: 500 }}>
           Habibur Rahman · mhrahman@lbl.gov
         </div>
         <div style={{ opacity: fadeOpacity, transition: "opacity 0.25s ease-in-out", willChange: "opacity" }}>
@@ -1972,21 +1995,21 @@ export default function DFTParamsMovieModule() {
         <button onClick={sceneIdx === SCENES.length - 1 && !playing ? playAll : togglePause} style={{
           width: 40, height: 40, borderRadius: 10, border: `2px solid ${P.blue}`,
           background: P.blue + "15", cursor: "pointer", display: "flex", alignItems: "center",
-          justifyContent: "center", fontSize: 18, color: P.blue, fontWeight: 500, fontFamily: "inherit"
+          justifyContent: "center", textAlign: "center", fontSize: 18, color: P.blue, fontWeight: 500, fontFamily: "inherit"
         }}>
           {playing ? "\u23F8" : (sceneIdx === SCENES.length - 1 && progress >= 1) ? "\u21BB" : "\u25B6"}
         </button>
         <button onClick={prevScene} disabled={sceneIdx === 0} style={{
-          padding: "6px 14px", borderRadius: 8, border: `1px solid ${P.border}`,
+          padding: "7px 15px", borderRadius: 8, border: `1px solid ${P.border}`,
           background: "transparent", cursor: sceneIdx > 0 ? "pointer" : "default",
-          color: sceneIdx > 0 ? P.ink : P.dim, fontSize: 13, fontWeight: 500,
-          fontFamily: "inherit", opacity: sceneIdx > 0 ? 1 : 0.4
+          color: sceneIdx > 0 ? P.ink : P.dim, fontSize: 15, fontWeight: 500,
+          fontFamily: "inherit", textAlign: "center", opacity: sceneIdx > 0 ? 1 : 0.4
         }}>{"\u2190"}</button>
         <button onClick={nextScene} disabled={sceneIdx === SCENES.length - 1} style={{
-          padding: "6px 14px", borderRadius: 8, border: `1px solid ${P.border}`,
+          padding: "7px 15px", borderRadius: 8, border: `1px solid ${P.border}`,
           background: "transparent", cursor: sceneIdx < SCENES.length - 1 ? "pointer" : "default",
-          color: sceneIdx < SCENES.length - 1 ? P.ink : P.dim, fontSize: 13, fontWeight: 500,
-          fontFamily: "inherit", opacity: sceneIdx < SCENES.length - 1 ? 1 : 0.4
+          color: sceneIdx < SCENES.length - 1 ? P.ink : P.dim, fontSize: 15, fontWeight: 500,
+          fontFamily: "inherit", textAlign: "center", opacity: sceneIdx < SCENES.length - 1 ? 1 : 0.4
         }}>{"\u2192"}</button>
 
         <div style={{ flex: 1, marginLeft: 8 }}>
@@ -2010,20 +2033,20 @@ export default function DFTParamsMovieModule() {
             })}
           </div>
         </div>
-        <span style={{ fontSize: 10, color: P.muted, fontFamily: "monospace", minWidth: 60, textAlign: "right", fontVariantNumeric: "tabular-nums" }}>
+        <span style={{ fontSize: 14, color: P.muted, fontFamily: "monospace", minWidth: 84, textAlign: "right", fontVariantNumeric: "tabular-nums" }}>
           {Math.floor(elapsed / 1000)}s / {Math.floor(totalDuration / 1000)}s
         </span>
       </div>
 
       {/* Scene chips */}
-      <div style={{ display: "flex", gap: 4, marginTop: 10, flexWrap: "wrap" }}>
+      <div style={{ display: "flex", gap: 6, marginTop: 10, flexWrap: "wrap" }}>
         {SCENES.map((s, i) => (
           <button key={s.id} onClick={() => goScene(i)} style={{
-            padding: "5px 10px", borderRadius: 6, fontSize: 10, cursor: "pointer",
+            padding: "7px 13px", borderRadius: 6, fontSize: 14, cursor: "pointer",
             background: i === sceneIdx ? P.blue + "20" : "transparent",
             border: `1px solid ${i === sceneIdx ? P.blue : P.border}`,
             color: i === sceneIdx ? P.blue : i < sceneIdx ? P.green : P.muted,
-            fontWeight: i === sceneIdx ? 500 : 500, fontFamily: "inherit", transition: "all 0.15s"
+            fontWeight: 500, fontFamily: "inherit", textAlign: "center", transition: "all 0.15s"
           }}>
             {i + 1}. {s.label}
           </button>

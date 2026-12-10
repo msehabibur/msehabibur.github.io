@@ -10,8 +10,8 @@ const lerp = (a, b, t) => a + (b - a) * t;
 function Tag({ color, children }) {
  return (
  <span style={{ display: "inline-block",
- padding: "1px 8px",
- fontSize: 11,
+ padding: "3px 10px",
+ fontSize: 13.5,
  fontWeight: 500,
  color,
  letterSpacing: 1 }}>{children}</span>
@@ -22,7 +22,7 @@ function SectionTitle({ color, children }) {
  return (
  <div style={{ display: "flex", alignItems: "center", gap: 10, marginBottom: 16 }}>
  <div style={{
- fontSize: 15, fontWeight: 500, color,
+ fontSize: 18, fontWeight: 500, color,
  letterSpacing: 0.5
  }}>{children}</div>
  </div>
@@ -43,14 +43,62 @@ function AnalogyBox({ children }) {
  );
 }
 
+const MATH_TOKEN = /([A-Za-z0-9°\u03c1\u03bc\u03b5\u03c3\u03bb\u03bd\u03c9\u03b7\u03b1\u03b2\u03b3\u03b4\u03b8\u03ba\u03c4\u03c6\u03c7\u03c8\u0394\u03a3\u03a8\u03a6\u03a9\u0393\u039b\u03a0\u0398)\]])([_^])(\{[^}]{1,16}\}|\([^)]{1,18}\)|[A-Za-z0-9\u03b1\u03b2\u03b3\u03b4\u03bc\u03c3\u2225\u22a5+\-]{1,14})/g;
+
+function fmtMath(s) {
+ if (typeof s !== "string") return s;
+ const norm = s
+  .replace(/k_BT\b/g, "k_{B}T")
+  .replace(/n²_f\b/g, "n_{f}²")
+  .replace(/n²_i\b/g, "n_{i}²")
+  .replace(/\bmu_/g, "μ_")
+  .replace(/\bdH_/g, "ΔH_")
+  .replace(/\bdG_/g, "ΔG_")
+  .replace(/\bdS_/g, "ΔS_");
+ if (!/[_^]/.test(norm)) return norm;
+ const out = [];
+ let last = 0, m, k = 0;
+ MATH_TOKEN.lastIndex = 0;
+ while ((m = MATH_TOKEN.exec(norm)) !== null) {
+  out.push(norm.slice(last, m.index) + m[1]);
+  const body = m[3].replace(/^[{(]|[})]$/g, "");
+  out.push(m[2] === "_" ? <sub key={k++}>{body}</sub> : <sup key={k++}>{body}</sup>);
+  last = m.index + m[0].length;
+ }
+ out.push(norm.slice(last));
+ return out;
+}
+
+const PROSE_MATH_SIG = /(=|→|ΔH|k_B|exp\()/g;
+function fmtProse(s) {
+ if (typeof s !== "string") return s;
+ const parts = fmtMath(s);
+ const arr = Array.isArray(parts) ? parts : [parts];
+ const out = [];
+ let k = 0;
+ for (const p of arr) {
+  if (typeof p !== "string") { out.push(p); continue; }
+  PROSE_MATH_SIG.lastIndex = 0;
+  if (!PROSE_MATH_SIG.test(p)) { out.push(p); continue; }
+  PROSE_MATH_SIG.lastIndex = 0;
+  const segs = p.split(PROSE_MATH_SIG);
+  for (let i = 0; i < segs.length; i++) {
+   if (!segs[i]) continue;
+   if (i % 2 === 1) out.push(<span key={`pm${k++}`}>{segs[i]}</span>);
+   else out.push(segs[i]);
+  }
+ }
+ return out;
+}
+
 /* ─── Numerical-Example Helpers (matching characterization.jsx pattern) ─── */
 function NCard({ title, color, formula, children }) {
  return (
- <div style={{ background: T.panel, border: `1.5px solid ${tint((color || T.eo_e), "44")}`,  borderRadius: 10, padding: "16px 18px", marginBottom: 14 }}>
+ <div style={{ background: T.panel, border: `1.5px solid ${tint((color || T.eo_e), "44")}`,  borderRadius: 10, padding: "18px 22px", marginBottom: 14 }}>
  {(title || formula) && (
- <div style={{ display: "flex", alignItems: "baseline", gap: 12, marginBottom: 10, flexWrap: "wrap" }}>
- {title && <div style={{ fontSize: 12, letterSpacing: 2, color: color || T.eo_e, fontWeight: 500 }}>{fx(title)}</div>}
- {formula && <div style={{ fontFamily: "'IBM Plex Mono', ui-monospace, monospace", fontSize: 14, color: T.ink, background: tint((color || T.eo_e), "11"), padding: "4px 11px", borderRadius: 4, border: `1px solid ${tint((color || T.eo_e), "33")}` }}>{fx(formula)}</div>}
+ <div style={{ display: "flex", alignItems: "baseline", gap: 12, marginBottom: 12, flexWrap: "wrap" }}>
+ {title && <div style={{ fontSize: 17, letterSpacing: 0.6, color: color || T.eo_e, fontWeight: 500 }}>{fmtMath(title)}</div>}
+ {formula && <div style={{ fontFamily: "'IBM Plex Mono', ui-monospace, monospace", fontSize: 15.5, color: T.ink, background: tint((color || T.eo_e), "11"), padding: "5px 12px", borderRadius: 4, border: `1px solid ${tint((color || T.eo_e), "33")}`, textAlign: "left" }}>{fmtMath(formula)}</div>}
  </div>
  )}
  {children}
@@ -60,28 +108,28 @@ function NCard({ title, color, formula, children }) {
 
 function InfoRow({ label, value }) {
  return (
- <div style={{ display: "flex", justifyContent: "space-between", fontSize: 11, padding: "3px 0", borderBottom: `1px solid ${tint(T.border, "44")}` }}>
- <span style={{ color: T.muted }}>{label}</span>
- <span style={{ color: T.ink, fontWeight: 500 }}>{value}</span>
+ <div style={{ display: "flex", justifyContent: "space-between", fontSize: 14, padding: "5px 0", borderBottom: `1px solid ${tint(T.border, "44")}` }}>
+ <span style={{ color: T.muted }}>{fmtMath(label)}</span>
+ <span style={{ color: T.ink, fontWeight: 500 }}>{fmtMath(value)}</span>
  </div>
  );
 }
 
 function CalcRow({ eq, result, color }) {
  return (
- <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", padding: "3px 0", borderBottom: `1px solid ${T.border}`, fontSize: 11 }}>
- <span style={{ color: T.ink, fontFamily: "monospace" }}>{eq}</span>
- <span style={{ color: color || T.eo_e, fontWeight: 500, fontFamily: "monospace" }}>{result}</span>
+ <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", padding: "5px 0", borderBottom: `1px solid ${T.border}`, fontSize: 14 }}>
+ <span style={{ color: T.ink, fontFamily: "monospace" }}>{fmtMath(eq)}</span>
+ <span style={{ color: color || T.eo_e, fontWeight: 500, fontFamily: "monospace" }}>{fmtMath(result)}</span>
  </div>
  );
 }
 
 function ResultBox({ label, value, color, sub }) {
  return (
- <div style={{ background: tint((color || T.eo_e), "0a"), border: `1px solid ${tint((color || T.eo_e), "22")}`, borderRadius: 8, padding: "8px 12px", textAlign: "center" }}>
- <div style={{ fontSize: 9, color: T.muted, letterSpacing: 1, marginBottom: 2 }}>{label}</div>
- <div style={{ fontSize: 16, fontWeight: 500, color: color || T.eo_e, fontFamily: "monospace" }}>{value}</div>
- {sub && <div style={{ fontSize: 9, color: T.muted, marginTop: 2 }}>{sub}</div>}
+ <div style={{ background: tint((color || T.eo_e), "0a"), border: `1px solid ${tint((color || T.eo_e), "22")}`, borderRadius: 8, padding: "10px 14px", textAlign: "center" }}>
+ <div style={{ fontSize: 12.5, color: T.muted, letterSpacing: 0.8, marginBottom: 3 }}>{fmtMath(label)}</div>
+ <div style={{ fontSize: 19, fontWeight: 500, color: color || T.eo_e, fontFamily: "monospace" }}>{fmtMath(value)}</div>
+ {sub && <div style={{ fontSize: 12.5, color: T.muted, marginTop: 3 }}>{fmtMath(sub)}</div>}
  </div>
  );
 }
@@ -137,7 +185,7 @@ function AtomicModelsSection() {
  case 0: {
  const pulse = 1 + 0.06 * Math.sin(t * 2);
  return (
- <svg viewBox="0 0 340 340" style={{ background: T.bg, borderRadius: 8, width: "100%", maxWidth: 374 }}>
+ <svg viewBox="0 0 340 340" style={{ background: T.bg, borderRadius: 8, width: "100%", maxWidth: 460 }}>
  <circle cx={cx} cy={cy} r={60 * pulse} fill={T.eo_core} opacity={0.7} />
  <circle cx={cx} cy={cy} r={60 * pulse} fill="none" stroke={T.ink} strokeWidth={2} />
  <text x={cx} y={cy - 5} textAnchor="middle" fill="#fff" fontSize={13} fontFamily="monospace" fontWeight="500">Indivisible</text>
@@ -157,7 +205,7 @@ function AtomicModelsSection() {
  electrons.push({ x: cx + jx, y: cy + jy });
  }
  return (
- <svg viewBox="0 0 340 340" style={{ background: T.bg, borderRadius: 8, width: "100%", maxWidth: 374 }}>
+ <svg viewBox="0 0 340 340" style={{ background: T.bg, borderRadius: 8, width: "100%", maxWidth: 460 }}>
  <circle cx={cx} cy={cy} r={70} fill={T.eo_e} opacity={0.15} />
  <circle cx={cx} cy={cy} r={70} fill="none" stroke={T.eo_e} strokeWidth={1.5} strokeDasharray="4,3" />
  {[...Array(12)].map((_, i) => {
@@ -188,7 +236,7 @@ function AtomicModelsSection() {
  return { x: -30 + progress * 400, y: cy + yOff, vis: true, deflected: false };
  });
  return (
- <svg viewBox="0 0 340 340" style={{ background: T.bg, borderRadius: 8, width: "100%", maxWidth: 374 }}>
+ <svg viewBox="0 0 340 340" style={{ background: T.bg, borderRadius: 8, width: "100%", maxWidth: 460 }}>
  <circle cx={cx} cy={cy} r={100} fill="none" stroke={T.dim} strokeWidth={1} strokeDasharray="3,3" opacity={0.5} />
  <text x={cx + 75} y={cy - 75} textAnchor="middle" fill={T.dim} fontSize={13} fontFamily="monospace">mostly empty</text>
  <circle cx={cx} cy={cy} r={8} fill={T.eo_gap} />
@@ -216,7 +264,8 @@ function AtomicModelsSection() {
  );
  }
  case 3: {
- const orbitRadii = [35, 62, 93, 119, 138, 154];
+ const bcx = 240, bcy = 182;
+ const orbitRadii = [28, 52, 76, 100, 124, 148];
  const energies = orbitRadii.map((_, i) => (-13.6 / ((i + 1) * (i + 1))).toFixed(2));
  const electronAngle = (n) => t * (3.0 / n);
 
@@ -232,32 +281,32 @@ function AtomicModelsSection() {
  electronA = electronAngle(currentN);
  }
 
- const eX = cx + Math.cos(electronA) * electronR;
- const eY = cy + Math.sin(electronA) * electronR;
+ const eX = bcx + Math.cos(electronA) * electronR;
+ const eY = bcy + Math.sin(electronA) * electronR;
 
  const photonVis = bohrTransition && transitionAnim > 0.3 && transitionAnim < 1 && bohrTransition.to < bohrTransition.from;
  const photonProgress = photonVis ? (transitionAnim - 0.3) / 0.7 : 0;
- const photonX = photonVis ? lerp(eX, 300, photonProgress) : 0;
+ const photonX = photonVis ? lerp(eX, 360, photonProgress) : 0;
  const photonY = photonVis ? lerp(eY, 30, photonProgress) : 0;
  const transColor = bohrTransition && bohrTransition.to === 2 ? (balmerColors[bohrTransition.from] || "var(--ch-accent)") : "var(--ch-accent)";
 
  return (
- <svg viewBox="0 0 340 340" style={{ background: T.bg, borderRadius: 8, width: "100%", maxWidth: 374 }}>
+ <svg viewBox="0 0 400 365" style={{ background: T.bg, borderRadius: 8, width: "100%", maxWidth: 500 }}>
  {orbitRadii.map((r, i) => (
  <g key={i}>
- <circle cx={cx} cy={cy} r={r} fill="none" stroke={i + 1 === bohrLevel ? T.eo_e : T.dim} strokeWidth={i + 1 === bohrLevel ? 2 : 1} strokeDasharray={i + 1 === bohrLevel ? "none" : "4,3"} opacity={i + 1 === bohrLevel ? 1 : 0.5} />
- <text x={cx} y={cy - r - 4} textAnchor="middle" fill={T.muted} fontSize={10} fontFamily="monospace">n={i + 1}</text>
- <circle cx={cx + r} cy={cy - 16} r={8} fill="transparent" stroke="none" style={{ cursor: "pointer" }} onClick={() => {
+ <circle cx={bcx} cy={bcy} r={r} fill="none" stroke={i + 1 === bohrLevel ? T.eo_e : T.dim} strokeWidth={i + 1 === bohrLevel ? 2 : 1} strokeDasharray={i + 1 === bohrLevel ? "none" : "4,3"} opacity={i + 1 === bohrLevel ? 1 : 0.5} />
+ <text x={bcx} y={bcy - r - 4} textAnchor="middle" fill={T.muted} fontSize={11.5} fontFamily="monospace">n={i + 1}</text>
+ <circle cx={bcx + r} cy={bcy - 16} r={8} fill="transparent" stroke="none" style={{ cursor: "pointer" }} onClick={() => {
  if (i + 1 !== bohrLevel && !bohrTransition) {
  setBohrTransition({ from: bohrLevel, to: i + 1 });
  }
  }} />
  </g>
  ))}
- <circle cx={cx} cy={cy} r={10} fill={T.eo_gap} />
- <text x={cx} y={cy + 3.5} textAnchor="middle" fill="#fff" fontSize={13} fontFamily="monospace" fontWeight="500">+</text>
- <circle cx={eX} cy={eY} r={6} fill={T.eo_e} />
- <text x={eX} y={eY + 3} textAnchor="middle" fill="#fff" fontSize={12} fontFamily="monospace">e⁻</text>
+ <circle cx={bcx} cy={bcy} r={10} fill={T.eo_gap} />
+ <text x={bcx} y={bcy + 3.5} textAnchor="middle" fill="#fff" fontSize={13} fontFamily="monospace" fontWeight="500">+</text>
+ <circle cx={eX} cy={eY} r={7} fill={T.eo_e} />
+ <text x={eX} y={eY + 3.5} textAnchor="middle" fill="#fff" fontSize={12} fontFamily="monospace">e⁻</text>
  {photonVis && (
  <g>
  {[...Array(5)].map((_, wi) => {
@@ -269,25 +318,25 @@ function AtomicModelsSection() {
  </g>
  )}
  {orbitRadii.map((_, i) => {
- const lvlX = 50, lvlY = 80 + i * 30;
+ const lvlX = 68, lvlY = 82 + i * 32;
  const isCurrent = (i + 1) === bohrLevel;
  return (
  <g key={`e${i}`} onClick={() => {
  if (i + 1 !== bohrLevel && !bohrTransition) setBohrTransition({ from: bohrLevel, to: i + 1 });
  }} style={{ cursor: "pointer" }}>
- <line x1={lvlX - 20} y1={lvlY} x2={lvlX + 20} y2={lvlY} stroke={isCurrent ? T.eo_e : T.dim} strokeWidth={isCurrent ? 2.5 : 1.5} />
- <text x={lvlX - 24} y={lvlY + 4} textAnchor="end" fill={isCurrent ? T.eo_e : T.muted} fontSize={10} fontFamily="monospace">{energies[i]}</text>
- {isCurrent && <circle cx={lvlX} cy={lvlY - 5} r={3} fill={T.eo_e} />}
+ <line x1={lvlX - 16} y1={lvlY} x2={lvlX + 12} y2={lvlY} stroke={isCurrent ? T.eo_e : T.dim} strokeWidth={isCurrent ? 2.5 : 1.5} />
+ <text x={lvlX - 20} y={lvlY + 4} textAnchor="end" fill={isCurrent ? T.eo_e : T.muted} fontSize={11.5} fontFamily="monospace">{energies[i]}</text>
+ {isCurrent && <circle cx={lvlX - 2} cy={lvlY - 5} r={3} fill={T.eo_e} />}
  </g>
  );
  })}
- <text x={50} y={68} textAnchor="middle" fill={T.ink} fontSize={11} fontFamily="monospace" fontWeight="500">E (eV)</text>
+ <text x={52} y={64} textAnchor="middle" fill={T.ink} fontSize={12} fontFamily="monospace" fontWeight="500">E (eV)</text>
  {bohrTransition && bohrTransition.to === 2 && transitionAnim > 0.1 && (
- <text x={cx} y={cy + 148} textAnchor="middle" fill={transColor} fontSize={13} fontFamily="monospace" fontWeight="500">
+ <text x={bcx} y={338} textAnchor="middle" fill={transColor} fontSize={12.5} fontFamily="monospace" fontWeight="500">
  Balmer: n={bohrTransition.from}→2
  </text>
  )}
- <text x={cx} y={cy + 155} textAnchor="middle" fill={T.muted} fontSize={12} fontFamily="monospace">
+ <text x={200} y={356} textAnchor="middle" fill={T.muted} fontSize={12} fontFamily="monospace">
  E = {energies[bohrLevel - 1]} eV | r = {((bohrLevel * bohrLevel) * 0.529).toFixed(2)} Å
  </text>
  </svg>
@@ -303,7 +352,7 @@ function AtomicModelsSection() {
  { n: 3, l: 2, a: 93, b: 90, rot: 60 },
  ];
  return (
- <svg viewBox="0 0 340 340" style={{ background: T.bg, borderRadius: 8, width: "100%", maxWidth: 374 }}>
+ <svg viewBox="0 0 340 340" style={{ background: T.bg, borderRadius: 8, width: "100%", maxWidth: 460 }}>
  <circle cx={cx} cy={cy} r={6} fill={T.eo_gap} />
  {ellipses.map((el, i) => {
  const speed = 2.0 / el.n;
@@ -395,7 +444,7 @@ function AtomicModelsSection() {
  if (qmOrbital !== "all") {
  const dots = generateDots(qmOrbital);
  return (
- <svg viewBox="0 0 340 340" style={{ background: T.bg, borderRadius: 8, width: "100%", maxWidth: 374 }}>
+ <svg viewBox="0 0 340 340" style={{ background: T.bg, borderRadius: 8, width: "100%", maxWidth: 460 }}>
  {dots.map((d, i) => (
  <circle key={i} cx={d.x} cy={d.y} r={2} fill={d.c} opacity={d.o} />
  ))}
@@ -424,13 +473,13 @@ function AtomicModelsSection() {
  ...generateDots("3d", cx, cy, 1, T.eo_gap),
  ];
  return (
- <svg viewBox="0 0 340 350" style={{ background: T.bg, borderRadius: 8, width: "100%", maxWidth: 374 }}>
+ <svg viewBox="0 0 340 350" style={{ background: T.bg, borderRadius: 8, width: "100%", maxWidth: 460 }}>
  {allDots.map((d, i) => (
  <circle key={i} cx={d.x} cy={d.y} r={1.8} fill={d.c} opacity={d.o * 0.8} />
  ))}
- <circle cx={cx} cy={cy} r={4} fill={T.ink} />
- <text x={cx} y={cy + 3} textAnchor="middle" fill="#fff" fontSize={5} fontWeight="500">Z</text>
- <text x={cx} y={18} textAnchor="middle" fill={T.ink} fontSize={12} fontFamily="monospace" fontWeight="500">All Orbitals — Probability Clouds</text>
+ <circle cx={cx} cy={cy} r={9} fill={T.ink} />
+ <text x={cx} y={cy + 4} textAnchor="middle" fill="#fff" fontSize={11.5} fontWeight="500">Z</text>
+ <text x={cx} y={18} textAnchor="middle" fill={T.ink} fontSize={14} fontFamily="monospace" fontWeight="500">All Orbitals — Probability Clouds</text>
  {/* Color legend */}
  {[
  { c: T.eo_e, l: "1s" }, { c: T.eo_cond, l: "2s" }, { c: T.eo_valence, l: "2p" },
@@ -438,11 +487,11 @@ function AtomicModelsSection() {
  ].map((item, i) => (
  <g key={i}>
  <circle cx={25 + i * 52} cy={275} r={4} fill={item.c} opacity={0.8} />
- <text x={33 + i * 52} y={278} fontSize={13} fill={T.muted} fontFamily="monospace">{item.l}</text>
+ <text x={33 + i * 52} y={278} fontSize={12.5} fill={T.muted} fontFamily="monospace">{item.l}</text>
  </g>
  ))}
- <text x={cx} y={295} textAnchor="middle" fill={T.muted} fontSize={13} fontFamily="monospace">
- Each color = different orbital shape and energy
+ <text x={cx} y={295} textAnchor="middle" fill={T.muted} fontSize={11.5} fontFamily="monospace">
+ Each color = different orbital shape &amp; energy
  </text>
  <g>
  {["1s", "2s", "2p", "3d", "all"].map((orb, i) => (
@@ -467,7 +516,7 @@ function AtomicModelsSection() {
  Think of looking at a ball with better and better glasses. First it looks solid (<strong>Dalton</strong>). Then you see small dots inside (<strong>Thomson</strong>). Then you find it is mostly empty with a tiny center (<strong>Rutherford</strong>). Then you see layers like an onion (<strong>Bohr</strong>). Finally, <strong>quantum mechanics</strong> showed it is all fuzzy clouds, not solid at all. Each new idea made the picture clearer.
  </AnalogyBox>
  <div style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 10 }}>
- <div style={{ flexShrink: 0 }}>
+ <div style={{ flexShrink: 0, width: "100%" }}>
  {renderSVG()}
  </div>
  <div style={{ width: "100%", display: "flex", flexDirection: "column", gap: 10 }}>
@@ -476,35 +525,35 @@ function AtomicModelsSection() {
  <button key={i} onClick={() => setModel(i)} style={{
  padding: "5px 8px", borderRadius: 4, border: `1px solid ${model === i ? T.eo_e : T.border}`,
  background: model === i ? T.eo_e : T.panel, color: model === i ? "var(--ch-on-accent)" : T.ink,
- fontFamily: "monospace", fontSize: 11, cursor: "pointer", lineHeight: 1.2
+ fontFamily: "monospace", fontSize: 14, cursor: "pointer", lineHeight: 1.2
  }}>
- {md.name}<br /><span style={{ fontSize: 9, opacity: 0.7 }}>{md.year}</span>
+ {md.name}<br /><span style={{ fontSize: 12.5, opacity: 0.7 }}>{md.year}</span>
  </button>
  ))}
  </div>
 
  <div style={{ background: T.panel, border: `1px solid ${T.border}`, borderRadius: 6, padding: 12 }}>
- <div style={{ fontSize: 14, fontWeight: "500", marginBottom: 6, color: T.eo_e }}>{m.name} Model ({m.year})</div>
- <div style={{ fontSize: 10, color: T.muted, marginBottom: 8 }}>Discoverer: {m.discoverer}</div>
- <div style={{ fontSize: 10, marginBottom: 4 }}><strong>Key Experiment:</strong> {m.experiment}</div>
- <div style={{ fontSize: 10, marginBottom: 4 }}><strong>Key Equation:</strong> {m.equation}</div>
- <div style={{ fontSize: 10, marginBottom: 4, color: T.eo_valence }}><strong>Got Right:</strong> {m.right}</div>
- <div style={{ fontSize: 10, color: T.eo_gap }}><strong>Got Wrong:</strong> {m.wrong}</div>
+ <div style={{ fontSize: 15.5, fontWeight: "500", marginBottom: 6, color: T.eo_e }}>{m.name} Model ({m.year})</div>
+ <div style={{ fontSize: 15.5, lineHeight: 1.7, color: T.muted, marginBottom: 8 }}>Discoverer: {m.discoverer}</div>
+ <div style={{ fontSize: 15.5, lineHeight: 1.7, marginBottom: 4 }}><strong>Key Experiment:</strong> {m.experiment}</div>
+ <div style={{ fontSize: 15.5, lineHeight: 1.7, marginBottom: 4, textAlign: "left" }}><strong>Key Equation:</strong> {m.equation}</div>
+ <div style={{ fontSize: 15.5, lineHeight: 1.7, marginBottom: 4, color: T.eo_valence }}><strong>Got Right:</strong> {m.right}</div>
+ <div style={{ fontSize: 15.5, lineHeight: 1.7, color: T.eo_gap }}><strong>Got Wrong:</strong> {m.wrong}</div>
  </div>
 
  {model === 3 && (
  <div style={{ background: T.surface, border: `1px solid ${T.border}`, borderRadius: 6, padding: 10 }}>
- <div style={{ fontSize: 11, fontWeight: "500", marginBottom: 6 }}>Bohr Postulates</div>
- <div style={{ fontSize: 10, marginBottom: 3 }}>1. Electrons orbit in discrete circular paths without radiating.</div>
- <div style={{ fontSize: 10, marginBottom: 3 }}>2. Angular momentum is quantized: L = nℏ = nh/2π</div>
- <div style={{ fontSize: 10, marginBottom: 3 }}>3. Photon emitted/absorbed: ΔE = hν = 13.6(1/n²_f − 1/n²_i) eV</div>
- <div style={{ fontSize: 10, marginBottom: 6 }}>4. Stationary states: E<sub>n</sub> = −13.6/n² eV, r<sub>n</sub> = n²×0.529 Å</div>
- <div style={{ fontSize: 10, fontWeight: "500", marginBottom: 4, color: T.eo_e }}>Balmer Series Transitions (click energy levels):</div>
+ <div style={{ fontSize: 15.5, fontWeight: "500", marginBottom: 6 }}>Bohr Postulates</div>
+ <div style={{ fontSize: 15, lineHeight: 1.6, marginBottom: 4, textAlign: "left" }}>1. Electrons orbit in discrete circular paths without radiating.</div>
+ <div style={{ fontSize: 15, lineHeight: 1.6, marginBottom: 4, textAlign: "left" }}>2. Angular momentum is quantized: L = nℏ = nh/2π</div>
+ <div style={{ fontSize: 15, lineHeight: 1.6, marginBottom: 4, textAlign: "left" }}>3. Photon emitted/absorbed: ΔE = hν = 13.6(1/n<sub>f</sub>² − 1/n<sub>i</sub>²) eV</div>
+ <div style={{ fontSize: 15, lineHeight: 1.6, marginBottom: 8, textAlign: "left" }}>4. Stationary states: E<sub>n</sub> = −13.6/n² eV, r<sub>n</sub> = n²×0.529 Å</div>
+ <div style={{ fontSize: 15, fontWeight: "500", marginBottom: 4, color: T.eo_e }}>Balmer Series Transitions (click energy levels):</div>
  <div style={{ display: "flex", gap: 6 }}>
  {[3, 4, 5, 6].map(n => (
  <button key={n} onClick={() => { if (!bohrTransition) { setBohrLevel(n); setBohrTransition({ from: n, to: 2 }); } }} style={{
  padding: "3px 7px", borderRadius: 3, border: `1px solid ${balmerColors[n]}`,
- background: "transparent", color: balmerColors[n], fontFamily: "monospace", fontSize: 11, cursor: "pointer"
+ background: "transparent", color: balmerColors[n], fontFamily: "monospace", fontSize: 14, cursor: "pointer"
  }}>
  {n}→2
  </button>
@@ -514,7 +563,7 @@ function AtomicModelsSection() {
  )}
 
  <div style={{ background: T.surface, border: `1px solid ${T.border}`, borderRadius: 6, padding: 10 }}>
- <div style={{ fontSize: 10, fontWeight: "500", marginBottom: 6 }}>Historical Timeline</div>
+ <div style={{ fontSize: 15, fontWeight: "500", marginBottom: 6 }}>Historical Timeline</div>
  <div style={{ display: "flex", alignItems: "center", gap: 0, position: "relative", height: 30 }}>
  <div style={{ position: "absolute", top: 14, left: 0, right: 0, height: 2, background: T.dim }} />
  {models.map((md, i) => (
@@ -525,19 +574,19 @@ function AtomicModelsSection() {
  width: 8, height: 8, borderRadius: "50%", margin: "0 auto",
  background: model === i ? T.eo_e : T.dim, marginTop: 10
  }} />
- <div style={{ fontSize: 9, marginTop: 2, color: model === i ? T.eo_e : T.muted }}>{md.year}</div>
+ <div style={{ fontSize: 12.5, marginTop: 2, color: model === i ? T.eo_e : T.muted }}>{md.year}</div>
  </div>
  ))}
  </div>
  </div>
 
  <div style={{ background: T.surface, borderRadius: 6, padding: 10, marginBottom: 10, border: `1px solid ${T.border}` }}>
- <div style={{ fontSize: 11, fontWeight: 500, marginBottom: 4, color: T.eo_core }}>The Experiment</div>
- <div style={{ fontSize: 11, color: T.muted, lineHeight: 1.6 }}>
+ <div style={{ fontSize: 15.5, fontWeight: 500, marginBottom: 4, color: T.eo_core }}>The Experiment</div>
+ <div style={{ fontSize: 16.5, color: T.muted, lineHeight: 1.8 }}>
  {model === 0 && "Dalton measured the mass ratios of elements combining in chemical reactions. He found that elements always combine in fixed whole-number ratios, suggesting matter is made of indivisible atoms. This was purely chemical evidence — no one had yet probed inside an atom."}
  {model === 1 && "Thomson applied high voltage across a glass tube with low-pressure gas. The mysterious 'cathode rays' were deflected by electric and magnetic fields, proving they were negatively charged particles. By measuring e/m, he showed these 'corpuscles' (electrons) were 1800x lighter than hydrogen — the first subatomic particle."}
  {model === 2 && "Rutherford's team fired alpha particles at thin gold foil. Most passed straight through, but about 1 in 8000 bounced back at large angles. Rutherford said it was 'as if you fired a cannon shell at tissue paper and it came back.' This proved atoms have a tiny, dense, positive nucleus."}
- {model === 3 && "Bohr studied the hydrogen emission spectrum — discrete colored lines, not a continuous rainbow. He postulated that electrons orbit only at specific radii where angular momentum is quantized (L = nh/2π). His formula Eₙ = -13.6/n² eV perfectly matched every observed hydrogen spectral line."}
+ {model === 3 && fmtProse("Bohr studied the hydrogen emission spectrum — discrete colored lines, not a continuous rainbow. He postulated that electrons orbit only at specific radii where angular momentum is quantized (L = nh/2π). His formula Eₙ = -13.6/n² eV perfectly matched every observed hydrogen spectral line.")}
  {model === 4 && "Sommerfeld noticed that hydrogen spectral lines, when examined at high resolution, split into closely spaced doublets (fine structure). He extended Bohr's circular orbits to elliptical ones and added relativistic corrections, introducing the angular momentum quantum number l. This explained the fine splitting but still treated electrons as classical particles on paths."}
  {model === 5 && "In 1927, Davisson and Germer fired electrons at a nickel crystal and observed a diffraction pattern — proving electrons are waves. Schrödinger then formulated his wave equation, replacing orbits with probability clouds. This quantum mechanical model explains everything: multi-electron atoms, chemical bonding, and the behavior of semiconductors."}
  </div>
@@ -545,14 +594,14 @@ function AtomicModelsSection() {
 
 
  <NCard title="Numerical Example: Bohr Model — Hydrogen Emission Spectrum" color={T.eo_core} formula="Eₙ = −13.6 / n² eV">
- <div style={{ fontSize: 12, color: T.ink, lineHeight: 1.7, marginBottom: 14 }}>
+ <div style={{ fontSize: 16.5, color: T.ink, lineHeight: 1.8, marginBottom: 14 }}>
  <strong>The Experiment:</strong> When hydrogen gas is excited in a discharge tube, it emits visible light at only a few specific wavelengths — the Balmer series. Bohr's model predicts these exactly. Let's calculate the wavelength of the red Balmer-alpha line (n = 3 → n = 2).
  </div>
  <div style={{ padding: "3px 0", marginBottom: 14 }}>
- <div style={{ fontSize: 10, fontWeight: 500, color: T.eo_core, marginBottom: 6 }}>Think of it this way:</div>
- <div style={{ fontSize: 11, color: T.ink, lineHeight: 1.7 }}>Imagine an elevator that can only stop at certain floors. When it drops from floor 3 to floor 2, it releases a fixed amount of energy — that energy becomes a photon of a very specific color. No intermediate colors are possible, just as no intermediate floors exist.</div>
+ <div style={{ fontSize: 14.5, fontWeight: 500, color: T.eo_core, marginBottom: 6 }}>Think of it this way:</div>
+ <div style={{ fontSize: 16.5, color: T.ink, lineHeight: 1.8 }}>Imagine an elevator that can only stop at certain floors. When it drops from floor 3 to floor 2, it releases a fixed amount of energy — that energy becomes a photon of a very specific color. No intermediate colors are possible, just as no intermediate floors exist.</div>
  </div>
- <div style={{ fontSize: 11, color: T.muted, marginBottom: 8 }}>
+ <div style={{ fontSize: 15, color: T.muted, marginBottom: 8 }}>
  <strong style={{ color: T.ink }}>Step 1 — Energy levels:</strong>
  </div>
  <div style={{ display: "flex", flexDirection: "column", gap: 4, marginBottom: 14 }}>
@@ -560,7 +609,7 @@ function AtomicModelsSection() {
  <InfoRow label="E₂ = −13.6 / 2²" value="−3.400 eV" />
  <InfoRow label="ΔE = E₃ − E₂" value="1.889 eV" />
  </div>
- <div style={{ fontSize: 11, color: T.muted, marginBottom: 8 }}>
+ <div style={{ fontSize: 15, color: T.muted, marginBottom: 8 }}>
  <strong style={{ color: T.ink }}>Step 2 — Convert to wavelength (λ = hc / ΔE):</strong>
  </div>
  <div style={{ display: "flex", flexDirection: "column", gap: 2, marginBottom: 14 }}>
@@ -568,20 +617,20 @@ function AtomicModelsSection() {
  <CalcRow eq="λ = 1240 / 1.889" result="656.4 nm" color={T.eo_core} />
  </div>
  <div style={{ padding: "3px 0" }}>
- <div style={{ fontSize: 9, letterSpacing: 2, color: T.eo_core, fontWeight: 500, marginBottom: 4 }}>Interpretation</div>
- <div style={{ fontSize: 11, color: T.ink, lineHeight: 1.7 }}>The predicted 656.4 nm matches the experimentally observed red Balmer-alpha line at 656.3 nm almost perfectly. This was the first time a simple formula explained atomic spectra — the triumph that launched quantum physics. The Balmer series also includes n=4→2 (486.1 nm, blue-green) and n=5→2 (434.0 nm, violet).</div>
+ <div style={{ fontSize: 14, letterSpacing: 1.5, color: T.eo_core, fontWeight: 500, marginBottom: 4 }}>Interpretation</div>
+ <div style={{ fontSize: 16.5, color: T.ink, lineHeight: 1.8 }}>The predicted 656.4 nm matches the experimentally observed red Balmer-alpha line at 656.3 nm almost perfectly. This was the first time a simple formula explained atomic spectra — the triumph that launched quantum physics. The Balmer series also includes n=4→2 (486.1 nm, blue-green) and n=5→2 (434.0 nm, violet).</div>
  </div>
  </NCard>
 
  <NCard title="Numerical Example: Bohr Radius and Orbital Speed" color={T.eo_core} formula="rₙ = 0.529 × n² Å, vₙ = 2.19×10⁶ / n m/s">
- <div style={{ fontSize: 12, color: T.ink, lineHeight: 1.7, marginBottom: 14 }}>
+ <div style={{ fontSize: 16.5, color: T.ink, lineHeight: 1.8, marginBottom: 14 }}>
  <strong>The Experiment:</strong> Bohr's model also predicts orbital radii and speeds. As n increases, orbits get much larger but electrons slow down. For heavy atoms, inner electrons move so fast that relativistic effects become significant — this is exactly why Sommerfeld's correction was needed.
  </div>
  <div style={{ padding: "3px 0", marginBottom: 14 }}>
- <div style={{ fontSize: 10, fontWeight: 500, color: T.eo_core, marginBottom: 6 }}>Think of it this way:</div>
- <div style={{ fontSize: 11, color: T.ink, lineHeight: 1.7 }}>Think of a ball on a string swinging in circles. A longer string (higher n) means a bigger orbit and a slower speed. But in atoms with many protons, the "pull" is much stronger, so the inner electrons whip around at incredible speeds — sometimes a significant fraction of the speed of light.</div>
+ <div style={{ fontSize: 14.5, fontWeight: 500, color: T.eo_core, marginBottom: 6 }}>Think of it this way:</div>
+ <div style={{ fontSize: 16.5, color: T.ink, lineHeight: 1.8 }}>Think of a ball on a string swinging in circles. A longer string (higher n) means a bigger orbit and a slower speed. But in atoms with many protons, the "pull" is much stronger, so the inner electrons whip around at incredible speeds — sometimes a significant fraction of the speed of light.</div>
  </div>
- <div style={{ fontSize: 11, color: T.muted, marginBottom: 8 }}>
+ <div style={{ fontSize: 15, color: T.muted, marginBottom: 8 }}>
  <strong style={{ color: T.ink }}>Step 1 — Calculate for hydrogen (Z = 1):</strong>
  </div>
  <div style={{ display: "flex", flexDirection: "column", gap: 4, marginBottom: 14 }}>
@@ -591,7 +640,7 @@ function AtomicModelsSection() {
  <InfoRow label="n = 2: v₂ = 2.19 × 10⁶ / 2 m/s" value="1.095 × 10⁶ m/s" />
  <InfoRow label="n = 3: r₃ = 0.529 × 9 Å" value="4.761 Å" />
  </div>
- <div style={{ fontSize: 11, color: T.muted, marginBottom: 8 }}>
+ <div style={{ fontSize: 15, color: T.muted, marginBottom: 8 }}>
  <strong style={{ color: T.ink }}>Step 2 — Heavy atom: Gold 1s electron (Z = 79):</strong>
  </div>
  <div style={{ display: "flex", flexDirection: "column", gap: 2, marginBottom: 14 }}>
@@ -599,26 +648,26 @@ function AtomicModelsSection() {
  <CalcRow eq="v₁ = 79 × 2.19×10⁶ = 1.73 × 10⁸ m/s" result="58% of c" color={T.eo_core} />
  </div>
  <div style={{ padding: "3px 0" }}>
- <div style={{ fontSize: 9, letterSpacing: 2, color: T.eo_core, fontWeight: 500, marginBottom: 4 }}>Interpretation</div>
- <div style={{ fontSize: 11, color: T.ink, lineHeight: 1.7 }}>Gold's 1s electron moves at 58% the speed of light! At this speed, its relativistic mass increases by ~22%, which contracts the orbital radius. This relativistic contraction of inner s-orbitals is why gold appears yellow (not silver) and why mercury is a liquid at room temperature. Sommerfeld's relativistic correction was essential for understanding heavy-element chemistry relevant to materials like CdTe and PbS quantum dots.</div>
+ <div style={{ fontSize: 14, letterSpacing: 1.5, color: T.eo_core, fontWeight: 500, marginBottom: 4 }}>Interpretation</div>
+ <div style={{ fontSize: 16.5, color: T.ink, lineHeight: 1.8 }}>Gold's 1s electron moves at 58% the speed of light! At this speed, its relativistic mass increases by ~22%, which contracts the orbital radius. This relativistic contraction of inner s-orbitals is why gold appears yellow (not silver) and why mercury is a liquid at room temperature. Sommerfeld's relativistic correction was essential for understanding heavy-element chemistry relevant to materials like CdTe and PbS quantum dots.</div>
  </div>
  </NCard>
 
  <NCard title="Numerical Example 3: Rydberg Formula — Predicting Lyman Series UV Lines" color={T.eo_core} formula="1/λ = R∞(1/n₁² − 1/n₂²)">
- <div style={{ fontSize: 12, color: T.ink, lineHeight: 1.7, marginBottom: 14 }}>
+ <div style={{ fontSize: 16.5, color: T.ink, lineHeight: 1.8, marginBottom: 14 }}>
  <strong>The Experiment:</strong> When hydrogen gas in a discharge tube is excited, it emits specific wavelengths of ultraviolet light. The Lyman series corresponds to electron transitions that end at n=1 (the ground state). Predicting these wavelengths was one of the earliest triumphs of atomic spectroscopy.
  </div>
  <div style={{ padding: "3px 0", marginBottom: 14 }}>
- <div style={{ fontSize: 10, fontWeight: 500, color: T.eo_core, marginBottom: 6 }}>Think of it this way:</div>
- <div style={{ fontSize: 11, color: T.ink, lineHeight: 1.7 }}>Imagine a staircase where each step has a specific height. When you drop a ball from step 2, 3, or 4 down to step 1, it releases a precise amount of energy each time. The Rydberg formula is the "ruler" that tells you exactly how tall each drop is.</div>
+ <div style={{ fontSize: 14.5, fontWeight: 500, color: T.eo_core, marginBottom: 6 }}>Think of it this way:</div>
+ <div style={{ fontSize: 16.5, color: T.ink, lineHeight: 1.8 }}>Imagine a staircase where each step has a specific height. When you drop a ball from step 2, 3, or 4 down to step 1, it releases a precise amount of energy each time. The Rydberg formula is the "ruler" that tells you exactly how tall each drop is.</div>
  </div>
- <div style={{ fontSize: 11, color: T.muted, marginBottom: 8 }}><strong style={{ color: T.ink }}>Step 1 — Identify the Transitions:</strong></div>
+ <div style={{ fontSize: 15, color: T.muted, marginBottom: 8 }}><strong style={{ color: T.ink }}>Step 1 — Identify the Transitions:</strong></div>
  <div style={{ display: "flex", flexDirection: "column", gap: 4, marginBottom: 14 }}>
  <InfoRow label="Rydberg constant R∞" value="1.097 × 10⁷ m⁻¹" />
  <InfoRow label="Final state n₁" value="1 (ground state)" />
  <InfoRow label="Initial states n₂" value="2 (Lyman-α), 3 (Lyman-β)" />
  </div>
- <div style={{ fontSize: 11, color: T.muted, marginBottom: 8 }}><strong style={{ color: T.ink }}>Step 2 — Calculate Wavelengths:</strong></div>
+ <div style={{ fontSize: 15, color: T.muted, marginBottom: 8 }}><strong style={{ color: T.ink }}>Step 2 — Calculate Wavelengths:</strong></div>
  <div style={{ display: "flex", flexDirection: "column", gap: 2, marginBottom: 14 }}>
  <CalcRow eq="Lyman-α: 1/λ = R∞(1/1² − 1/2²) = R∞ × 3/4" result="" color={T.eo_core} />
  <CalcRow eq="1/λ = 1.097×10⁷ × 0.75 = 8.228×10⁶ m⁻¹" result="" color={T.eo_core} />
@@ -627,26 +676,26 @@ function AtomicModelsSection() {
  <CalcRow eq="λ_β = 1 / (1.097×10⁷ × 0.889)" result="102.5 nm (UV)" color={T.eo_core} />
  </div>
  <div style={{ padding: "3px 0" }}>
- <div style={{ fontSize: 9, letterSpacing: 2, color: T.eo_core, fontWeight: 500, marginBottom: 4 }}>Interpretation</div>
- <div style={{ fontSize: 11, color: T.ink, lineHeight: 1.7 }}>Both Lyman lines fall deep in the ultraviolet (below 200 nm), invisible to the eye. Lyman-α at 121.6 nm is the strongest UV emission line in the universe — it's used to detect distant galaxies. For materials science, these UV photons have enough energy (~10.2 eV for Lyman-α) to break chemical bonds, which is why hydrogen plasma can etch and clean semiconductor surfaces during fabrication.</div>
+ <div style={{ fontSize: 14, letterSpacing: 1.5, color: T.eo_core, fontWeight: 500, marginBottom: 4 }}>Interpretation</div>
+ <div style={{ fontSize: 16.5, color: T.ink, lineHeight: 1.8 }}>Both Lyman lines fall deep in the ultraviolet (below 200 nm), invisible to the eye. Lyman-α at 121.6 nm is the strongest UV emission line in the universe — it's used to detect distant galaxies. For materials science, these UV photons have enough energy (~10.2 eV for Lyman-α) to break chemical bonds, which is why hydrogen plasma can etch and clean semiconductor surfaces during fabrication.</div>
  </div>
  </NCard>
 
  <NCard title="Numerical Example 4: Thomson's e/m Ratio from Cathode Ray Deflection" color={T.eo_core} formula="e/m = E / (B²r)">
- <div style={{ fontSize: 12, color: T.ink, lineHeight: 1.7, marginBottom: 14 }}>
+ <div style={{ fontSize: 16.5, color: T.ink, lineHeight: 1.8, marginBottom: 14 }}>
  <strong>The Experiment:</strong> J.J. Thomson (1897) fired cathode rays through crossed electric and magnetic fields. By balancing the forces to get zero deflection, then using the magnetic field alone to bend the beam in a circle, he measured the charge-to-mass ratio of the electron — proving it was a universal subatomic particle.
  </div>
  <div style={{ padding: "3px 0", marginBottom: 14 }}>
- <div style={{ fontSize: 10, fontWeight: 500, color: T.eo_core, marginBottom: 6 }}>Think of it this way:</div>
- <div style={{ fontSize: 11, color: T.ink, lineHeight: 1.7 }}>Imagine rolling a ball through a corridor with a crosswind (electric field) and a magnet pulling sideways (magnetic field). By adjusting until the ball goes straight, you learn its speed. Then remove the wind and watch the magnet curve it — the tighter the curve, the lighter the ball.</div>
+ <div style={{ fontSize: 14.5, fontWeight: 500, color: T.eo_core, marginBottom: 6 }}>Think of it this way:</div>
+ <div style={{ fontSize: 16.5, color: T.ink, lineHeight: 1.8 }}>Imagine rolling a ball through a corridor with a crosswind (electric field) and a magnet pulling sideways (magnetic field). By adjusting until the ball goes straight, you learn its speed. Then remove the wind and watch the magnet curve it — the tighter the curve, the lighter the ball.</div>
  </div>
- <div style={{ fontSize: 11, color: T.muted, marginBottom: 8 }}><strong style={{ color: T.ink }}>Step 1 — Identify Given Values:</strong></div>
+ <div style={{ fontSize: 15, color: T.muted, marginBottom: 8 }}><strong style={{ color: T.ink }}>Step 1 — Identify Given Values:</strong></div>
  <div style={{ display: "flex", flexDirection: "column", gap: 4, marginBottom: 14 }}>
  <InfoRow label="Electric field E" value="1.0 × 10⁴ V/m" />
  <InfoRow label="Magnetic field B" value="5.33 × 10⁻⁴ T" />
  <InfoRow label="Radius of curvature r" value="0.20 m" />
  </div>
- <div style={{ fontSize: 11, color: T.muted, marginBottom: 8 }}><strong style={{ color: T.ink }}>Step 2 — Calculate e/m:</strong></div>
+ <div style={{ fontSize: 15, color: T.muted, marginBottom: 8 }}><strong style={{ color: T.ink }}>Step 2 — Calculate e/m:</strong></div>
  <div style={{ display: "flex", flexDirection: "column", gap: 2, marginBottom: 14 }}>
  <CalcRow eq="At balance: eE = evB → v = E/B" result="" color={T.eo_core} />
  <CalcRow eq="v = 1.0×10⁴ / 5.33×10⁻⁴ = 1.876×10⁷ m/s" result="" color={T.eo_core} />
@@ -654,20 +703,20 @@ function AtomicModelsSection() {
  <CalcRow eq="e/m = 1.876×10⁷ / (5.33×10⁻⁴ × 0.20)" result="1.76 × 10¹¹ C/kg" color={T.eo_core} />
  </div>
  <div style={{ padding: "3px 0" }}>
- <div style={{ fontSize: 9, letterSpacing: 2, color: T.eo_core, fontWeight: 500, marginBottom: 4 }}>Interpretation</div>
- <div style={{ fontSize: 11, color: T.ink, lineHeight: 1.7 }}>Thomson's value of 1.76 × 10¹¹ C/kg was ~1800× larger than the e/m for hydrogen ions, proving the electron is far lighter than any atom. This was the first measurement of a subatomic particle's property. The same crossed-field geometry is still used in mass spectrometers (sims) that analyze the composition of semiconductor wafers.</div>
+ <div style={{ fontSize: 14, letterSpacing: 1.5, color: T.eo_core, fontWeight: 500, marginBottom: 4 }}>Interpretation</div>
+ <div style={{ fontSize: 16.5, color: T.ink, lineHeight: 1.8 }}>Thomson's value of 1.76 × 10¹¹ C/kg was ~1800× larger than the e/m for hydrogen ions, proving the electron is far lighter than any atom. This was the first measurement of a subatomic particle's property. The same crossed-field geometry is still used in mass spectrometers (sims) that analyze the composition of semiconductor wafers.</div>
  </div>
  </NCard>
 
  <NCard title="Numerical Example 5: Rutherford Scattering — Closest Approach of α Particle to Gold" color={T.eo_core} formula="d = kZze² / KE">
- <div style={{ fontSize: 12, color: T.ink, lineHeight: 1.7, marginBottom: 14 }}>
+ <div style={{ fontSize: 16.5, color: T.ink, lineHeight: 1.8, marginBottom: 14 }}>
  <strong>The Experiment:</strong> Rutherford fired 7.7 MeV alpha particles at a thin gold foil. Most passed through, but a few bounced back — proving the atom has a tiny, dense, positively charged nucleus. The distance of closest approach tells us the upper bound on nuclear size.
  </div>
  <div style={{ padding: "3px 0", marginBottom: 14 }}>
- <div style={{ fontSize: 10, fontWeight: 500, color: T.eo_core, marginBottom: 6 }}>Think of it this way:</div>
- <div style={{ fontSize: 11, color: T.ink, lineHeight: 1.7 }}>Imagine rolling a bowling ball toward an invisible but powerful spring. The ball slows, stops, then bounces back. The closer the ball gets before stopping, the stronger (more charged) the spring must be. That stopping distance tells you where the "wall" is.</div>
+ <div style={{ fontSize: 14.5, fontWeight: 500, color: T.eo_core, marginBottom: 6 }}>Think of it this way:</div>
+ <div style={{ fontSize: 16.5, color: T.ink, lineHeight: 1.8 }}>Imagine rolling a bowling ball toward an invisible but powerful spring. The ball slows, stops, then bounces back. The closer the ball gets before stopping, the stronger (more charged) the spring must be. That stopping distance tells you where the "wall" is.</div>
  </div>
- <div style={{ fontSize: 11, color: T.muted, marginBottom: 8 }}><strong style={{ color: T.ink }}>Step 1 — Identify Given Values:</strong></div>
+ <div style={{ fontSize: 15, color: T.muted, marginBottom: 8 }}><strong style={{ color: T.ink }}>Step 1 — Identify Given Values:</strong></div>
  <div style={{ display: "flex", flexDirection: "column", gap: 4, marginBottom: 14 }}>
  <InfoRow label="α particle charge z" value="2 (He nucleus)" />
  <InfoRow label="Gold nuclear charge Z" value="79" />
@@ -675,7 +724,7 @@ function AtomicModelsSection() {
  <InfoRow label="Coulomb constant k" value="8.99 × 10⁹ N·m²/C²" />
  <InfoRow label="Elementary charge e" value="1.602 × 10⁻¹⁹ C" />
  </div>
- <div style={{ fontSize: 11, color: T.muted, marginBottom: 8 }}><strong style={{ color: T.ink }}>Step 2 — Calculate Distance of Closest Approach:</strong></div>
+ <div style={{ fontSize: 15, color: T.muted, marginBottom: 8 }}><strong style={{ color: T.ink }}>Step 2 — Calculate Distance of Closest Approach:</strong></div>
  <div style={{ display: "flex", flexDirection: "column", gap: 2, marginBottom: 14 }}>
  <CalcRow eq="At closest approach: KE = kZze²/d" result="" color={T.eo_core} />
  <CalcRow eq="d = kZze² / KE" result="" color={T.eo_core} />
@@ -683,27 +732,27 @@ function AtomicModelsSection() {
  <CalcRow eq="d = 3.646×10⁻²⁶ / 1.233×10⁻¹²" result="2.96 × 10⁻¹⁴ m" color={T.eo_core} />
  </div>
  <div style={{ padding: "3px 0" }}>
- <div style={{ fontSize: 9, letterSpacing: 2, color: T.eo_core, fontWeight: 500, marginBottom: 4 }}>Interpretation</div>
- <div style={{ fontSize: 11, color: T.ink, lineHeight: 1.7 }}>The closest approach distance ~30 fm is about 10,000× smaller than the atom itself (~1 Å = 10⁻¹⁰ m). This proved the nucleus occupies only ~10⁻¹² of the atom's volume — the rest is "empty" space filled by electron wavefunctions. The gold nucleus (radius ~7 fm) fits well within this upper bound. Rutherford backscattering spectroscopy (RBS) still uses this same physics to measure thin film composition and thickness in semiconductor processing.</div>
+ <div style={{ fontSize: 14, letterSpacing: 1.5, color: T.eo_core, fontWeight: 500, marginBottom: 4 }}>Interpretation</div>
+ <div style={{ fontSize: 16.5, color: T.ink, lineHeight: 1.8 }}>The closest approach distance ~30 fm is about 10,000× smaller than the atom itself (~1 Å = 10⁻¹⁰ m). This proved the nucleus occupies only ~10⁻¹² of the atom's volume — the rest is "empty" space filled by electron wavefunctions. The gold nucleus (radius ~7 fm) fits well within this upper bound. Rutherford backscattering spectroscopy (RBS) still uses this same physics to measure thin film composition and thickness in semiconductor processing.</div>
  </div>
  </NCard>
 
  <NCard title="Numerical Example 6: Moseley's Law — X-ray Frequency vs Atomic Number" color={T.eo_core} formula="√f = a(Z − b)">
- <div style={{ fontSize: 12, color: T.ink, lineHeight: 1.7, marginBottom: 14 }}>
+ <div style={{ fontSize: 16.5, color: T.ink, lineHeight: 1.8, marginBottom: 14 }}>
  <strong>The Experiment:</strong> Henry Moseley (1913) measured characteristic K-alpha X-ray frequencies from many elements and discovered that √f varies linearly with Z, not atomic weight. This proved atomic number (not mass) is the fundamental ordering principle of elements — and allowed him to predict missing elements.
  </div>
  <div style={{ padding: "3px 0", marginBottom: 14 }}>
- <div style={{ fontSize: 10, fontWeight: 500, color: T.eo_core, marginBottom: 6 }}>Think of it this way:</div>
- <div style={{ fontSize: 11, color: T.ink, lineHeight: 1.7 }}>Imagine each element as a bell with a slightly different pitch. Moseley showed that the pitch increases in a perfectly regular pattern with the number of protons — not the weight of the bell. One "note" was missing from the scale, which led to the discovery of a new element (hafnium).</div>
+ <div style={{ fontSize: 14.5, fontWeight: 500, color: T.eo_core, marginBottom: 6 }}>Think of it this way:</div>
+ <div style={{ fontSize: 16.5, color: T.ink, lineHeight: 1.8 }}>Imagine each element as a bell with a slightly different pitch. Moseley showed that the pitch increases in a perfectly regular pattern with the number of protons — not the weight of the bell. One "note" was missing from the scale, which led to the discovery of a new element (hafnium).</div>
  </div>
- <div style={{ fontSize: 11, color: T.muted, marginBottom: 8 }}><strong style={{ color: T.ink }}>Step 1 — Set Up Moseley's Law for K-alpha:</strong></div>
+ <div style={{ fontSize: 15, color: T.muted, marginBottom: 8 }}><strong style={{ color: T.ink }}>Step 1 — Set Up Moseley's Law for K-alpha:</strong></div>
  <div style={{ display: "flex", flexDirection: "column", gap: 4, marginBottom: 14 }}>
  <InfoRow label="Moseley constant a" value="4.97 × 10⁷ √Hz" />
  <InfoRow label="Screening constant b" value="1 (for K-alpha)" />
  <InfoRow label="Target element" value="Copper (Z = 29)" />
  <InfoRow label="K-alpha transition" value="n=2 → n=1" />
  </div>
- <div style={{ fontSize: 11, color: T.muted, marginBottom: 8 }}><strong style={{ color: T.ink }}>Step 2 — Calculate K-alpha Frequency:</strong></div>
+ <div style={{ fontSize: 15, color: T.muted, marginBottom: 8 }}><strong style={{ color: T.ink }}>Step 2 — Calculate K-alpha Frequency:</strong></div>
  <div style={{ display: "flex", flexDirection: "column", gap: 2, marginBottom: 14 }}>
  <CalcRow eq="√f = a(Z − b) = 4.97×10⁷ × (29 − 1)" result="" color={T.eo_core} />
  <CalcRow eq="√f = 4.97×10⁷ × 28 = 1.392×10⁹ √Hz" result="" color={T.eo_core} />
@@ -711,14 +760,14 @@ function AtomicModelsSection() {
  <CalcRow eq="λ = c/f = 3×10⁸ / 1.937×10¹⁸" result="0.155 nm (X-ray)" color={T.eo_core} />
  </div>
  <div style={{ padding: "3px 0" }}>
- <div style={{ fontSize: 9, letterSpacing: 2, color: T.eo_core, fontWeight: 500, marginBottom: 4 }}>Interpretation</div>
- <div style={{ fontSize: 11, color: T.ink, lineHeight: 1.7 }}>The predicted Cu K-alpha wavelength of 0.155 nm matches the experimental value of 0.1542 nm within 0.5%. Cu K-alpha radiation is the most widely used X-ray source in X-ray diffraction (XRD), the workhorse technique for crystal structure analysis in materials science. Every time you run an XRD scan on a ZnTe thin film, you're using exactly the X-rays Moseley's law predicts.</div>
+ <div style={{ fontSize: 14, letterSpacing: 1.5, color: T.eo_core, fontWeight: 500, marginBottom: 4 }}>Interpretation</div>
+ <div style={{ fontSize: 16.5, color: T.ink, lineHeight: 1.8 }}>The predicted Cu K-alpha wavelength of 0.155 nm matches the experimental value of 0.1542 nm within 0.5%. Cu K-alpha radiation is the most widely used X-ray source in X-ray diffraction (XRD), the workhorse technique for crystal structure analysis in materials science. Every time you run an XRD scan on a ZnTe thin film, you're using exactly the X-rays Moseley's law predicts.</div>
  </div>
  </NCard>
 
  <div style={{ background: `${tint(T.eo_core, "11")}`, border: `1px solid ${tint(T.eo_core, "44")}`, borderRadius: 6, padding: 10 }}>
- <div style={{ fontSize: 11, fontWeight: "500", color: T.eo_core, marginBottom: 4 }}>Why Wave-Particle Duality Comes Next {"→"}</div>
- <div style={{ fontSize: 10, color: T.ink, lineHeight: 1.5 }}>
+ <div style={{ fontSize: 15.5, fontWeight: "500", color: T.eo_core, marginBottom: 4 }}>Why Wave-Particle Duality Comes Next {"→"}</div>
+ <div style={{ fontSize: 16.5, color: T.ink, lineHeight: 1.8 }}>
  The quantum model says electrons are <strong>waves</strong>, not particles on orbits.
  But how do we know? The next section shows the experiment that proved it {"—"}
  firing electrons through crystals and watching them <strong>diffract like light waves</strong>.
@@ -882,7 +931,7 @@ function AufbauPrincipleSection() {
  const arrowPts = orbitalOrder.map((_, i) => ({ x: 20, y: yStart - i * energyGap + 9 }));
 
  return (
- <svg viewBox="0 0 340 380" style={{ background: T.bg, borderRadius: 8, width: "100%", maxWidth: 374 }}>
+ <svg viewBox="0 0 340 380" style={{ background: T.bg, borderRadius: 8, width: "100%", maxWidth: 460 }}>
  <text x={170} y={15} textAnchor="middle" fill={T.ink} fontSize={13} fontFamily="monospace" fontWeight="500">
  {elements[Z] || `Z=${Z}`} (Z={Z}) — Orbital Filling
  </text>
@@ -929,12 +978,12 @@ function AufbauPrincipleSection() {
  Electrons fill energy levels like people filling seats in a room. Everyone sits in the lowest seat first. Each seat fits only two people. In a row, people spread out before sitting together. Sometimes a higher seat fills before a lower one because it is a bit more comfortable.
  </AnalogyBox>
  <div style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 10 }}>
- <div style={{ flexShrink: 0 }}>
+ <div style={{ flexShrink: 0, width: "100%" }}>
  {renderSVG()}
  </div>
  <div style={{ width: "100%", display: "flex", flexDirection: "column", gap: 8 }}>
  <div style={{ background: T.panel, border: `1px solid ${T.border}`, borderRadius: 6, padding: 10 }}>
- <div style={{ fontSize: 11, fontWeight: "500", marginBottom: 6 }}>Element: {elements[Z] || `Z=${Z}`} (Z={Z})</div>
+ <div style={{ fontSize: 15.5, fontWeight: "500", marginBottom: 6 }}>Element: {elements[Z] || `Z=${Z}`} (Z={Z})</div>
  <input type="range" min={1} max={36} value={Math.min(Z, 36)} onChange={e => { setZ(+e.target.value); setAnimStep(999); }}
  style={{ width: "100%", marginBottom: 6 }} />
  <div style={{ display: "flex", flexWrap: "wrap", gap: 3, marginBottom: 8 }}>
@@ -942,18 +991,18 @@ function AufbauPrincipleSection() {
  <button key={el.sym} onClick={() => { setZ(el.z); setAnimStep(999); }} style={{
  padding: "3px 6px", borderRadius: 3, border: `1px solid ${Z === el.z ? T.eo_e : T.border}`,
  background: Z === el.z ? T.eo_e : T.panel, color: Z === el.z ? "var(--ch-on-accent)" : T.ink,
- fontFamily: "monospace", fontSize: 11, cursor: "pointer"
+ fontFamily: "monospace", fontSize: 14, cursor: "pointer"
  }}>
  {el.sym}({el.z})
  </button>
  ))}
  </div>
- <div style={{ fontSize: 11, marginBottom: 6, lineHeight: 1.6 }}>
+ <div style={{ fontSize: 16.5, marginBottom: 6, lineHeight: 1.8 }}>
  <strong>Config:</strong> {getConfigStr(Z)}
  </div>
  <button onClick={() => { setAnimStep(0); setPlaying(true); }} style={{
  padding: "5px 12px", borderRadius: 4, border: `1px solid ${T.eo_e}`,
- background: T.eo_e, color: "var(--ch-on-accent)", fontFamily: "monospace", fontSize: 11, cursor: "pointer"
+ background: T.eo_e, color: "var(--ch-on-accent)", fontFamily: "monospace", fontSize: 14, cursor: "pointer"
  }}>
  Animate Filling
  </button>
@@ -966,7 +1015,7 @@ function AufbauPrincipleSection() {
  border: `1px solid ${showRule === i ? T.eo_core : T.border}`,
  background: showRule === i ? T.eo_core : T.panel,
  color: showRule === i ? "var(--ch-on-accent)" : T.ink,
- fontFamily: "monospace", fontSize: 11, cursor: "pointer"
+ fontFamily: "monospace", fontSize: 14, cursor: "pointer"
  }}>
  {r.title}
  </button>
@@ -974,20 +1023,20 @@ function AufbauPrincipleSection() {
  </div>
 
  <div style={{ background: T.surface, border: `1px solid ${T.border}`, borderRadius: 6, padding: 10 }}>
- <div style={{ fontSize: 11, fontWeight: "500", marginBottom: 4, color: T.eo_core }}>{ruleContent[showRule].title}</div>
- <div style={{ fontSize: 10, marginBottom: 6, lineHeight: 1.5 }}>{ruleContent[showRule].text}</div>
- <div style={{ fontSize: 10, color: T.eo_valence, fontStyle: "italic" }}>Example: {ruleContent[showRule].example}</div>
+ <div style={{ fontSize: 15.5, fontWeight: "500", marginBottom: 4, color: T.eo_core }}>{ruleContent[showRule].title}</div>
+ <div style={{ fontSize: 16.5, marginBottom: 6, lineHeight: 1.8 }}>{fmtProse(ruleContent[showRule].text)}</div>
+ <div style={{ fontSize: 15, lineHeight: 1.65, color: T.eo_valence, fontStyle: "italic" }}>Example: {fmtProse(ruleContent[showRule].example)}</div>
  </div>
 
  {(Z === 29 || Z === 24) && (
  <div style={{ background: "color-mix(in srgb, var(--ch-accent) 3%, transparent)", border: `1px solid ${T.eo_hole}`, borderRadius: 6, padding: 10 }}>
- <div style={{ fontSize: 11, fontWeight: "500", color: T.eo_hole, marginBottom: 4 }}>Anomalous Configuration!</div>
- {Z === 29 && <div style={{ fontSize: 10, lineHeight: 1.5 }}>
+ <div style={{ fontSize: 15.5, fontWeight: "500", color: T.eo_hole, marginBottom: 4 }}>Anomalous Configuration!</div>
+ {Z === 29 && <div style={{ fontSize: 16.5, lineHeight: 1.8 }}>
  Cu is [Ar] 3d¹⁰ 4s¹ NOT [Ar] 3d⁹ 4s².<br />
  A full d¹⁰ shell is extra stable (exchange energy). One 4s electron is promoted to complete the 3d shell.
  This is why Cu is monovalent (Cu⁺) in kesterites like CZTS.
  </div>}
- {Z === 24 && <div style={{ fontSize: 10, lineHeight: 1.5 }}>
+ {Z === 24 && <div style={{ fontSize: 16.5, lineHeight: 1.8 }}>
  Cr is [Ar] 3d⁵ 4s¹ NOT [Ar] 3d⁴ 4s².<br />
  A half-filled d⁵ shell is extra stable (maximum exchange energy). One 4s electron is promoted.
  </div>}
@@ -995,15 +1044,15 @@ function AufbauPrincipleSection() {
  )}
 
  <div style={{ background: T.surface, borderRadius: 6, padding: 10, marginBottom: 10, border: `1px solid ${T.border}` }}>
- <div style={{ fontSize: 11, fontWeight: 500, marginBottom: 4, color: T.eo_core }}>The Story</div>
- <div style={{ fontSize: 11, color: T.muted, lineHeight: 1.6 }}>
+ <div style={{ fontSize: 15.5, fontWeight: 500, marginBottom: 4, color: T.eo_core }}>The Story</div>
+ <div style={{ fontSize: 16.5, color: T.muted, lineHeight: 1.8 }}>
  Niels Bohr and Wolfgang Pauli developed the Aufbau ("building up" in German) principle in the 1920s to explain why the periodic table has its characteristic shape. Pauli's exclusion principle (1925) established that no two electrons can share the same quantum state, limiting each orbital to two electrons. Friedrich Hund formulated his rule of maximum multiplicity in 1925, explaining why electrons spread out across orbitals before pairing up. Together, these rules let physicists predict the electron configuration of every element and finally understand chemical behavior from first principles.
  </div>
  </div>
 
  <div style={{ background: "color-mix(in srgb, var(--ch-accent) 3%, transparent)", border: `1px solid ${T.eo_e}`, borderRadius: 6, padding: 10 }}>
- <div style={{ fontSize: 11, fontWeight: "500", color: T.eo_e, marginBottom: 4 }}>Key Insight</div>
- <div style={{ fontSize: 10, lineHeight: 1.5 }}>
+ <div style={{ fontSize: 15.5, fontWeight: "500", color: T.eo_e, marginBottom: 4 }}>Key Insight</div>
+ <div style={{ fontSize: 16.5, lineHeight: 1.8 }}>
  Electron configuration determines chemical properties. Cu having 3d¹⁰4s¹ is why it's
  monovalent in kesterites. The Aufbau order (n+l rule) explains why 4s fills before 3d,
  and why the periodic table has the shape it does.
@@ -1011,14 +1060,14 @@ function AufbauPrincipleSection() {
  </div>
 
  <NCard title="Numerical Example: Electron Configuration of Silicon (Z=14)" color={T.eo_core} formula="1s² 2s² 2p⁶ 3s² 3p²">
- <div style={{ fontSize: 12, color: T.ink, lineHeight: 1.7, marginBottom: 14 }}>
+ <div style={{ fontSize: 16.5, color: T.ink, lineHeight: 1.8, marginBottom: 14 }}>
  <strong>The Experiment:</strong> Silicon is the backbone of the semiconductor industry. To understand why it forms four covalent bonds and acts as a Group IV semiconductor, we must build up its electron configuration using the Aufbau principle.
  </div>
  <div style={{ padding: "3px 0", marginBottom: 14 }}>
- <div style={{ fontSize: 10, fontWeight: 500, color: T.eo_core, marginBottom: 6 }}>Think of it this way:</div>
- <div style={{ fontSize: 11, color: T.ink, lineHeight: 1.7 }}>Imagine filling seats in a theater from front to back. The first row (1s) has 2 seats, the second row (2s) has 2, the third row (2p) has 6, and so on. Each electron takes the lowest available seat. By the time all 14 electrons of Si are seated, the last 4 sit in the third "balcony" — these are the valence electrons that determine all of Si's chemistry.</div>
+ <div style={{ fontSize: 14.5, fontWeight: 500, color: T.eo_core, marginBottom: 6 }}>Think of it this way:</div>
+ <div style={{ fontSize: 16.5, color: T.ink, lineHeight: 1.8 }}>Imagine filling seats in a theater from front to back. The first row (1s) has 2 seats, the second row (2s) has 2, the third row (2p) has 6, and so on. Each electron takes the lowest available seat. By the time all 14 electrons of Si are seated, the last 4 sit in the third "balcony" — these are the valence electrons that determine all of Si's chemistry.</div>
  </div>
- <div style={{ fontSize: 11, color: T.muted, marginBottom: 8 }}>
+ <div style={{ fontSize: 15, color: T.muted, marginBottom: 8 }}>
  <strong style={{ color: T.ink }}>Step 1 — Fill orbitals using Aufbau order (n+l rule):</strong>
  </div>
  <div style={{ display: "flex", flexDirection: "column", gap: 4, marginBottom: 14 }}>
@@ -1029,7 +1078,7 @@ function AufbauPrincipleSection() {
  <InfoRow label="3p (n+l = 3+1 = 4)" value="2 electrons → 3p²" />
  <InfoRow label="Total" value="2+2+6+2+2 = 14 " />
  </div>
- <div style={{ fontSize: 11, color: T.muted, marginBottom: 8 }}>
+ <div style={{ fontSize: 15, color: T.muted, marginBottom: 8 }}>
  <strong style={{ color: T.ink }}>Step 2 — Identify valence electrons:</strong>
  </div>
  <div style={{ display: "flex", flexDirection: "column", gap: 2, marginBottom: 14 }}>
@@ -1037,20 +1086,20 @@ function AufbauPrincipleSection() {
  <CalcRow eq="Valence: 3s² 3p²" result="4 valence e⁻" color={T.eo_core} />
  </div>
  <div style={{ padding: "3px 0" }}>
- <div style={{ fontSize: 9, letterSpacing: 2, color: T.eo_core, fontWeight: 500, marginBottom: 4 }}>Interpretation</div>
- <div style={{ fontSize: 11, color: T.ink, lineHeight: 1.7 }}>Silicon's 4 valence electrons (3s² 3p²) undergo sp³ hybridization, forming 4 equivalent tetrahedral bonds. This is why Si crystallizes in the diamond cubic structure with a bandgap of 1.12 eV — ideal for solar cells. Each Si atom shares one electron with each of 4 neighbors, creating the covalent backbone of every silicon wafer in the world.</div>
+ <div style={{ fontSize: 14, letterSpacing: 1.5, color: T.eo_core, fontWeight: 500, marginBottom: 4 }}>Interpretation</div>
+ <div style={{ fontSize: 16.5, color: T.ink, lineHeight: 1.8 }}>Silicon's 4 valence electrons (3s² 3p²) undergo sp³ hybridization, forming 4 equivalent tetrahedral bonds. This is why Si crystallizes in the diamond cubic structure with a bandgap of 1.12 eV — ideal for solar cells. Each Si atom shares one electron with each of 4 neighbors, creating the covalent backbone of every silicon wafer in the world.</div>
  </div>
  </NCard>
 
  <NCard title="Numerical Example: Why Copper is [Ar]3d¹⁰4s¹ not [Ar]3d⁹4s²" color={T.eo_core} formula="Anomalous Configuration">
- <div style={{ fontSize: 12, color: T.ink, lineHeight: 1.7, marginBottom: 14 }}>
- <strong>The Experiment:</strong> The Aufbau principle predicts Cu (Z=29) should be [Ar]3d⁹4s². But experimentally, it's [Ar]3d¹⁰4s¹. Why? Fully filled subshells have extra exchange energy stabilization. This matters for CZTS solar cells where Cu provides 1 valence electron.
+ <div style={{ fontSize: 16.5, color: T.ink, lineHeight: 1.8, marginBottom: 14 }}>
+ <strong>The Experiment:</strong> The Aufbau principle predicts Cu (Z<span>=</span>29) should be [Ar]3d⁹4s². But experimentally, it's [Ar]3d¹⁰4s¹. Why? Fully filled subshells have extra exchange energy stabilization. This matters for CZTS solar cells where Cu provides 1 valence electron.
  </div>
  <div style={{ padding: "3px 0", marginBottom: 14 }}>
- <div style={{ fontSize: 10, fontWeight: 500, color: T.eo_core, marginBottom: 6 }}>Think of it this way:</div>
- <div style={{ fontSize: 11, color: T.ink, lineHeight: 1.7 }}>Imagine 10 parking spots in a row. Having all 10 filled (3d¹⁰) is more "stable" than having 9 filled and one empty, because symmetry lowers the total energy. Nature prefers the completed arrangement enough to "steal" one electron from the 4s orbital.</div>
+ <div style={{ fontSize: 14.5, fontWeight: 500, color: T.eo_core, marginBottom: 6 }}>Think of it this way:</div>
+ <div style={{ fontSize: 16.5, color: T.ink, lineHeight: 1.8 }}>Imagine 10 parking spots in a row. Having all 10 filled (3d¹⁰) is more "stable" than having 9 filled and one empty, because symmetry lowers the total energy. Nature prefers the completed arrangement enough to "steal" one electron from the 4s orbital.</div>
  </div>
- <div style={{ fontSize: 11, color: T.muted, marginBottom: 8 }}>
+ <div style={{ fontSize: 15, color: T.muted, marginBottom: 8 }}>
  <strong style={{ color: T.ink }}>Step 1 — Count exchange pairs:</strong>
  </div>
  <div style={{ display: "flex", flexDirection: "column", gap: 4, marginBottom: 14 }}>
@@ -1058,7 +1107,7 @@ function AufbauPrincipleSection() {
  <InfoRow label="[Ar]3d⁹4s²: 5↑ in d (max same-spin)" value="5(4)/2 = 10 pairs" />
  <InfoRow label="[Ar]3d¹⁰4s¹: 5↑ + 5↓ in d" value="5(4)/2 × 2 = 20 pairs" />
  </div>
- <div style={{ fontSize: 11, color: T.muted, marginBottom: 8 }}>
+ <div style={{ fontSize: 15, color: T.muted, marginBottom: 8 }}>
  <strong style={{ color: T.ink }}>Step 2 — Energy comparison:</strong>
  </div>
  <div style={{ display: "flex", flexDirection: "column", gap: 2, marginBottom: 14 }}>
@@ -1067,54 +1116,54 @@ function AufbauPrincipleSection() {
  <CalcRow eq="Net: exchange gain > promotion cost" result="d¹⁰s¹ wins" color={T.eo_core} />
  </div>
  <div style={{ padding: "3px 0" }}>
- <div style={{ fontSize: 9, letterSpacing: 2, color: T.eo_core, fontWeight: 500, marginBottom: 4 }}>Interpretation</div>
- <div style={{ fontSize: 11, color: T.ink, lineHeight: 1.7 }}>Copper's actual configuration [Ar]3d¹⁰4s¹ means it's monovalent (Cu⁺ easily loses one 4s electron). This is critical for kesterite Cu₂ZnSnS₄ (CZTS) solar cells, where Cu must contribute exactly 1 electron per atom. Similarly, Cr is [Ar]3d⁵4s¹ (half-filled d) instead of [Ar]3d⁴4s² — another anomaly explained by exchange energy.</div>
+ <div style={{ fontSize: 14, letterSpacing: 1.5, color: T.eo_core, fontWeight: 500, marginBottom: 4 }}>Interpretation</div>
+ <div style={{ fontSize: 16.5, color: T.ink, lineHeight: 1.8 }}>Copper's actual configuration [Ar]3d¹⁰4s¹ means it's monovalent (Cu⁺ easily loses one 4s electron). This is critical for kesterite Cu₂ZnSnS₄ (CZTS) solar cells, where Cu must contribute exactly 1 electron per atom. Similarly, Cr is [Ar]3d⁵4s¹ (half-filled d) instead of [Ar]3d⁴4s² — another anomaly explained by exchange energy.</div>
  </div>
  </NCard>
 
  <NCard title="Numerical Example 3: Ionization Energy of Helium — Why Is It So High?" color={T.eo_core} formula="IE = 13.6 × Z_eff² / n² eV">
- <div style={{ fontSize: 12, color: T.ink, lineHeight: 1.7, marginBottom: 14 }}>
+ <div style={{ fontSize: 16.5, color: T.ink, lineHeight: 1.8, marginBottom: 14 }}>
  <strong>The Experiment:</strong> Helium has the highest first ionization energy of any element at 24.6 eV, and its second ionization energy is a staggering 54.4 eV. Understanding why requires calculating the effective nuclear charge seen by each electron, accounting for electron-electron shielding in the 1s² configuration.
  </div>
  <div style={{ padding: "3px 0", marginBottom: 14 }}>
- <div style={{ fontSize: 10, fontWeight: 500, color: T.eo_core, marginBottom: 6 }}>Think of it this way:</div>
- <div style={{ fontSize: 11, color: T.ink, lineHeight: 1.7 }}>Imagine two kids sharing a trampoline (the 1s orbital) near a strong magnet (Z=2 nucleus). Each kid partially blocks the magnet's pull from the other. Remove one kid (IE₁ = 24.6 eV) and the remaining kid feels the full unshielded pull — removing them costs far more (IE₂ = 54.4 eV).</div>
+ <div style={{ fontSize: 14.5, fontWeight: 500, color: T.eo_core, marginBottom: 6 }}>Think of it this way:</div>
+ <div style={{ fontSize: 16.5, color: T.ink, lineHeight: 1.8 }}>Imagine two kids sharing a trampoline (the 1s orbital) near a strong magnet (Z<span>=</span>2 nucleus). Each kid partially blocks the magnet's pull from the other. Remove one kid (IE₁ <span>=</span> 24.6 eV) and the remaining kid feels the full unshielded pull — removing them costs far more (IE₂ <span>=</span> 54.4 eV).</div>
  </div>
- <div style={{ fontSize: 11, color: T.muted, marginBottom: 8 }}><strong style={{ color: T.ink }}>Step 1 — Determine Effective Nuclear Charges:</strong></div>
+ <div style={{ fontSize: 15, color: T.muted, marginBottom: 8 }}><strong style={{ color: T.ink }}>Step 1 — Determine Effective Nuclear Charges:</strong></div>
  <div style={{ display: "flex", flexDirection: "column", gap: 4, marginBottom: 14 }}>
  <InfoRow label="He nuclear charge Z" value="2" />
  <InfoRow label="Slater shielding (1s-1s pair)" value="σ = 0.30" />
  <InfoRow label="Z_eff for first electron" value="2 − 0.30 = 1.70" />
  <InfoRow label="Z_eff for He⁺ (one electron)" value="2.00 (no shielding)" />
  </div>
- <div style={{ fontSize: 11, color: T.muted, marginBottom: 8 }}><strong style={{ color: T.ink }}>Step 2 — Calculate Ionization Energies:</strong></div>
+ <div style={{ fontSize: 15, color: T.muted, marginBottom: 8 }}><strong style={{ color: T.ink }}>Step 2 — Calculate Ionization Energies:</strong></div>
  <div style={{ display: "flex", flexDirection: "column", gap: 2, marginBottom: 14 }}>
  <CalcRow eq="IE₁ = 13.6 × (1.70)² / 1² " result="" color={T.eo_core} />
  <CalcRow eq="IE₁ = 13.6 × 2.89" result="≈ 39.3 eV (crude); expt = 24.6 eV" color={T.eo_core} />
  <CalcRow eq="IE₂ = 13.6 × (2.00)² / 1² (exact, hydrogen-like)" result="54.4 eV" color={T.eo_core} />
  </div>
  <div style={{ padding: "3px 0" }}>
- <div style={{ fontSize: 9, letterSpacing: 2, color: T.eo_core, fontWeight: 500, marginBottom: 4 }}>Interpretation</div>
- <div style={{ fontSize: 11, color: T.ink, lineHeight: 1.7 }}>The crude Slater estimate overestimates IE₁ because it ignores electron correlation, but IE₂ = 54.4 eV is exact (He⁺ is hydrogen-like with Z=2). The enormous jump from IE₁ to IE₂ (×2.2) shows how losing one shielding electron dramatically increases the nuclear pull on the survivor. This same principle explains why noble gases are chemically inert — their filled shells have very high ionization energies, making them useless as dopants but excellent as sputtering gases in thin-film deposition.</div>
+ <div style={{ fontSize: 14, letterSpacing: 1.5, color: T.eo_core, fontWeight: 500, marginBottom: 4 }}>Interpretation</div>
+ <div style={{ fontSize: 16.5, color: T.ink, lineHeight: 1.8 }}>The crude Slater estimate overestimates IE₁ because it ignores electron correlation, but IE₂ = 54.4 eV is exact (He⁺ is hydrogen-like with Z=2). The enormous jump from IE₁ to IE₂ (×2.2) shows how losing one shielding electron dramatically increases the nuclear pull on the survivor. This same principle explains why noble gases are chemically inert — their filled shells have very high ionization energies, making them useless as dopants but excellent as sputtering gases in thin-film deposition.</div>
  </div>
  </NCard>
 
  <NCard title="Numerical Example 4: Electron Configuration of Chromium for Stainless Steel" color={T.eo_core} formula="Exchange pairs K = n(n−1)/2">
- <div style={{ fontSize: 12, color: T.ink, lineHeight: 1.7, marginBottom: 14 }}>
+ <div style={{ fontSize: 16.5, color: T.ink, lineHeight: 1.8, marginBottom: 14 }}>
  <strong>The Experiment:</strong> Chromium's electron configuration is [Ar]3d⁵4s¹ instead of the expected [Ar]3d⁴4s². This anomaly arises because a half-filled d-shell maximizes exchange energy — the quantum mechanical stabilization from having parallel spins. Cr is the key alloying element in stainless steel (≥10.5%), where its electronic structure determines corrosion resistance.
  </div>
  <div style={{ padding: "3px 0", marginBottom: 14 }}>
- <div style={{ fontSize: 10, fontWeight: 500, color: T.eo_core, marginBottom: 6 }}>Think of it this way:</div>
- <div style={{ fontSize: 11, color: T.ink, lineHeight: 1.7 }}>Imagine 5 rooms (d orbitals) and 5 guests (electrons). Each guest pair that sits in separate rooms with matching orientation (parallel spin) earns a "harmony bonus." Having 5 guests in 5 rooms (all parallel) gives maximum bonus — far more than cramming 2 into one room.</div>
+ <div style={{ fontSize: 14.5, fontWeight: 500, color: T.eo_core, marginBottom: 6 }}>Think of it this way:</div>
+ <div style={{ fontSize: 16.5, color: T.ink, lineHeight: 1.8 }}>Imagine 5 rooms (d orbitals) and 5 guests (electrons). Each guest pair that sits in separate rooms with matching orientation (parallel spin) earns a "harmony bonus." Having 5 guests in 5 rooms (all parallel) gives maximum bonus — far more than cramming 2 into one room.</div>
  </div>
- <div style={{ fontSize: 11, color: T.muted, marginBottom: 8 }}><strong style={{ color: T.ink }}>Step 1 — Count Exchange Pairs:</strong></div>
+ <div style={{ fontSize: 15, color: T.muted, marginBottom: 8 }}><strong style={{ color: T.ink }}>Step 1 — Count Exchange Pairs:</strong></div>
  <div style={{ display: "flex", flexDirection: "column", gap: 4, marginBottom: 14 }}>
  <InfoRow label="Expected config [Ar]3d⁴4s²" value="4 parallel d-electrons" />
  <InfoRow label="Exchange pairs for d⁴" value="K = 4(3)/2 = 6 pairs" />
  <InfoRow label="Actual config [Ar]3d⁵4s¹" value="5 parallel d-electrons + 1 s" />
  <InfoRow label="Exchange pairs for d⁵" value="K = 5(4)/2 = 10 pairs" />
  </div>
- <div style={{ fontSize: 11, color: T.muted, marginBottom: 8 }}><strong style={{ color: T.ink }}>Step 2 — Calculate Exchange Energy Gain:</strong></div>
+ <div style={{ fontSize: 15, color: T.muted, marginBottom: 8 }}><strong style={{ color: T.ink }}>Step 2 — Calculate Exchange Energy Gain:</strong></div>
  <div style={{ display: "flex", flexDirection: "column", gap: 2, marginBottom: 14 }}>
  <CalcRow eq="ΔK = K(d⁵) − K(d⁴) = 10 − 6" result="4 extra pairs" color={T.eo_core} />
  <CalcRow eq="Exchange energy per pair J ≈ 0.5−1 eV" result="" color={T.eo_core} />
@@ -1122,27 +1171,27 @@ function AufbauPrincipleSection() {
  <CalcRow eq="Promotion cost 4s → 3d" result="~1.5 eV" color={T.eo_core} />
  </div>
  <div style={{ padding: "3px 0" }}>
- <div style={{ fontSize: 9, letterSpacing: 2, color: T.eo_core, fontWeight: 500, marginBottom: 4 }}>Interpretation</div>
- <div style={{ fontSize: 11, color: T.ink, lineHeight: 1.7 }}>The 4 extra exchange pairs provide 2–4 eV of stabilization, easily exceeding the ~1.5 eV cost of promoting one 4s electron to 3d. This is why half-filled and fully-filled d-shells are especially stable. In stainless steel, Cr's 3d⁵4s¹ configuration makes it highly reactive with oxygen, forming a thin Cr₂O₃ passivation layer that protects the underlying iron from corrosion.</div>
+ <div style={{ fontSize: 14, letterSpacing: 1.5, color: T.eo_core, fontWeight: 500, marginBottom: 4 }}>Interpretation</div>
+ <div style={{ fontSize: 16.5, color: T.ink, lineHeight: 1.8 }}>The 4 extra exchange pairs provide 2–4 eV of stabilization, easily exceeding the ~1.5 eV cost of promoting one 4s electron to 3d. This is why half-filled and fully-filled d-shells are especially stable. In stainless steel, Cr's 3d⁵4s¹ configuration makes it highly reactive with oxygen, forming a thin Cr₂O₃ passivation layer that protects the underlying iron from corrosion.</div>
  </div>
  </NCard>
 
  <NCard title="Numerical Example 5: Lanthanide Contraction — Why Hf and Zr Have the Same Radius" color={T.eo_core} formula="Z_eff increases across 4f series">
- <div style={{ fontSize: 12, color: T.ink, lineHeight: 1.7, marginBottom: 14 }}>
- <strong>The Experiment:</strong> Hafnium (Z=72) and zirconium (Z=40) have nearly identical atomic radii (159 pm vs 160 pm) despite being separated by 32 elements. This is because the 14 lanthanide elements between them have poorly shielding 4f electrons, causing a gradual contraction that "erases" the expected size increase.
+ <div style={{ fontSize: 16.5, color: T.ink, lineHeight: 1.8, marginBottom: 14 }}>
+ <strong>The Experiment:</strong> Hafnium (Z<span>=</span>72) and zirconium (Z<span>=</span>40) have nearly identical atomic radii (159 pm vs 160 pm) despite being separated by 32 elements. This is because the 14 lanthanide elements between them have poorly shielding 4f electrons, causing a gradual contraction that "erases" the expected size increase.
  </div>
  <div style={{ padding: "3px 0", marginBottom: 14 }}>
- <div style={{ fontSize: 10, fontWeight: 500, color: T.eo_core, marginBottom: 6 }}>Think of it this way:</div>
- <div style={{ fontSize: 11, color: T.ink, lineHeight: 1.7 }}>Imagine adding layers of gauze (4f electrons) between you and a lightbulb (nucleus). The gauze is so thin and diffuse that each layer barely blocks any light. After 14 layers, you still feel almost the full brightness — meaning outer electrons feel nearly the full nuclear pull and stay close in.</div>
+ <div style={{ fontSize: 14.5, fontWeight: 500, color: T.eo_core, marginBottom: 6 }}>Think of it this way:</div>
+ <div style={{ fontSize: 16.5, color: T.ink, lineHeight: 1.8 }}>Imagine adding layers of gauze (4f electrons) between you and a lightbulb (nucleus). The gauze is so thin and diffuse that each layer barely blocks any light. After 14 layers, you still feel almost the full brightness — meaning outer electrons feel nearly the full nuclear pull and stay close in.</div>
  </div>
- <div style={{ fontSize: 11, color: T.muted, marginBottom: 8 }}><strong style={{ color: T.ink }}>Step 1 — Track Z<sub>eff</sub> Across Lanthanides:</strong></div>
+ <div style={{ fontSize: 15, color: T.muted, marginBottom: 8 }}><strong style={{ color: T.ink }}>Step 1 — Track Z<sub>eff</sub> Across Lanthanides:</strong></div>
  <div style={{ display: "flex", flexDirection: "column", gap: 4, marginBottom: 14 }}>
  <InfoRow label="La (Z=57): [Xe]5d¹6s²" value="r = 187 pm" />
  <InfoRow label="4f shielding factor per electron" value="σ_4f ≈ 0.85 (vs ideal 1.00)" />
  <InfoRow label="Lu (Z=71): [Xe]4f¹⁴5d¹6s²" value="r = 175 pm" />
  <InfoRow label="Contraction across 14 elements" value="Δr ≈ 12 pm" />
  </div>
- <div style={{ fontSize: 11, color: T.muted, marginBottom: 8 }}><strong style={{ color: T.ink }}>Step 2 — Calculate Cumulative Z<sub>eff</sub> Increase:</strong></div>
+ <div style={{ fontSize: 15, color: T.muted, marginBottom: 8 }}><strong style={{ color: T.ink }}>Step 2 — Calculate Cumulative Z<sub>eff</sub> Increase:</strong></div>
  <div style={{ display: "flex", flexDirection: "column", gap: 2, marginBottom: 14 }}>
  <CalcRow eq="Each 4f electron adds +1 to Z but only +0.85 to shielding" result="" color={T.eo_core} />
  <CalcRow eq="Net ΔZ_eff per 4f electron = 1 − 0.85" result="+0.15" color={T.eo_core} />
@@ -1150,26 +1199,26 @@ function AufbauPrincipleSection() {
  <CalcRow eq="Hf (Z=72) vs Zr (Z=40): radius" result="159 pm ≈ 160 pm" color={T.eo_core} />
  </div>
  <div style={{ padding: "3px 0" }}>
- <div style={{ fontSize: 9, letterSpacing: 2, color: T.eo_core, fontWeight: 500, marginBottom: 4 }}>Interpretation</div>
- <div style={{ fontSize: 11, color: T.ink, lineHeight: 1.7 }}>The +2.1 increase in Z<sub>eff</sub> compresses the 5d/6s orbitals enough that Hf ends up the same size as Zr directly above it. This has enormous practical consequences: Hf and Zr are chemically so similar that they always occur together in minerals and are extremely difficult to separate. In semiconductor technology, HfO₂ is used as a high-k gate dielectric precisely because its large Z gives it a high dielectric constant (κ ≈ 25) compared to ZrO₂ (κ ≈ 22).</div>
+ <div style={{ fontSize: 14, letterSpacing: 1.5, color: T.eo_core, fontWeight: 500, marginBottom: 4 }}>Interpretation</div>
+ <div style={{ fontSize: 16.5, color: T.ink, lineHeight: 1.8 }}>The +2.1 increase in Z<sub>eff</sub> compresses the 5d/6s orbitals enough that Hf ends up the same size as Zr directly above it. This has enormous practical consequences: Hf and Zr are chemically so similar that they always occur together in minerals and are extremely difficult to separate. In semiconductor technology, HfO₂ is used as a high-k gate dielectric precisely because its large Z gives it a high dielectric constant (κ ≈ 25) compared to ZrO₂ (κ ≈ 22).</div>
  </div>
  </NCard>
 
  <NCard title="Numerical Example 6: Valence Electrons of Ga, In, Tl for III-V Semiconductors" color={T.eo_core} formula="Group IIIA → 3 valence electrons">
- <div style={{ fontSize: 12, color: T.ink, lineHeight: 1.7, marginBottom: 14 }}>
+ <div style={{ fontSize: 16.5, color: T.ink, lineHeight: 1.8, marginBottom: 14 }}>
  <strong>The Experiment:</strong> III-V semiconductors like GaAs, InP, and TlBr are built from Group III elements bonded to Group V or VII elements. The electron configurations of Ga, In, and Tl reveal why each contributes exactly 3 valence electrons — and why heavier elements in the group show the "inert pair effect."
  </div>
  <div style={{ padding: "3px 0", marginBottom: 14 }}>
- <div style={{ fontSize: 10, fontWeight: 500, color: T.eo_core, marginBottom: 6 }}>Think of it this way:</div>
- <div style={{ fontSize: 11, color: T.ink, lineHeight: 1.7 }}>Each Group iii atom brings exactly 3 gifts (valence electrons) to the bonding party. But for the heaviest member (Tl), the two innermost gifts (6s²) are wrapped so tightly by relativistic effects that they're hard to give away — this is the "inert pair effect."</div>
+ <div style={{ fontSize: 14.5, fontWeight: 500, color: T.eo_core, marginBottom: 6 }}>Think of it this way:</div>
+ <div style={{ fontSize: 16.5, color: T.ink, lineHeight: 1.8 }}>Each Group iii atom brings exactly 3 gifts (valence electrons) to the bonding party. But for the heaviest member (Tl), the two innermost gifts (6s²) are wrapped so tightly by relativistic effects that they're hard to give away — this is the "inert pair effect."</div>
  </div>
- <div style={{ fontSize: 11, color: T.muted, marginBottom: 8 }}><strong style={{ color: T.ink }}>Step 1 — Build Electron Configurations:</strong></div>
+ <div style={{ fontSize: 15, color: T.muted, marginBottom: 8 }}><strong style={{ color: T.ink }}>Step 1 — Build Electron Configurations:</strong></div>
  <div style={{ display: "flex", flexDirection: "column", gap: 4, marginBottom: 14 }}>
  <InfoRow label="Ga (Z=31)" value="[Ar] 3d¹⁰ 4s² 4p¹ → 3 valence e⁻" />
  <InfoRow label="In (Z=49)" value="[Kr] 4d¹⁰ 5s² 5p¹ → 3 valence e⁻" />
  <InfoRow label="Tl (Z=81)" value="[Xe] 4f¹⁴ 5d¹⁰ 6s² 6p¹ → 3 valence e⁻" />
  </div>
- <div style={{ fontSize: 11, color: T.muted, marginBottom: 8 }}><strong style={{ color: T.ink }}>Step 2 — Bonding in iii-V Compounds:</strong></div>
+ <div style={{ fontSize: 15, color: T.muted, marginBottom: 8 }}><strong style={{ color: T.ink }}>Step 2 — Bonding in iii-V Compounds:</strong></div>
  <div style={{ display: "flex", flexDirection: "column", gap: 2, marginBottom: 14 }}>
  <CalcRow eq="GaAs: 3(Ga) + 5(As) = 8 valence e⁻ per pair" result="4 sp³ bonds" color={T.eo_core} />
  <CalcRow eq="InP: 3(In) + 5(P) = 8 valence e⁻ per pair" result="4 sp³ bonds" color={T.eo_core} />
@@ -1177,16 +1226,16 @@ function AufbauPrincipleSection() {
  <CalcRow eq="Band gaps: GaAs=1.42, InP=1.35, TlBr=2.68 eV" result="tunable!" color={T.eo_core} />
  </div>
  <div style={{ padding: "3px 0" }}>
- <div style={{ fontSize: 9, letterSpacing: 2, color: T.eo_core, fontWeight: 500, marginBottom: 4 }}>Interpretation</div>
- <div style={{ fontSize: 11, color: T.ink, lineHeight: 1.7 }}>All three elements have 3 valence electrons (ns²np¹), making them ideal partners for Group V atoms to form tetrahedral semiconductors with 8 electrons per bond pair. GaAs powers high-speed electronics and laser diodes; InP is the substrate for fiber-optic lasers at 1.55 μm. Thallium compounds behave differently because the relativistically stabilized 6s² pair resists bonding, making Tl prefer the +1 oxidation state — a direct consequence of the Aufbau principle meeting relativity.</div>
+ <div style={{ fontSize: 14, letterSpacing: 1.5, color: T.eo_core, fontWeight: 500, marginBottom: 4 }}>Interpretation</div>
+ <div style={{ fontSize: 16.5, color: T.ink, lineHeight: 1.8 }}>All three elements have 3 valence electrons (ns²np¹), making them ideal partners for Group V atoms to form tetrahedral semiconductors with 8 electrons per bond pair. GaAs powers high-speed electronics and laser diodes; InP is the substrate for fiber-optic lasers at 1.55 μm. Thallium compounds behave differently because the relativistically stabilized 6s² pair resists bonding, making Tl prefer the +1 oxidation state — a direct consequence of the Aufbau principle meeting relativity.</div>
  </div>
  </NCard>
 
  <div style={{
  background: `${tint(T.eo_core, "11")}`, border: `1px solid ${tint(T.eo_core, "44")}`,
- borderRadius: 8, padding: 14, fontSize: 12, lineHeight: 1.6
+ borderRadius: 8, padding: 14, fontSize: 16.5, lineHeight: 1.8
  }}>
- <div style={{ fontWeight: "500", color: T.eo_core, marginBottom: 4 }}>Coming Next: Periodic Trends {"→"}</div>
+ <div style={{ fontWeight: "500", color: T.eo_core, marginBottom: 4 , textAlign: "left" }}>Coming Next: Periodic Trends {"→"}</div>
  <div style={{ color: T.ink }}>
  Electron configurations explain the periodic table's structure. But they also determine each element's size, how tightly it holds electrons, and how eagerly it grabs more. These periodic trends govern everything from bonding behavior to material properties.
  </div>
@@ -1235,49 +1284,51 @@ function ElectronOriginsZnTeSection() {
  const midX = (znDraw + teDraw) / 2;
 
  const znValenceElectrons = [
- { label: "4s↑", baseX: znX + 30, baseY: atomY - 15 },
- { label: "4s↓", baseX: znX + 30, baseY: atomY + 15 },
+ { label: "4s↑", baseX: znX + 38, baseY: atomY - 16 },
+ { label: "4s↓", baseX: znX + 38, baseY: atomY + 16 },
  ];
  const teValenceElectrons = [
- { label: "5s↑", baseX: teX - 36, baseY: atomY - 36 },
- { label: "5s↓", baseX: teX - 36, baseY: atomY - 21 },
- { label: "5p↑", baseX: teX - 36, baseY: atomY - 6 },
- { label: "5p↑", baseX: teX - 36, baseY: atomY + 9 },
- { label: "5p↑", baseX: teX - 36, baseY: atomY + 24 },
- { label: "5p↓", baseX: teX - 36, baseY: atomY + 39 },
+ { label: "5s↑", baseX: teX - 44, baseY: atomY - 24 },
+ { label: "5s↓", baseX: teX - 44, baseY: atomY },
+ { label: "5p↑", baseX: teX - 44, baseY: atomY + 24 },
+ { label: "5p↑", baseX: teX - 64, baseY: atomY - 24 },
+ { label: "5p↑", baseX: teX - 64, baseY: atomY },
+ { label: "5p↓", baseX: teX - 64, baseY: atomY + 24 },
  ];
 
  return (
- <svg viewBox="0 0 340 360" style={{ background: T.bg, borderRadius: 8, width: "100%", maxWidth: 374 }}>
- <text x={170} y={18} textAnchor="middle" fill={T.ink} fontSize={12} fontFamily="monospace" fontWeight="500">
+ <svg viewBox="0 0 340 365" style={{ background: T.bg, borderRadius: 8, width: "100%", maxWidth: 460 }}>
+ <text x={170} y={20} textAnchor="middle" fill={T.ink} fontSize={14} fontFamily="monospace" fontWeight="500">
  {stage === 0 ? "Isolated Atoms: Zn + Te" : "Bond Formation"}
  </text>
 
  <circle cx={znDraw} cy={atomY} r={28} fill={T.eo_e} opacity={0.15} stroke={T.eo_e} strokeWidth={2} />
- <text x={znDraw} y={atomY + 4} textAnchor="middle" fill={T.eo_e} fontSize={12} fontFamily="monospace" fontWeight="500">Zn</text>
+ <text x={znDraw} y={atomY + 4} textAnchor="middle" fill={T.eo_e} fontSize={12.5} fontFamily="monospace" fontWeight="500">Zn</text>
  <text x={znDraw} y={atomY + 18} textAnchor="middle" fill={T.muted} fontSize={12} fontFamily="monospace">30e⁻</text>
 
  <circle cx={teDraw} cy={atomY} r={32} fill={T.eo_hole} opacity={0.15} stroke={T.eo_hole} strokeWidth={2} />
- <text x={teDraw} y={atomY + 4} textAnchor="middle" fill={T.eo_hole} fontSize={12} fontFamily="monospace" fontWeight="500">Te</text>
+ <text x={teDraw} y={atomY + 4} textAnchor="middle" fill={T.eo_hole} fontSize={12.5} fontFamily="monospace" fontWeight="500">Te</text>
  <text x={teDraw} y={atomY + 18} textAnchor="middle" fill={T.muted} fontSize={12} fontFamily="monospace">52e⁻</text>
 
  {znValenceElectrons.map((e, i) => {
- const ex = lerp(e.baseX, midX + (i - 0.5) * 8, bp);
- const ey = lerp(e.baseY, atomY - 50 + i * 12, bp);
+ const ex = lerp(e.baseX, midX - 12, bp);
+ const ey = lerp(e.baseY, atomY - 36 + i * 24, bp);
  return (
  <g key={`zv${i}`}>
- <circle cx={ex} cy={ey} r={6} fill={T.eo_e} opacity={0.8 + 0.2 * Math.sin(t + i)} />
- <text x={ex} y={ey + 2.5} textAnchor="middle" fill="#fff" fontSize={7.5} fontFamily="monospace">e⁻</text>
+ <circle cx={ex} cy={ey} r={8} fill={T.eo_e} opacity={0.85 + 0.15 * Math.sin(t + i)} />
+ <text x={ex} y={ey + 3.5} textAnchor="middle" fill="#fff" fontSize={11.5} fontFamily="monospace">e⁻</text>
  </g>
  );
  })}
  {teValenceElectrons.map((e, i) => {
- const ex = lerp(e.baseX, midX + (i - 2.5) * 8, bp);
- const ey = lerp(e.baseY, atomY - 50 + (i + 2) * 12, bp);
+ const colIdx = i < 2 ? 0 : 1;
+ const rowIdx = i < 2 ? i + 2 : i - 2;
+ const ex = lerp(e.baseX, midX + (colIdx === 0 ? -12 : 12), bp);
+ const ey = lerp(e.baseY, atomY - 36 + rowIdx * 24, bp);
  return (
  <g key={`tv${i}`}>
- <circle cx={ex} cy={ey} r={6} fill={T.eo_hole} opacity={0.8 + 0.2 * Math.sin(t + i)} />
- <text x={ex} y={ey + 2.5} textAnchor="middle" fill="#fff" fontSize={7.5} fontFamily="monospace">e⁻</text>
+ <circle cx={ex} cy={ey} r={8} fill={T.eo_hole} opacity={0.85 + 0.15 * Math.sin(t + i)} />
+ <text x={ex} y={ey + 3.5} textAnchor="middle" fill="#fff" fontSize={11.5} fontFamily="monospace">e⁻</text>
  </g>
  );
  })}
@@ -1286,35 +1337,35 @@ function ElectronOriginsZnTeSection() {
  <g opacity={(bp - 0.5) * 2}>
  <ellipse cx={midX} cy={atomY} rx={35} ry={55} fill="none" stroke={T.eo_valence} strokeWidth={1.5} strokeDasharray="4,3" />
  <text x={midX} y={atomY + 68} textAnchor="middle" fill={T.eo_valence} fontSize={12} fontFamily="monospace" fontWeight="500">sp³ hybrid</text>
- <text x={midX} y={atomY + 80} textAnchor="middle" fill={T.eo_valence} fontSize={12} fontFamily="monospace">2 + 6 = 8 valence e⁻</text>
+ <text x={midX} y={atomY + 82} textAnchor="middle" fill={T.eo_valence} fontSize={12} fontFamily="monospace">2 + 6 = 8 valence e⁻</text>
  </g>
  )}
 
- <text x={znDraw} y={210} textAnchor="middle" fill={T.eo_e} fontSize={12} fontFamily="monospace">[Ar] 3d¹⁰ 4s²</text>
- <text x={znDraw} y={224} textAnchor="middle" fill={T.eo_e} fontSize={12} fontFamily="monospace" fontWeight="500">↑ valence: 4s²</text>
- <text x={znDraw} y={238} textAnchor="middle" fill={T.eo_e} fontSize={12} fontFamily="monospace" fontWeight="500">2 e⁻</text>
+ <text x={znDraw} y={214} textAnchor="middle" fill={T.eo_e} fontSize={12} fontFamily="monospace">[Ar] 3d¹⁰ 4s²</text>
+ <text x={znDraw} y={230} textAnchor="middle" fill={T.eo_e} fontSize={12} fontFamily="monospace" fontWeight="500">↑ valence: 4s²</text>
+ <text x={znDraw} y={246} textAnchor="middle" fill={T.eo_e} fontSize={12} fontFamily="monospace" fontWeight="500">2 e⁻</text>
 
- <text x={teDraw} y={210} textAnchor="middle" fill={T.eo_hole} fontSize={12} fontFamily="monospace">[Kr] 4d¹⁰ 5s² 5p⁴</text>
- <text x={teDraw} y={224} textAnchor="middle" fill={T.eo_hole} fontSize={12} fontFamily="monospace" fontWeight="500">↑ valence: 5s²5p⁴</text>
- <text x={teDraw} y={238} textAnchor="middle" fill={T.eo_hole} fontSize={12} fontFamily="monospace" fontWeight="500">6 e⁻</text>
+ <text x={teDraw} y={214} textAnchor="middle" fill={T.eo_hole} fontSize={12} fontFamily="monospace">[Kr] 4d¹⁰ 5s² 5p⁴</text>
+ <text x={teDraw} y={230} textAnchor="middle" fill={T.eo_hole} fontSize={12} fontFamily="monospace" fontWeight="500">↑ valence: 5s²5p⁴</text>
+ <text x={teDraw} y={246} textAnchor="middle" fill={T.eo_hole} fontSize={12} fontFamily="monospace" fontWeight="500">6 e⁻</text>
 
  {stage === 1 && bondProgress < 0.01 && (
  <g onClick={() => setBonding(true)} style={{ cursor: "pointer" }}>
- <rect x={130} y={290} width={80} height={24} rx={4} fill={T.eo_valence} />
- <text x={170} y={306} textAnchor="middle" fill="#fff" fontSize={12} fontFamily="monospace" fontWeight="500">Form Bond</text>
+ <rect x={120} y={290} width={100} height={26} rx={4} fill={T.eo_valence} />
+ <text x={170} y={307} textAnchor="middle" fill="#fff" fontSize={12} fontFamily="monospace" fontWeight="500">Form Bond</text>
  </g>
  )}
 
  {bp >= 1 && (
  <g>
- <rect x={30} y={290} width={280} height={60} rx={6} fill={T.panel} stroke={T.border} strokeWidth={1} />
- <text x={170} y={307} textAnchor="middle" fill={T.ink} fontSize={13} fontFamily="monospace" fontWeight="500">Band Formation</text>
- <rect x={50} y={315} width={100} height={12} rx={3} fill={T.eo_valence} opacity={0.4} />
- <text x={100} y={324} textAnchor="middle" fill={T.eo_valence} fontSize={12} fontFamily="monospace">Valence Band (4×↑↓=8e⁻)</text>
- <rect x={190} y={315} width={100} height={12} rx={3} fill={T.eo_cond} opacity={0.2} stroke={T.eo_cond} strokeDasharray="3,2" />
- <text x={240} y={324} textAnchor="middle" fill={T.eo_cond} fontSize={12} fontFamily="monospace">Conduction Band (empty)</text>
- <line x1={155} y1={318} x2={185} y2={318} stroke={T.eo_gap} strokeWidth={2} />
- <text x={170} y={340} textAnchor="middle" fill={T.eo_gap} fontSize={12} fontFamily="monospace">Eg = 2.26 eV</text>
+ <rect x={10} y={288} width={320} height={68} rx={6} fill={T.panel} stroke={T.border} strokeWidth={1} />
+ <text x={170} y={306} textAnchor="middle" fill={T.ink} fontSize={13} fontFamily="monospace" fontWeight="500">Band Formation</text>
+ <rect x={18} y={314} width={138} height={18} rx={3} fill={T.eo_valence} opacity={0.35} />
+ <text x={87} y={327} textAnchor="middle" fill={T.eo_valence} fontSize={11.5} fontFamily="monospace">VB (8e⁻ filled)</text>
+ <rect x={184} y={314} width={138} height={18} rx={3} fill={T.eo_cond} opacity={0.18} stroke={T.eo_cond} strokeDasharray="3,2" />
+ <text x={253} y={327} textAnchor="middle" fill={T.eo_cond} fontSize={11.5} fontFamily="monospace">CB (empty)</text>
+ <line x1={160} y1={323} x2={180} y2={323} stroke={T.eo_gap} strokeWidth={2} />
+ <text x={170} y={348} textAnchor="middle" fill={T.eo_gap} fontSize={12} fontFamily="monospace">Eg = 2.26 eV</text>
  </g>
  )}
  </svg>
@@ -1331,7 +1382,7 @@ function ElectronOriginsZnTeSection() {
  { x: unitSize / 2, y: unitSize * 1.5, type: "Te" }, { x: unitSize * 1.5, y: unitSize * 1.5, type: "Zn" },
  ];
  return (
- <svg viewBox="0 0 340 320" style={{ background: T.bg, borderRadius: 8, width: "100%", maxWidth: 374 }}>
+ <svg viewBox="0 0 340 320" style={{ background: T.bg, borderRadius: 8, width: "100%", maxWidth: 460 }}>
  <text x={170} y={18} textAnchor="middle" fill={T.ink} fontSize={12} fontFamily="monospace" fontWeight="500">Unit Cell — 4 formula units</text>
  <rect x={ox} y={oy} width={unitSize * 2} height={unitSize * 2} fill="none" stroke={T.ink} strokeWidth={1.5} strokeDasharray="4,4" />
  {atoms.map((a, i) => {
@@ -1365,7 +1416,7 @@ function ElectronOriginsZnTeSection() {
  }
  }
  return (
- <svg viewBox="0 0 340 320" style={{ background: T.bg, borderRadius: 8, width: "100%", maxWidth: 374 }}>
+ <svg viewBox="0 0 340 320" style={{ background: T.bg, borderRadius: 8, width: "100%", maxWidth: 460 }}>
  <text x={170} y={15} textAnchor="middle" fill={T.ink} fontSize={13} fontFamily="monospace" fontWeight="500">2×2×2 Supercell — 64 atoms</text>
  <rect x={10} y={15} width={320} height={245} fill="none" stroke={T.ink} strokeWidth={1.5} strokeDasharray="6,4" rx={4} />
  <text x={24} y={27} fill={T.muted} fontSize={13} fontFamily="monospace">2×2×2</text>
@@ -1387,7 +1438,7 @@ function ElectronOriginsZnTeSection() {
  const cbBot = bandY - 10;
  const kPoints = 12;
  return (
- <svg viewBox="0 0 340 320" style={{ background: T.bg, borderRadius: 8, width: "100%", maxWidth: 374 }}>
+ <svg viewBox="0 0 340 320" style={{ background: T.bg, borderRadius: 8, width: "100%", maxWidth: 460 }}>
  <text x={170} y={18} textAnchor="middle" fill={T.ink} fontSize={12} fontFamily="monospace" fontWeight="500">Band Structure from Electrons</text>
  <line x1={40} y1={30} x2={40} y2={280} stroke={T.ink} strokeWidth={1} />
  <text x={15} y={145} textAnchor="middle" fill={T.muted} fontSize={12} fontFamily="monospace" transform="rotate(-90,15,145)">Energy</text>
@@ -1446,7 +1497,7 @@ function ElectronOriginsZnTeSection() {
  Zinc brings 2 outer electrons and Tellurium brings 6. When they join in a crystal, they share all 8 electrons together. The shared electrons fill up the lower energy level (valence band). The upper energy level (conduction band) stays empty. This gap between them is what makes ZnTe a semiconductor.
  </AnalogyBox>
  <div style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 10 }}>
- <div style={{ flexShrink: 0 }}>
+ <div style={{ flexShrink: 0, width: "100%" }}>
  {renderSVG()}
  </div>
  <div style={{ width: "100%", display: "flex", flexDirection: "column", gap: 8 }}>
@@ -1455,7 +1506,7 @@ function ElectronOriginsZnTeSection() {
  <button key={i} onClick={() => { setStage(i); if (i === 1) { setBondProgress(0); setBonding(false); } }} style={{
  padding: "4px 8px", borderRadius: 4, border: `1px solid ${stage === i ? T.eo_valence : T.border}`,
  background: stage === i ? T.eo_valence : T.panel, color: stage === i ? "var(--ch-on-accent)" : T.ink,
- fontFamily: "monospace", fontSize: 9, cursor: "pointer"
+ fontFamily: "monospace", fontSize: 14, cursor: "pointer"
  }}>
  {s}
  </button>
@@ -1463,8 +1514,8 @@ function ElectronOriginsZnTeSection() {
  </div>
 
  <div style={{ background: T.panel, border: `1px solid ${T.border}`, borderRadius: 6, padding: 10 }}>
- <div style={{ fontSize: 11, fontWeight: "500", marginBottom: 6 }}>Electron Count at Each Stage</div>
- <div style={{ fontSize: 10, lineHeight: 1.7, fontFamily: "monospace", textAlign: "left" }}>
+ <div style={{ fontSize: 15.5, fontWeight: "500", marginBottom: 6 }}>Electron Count at Each Stage</div>
+ <div style={{ fontSize: 14.5, lineHeight: 1.7, fontFamily: "monospace", textAlign: "left" }}>
  <div style={{ color: T.eo_e }}>Zn: [Ar] 3d¹⁰ <strong>4s²</strong> → 2 valence e⁻</div>
  <div style={{ color: T.eo_hole }}>Te: [Kr] 4d¹⁰ <strong>5s² 5p⁴</strong> → 6 valence e⁻</div>
  <div style={{ borderTop: `1px solid ${T.border}`, marginTop: 4, padding: "5px 6px" }}>
@@ -1476,8 +1527,8 @@ function ElectronOriginsZnTeSection() {
  </div>
 
  <div style={{ background: "color-mix(in srgb, var(--ch-accent) 3%, transparent)", border: `1px solid ${T.eo_e}`, borderRadius: 6, padding: 10 }}>
- <div style={{ fontSize: 10, fontWeight: "500", color: T.eo_e, marginBottom: 4 }}>Key Insight</div>
- <div style={{ fontSize: 9, lineHeight: 1.5 }}>
+ <div style={{ fontSize: 15, fontWeight: "500", color: T.eo_e, marginBottom: 4 }}>Key Insight</div>
+ <div style={{ fontSize: 16.5, lineHeight: 1.8 }}>
  Every electron in the band structure came from atoms. Zn donates 2 valence electrons,
  Te donates 6. Together they fill 4 bonding orbitals per formula unit, creating the valence band.
  The antibonding orbitals remain empty — that is the conduction band.
@@ -1485,21 +1536,21 @@ function ElectronOriginsZnTeSection() {
  </div>
 
  <NCard title="Numerical Example: ZnTe Bond Formation" color={T.eo_valence} formula="2 + 6 = 8 valence e⁻ → 4 sp³ bonds">
- <div style={{ fontSize: 12, color: T.ink, lineHeight: 1.7, marginBottom: 14 }}>
+ <div style={{ fontSize: 16.5, color: T.ink, lineHeight: 1.8, marginBottom: 14 }}>
  <strong>The Experiment:</strong> Zinc telluride forms when Zn and Te atoms combine. Each Zn ([Ar]3d¹⁰4s²) contributes 2 valence electrons; each Te ([Kr]4d¹⁰5s²5p⁴) contributes 6. Together, 8 valence electrons fill 4 sp³-hybridized bonding orbitals — creating the tetrahedral zinc blende crystal.
  </div>
  <div style={{ padding: "3px 0", marginBottom: 14 }}>
- <div style={{ fontSize: 10, fontWeight: 500, color: T.eo_valence, marginBottom: 6 }}>Think of it this way:</div>
- <div style={{ fontSize: 11, color: T.ink, lineHeight: 1.7 }}>Imagine Zn brings 2 chairs to a dinner party and Te brings 6. Together they have exactly 8 — enough to fill 4 two-seat tables (bonding orbitals). No seats are left empty at the bonding tables, and the antibonding tables upstairs stay completely vacant.</div>
+ <div style={{ fontSize: 14.5, fontWeight: 500, color: T.eo_valence, marginBottom: 6 }}>Think of it this way:</div>
+ <div style={{ fontSize: 16.5, color: T.ink, lineHeight: 1.8 }}>Imagine Zn brings 2 chairs to a dinner party and Te brings 6. Together they have exactly 8 — enough to fill 4 two-seat tables (bonding orbitals). No seats are left empty at the bonding tables, and the antibonding tables upstairs stay completely vacant.</div>
  </div>
- <div style={{ fontSize: 11, color: T.muted, marginBottom: 8 }}><strong style={{ color: T.ink }}>Step 1 -- Identify valence electrons:</strong></div>
+ <div style={{ fontSize: 15, color: T.muted, marginBottom: 8 }}><strong style={{ color: T.ink }}>Step 1 -- Identify valence electrons:</strong></div>
  <div style={{ display: "flex", flexDirection: "column", gap: 4, marginBottom: 14 }}>
  <InfoRow label="Zn config" value="[Ar] 3d¹⁰ 4s² → 2 valence e⁻" />
  <InfoRow label="Te config" value="[Kr] 4d¹⁰ 5s² 5p⁴ → 6 valence e⁻" />
  <InfoRow label="Total per ZnTe unit" value="2 + 6 = 8 e⁻" />
  <InfoRow label="Bonds formed" value="8 e⁻ / 2 per bond = 4 bonds" />
  </div>
- <div style={{ fontSize: 11, color: T.muted, marginBottom: 8 }}><strong style={{ color: T.ink }}>Step 2 -- Estimate bond energy:</strong></div>
+ <div style={{ fontSize: 15, color: T.muted, marginBottom: 8 }}><strong style={{ color: T.ink }}>Step 2 -- Estimate bond energy:</strong></div>
  <div style={{ display: "flex", flexDirection: "column", gap: 2, marginBottom: 14 }}>
  <CalcRow eq="Zn–Te bond dissociation energy" result="" color={T.eo_valence} />
  <CalcRow eq="E_bond ≈ 119 kJ/mol (experimental)" result="" color={T.eo_valence} />
@@ -1507,26 +1558,26 @@ function ElectronOriginsZnTeSection() {
  <CalcRow eq="4 bonds per unit → 4 × 1.23" result="≈ 4.93 eV total" color={T.eo_valence} />
  </div>
  <div style={{ padding: "3px 0" }}>
- <div style={{ fontSize: 9, letterSpacing: 2, color: T.eo_valence, fontWeight: 500, marginBottom: 4 }}>Interpretation</div>
- <div style={{ fontSize: 11, color: T.ink, lineHeight: 1.7 }}>All 8 valence electrons are consumed forming 4 tetrahedral bonds. The bonding orbitals (filled) become the valence band; the antibonding orbitals (empty) become the conduction band. The energy gap between them is the 2.26 eV band gap of ZnTe.</div>
+ <div style={{ fontSize: 14, letterSpacing: 1.5, color: T.eo_valence, fontWeight: 500, marginBottom: 4 }}>Interpretation</div>
+ <div style={{ fontSize: 16.5, color: T.ink, lineHeight: 1.8 }}>All 8 valence electrons are consumed forming 4 tetrahedral bonds. The bonding orbitals (filled) become the valence band; the antibonding orbitals (empty) become the conduction band. The energy gap between them is the 2.26 eV band gap of ZnTe.</div>
  </div>
  </NCard>
 
  <NCard title="Numerical Example: Lattice Constant from Covalent Radii" color={T.eo_valence} formula="a = 4d / √3">
- <div style={{ fontSize: 12, color: T.ink, lineHeight: 1.7, marginBottom: 14 }}>
+ <div style={{ fontSize: 16.5, color: T.ink, lineHeight: 1.8, marginBottom: 14 }}>
  <strong>The Experiment:</strong> Can we predict ZnTe{"'"}s crystal structure from atomic data alone? Using tabulated covalent radii we estimate the bond length, then calculate the cubic lattice constant and compare to the experimental value.
  </div>
  <div style={{ padding: "3px 0", marginBottom: 14 }}>
- <div style={{ fontSize: 10, fontWeight: 500, color: T.eo_valence, marginBottom: 6 }}>Think of it this way:</div>
- <div style={{ fontSize: 11, color: T.ink, lineHeight: 1.7 }}>In the zinc blende structure, each atom sits at a corner of a tetrahedron. The bond runs along the body diagonal of a small cube. Geometry says the diagonal of that cube relates to the edge by √3 — so if you know the bond length, you can calculate the full lattice constant.</div>
+ <div style={{ fontSize: 14.5, fontWeight: 500, color: T.eo_valence, marginBottom: 6 }}>Think of it this way:</div>
+ <div style={{ fontSize: 16.5, color: T.ink, lineHeight: 1.8 }}>In the zinc blende structure, each atom sits at a corner of a tetrahedron. The bond runs along the body diagonal of a small cube. Geometry says the diagonal of that cube relates to the edge by √3 — so if you know the bond length, you can calculate the full lattice constant.</div>
  </div>
- <div style={{ fontSize: 11, color: T.muted, marginBottom: 8 }}><strong style={{ color: T.ink }}>Step 1 -- Estimate bond length from covalent radii:</strong></div>
+ <div style={{ fontSize: 15, color: T.muted, marginBottom: 8 }}><strong style={{ color: T.ink }}>Step 1 -- Estimate bond length from covalent radii:</strong></div>
  <div style={{ display: "flex", flexDirection: "column", gap: 4, marginBottom: 14 }}>
  <InfoRow label="Covalent radius of Zn" value="r_Zn = 1.22 Å" />
  <InfoRow label="Covalent radius of Te" value="r_Te = 1.36 Å" />
  <InfoRow label="Estimated bond length" value="d = 1.22 + 1.36 = 2.58 Å" />
  </div>
- <div style={{ fontSize: 11, color: T.muted, marginBottom: 8 }}><strong style={{ color: T.ink }}>Step 2 -- Calculate lattice constant:</strong></div>
+ <div style={{ fontSize: 15, color: T.muted, marginBottom: 8 }}><strong style={{ color: T.ink }}>Step 2 -- Calculate lattice constant:</strong></div>
  <div style={{ display: "flex", flexDirection: "column", gap: 2, marginBottom: 14 }}>
  <CalcRow eq="In zinc blende: d = a√3 / 4" result="" color={T.eo_valence} />
  <CalcRow eq="a = 4d / √3 = 4 × 2.58 / 1.732" result="" color={T.eo_valence} />
@@ -1535,26 +1586,26 @@ function ElectronOriginsZnTeSection() {
  <CalcRow eq="Error = (6.10 − 5.96)/6.10 × 100" result="≈ 2.3%" color={T.eo_valence} />
  </div>
  <div style={{ padding: "3px 0" }}>
- <div style={{ fontSize: 9, letterSpacing: 2, color: T.eo_valence, fontWeight: 500, marginBottom: 4 }}>Interpretation</div>
- <div style={{ fontSize: 11, color: T.ink, lineHeight: 1.7 }}>Our prediction undershoots by ~2.3%. The discrepancy comes from the partial ionic character of the Zn–Te bond (Δχ ≈ 0.6). Ionic contributions slightly expand the lattice because the Coulomb attraction between Zn²⁺ and Te²⁻ ions operates at a larger equilibrium distance than pure covalent overlap.</div>
+ <div style={{ fontSize: 14, letterSpacing: 1.5, color: T.eo_valence, fontWeight: 500, marginBottom: 4 }}>Interpretation</div>
+ <div style={{ fontSize: 16.5, color: T.ink, lineHeight: 1.8 }}>Our prediction undershoots by ~2.3%. The discrepancy comes from the partial ionic character of the Zn–Te bond (Δχ ≈ 0.6). Ionic contributions slightly expand the lattice because the Coulomb attraction between Zn²⁺ and Te²⁻ ions operates at a larger equilibrium distance than pure covalent overlap.</div>
  </div>
  </NCard>
 
  <NCard title="Numerical Example 3: Band Gap of ZnTe from Electronegativity Difference" color={T.eo_valence} formula="Eg ≈ 1.35|Δχ|² for II-VI compounds">
- <div style={{ fontSize: 12, color: T.ink, lineHeight: 1.7, marginBottom: 14 }}>
+ <div style={{ fontSize: 16.5, color: T.ink, lineHeight: 1.8, marginBottom: 14 }}>
  <strong>The Experiment:</strong> There is an empirical correlation between electronegativity difference and band gap in II-VI semiconductors. We use it to predict Eg for ZnTe, ZnSe, and CdTe and compare with experimental values.
  </div>
  <div style={{ padding: "3px 0", marginBottom: 14 }}>
- <div style={{ fontSize: 10, fontWeight: 500, color: T.eo_valence, marginBottom: 6 }}>Think of it this way:</div>
- <div style={{ fontSize: 11, color: T.ink, lineHeight: 1.7 }}>The bigger the electronegativity mismatch between atoms, the wider the energy gap between bonding and antibonding states — like a tug-of-war where a larger strength difference creates a bigger gap between winning and losing positions.</div>
+ <div style={{ fontSize: 14.5, fontWeight: 500, color: T.eo_valence, marginBottom: 6 }}>Think of it this way:</div>
+ <div style={{ fontSize: 16.5, color: T.ink, lineHeight: 1.8 }}>The bigger the electronegativity mismatch between atoms, the wider the energy gap between bonding and antibonding states — like a tug-of-war where a larger strength difference creates a bigger gap between winning and losing positions.</div>
  </div>
- <div style={{ fontSize: 11, color: T.muted, marginBottom: 8 }}><strong style={{ color: T.ink }}>Step 1 -- Electronegativity differences:</strong></div>
+ <div style={{ fontSize: 15, color: T.muted, marginBottom: 8 }}><strong style={{ color: T.ink }}>Step 1 -- Electronegativity differences:</strong></div>
  <div style={{ display: "flex", flexDirection: "column", gap: 4, marginBottom: 14 }}>
  <InfoRow label="ZnTe: Δχ = |2.10 − 1.65|" value="0.45" />
  <InfoRow label="ZnSe: Δχ = |2.55 − 1.65|" value="0.90" />
  <InfoRow label="CdTe: Δχ = |2.10 − 1.69|" value="0.41" />
  </div>
- <div style={{ fontSize: 11, color: T.muted, marginBottom: 8 }}><strong style={{ color: T.ink }}>Step 2 -- Predict band gaps:</strong></div>
+ <div style={{ fontSize: 15, color: T.muted, marginBottom: 8 }}><strong style={{ color: T.ink }}>Step 2 -- Predict band gaps:</strong></div>
  <div style={{ display: "flex", flexDirection: "column", gap: 2, marginBottom: 14 }}>
  <CalcRow eq="ZnTe: Eg ≈ 1.35 × (0.45)² = 1.35 × 0.2025" result="≈ 0.27 eV" color={T.eo_valence} />
  <CalcRow eq="ZnTe experimental Eg" result="= 2.26 eV" color={T.eo_valence} />
@@ -1564,26 +1615,26 @@ function ElectronOriginsZnTeSection() {
  <CalcRow eq="CdTe experimental Eg" result="= 1.49 eV" color={T.eo_valence} />
  </div>
  <div style={{ padding: "3px 0" }}>
- <div style={{ fontSize: 9, letterSpacing: 2, color: T.eo_valence, fontWeight: 500, marginBottom: 4 }}>Interpretation</div>
- <div style={{ fontSize: 11, color: T.ink, lineHeight: 1.7 }}>The simple Δχ² formula captures the correct trend (ZnSe {">"} ZnTe {">"} CdTe) but underestimates magnitudes because the band gap also depends on atomic size, spin-orbit coupling, and covalent contributions. The ionic part (Δχ) is only one ingredient — the full band gap requires solving the crystal Hamiltonian. Still, the trend is a useful screening tool for new materials.</div>
+ <div style={{ fontSize: 14, letterSpacing: 1.5, color: T.eo_valence, fontWeight: 500, marginBottom: 4 }}>Interpretation</div>
+ <div style={{ fontSize: 16.5, color: T.ink, lineHeight: 1.8 }}>The simple Δχ² formula captures the correct trend (ZnSe {">"} ZnTe {">"} CdTe) but underestimates magnitudes because the band gap also depends on atomic size, spin-orbit coupling, and covalent contributions. The ionic part (Δχ) is only one ingredient — the full band gap requires solving the crystal Hamiltonian. Still, the trend is a useful screening tool for new materials.</div>
  </div>
  </NCard>
 
  <NCard title="Numerical Example 4: Madelung Energy of ZnTe (Partial Ionic Model)" color={T.eo_valence} formula="E_Mad = −αe²q²/(4πε₀r)">
- <div style={{ fontSize: 12, color: T.ink, lineHeight: 1.7, marginBottom: 14 }}>
+ <div style={{ fontSize: 16.5, color: T.ink, lineHeight: 1.8, marginBottom: 14 }}>
  <strong>The Experiment:</strong> ZnTe is mostly covalent but has ~5% ionic character. We model it with fractional charges ±0.05e and calculate the Madelung energy, comparing with a fully covalent model (zero Madelung energy).
  </div>
  <div style={{ padding: "3px 0", marginBottom: 14 }}>
- <div style={{ fontSize: 10, fontWeight: 500, color: T.eo_valence, marginBottom: 6 }}>Think of it this way:</div>
- <div style={{ fontSize: 11, color: T.ink, lineHeight: 1.7 }}>Even though ZnTe is mostly covalent, the tiny charge imbalance (5% of a full electron) creates a small but real electrostatic attraction across the crystal. It is like a barely magnetized material — weak individually, but summed over billions of atoms it matters.</div>
+ <div style={{ fontSize: 14.5, fontWeight: 500, color: T.eo_valence, marginBottom: 6 }}>Think of it this way:</div>
+ <div style={{ fontSize: 16.5, color: T.ink, lineHeight: 1.8 }}>Even though ZnTe is mostly covalent, the tiny charge imbalance (5% of a full electron) creates a small but real electrostatic attraction across the crystal. It is like a barely magnetized material — weak individually, but summed over billions of atoms it matters.</div>
  </div>
- <div style={{ fontSize: 11, color: T.muted, marginBottom: 8 }}><strong style={{ color: T.ink }}>Step 1 -- Parameters:</strong></div>
+ <div style={{ fontSize: 15, color: T.muted, marginBottom: 8 }}><strong style={{ color: T.ink }}>Step 1 -- Parameters:</strong></div>
  <div style={{ display: "flex", flexDirection: "column", gap: 4, marginBottom: 14 }}>
  <InfoRow label="Madelung constant (zinc blende)" value="α = 1.6381" />
  <InfoRow label="Fractional charge" value="q* = 0.05e = 8.01 × 10⁻²¹ C" />
  <InfoRow label="Nearest-neighbor distance" value="r = 2.64 Å" />
  </div>
- <div style={{ fontSize: 11, color: T.muted, marginBottom: 8 }}><strong style={{ color: T.ink }}>Step 2 -- Calculate Madelung energy:</strong></div>
+ <div style={{ fontSize: 15, color: T.muted, marginBottom: 8 }}><strong style={{ color: T.ink }}>Step 2 -- Calculate Madelung energy:</strong></div>
  <div style={{ display: "flex", flexDirection: "column", gap: 2, marginBottom: 14 }}>
  <CalcRow eq="E_Mad = −α × k × (q*)² / r" result="" color={T.eo_valence} />
  <CalcRow eq="= −1.6381 × (8.988×10⁹) × (8.01×10⁻²¹)² / (2.64×10⁻¹⁰)" result="" color={T.eo_valence} />
@@ -1591,27 +1642,27 @@ function ElectronOriginsZnTeSection() {
  <CalcRow eq="E_Mad per ion pair" result="≈ −3.58 × 10⁻²¹ J ≈ −0.022 eV" color={T.eo_valence} />
  </div>
  <div style={{ padding: "3px 0" }}>
- <div style={{ fontSize: 9, letterSpacing: 2, color: T.eo_valence, fontWeight: 500, marginBottom: 4 }}>Interpretation</div>
- <div style={{ fontSize: 11, color: T.ink, lineHeight: 1.7 }}>The Madelung energy with 5% ionic character is only ~0.022 eV per pair — tiny compared to NaCl{"'"}s ~8 eV. This confirms ZnTe is overwhelmingly covalent. The small ionic contribution does matter for piezoelectric properties and phonon splitting between LO and TO modes (the LO-TO splitting in ZnTe is ~21 cm⁻¹, directly proportional to the effective charge).</div>
+ <div style={{ fontSize: 14, letterSpacing: 1.5, color: T.eo_valence, fontWeight: 500, marginBottom: 4 }}>Interpretation</div>
+ <div style={{ fontSize: 16.5, color: T.ink, lineHeight: 1.8 }}>The Madelung energy with 5% ionic character is only ~0.022 eV per pair — tiny compared to NaCl{"'"}s ~8 eV. This confirms ZnTe is overwhelmingly covalent. The small ionic contribution does matter for piezoelectric properties and phonon splitting between LO and TO modes (the LO-TO splitting in ZnTe is ~21 cm⁻¹, directly proportional to the effective charge).</div>
  </div>
  </NCard>
 
  <NCard title="Numerical Example 5: Cohesive Energy — Sum of ZnTe Bond Energies" color={T.eo_valence} formula="E_coh ≈ (bonds per atom) × E_bond">
- <div style={{ fontSize: 12, color: T.ink, lineHeight: 1.7, marginBottom: 14 }}>
+ <div style={{ fontSize: 16.5, color: T.ink, lineHeight: 1.8, marginBottom: 14 }}>
  <strong>The Experiment:</strong> In the zinc blende structure, each atom forms 4 tetrahedral bonds. We estimate the cohesive energy per formula unit from the average Zn–Te bond energy and compare with the experimental sublimation enthalpy.
  </div>
  <div style={{ padding: "3px 0", marginBottom: 14 }}>
- <div style={{ fontSize: 10, fontWeight: 500, color: T.eo_valence, marginBottom: 6 }}>Think of it this way:</div>
- <div style={{ fontSize: 11, color: T.ink, lineHeight: 1.7 }}>Breaking a crystal apart is like disassembling a structure held together by springs. Count the springs attached to each node (4 per atom), but each spring is shared between two nodes. The total energy is the number of unique springs times the spring strength.</div>
+ <div style={{ fontSize: 14.5, fontWeight: 500, color: T.eo_valence, marginBottom: 6 }}>Think of it this way:</div>
+ <div style={{ fontSize: 16.5, color: T.ink, lineHeight: 1.8 }}>Breaking a crystal apart is like disassembling a structure held together by springs. Count the springs attached to each node (4 per atom), but each spring is shared between two nodes. The total energy is the number of unique springs times the spring strength.</div>
  </div>
- <div style={{ fontSize: 11, color: T.muted, marginBottom: 8 }}><strong style={{ color: T.ink }}>Step 1 -- Bond counting:</strong></div>
+ <div style={{ fontSize: 15, color: T.muted, marginBottom: 8 }}><strong style={{ color: T.ink }}>Step 1 -- Bond counting:</strong></div>
  <div style={{ display: "flex", flexDirection: "column", gap: 4, marginBottom: 14 }}>
  <InfoRow label="Bonds per Zn atom" value="4 (tetrahedral)" />
  <InfoRow label="Bonds per Te atom" value="4 (tetrahedral)" />
  <InfoRow label="Bonds per ZnTe formula unit" value="4 (each bond shared)" />
  <InfoRow label="Average Zn–Te bond energy" value="≈ 1.23 eV" />
  </div>
- <div style={{ fontSize: 11, color: T.muted, marginBottom: 8 }}><strong style={{ color: T.ink }}>Step 2 -- Calculate cohesive energy:</strong></div>
+ <div style={{ fontSize: 15, color: T.muted, marginBottom: 8 }}><strong style={{ color: T.ink }}>Step 2 -- Calculate cohesive energy:</strong></div>
  <div style={{ display: "flex", flexDirection: "column", gap: 2, marginBottom: 14 }}>
  <CalcRow eq="E_coh = 4 bonds × 1.23 eV/bond" result="= 4.92 eV per formula unit" color={T.eo_valence} />
  <CalcRow eq="Convert: 4.92 eV × 96.485 kJ/(eV·mol)" result="= 475 kJ/mol" color={T.eo_valence} />
@@ -1619,27 +1670,27 @@ function ElectronOriginsZnTeSection() {
  <CalcRow eq="Agreement" result="~3% overestimate" color={T.eo_valence} />
  </div>
  <div style={{ padding: "3px 0" }}>
- <div style={{ fontSize: 9, letterSpacing: 2, color: T.eo_valence, fontWeight: 500, marginBottom: 4 }}>Interpretation</div>
- <div style={{ fontSize: 11, color: T.ink, lineHeight: 1.7 }}>The simple bond-counting model gives ~475 kJ/mol, within 3% of experiment. The small overestimate arises because we used isolated bond energies — in a crystal, bonds are slightly weakened by many-body effects. The cohesive energy sets the melting point (~1295°C for ZnTe) and mechanical stability.</div>
+ <div style={{ fontSize: 14, letterSpacing: 1.5, color: T.eo_valence, fontWeight: 500, marginBottom: 4 }}>Interpretation</div>
+ <div style={{ fontSize: 16.5, color: T.ink, lineHeight: 1.8 }}>The simple bond-counting model gives ~475 kJ/mol, within 3% of experiment. The small overestimate arises because we used isolated bond energies — in a crystal, bonds are slightly weakened by many-body effects. The cohesive energy sets the melting point (~1295°C for ZnTe) and mechanical stability.</div>
  </div>
  </NCard>
 
  <NCard title="Numerical Example 6: Elastic Constants of ZnTe from Bond Stiffness" color={T.eo_valence} formula="C₁₁ from bond force constant">
- <div style={{ fontSize: 12, color: T.ink, lineHeight: 1.7, marginBottom: 14 }}>
+ <div style={{ fontSize: 16.5, color: T.ink, lineHeight: 1.8, marginBottom: 14 }}>
  <strong>The Experiment:</strong> The elastic constant C₁₁ measures how stiff a crystal is along a cube axis. We relate it to the bond force constant (second derivative of the bond energy) and estimate Young{"'"}s modulus for ZnTe.
  </div>
  <div style={{ padding: "3px 0", marginBottom: 14 }}>
- <div style={{ fontSize: 10, fontWeight: 500, color: T.eo_valence, marginBottom: 6 }}>Think of it this way:</div>
- <div style={{ fontSize: 11, color: T.ink, lineHeight: 1.7 }}>Each bond acts like a tiny spring. C₁₁ tells you how hard it is to compress the crystal along one direction — it depends on how stiff those springs are and how they are oriented relative to the compression axis.</div>
+ <div style={{ fontSize: 14.5, fontWeight: 500, color: T.eo_valence, marginBottom: 6 }}>Think of it this way:</div>
+ <div style={{ fontSize: 16.5, color: T.ink, lineHeight: 1.8 }}>Each bond acts like a tiny spring. C₁₁ tells you how hard it is to compress the crystal along one direction — it depends on how stiff those springs are and how they are oriented relative to the compression axis.</div>
  </div>
- <div style={{ fontSize: 11, color: T.muted, marginBottom: 8 }}><strong style={{ color: T.ink }}>Step 1 -- Known elastic constants of ZnTe:</strong></div>
+ <div style={{ fontSize: 15, color: T.muted, marginBottom: 8 }}><strong style={{ color: T.ink }}>Step 1 -- Known elastic constants of ZnTe:</strong></div>
  <div style={{ display: "flex", flexDirection: "column", gap: 4, marginBottom: 14 }}>
  <InfoRow label="C₁₁" value="71.3 GPa" />
  <InfoRow label="C₁₂" value="40.7 GPa" />
  <InfoRow label="C₄₄" value="31.2 GPa" />
  <InfoRow label="Lattice constant a" value="6.10 Å" />
  </div>
- <div style={{ fontSize: 11, color: T.muted, marginBottom: 8 }}><strong style={{ color: T.ink }}>Step 2 -- Calculate Young{"'"}s modulus and bond stiffness:</strong></div>
+ <div style={{ fontSize: 15, color: T.muted, marginBottom: 8 }}><strong style={{ color: T.ink }}>Step 2 -- Calculate Young{"'"}s modulus and bond stiffness:</strong></div>
  <div style={{ display: "flex", flexDirection: "column", gap: 2, marginBottom: 14 }}>
  <CalcRow eq="Young's modulus E = (C₁₁ − C₁₂)(C₁₁ + 2C₁₂) / (C₁₁ + C₁₂)" result="" color={T.eo_valence} />
  <CalcRow eq="E = (71.3 − 40.7)(71.3 + 81.4) / (71.3 + 40.7)" result="" color={T.eo_valence} />
@@ -1647,17 +1698,17 @@ function ElectronOriginsZnTeSection() {
  <CalcRow eq="Bond force constant k ≈ C₁₁ × a" result="≈ 71.3 × 6.10×10⁻¹⁰ = 43.5 N/m" color={T.eo_valence} />
  </div>
  <div style={{ padding: "3px 0" }}>
- <div style={{ fontSize: 9, letterSpacing: 2, color: T.eo_valence, fontWeight: 500, marginBottom: 4 }}>Interpretation</div>
- <div style={{ fontSize: 11, color: T.ink, lineHeight: 1.7 }}>ZnTe{"'"}s Young{"'"}s modulus (~42 GPa) is much lower than Si{"'"}s (~130 GPa) because Zn–Te bonds are longer and weaker than Si–Si bonds. The Zener anisotropy ratio A = 2C₄₄/(C₁₁−C₁₂) = 2(31.2)/30.6 = 2.04, indicating significant elastic anisotropy — the crystal is twice as stiff in some directions as others.</div>
+ <div style={{ fontSize: 14, letterSpacing: 1.5, color: T.eo_valence, fontWeight: 500, marginBottom: 4 }}>Interpretation</div>
+ <div style={{ fontSize: 16.5, color: T.ink, lineHeight: 1.8 }}>ZnTe{"'"}s Young{"'"}s modulus (~42 GPa) is much lower than Si{"'"}s (~130 GPa) because Zn–Te bonds are longer and weaker than Si–Si bonds. The Zener anisotropy ratio A = 2C₄₄/(C₁₁−C₁₂) = 2(31.2)/30.6 = 2.04, indicating significant elastic anisotropy — the crystal is twice as stiff in some directions as others.</div>
  </div>
  </NCard>
 
 
  <div style={{
  background: `${tint(T.eo_valence, "11")}`, border: `1px solid ${tint(T.eo_valence, "44")}`,
- borderRadius: 8, padding: 14, fontSize: 12, lineHeight: 1.6
+ borderRadius: 8, padding: 14, fontSize: 16.5, lineHeight: 1.8
  }}>
- <div style={{ fontWeight: "500", color: T.eo_valence, marginBottom: 4 }}>Coming Next: Molecular Orbitals {"→"}</div>
+ <div style={{ fontWeight: "500", color: T.eo_valence, marginBottom: 4 , textAlign: "left" }}>Coming Next: Molecular Orbitals {"→"}</div>
  <div style={{ color: T.ink }}>
  Individual atomic orbitals combine when atoms bond. Molecular orbital theory shows how atomic orbitals merge into bonding and antibonding states — the foundation for understanding electronic structure in solids.
  </div>
@@ -1914,7 +1965,7 @@ function WaveDualitySection() {
  flex: 1, padding: "10px 6px", border: "none", cursor: "pointer",
  background: mode === m.id ? tint(m.color, "18") : "transparent",
  borderBottom: `3px solid ${mode === m.id ? m.color : "transparent"}`,
- fontFamily: "inherit", fontSize: 11, fontWeight: mode === m.id ? 500 : 400,
+ fontFamily: "inherit", fontSize: 14, fontWeight: mode === m.id ? 500 : 400,
  color: mode === m.id ? m.color : T.muted
  }}>{m.label}</button>
  ))}
@@ -1925,7 +1976,7 @@ function WaveDualitySection() {
  <div style={{ width: "100%" }}>
  {/* Animation */}
  <div style={{ background: T.panel, border: `1px solid ${T.border}`, borderRadius: 10, overflow: "hidden" }}>
- <svg viewBox={`0 0 ${W} ${H}`} style={{ display: "block", background: "#161411", width: "100%", maxWidth: W }}>
+ <svg viewBox={`0 0 ${W} ${H}`} style={{ display: "block", background: "#161411", width: "100%", maxWidth: Math.round(W * 1.25) }}>
  <defs>
  <clipPath id="wdLeft"><rect x={0} y={0} width={barrX} height={H} /></clipPath>
  <clipPath id="wdRight"><rect x={barrX} y={0} width={W - barrX} height={H} /></clipPath>
@@ -1934,9 +1985,9 @@ function WaveDualitySection() {
  </svg>
 
  {mode !== "wave" && (
- <div style={{ padding: "8px 16px", borderTop: `1px solid ${T.border}`, fontSize: 11, display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+ <div style={{ padding: "8px 16px", borderTop: `1px solid ${T.border}`, fontSize: 14, display: "flex", justifyContent: "space-between", alignItems: "center" }}>
  <span style={{ color: T.muted }}>Electrons on screen: <span style={{ color: col, fontWeight: 500 }}>{hits.length}</span></span>
- <span style={{ color: hits.length < 30 ? "var(--ch-accent)" : hits.length < 100 ? "var(--ch-accent)" : "var(--ch-accent)", fontSize: 10 }}>
+ <span style={{ color: hits.length < 30 ? "var(--ch-accent)" : hits.length < 100 ? "var(--ch-accent)" : "var(--ch-accent)", fontSize: 14 }}>
  {hits.length < 30 ? "Firing… wait for pattern" : hits.length < 100 ? "Pattern forming…" : "Interference pattern visible!"}
  </span>
  </div>
@@ -1948,7 +1999,7 @@ function WaveDualitySection() {
 
  {/* Step-by-step explanation */}
  <div style={{ background: T.panel, border: `1px solid ${T.border}`, borderRadius: 10, padding: 18 }}>
- <div style={{ fontSize: 13, fontWeight: 500, color: col, marginBottom: 14 }}>
+ <div style={{ fontSize: 17, fontWeight: 500, color: col, marginBottom: 14 }}>
  {mode === "classical" && "Result: two blobs — no interference"}
  {mode === "wave" && "Result: interference bands — expected for waves"}
  {mode === "quantum" && "Result: interference bands — from single electrons!"}
@@ -1957,14 +2008,14 @@ function WaveDualitySection() {
  {STEPS[mode].map((s, i) => (
  <div key={i} style={{ display: "flex", gap: 12, alignItems: "flex-start" }}>
  <div style={{
- width: 22, height: 22, borderRadius: "50%", flexShrink: 0,
+ width: 26, height: 26, borderRadius: "50%", flexShrink: 0,
  background: tint(col, "20"), border: `1.5px solid ${col}`,
  display: "flex", alignItems: "center", justifyContent: "center",
- fontSize: 9, fontWeight: 500, color: col
+ fontSize: 14, fontWeight: 500, color: col
  }}>{i + 1}</div>
- <div style={{ paddingTop: 2 }}>
- <span style={{ fontWeight: 500, color: T.ink, fontSize: 12 }}>{s.head}: </span>
- <span style={{ fontSize: 12, color: T.muted, lineHeight: 1.6 }}>{s.body}</span>
+ <div style={{ paddingTop: 2, flex: 1, minWidth: 0, fontSize: 16.5, lineHeight: 1.8, textAlign: "justify" }}>
+ <span style={{ fontWeight: 500, color: T.ink }}>{s.head}: </span>
+ <span style={{ color: T.muted }}>{s.body}</span>
  </div>
  </div>
  ))}
@@ -1974,26 +2025,26 @@ function WaveDualitySection() {
  {/* de Broglie section */}
  <div style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 10 }}>
  <div style={{ width: "100%", background: T.panel, border: `1px solid ${T.border}`, borderRadius: 8, padding: 14 }}>
- <div style={{ fontSize: 13, fontWeight: 500, marginBottom: 8, color: T.eo_e }}>de Broglie Wavelength λ = h / mv</div>
- <div style={{ fontSize: 11, color: T.muted, marginBottom: 8 }}>Select a particle:</div>
+ <div style={{ fontSize: 17, fontWeight: 500, marginBottom: 8, color: T.eo_e }}>de Broglie Wavelength λ = h / mv</div>
+ <div style={{ fontSize: 15, color: T.muted, marginBottom: 8 }}>Select a particle:</div>
  <input type="range" min={0} max={2} step={1} value={massIdx}
  onChange={e => setMassIdx(Number(e.target.value))} style={{ width: "100%", accentColor: T.eo_e }} />
- <div style={{ display: "flex", justifyContent: "space-between", fontSize: 10, color: T.muted, marginTop: 2 }}>
+ <div style={{ display: "flex", justifyContent: "space-between", fontSize: 14, color: T.muted, marginTop: 2 }}>
  <span>Electron</span><span>Proton</span><span>Baseball</span>
  </div>
- <div style={{ marginTop: 10, background: T.surface, padding: 10, borderRadius: 6, fontSize: 12 }}>
+ <div style={{ marginTop: 10, background: T.surface, padding: 10, borderRadius: 6, fontSize: 14.5 }}>
  <div><strong>{cur.label}</strong> · {cur.m.toExponential(2)} kg · {cur.v.toExponential(1)} m/s</div>
- <div style={{ marginTop: 6, fontSize: 14, color: T.eo_e }}>
+ <div style={{ marginTop: 6, fontSize: 15.5, color: T.eo_e }}>
  <strong>λ = {fmtLambda(lambda)}</strong>
  </div>
- {massIdx === 0 && <div style={{ fontSize: 10, color: T.muted, marginTop: 4 }}>≈ atomic spacing in CdTe → wave effects are huge</div>}
- {massIdx === 1 && <div style={{ fontSize: 10, color: T.muted, marginTop: 4 }}>much smaller, but still quantum</div>}
- {massIdx === 2 && <div style={{ fontSize: 10, color: T.muted, marginTop: 4 }}>far too tiny to ever observe — classical world</div>}
+ {massIdx === 0 && <div style={{ fontSize: 14, color: T.muted, marginTop: 4 }}>≈ atomic spacing in CdTe → wave effects are huge</div>}
+ {massIdx === 1 && <div style={{ fontSize: 14, color: T.muted, marginTop: 4 }}>much smaller, but still quantum</div>}
+ {massIdx === 2 && <div style={{ fontSize: 14, color: T.muted, marginTop: 4 }}>far too tiny to ever observe — classical world</div>}
  </div>
  </div>
  <div style={{ flex: 2, minWidth: 280, background: T.panel, border: `1px solid ${T.border}`, borderRadius: 8, padding: 14 }}>
- <div style={{ fontSize: 13, fontWeight: 500, marginBottom: 8, color: T.eo_core }}>The Davisson–Germer Experiment (1927)</div>
- <div style={{ fontSize: 12, color: T.muted, lineHeight: 1.7 }}>
+ <div style={{ fontSize: 17, fontWeight: 500, marginBottom: 8, color: T.eo_core }}>The Davisson–Germer Experiment (1927)</div>
+ <div style={{ fontSize: 16.5, color: T.muted, lineHeight: 1.8 }}>
  Clinton Davisson and Lester Germer at Bell Labs fired electrons at a nickel crystal and measured scattered
  intensity at different angles. They observed a sharp diffraction peak at 50° — identical to what X-rays produce —
  exactly matching de Broglie's predicted wavelength λ = h/mv.<br /><br />
@@ -2007,8 +2058,8 @@ function WaveDualitySection() {
  {/* Why this matters — full width, below de Broglie */}
  {mode === "quantum" && (
  <div style={{ background: "color-mix(in srgb, var(--ch-accent) 9%, transparent)", border: "1.5px solid color-mix(in srgb, var(--ch-accent) 20%, transparent)",  borderRadius: 8, padding: 16 }}>
- <div style={{ fontSize: 12, fontWeight: 500, color: "var(--ch-accent)", marginBottom: 8 }}>Why this matters for materials science</div>
- <div style={{ fontSize: 12, color: T.ink, lineHeight: 1.75 }}>
+ <div style={{ fontSize: 16.5, fontWeight: 500, color: "var(--ch-accent)", marginBottom: 8 }}>Why this matters for materials science</div>
+ <div style={{ fontSize: 16.5, color: T.ink, lineHeight: 1.8 }}>
  Every electron in a CdTe crystal behaves this way. Its wavefunction ψ is not localised to one atom — it spreads
  over the entire crystal lattice. When Bloch solved the Schrödinger equation for periodic crystals, he found that
  these spreading wavefunctions form <strong>energy bands</strong> — the conduction band and valence band that determine
@@ -2019,14 +2070,14 @@ function WaveDualitySection() {
  )}
 
  <NCard title="Numerical Example: de Broglie Wavelength of an Electron in a TEM" color={T.eo_core} formula="λ = h / √(2m₀eV)">
- <div style={{ fontSize: 12, color: T.ink, lineHeight: 1.7, marginBottom: 14 }}>
+ <div style={{ fontSize: 16.5, color: T.ink, lineHeight: 1.8, marginBottom: 14 }}>
  <strong>The Experiment:</strong> A transmission electron microscope (TEM) accelerates electrons through 200 kV. At this energy, the electron wavelength becomes tiny enough to resolve individual atoms in a crystal lattice. Let's calculate the wavelength with and without relativistic correction.
  </div>
  <div style={{ padding: "3px 0", marginBottom: 14 }}>
- <div style={{ fontSize: 10, fontWeight: 500, color: T.eo_core, marginBottom: 6 }}>Think of it this way:</div>
- <div style={{ fontSize: 11, color: T.ink, lineHeight: 1.7 }}>Imagine throwing pebbles at a fence. Large, slow pebbles (visible light, λ ≈ 500 nm) can't "see" the gaps between fence posts 2 Å apart. But if you shrink the pebbles to the size of atoms (electron wavelength ≈ 0.025 Å), they easily pass through and diffract — revealing the atomic arrangement.</div>
+ <div style={{ fontSize: 14.5, fontWeight: 500, color: T.eo_core, marginBottom: 6 }}>Think of it this way:</div>
+ <div style={{ fontSize: 16.5, color: T.ink, lineHeight: 1.8 }}>Imagine throwing pebbles at a fence. Large, slow pebbles (visible light, λ ≈ 500 nm) can't "see" the gaps between fence posts 2 Å apart. But if you shrink the pebbles to the size of atoms (electron wavelength ≈ 0.025 Å), they easily pass through and diffract — revealing the atomic arrangement.</div>
  </div>
- <div style={{ fontSize: 11, color: T.muted, marginBottom: 8 }}>
+ <div style={{ fontSize: 15, color: T.muted, marginBottom: 8 }}>
  <strong style={{ color: T.ink }}>Step 1 — Non-relativistic calculation:</strong>
  </div>
  <div style={{ display: "flex", flexDirection: "column", gap: 4, marginBottom: 14 }}>
@@ -2035,7 +2086,7 @@ function WaveDualitySection() {
  <InfoRow label="eV = 200,000 eV × 1.602×10⁻¹⁹ J/eV" value="3.204 × 10⁻¹⁴ J" />
  <InfoRow label="√(2m₀eV)" value="2.415 × 10⁻²² kg·m/s" />
  </div>
- <div style={{ fontSize: 11, color: T.muted, marginBottom: 8 }}>
+ <div style={{ fontSize: 15, color: T.muted, marginBottom: 8 }}>
  <strong style={{ color: T.ink }}>Step 2 — Calculate wavelength (with relativistic correction):</strong>
  </div>
  <div style={{ display: "flex", flexDirection: "column", gap: 2, marginBottom: 14 }}>
@@ -2045,20 +2096,20 @@ function WaveDualitySection() {
  <CalcRow eq="λ_rel = 2.74 pm / √(1.196) = 2.74 / 1.094" result="2.51 pm = 0.0251 Å" color={T.eo_core} />
  </div>
  <div style={{ padding: "3px 0" }}>
- <div style={{ fontSize: 9, letterSpacing: 2, color: T.eo_core, fontWeight: 500, marginBottom: 4 }}>Interpretation</div>
- <div style={{ fontSize: 11, color: T.ink, lineHeight: 1.7 }}>At 200 kV, the electron wavelength (0.025 Å) is about 100× smaller than interatomic spacings (~2.5 Å in CdTe). This is why TEMs can image individual atomic columns in thin-film solar cells. The relativistic correction reduces the wavelength by ~8% at 200 kV — important for accurate crystallographic measurements. This is de Broglie's hypothesis made practical: electrons are waves, and we exploit their tiny wavelengths every day in materials characterization.</div>
+ <div style={{ fontSize: 14, letterSpacing: 1.5, color: T.eo_core, fontWeight: 500, marginBottom: 4 }}>Interpretation</div>
+ <div style={{ fontSize: 16.5, color: T.ink, lineHeight: 1.8 }}>At 200 kV, the electron wavelength (0.025 Å) is about 100× smaller than interatomic spacings (~2.5 Å in CdTe). This is why TEMs can image individual atomic columns in thin-film solar cells. The relativistic correction reduces the wavelength by ~8% at 200 kV — important for accurate crystallographic measurements. This is de Broglie's hypothesis made practical: electrons are waves, and we exploit their tiny wavelengths every day in materials characterization.</div>
  </div>
  </NCard>
 
  <NCard title="Numerical Example: Davisson-Germer Electron Diffraction from Nickel" color={T.eo_core} formula="nλ = d sin θ">
- <div style={{ fontSize: 12, color: T.ink, lineHeight: 1.7, marginBottom: 14 }}>
+ <div style={{ fontSize: 16.5, color: T.ink, lineHeight: 1.8, marginBottom: 14 }}>
  <strong>The Experiment:</strong> In 1927, Davisson and Germer accelerated electrons to 54 eV and fired them at a nickel crystal. They observed a strong diffraction peak at 50° — proving electrons are waves. Let's verify this matches de Broglie's prediction.
  </div>
  <div style={{ padding: "3px 0", marginBottom: 14 }}>
- <div style={{ fontSize: 10, fontWeight: 500, color: T.eo_core, marginBottom: 6 }}>Think of it this way:</div>
- <div style={{ fontSize: 11, color: T.ink, lineHeight: 1.7 }}>When ocean waves hit a breakwater with regularly spaced gaps, they create a pattern of constructive and destructive interference on the other side. The nickel crystal's regularly spaced atoms (d = 2.15 Å) act as the "breakwater" for electron waves. If electrons weren't waves, there would be no diffraction peak at any angle.</div>
+ <div style={{ fontSize: 14.5, fontWeight: 500, color: T.eo_core, marginBottom: 6 }}>Think of it this way:</div>
+ <div style={{ fontSize: 16.5, color: T.ink, lineHeight: 1.8 }}>When ocean waves hit a breakwater with regularly spaced gaps, they create a pattern of constructive and destructive interference on the other side. The nickel crystal's regularly spaced atoms (d = 2.15 Å) act as the "breakwater" for electron waves. If electrons weren't waves, there would be no diffraction peak at any angle.</div>
  </div>
- <div style={{ fontSize: 11, color: T.muted, marginBottom: 8 }}>
+ <div style={{ fontSize: 15, color: T.muted, marginBottom: 8 }}>
  <strong style={{ color: T.ink }}>Step 1 — Calculate de Broglie wavelength at 54 eV:</strong>
  </div>
  <div style={{ display: "flex", flexDirection: "column", gap: 4, marginBottom: 14 }}>
@@ -2066,7 +2117,7 @@ function WaveDualitySection() {
  <InfoRow label="p = √(2m₀E)" value="3.97 × 10⁻²⁴ kg·m/s" />
  <InfoRow label="λ = h/p = 6.626e-34 / 3.97e-24" value="1.67 Å" />
  </div>
- <div style={{ fontSize: 11, color: T.muted, marginBottom: 8 }}>
+ <div style={{ fontSize: 15, color: T.muted, marginBottom: 8 }}>
  <strong style={{ color: T.ink }}>Step 2 — Predict diffraction angle (n = 1):</strong>
  </div>
  <div style={{ display: "flex", flexDirection: "column", gap: 2, marginBottom: 14 }}>
@@ -2075,26 +2126,26 @@ function WaveDualitySection() {
  <CalcRow eq="θ = arcsin(0.777)" result="50.9°" color={T.eo_core} />
  </div>
  <div style={{ padding: "3px 0" }}>
- <div style={{ fontSize: 9, letterSpacing: 2, color: T.eo_core, fontWeight: 500, marginBottom: 4 }}>Interpretation</div>
- <div style={{ fontSize: 11, color: T.ink, lineHeight: 1.7 }}>Our calculated 50.9° matches the experimentally observed peak at 50° almost exactly! This was the smoking gun that proved de Broglie right: electrons have wavelengths. This same principle underlies electron diffraction techniques (rheed, leed, TEM diffraction) used daily to characterize thin-film solar cell materials like CdTe and cigs.</div>
+ <div style={{ fontSize: 14, letterSpacing: 1.5, color: T.eo_core, fontWeight: 500, marginBottom: 4 }}>Interpretation</div>
+ <div style={{ fontSize: 16.5, color: T.ink, lineHeight: 1.8 }}>Our calculated 50.9° matches the experimentally observed peak at 50° almost exactly! This was the smoking gun that proved de Broglie right: electrons have wavelengths. This same principle underlies electron diffraction techniques (rheed, leed, TEM diffraction) used daily to characterize thin-film solar cell materials like CdTe and cigs.</div>
  </div>
  </NCard>
 
  <NCard title="Numerical Example 3: Heisenberg Uncertainty — Electron Confined to an Atom" color={T.eo_core} formula="Δx · Δp ≥ ℏ/2">
- <div style={{ fontSize: 12, color: T.ink, lineHeight: 1.7, marginBottom: 14 }}>
- <strong>The Experiment:</strong> If we know an electron is somewhere inside an atom (Δx ≈ 1 Å = 10⁻¹⁰ m), Heisenberg's uncertainty principle sets a minimum momentum — and therefore a minimum kinetic energy. This explains why electrons in atoms can never be "at rest" and gives us a quick estimate of atomic energy scales.
+ <div style={{ fontSize: 16.5, color: T.ink, lineHeight: 1.8, marginBottom: 14 }}>
+ <strong>The Experiment:</strong> If we know an electron is somewhere inside an atom (Δx ≈ 1 Å <span>=</span> 10⁻¹⁰ m), Heisenberg's uncertainty principle sets a minimum momentum — and therefore a minimum kinetic energy. This explains why electrons in atoms can never be "at rest" and gives us a quick estimate of atomic energy scales.
  </div>
  <div style={{ padding: "3px 0", marginBottom: 14 }}>
- <div style={{ fontSize: 10, fontWeight: 500, color: T.eo_core, marginBottom: 6 }}>Think of it this way:</div>
- <div style={{ fontSize: 11, color: T.ink, lineHeight: 1.7 }}>Imagine a hyperactive cat in a small room. The smaller the room (tighter confinement), the faster the cat bounces around. You can't pin down both its position and speed simultaneously. An electron in an atom-sized "room" must be moving with at least a few eV of kinetic energy.</div>
+ <div style={{ fontSize: 14.5, fontWeight: 500, color: T.eo_core, marginBottom: 6 }}>Think of it this way:</div>
+ <div style={{ fontSize: 16.5, color: T.ink, lineHeight: 1.8 }}>Imagine a hyperactive cat in a small room. The smaller the room (tighter confinement), the faster the cat bounces around. You can't pin down both its position and speed simultaneously. An electron in an atom-sized "room" must be moving with at least a few eV of kinetic energy.</div>
  </div>
- <div style={{ fontSize: 11, color: T.muted, marginBottom: 8 }}><strong style={{ color: T.ink }}>Step 1 — Determine Minimum Momentum:</strong></div>
+ <div style={{ fontSize: 15, color: T.muted, marginBottom: 8 }}><strong style={{ color: T.ink }}>Step 1 — Determine Minimum Momentum:</strong></div>
  <div style={{ display: "flex", flexDirection: "column", gap: 4, marginBottom: 14 }}>
  <InfoRow label="Position uncertainty Δx" value="1.0 × 10⁻¹⁰ m (1 Å)" />
  <InfoRow label="Reduced Planck constant ℏ" value="1.055 × 10⁻³⁴ J·s" />
  <InfoRow label="Electron mass m_e" value="9.109 × 10⁻³¹ kg" />
  </div>
- <div style={{ fontSize: 11, color: T.muted, marginBottom: 8 }}><strong style={{ color: T.ink }}>Step 2 — Calculate Minimum Kinetic Energy:</strong></div>
+ <div style={{ fontSize: 15, color: T.muted, marginBottom: 8 }}><strong style={{ color: T.ink }}>Step 2 — Calculate Minimum Kinetic Energy:</strong></div>
  <div style={{ display: "flex", flexDirection: "column", gap: 2, marginBottom: 14 }}>
  <CalcRow eq="Δp ≥ ℏ / (2Δx) = 1.055×10⁻³⁴ / (2×10⁻¹⁰)" result="5.28 × 10⁻²⁵ kg·m/s" color={T.eo_core} />
  <CalcRow eq="KE_min = (Δp)² / (2m_e)" result="" color={T.eo_core} />
@@ -2103,27 +2154,27 @@ function WaveDualitySection() {
  <CalcRow eq="= 1.53×10⁻¹⁹ J ÷ 1.602×10⁻¹⁹" result="≈ 0.95 eV" color={T.eo_core} />
  </div>
  <div style={{ padding: "3px 0" }}>
- <div style={{ fontSize: 9, letterSpacing: 2, color: T.eo_core, fontWeight: 500, marginBottom: 4 }}>Interpretation</div>
- <div style={{ fontSize: 11, color: T.ink, lineHeight: 1.7 }}>Even with the most generous inequality (ℏ/2), confining an electron to atomic dimensions guarantees at least ~1 eV of kinetic energy. A more careful estimate using Δp ≈ ℏ/Δx gives ~3.8 eV, on the order of the hydrogen ground state (13.6 eV). This "zero-point motion" is why atoms don't collapse, why quantum dots have size-dependent band gaps, and why smaller nanocrystals glow bluer — tighter confinement means higher minimum energy.</div>
+ <div style={{ fontSize: 14, letterSpacing: 1.5, color: T.eo_core, fontWeight: 500, marginBottom: 4 }}>Interpretation</div>
+ <div style={{ fontSize: 16.5, color: T.ink, lineHeight: 1.8 }}>Even with the most generous inequality (ℏ/2), confining an electron to atomic dimensions guarantees at least ~1 eV of kinetic energy. A more careful estimate using Δp ≈ ℏ/Δx gives ~3.8 eV, on the order of the hydrogen ground state (13.6 eV). This "zero-point motion" is why atoms don't collapse, why quantum dots have size-dependent band gaps, and why smaller nanocrystals glow bluer — tighter confinement means higher minimum energy.</div>
  </div>
  </NCard>
 
  <NCard title="Numerical Example 4: Compton Scattering — Photon vs Electron Collision" color={T.eo_core} formula="Δλ = (h/m_e c)(1 − cos θ)">
- <div style={{ fontSize: 12, color: T.ink, lineHeight: 1.7, marginBottom: 14 }}>
+ <div style={{ fontSize: 16.5, color: T.ink, lineHeight: 1.8, marginBottom: 14 }}>
  <strong>The Experiment:</strong> Arthur Compton (1923) scattered X-rays off electrons and found the scattered photon had a longer wavelength than the incident one. The wavelength shift depended only on the scattering angle — not the material. This proved photons carry momentum like particles, clinching wave-particle duality for light.
  </div>
  <div style={{ padding: "3px 0", marginBottom: 14 }}>
- <div style={{ fontSize: 10, fontWeight: 500, color: T.eo_core, marginBottom: 6 }}>Think of it this way:</div>
- <div style={{ fontSize: 11, color: T.ink, lineHeight: 1.7 }}>Imagine a cue ball (photon) hitting a stationary billiard ball (electron). After the collision, the cue ball moves slower (longer wavelength = less energy) and the billiard ball recoils. The angle determines how much energy transfers — a head-on hit transfers the most.</div>
+ <div style={{ fontSize: 14.5, fontWeight: 500, color: T.eo_core, marginBottom: 6 }}>Think of it this way:</div>
+ <div style={{ fontSize: 16.5, color: T.ink, lineHeight: 1.8 }}>Imagine a cue ball (photon) hitting a stationary billiard ball (electron). After the collision, the cue ball moves slower (longer wavelength = less energy) and the billiard ball recoils. The angle determines how much energy transfers — a head-on hit transfers the most.</div>
  </div>
- <div style={{ fontSize: 11, color: T.muted, marginBottom: 8 }}><strong style={{ color: T.ink }}>Step 1 — Identify Given Values:</strong></div>
+ <div style={{ fontSize: 15, color: T.muted, marginBottom: 8 }}><strong style={{ color: T.ink }}>Step 1 — Identify Given Values:</strong></div>
  <div style={{ display: "flex", flexDirection: "column", gap: 4, marginBottom: 14 }}>
  <InfoRow label="Scattering angle θ" value="90°" />
  <InfoRow label="Planck constant h" value="6.626 × 10⁻³⁴ J·s" />
  <InfoRow label="Electron mass m_e" value="9.109 × 10⁻³¹ kg" />
  <InfoRow label="Speed of light c" value="3.0 × 10⁸ m/s" />
  </div>
- <div style={{ fontSize: 11, color: T.muted, marginBottom: 8 }}><strong style={{ color: T.ink }}>Step 2 — Calculate Compton Shift:</strong></div>
+ <div style={{ fontSize: 15, color: T.muted, marginBottom: 8 }}><strong style={{ color: T.ink }}>Step 2 — Calculate Compton Shift:</strong></div>
  <div style={{ display: "flex", flexDirection: "column", gap: 2, marginBottom: 14 }}>
  <CalcRow eq="Compton wavelength λ_C = h/(m_e c)" result="" color={T.eo_core} />
  <CalcRow eq="= 6.626×10⁻³⁴ / (9.109×10⁻³¹ × 3×10⁸)" result="2.426 × 10⁻¹² m" color={T.eo_core} />
@@ -2131,27 +2182,27 @@ function WaveDualitySection() {
  <CalcRow eq="Δλ" result="0.00243 nm" color={T.eo_core} />
  </div>
  <div style={{ padding: "3px 0" }}>
- <div style={{ fontSize: 9, letterSpacing: 2, color: T.eo_core, fontWeight: 500, marginBottom: 4 }}>Interpretation</div>
- <div style={{ fontSize: 11, color: T.ink, lineHeight: 1.7 }}>The Compton wavelength shift of 0.00243 nm (2.43 pm) is tiny but measurable with X-rays. At θ=180° (backscatter), the shift doubles to 0.00486 nm. This effect is negligible for visible light but dominant for gamma rays. In materials characterization, Compton scattering is the basis of electron density mapping and is the main source of background noise in energy-dispersive X-ray spectroscopy (EDS) used for compositional analysis of thin films.</div>
+ <div style={{ fontSize: 14, letterSpacing: 1.5, color: T.eo_core, fontWeight: 500, marginBottom: 4 }}>Interpretation</div>
+ <div style={{ fontSize: 16.5, color: T.ink, lineHeight: 1.8 }}>The Compton wavelength shift of 0.00243 nm (2.43 pm) is tiny but measurable with X-rays. At θ=180° (backscatter), the shift doubles to 0.00486 nm. This effect is negligible for visible light but dominant for gamma rays. In materials characterization, Compton scattering is the basis of electron density mapping and is the main source of background noise in energy-dispersive X-ray spectroscopy (EDS) used for compositional analysis of thin films.</div>
  </div>
  </NCard>
 
  <NCard title="Numerical Example 5: Thermal de Broglie Wavelength at Room Temperature" color={T.eo_core} formula="λ_th = h / √(2πmk_BT)">
- <div style={{ fontSize: 12, color: T.ink, lineHeight: 1.7, marginBottom: 14 }}>
- <strong>The Experiment:</strong> At thermal equilibrium, particles have an average kinetic energy of (3/2)k_BT. The thermal de Broglie wavelength tells us when quantum effects become important: if λ_th approaches the inter-particle spacing, quantum statistics (Fermi-Dirac or Bose-Einstein) must be used instead of classical Boltzmann statistics.
+ <div style={{ fontSize: 16.5, color: T.ink, lineHeight: 1.8, marginBottom: 14 }}>
+ <strong>The Experiment:</strong> At thermal equilibrium, particles have an average kinetic energy of (3/2)k<sub>B</sub>T. The thermal de Broglie wavelength tells us when quantum effects become important: if λ<sub>th</sub> approaches the inter-particle spacing, quantum statistics (Fermi-Dirac or Bose-Einstein) must be used instead of classical Boltzmann statistics.
  </div>
  <div style={{ padding: "3px 0", marginBottom: 14 }}>
- <div style={{ fontSize: 10, fontWeight: 500, color: T.eo_core, marginBottom: 6 }}>Think of it this way:</div>
- <div style={{ fontSize: 11, color: T.ink, lineHeight: 1.7 }}>Each particle is a "fuzzy blob" whose size is its thermal wavelength. If the blobs don't overlap (classical gas), you can treat them as billiard balls. But when temperature drops or mass decreases enough that blobs overlap, quantum weirdness takes over.</div>
+ <div style={{ fontSize: 14.5, fontWeight: 500, color: T.eo_core, marginBottom: 6 }}>Think of it this way:</div>
+ <div style={{ fontSize: 16.5, color: T.ink, lineHeight: 1.8 }}>Each particle is a "fuzzy blob" whose size is its thermal wavelength. If the blobs don't overlap (classical gas), you can treat them as billiard balls. But when temperature drops or mass decreases enough that blobs overlap, quantum weirdness takes over.</div>
  </div>
- <div style={{ fontSize: 11, color: T.muted, marginBottom: 8 }}><strong style={{ color: T.ink }}>Step 1 — Identify Parameters:</strong></div>
+ <div style={{ fontSize: 15, color: T.muted, marginBottom: 8 }}><strong style={{ color: T.ink }}>Step 1 — Identify Parameters:</strong></div>
  <div style={{ display: "flex", flexDirection: "column", gap: 4, marginBottom: 14 }}>
  <InfoRow label="Temperature T" value="300 K (room temperature)" />
  <InfoRow label="Boltzmann constant k_B" value="1.381 × 10⁻²³ J/K" />
  <InfoRow label="Electron mass m_e" value="9.109 × 10⁻³¹ kg" />
  <InfoRow label="Neutron mass m_n" value="1.675 × 10⁻²⁷ kg" />
  </div>
- <div style={{ fontSize: 11, color: T.muted, marginBottom: 8 }}><strong style={{ color: T.ink }}>Step 2 — Calculate for Electrons and Neutrons:</strong></div>
+ <div style={{ fontSize: 15, color: T.muted, marginBottom: 8 }}><strong style={{ color: T.ink }}>Step 2 — Calculate for Electrons and Neutrons:</strong></div>
  <div style={{ display: "flex", flexDirection: "column", gap: 2, marginBottom: 14 }}>
  <CalcRow eq="Electron: λ_th = 6.626×10⁻³⁴ / √(2π × 9.109×10⁻³¹ × 1.381×10⁻²³ × 300)" result="" color={T.eo_core} />
  <CalcRow eq="= 6.626×10⁻³⁴ / √(2.373×10⁻⁵⁰)" result="" color={T.eo_core} />
@@ -2160,26 +2211,26 @@ function WaveDualitySection() {
  <CalcRow eq="= 6.626×10⁻³⁴ / 2.088×10⁻²³" result="λ_n = 0.0317 nm" color={T.eo_core} />
  </div>
  <div style={{ padding: "3px 0" }}>
- <div style={{ fontSize: 9, letterSpacing: 2, color: T.eo_core, fontWeight: 500, marginBottom: 4 }}>Interpretation</div>
- <div style={{ fontSize: 11, color: T.ink, lineHeight: 1.7 }}>Electrons at 300 K have λ_th ≈ 1.36 nm — comparable to atomic spacings in crystals! This is why electrons in metals must be treated quantum mechanically (Fermi-Dirac statistics). Neutrons at 300 K have λ_th ≈ 0.032 nm — close to interatomic spacings too, which is why "thermal neutrons" are perfect probes for crystal structure determination via neutron diffraction, especially for locating light atoms like hydrogen in materials.</div>
+ <div style={{ fontSize: 14, letterSpacing: 1.5, color: T.eo_core, fontWeight: 500, marginBottom: 4 }}>Interpretation</div>
+ <div style={{ fontSize: 16.5, color: T.ink, lineHeight: 1.8 }}>Electrons at 300 K have λ<sub>th</sub> ≈ 1.36 nm — comparable to atomic spacings in crystals! This is why electrons in metals must be treated quantum mechanically (Fermi-Dirac statistics). Neutrons at 300 K have λ<sub>th</sub> ≈ 0.032 nm — close to interatomic spacings too, which is why "thermal neutrons" are perfect probes for crystal structure determination via neutron diffraction, especially for locating light atoms like hydrogen in materials.</div>
  </div>
  </NCard>
 
  <NCard title="Numerical Example 6: Double-Slit Experiment — Fringe Spacing for Electrons" color={T.eo_core} formula="Δy = λL / d">
- <div style={{ fontSize: 12, color: T.ink, lineHeight: 1.7, marginBottom: 14 }}>
+ <div style={{ fontSize: 16.5, color: T.ink, lineHeight: 1.8, marginBottom: 14 }}>
  <strong>The Experiment:</strong> Jönsson (1961) performed the double-slit experiment with electrons, directly showing interference fringes. For 50 keV electrons passing through slits separated by 100 nm with a screen 1 m away, we can calculate the fringe spacing — the ultimate proof of electron wave behavior.
  </div>
  <div style={{ padding: "3px 0", marginBottom: 14 }}>
- <div style={{ fontSize: 10, fontWeight: 500, color: T.eo_core, marginBottom: 6 }}>Think of it this way:</div>
- <div style={{ fontSize: 11, color: T.ink, lineHeight: 1.7 }}>Imagine tossing pebbles through two narrow gaps in a wall into a pool. If pebbles were waves, you'd see alternating bands of big and small ripples on the far shore. That's exactly what happens with electrons — they arrive in bands, even when sent one at a time.</div>
+ <div style={{ fontSize: 14.5, fontWeight: 500, color: T.eo_core, marginBottom: 6 }}>Think of it this way:</div>
+ <div style={{ fontSize: 16.5, color: T.ink, lineHeight: 1.8 }}>Imagine tossing pebbles through two narrow gaps in a wall into a pool. If pebbles were waves, you'd see alternating bands of big and small ripples on the far shore. That's exactly what happens with electrons — they arrive in bands, even when sent one at a time.</div>
  </div>
- <div style={{ fontSize: 11, color: T.muted, marginBottom: 8 }}><strong style={{ color: T.ink }}>Step 1 — Find Electron Wavelength:</strong></div>
+ <div style={{ fontSize: 15, color: T.muted, marginBottom: 8 }}><strong style={{ color: T.ink }}>Step 1 — Find Electron Wavelength:</strong></div>
  <div style={{ display: "flex", flexDirection: "column", gap: 4, marginBottom: 14 }}>
  <InfoRow label="Accelerating voltage V" value="50,000 V" />
  <InfoRow label="Slit separation d" value="100 nm = 10⁻⁷ m" />
  <InfoRow label="Screen distance L" value="1.0 m" />
  </div>
- <div style={{ fontSize: 11, color: T.muted, marginBottom: 8 }}><strong style={{ color: T.ink }}>Step 2 — Calculate Fringe Spacing:</strong></div>
+ <div style={{ fontSize: 15, color: T.muted, marginBottom: 8 }}><strong style={{ color: T.ink }}>Step 2 — Calculate Fringe Spacing:</strong></div>
  <div style={{ display: "flex", flexDirection: "column", gap: 2, marginBottom: 14 }}>
  <CalcRow eq="λ = h/√(2m_e eV) = 1.226/√(50000) nm" result="" color={T.eo_core} />
  <CalcRow eq="λ = 1.226 / 223.6" result="0.00548 nm" color={T.eo_core} />
@@ -2188,8 +2239,8 @@ function WaveDualitySection() {
  <CalcRow eq="Δy" result="54.8 μm (0.055 mm)" color={T.eo_core} />
  </div>
  <div style={{ padding: "3px 0" }}>
- <div style={{ fontSize: 9, letterSpacing: 2, color: T.eo_core, fontWeight: 500, marginBottom: 4 }}>Interpretation</div>
- <div style={{ fontSize: 11, color: T.ink, lineHeight: 1.7 }}>The fringe spacing of ~55 μm is tiny but measurable with an electron microscope detector. This experiment is the most direct demonstration of quantum mechanics: each electron goes through both slits simultaneously as a wave, yet arrives at the screen as a single particle. The pattern builds up statistically, one electron at a time. This wave-particle duality is the foundation of electron optics in TEM, SEM, and electron-beam lithography used in semiconductor fabrication.</div>
+ <div style={{ fontSize: 14, letterSpacing: 1.5, color: T.eo_core, fontWeight: 500, marginBottom: 4 }}>Interpretation</div>
+ <div style={{ fontSize: 16.5, color: T.ink, lineHeight: 1.8 }}>The fringe spacing of ~55 μm is tiny but measurable with an electron microscope detector. This experiment is the most direct demonstration of quantum mechanics: each electron goes through both slits simultaneously as a wave, yet arrives at the screen as a single particle. The pattern builds up statistically, one electron at a time. This wave-particle duality is the foundation of electron optics in TEM, SEM, and electron-beam lithography used in semiconductor fabrication.</div>
  </div>
  </NCard>
  </div>
@@ -2274,15 +2325,15 @@ function SchrodingerSection() {
  </AnalogyBox>
  <div style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 10 }}>
  {/* SVG */}
- <div style={{ flexShrink: 0 }}>
- <svg viewBox="0 0 320 520" style={{ background: T.surface, borderRadius: 8, border: `1px solid ${T.border}`, width: "100%", maxWidth: 352 }}>
- <text x={160} y={16} textAnchor="middle" fontSize={13} fill={T.ink} fontWeight="500">
+ <div style={{ flexShrink: 0, width: "100%" }}>
+ <svg viewBox="0 0 320 520" style={{ background: T.surface, borderRadius: 8, border: `1px solid ${T.border}`, width: "100%", maxWidth: 344 }}>
+ <text x={160} y={18} textAnchor="middle" fontSize={14} fill={T.ink} fontWeight="500">
  Hydrogen Atom {"—"} {orb.name} orbital
  </text>
 
  {/* Nucleus */}
- <circle cx={cx} cy={cy} r={5} fill={T.eo_hole} />
- <text x={cx} y={cy + 3} textAnchor="middle" fill="#fff" fontSize={12} fontWeight="500">H{"⁺"}</text>
+ <circle cx={cx} cy={cy} r={9} fill={T.eo_hole} />
+ <text x={cx} y={cy + 4} textAnchor="middle" fill="#fff" fontSize={13} fontWeight="500">H{"⁺"}</text>
 
  {/* Orbital shells (dashed circles for reference) */}
  {[1, 2, 3, 4].map(n => {
@@ -2304,42 +2355,42 @@ function SchrodingerSection() {
  <path d={radialCurve.join(" ")} fill="none" stroke={T.eo_valence} strokeWidth={2} />
  {/* Most probable radius marker (at actual peak) */}
  <line x1={40 + (orb.peakR / rMax) * 240} y1={195} x2={40 + (orb.peakR / rMax) * 240} y2={295} stroke={T.eo_gap} strokeWidth={1} strokeDasharray="3,2" />
- <text x={40 + (orb.peakR / rMax) * 240} y={193} textAnchor="middle" fontSize={12} fill={T.eo_gap}>r{"ₘₐₓ"} = {orb.peakPm} pm</text>
+ <text x={40 + (orb.peakR / rMax) * 240} y={191} textAnchor="middle" fontSize={13} fill={T.eo_gap}>r{"ₘₐₓ"} = {orb.peakPm} pm</text>
  {/* Node markers (where probability = 0) */}
  {orb.nodes.map((nd, ni) => (
  <g key={ni}>
  <line x1={40 + (nd.r / rMax) * 240} y1={280} x2={40 + (nd.r / rMax) * 240} y2={295} stroke={T.eo_hole} strokeWidth={1} opacity={0.7} />
- <text x={40 + (nd.r / rMax) * 240} y={278} textAnchor="middle" fontSize={12} fill={T.eo_hole}>node</text>
+ <text x={40 + (nd.r / rMax) * 240} y={276} textAnchor="middle" fontSize={13} fill={T.eo_hole}>node</text>
  </g>
  ))}
  </g>
  )}
 
  {/* Energy level diagram (centered below R(r) curve) */}
- <rect x={42} y={320} width={236} height={194} rx={6} fill={T.bg} stroke={T.border} strokeWidth={0.5} />
- <text x={160} y={335} textAnchor="middle" fontSize={11.5} fill={T.muted} fontWeight="500">Energy Level Diagram (eV)</text>
+ <rect x={28} y={316} width={264} height={198} rx={6} fill={T.bg} stroke={T.border} strokeWidth={0.5} />
+ <text x={160} y={334} textAnchor="middle" fontSize={13} fill={T.muted} fontWeight="500">Energy Level Diagram (eV)</text>
  {[1, 2, 3, 4].map(n => {
  const eN = energyN(n);
- const yE = 345 + [135, 85, 55, 35][n - 1];
+ const yE = 342 + [130, 82, 52, 32][n - 1];
  const isSel = n === nQ;
  return (
  <g key={n} onClick={() => setNQ(n)} style={{ cursor: "pointer" }}>
- <line x1={110} y1={yE} x2={210} y2={yE} stroke={isSel ? T.eo_valence : T.dim} strokeWidth={isSel ? 2.5 : 1} />
- <text x={218} y={yE + 4} fontSize={10} fill={isSel ? T.eo_valence : T.muted} fontWeight={isSel ? 500 : 400}>n={n}</text>
- <text x={103} y={yE + 4} textAnchor="end" fontSize={10} fill={isSel ? T.eo_valence : T.muted} fontWeight={isSel ? 500 : 400}>{eN.toFixed(1)}</text>
+ <line x1={115} y1={yE} x2={205} y2={yE} stroke={isSel ? T.eo_valence : T.dim} strokeWidth={isSel ? 2.5 : 1} />
+ <text x={213} y={yE + 4} fontSize={13} fill={isSel ? T.eo_valence : T.muted} fontWeight={isSel ? 500 : 400}>n={n}</text>
+ <text x={108} y={yE + 4} textAnchor="end" fontSize={13} fill={isSel ? T.eo_valence : T.muted} fontWeight={isSel ? 500 : 400}>{eN.toFixed(1)}</text>
  </g>
  );
  })}
- <text x={103} y={498} textAnchor="end" fontSize={10} fill={T.muted}>0 eV</text>
- <line x1={110} y1={494} x2={210} y2={494} stroke={T.dim} strokeWidth={0.5} strokeDasharray="3,3" />
- <text x={160} y={508} textAnchor="middle" fontSize={10} fill={T.eo_gap}>free (ionized)</text>
+ <text x={108} y={494} textAnchor="end" fontSize={13} fill={T.muted}>0 eV</text>
+ <line x1={115} y1={490} x2={205} y2={490} stroke={T.dim} strokeWidth={0.5} strokeDasharray="3,3" />
+ <text x={160} y={509} textAnchor="middle" fontSize={13} fill={T.eo_gap}>free (ionized)</text>
  </svg>
 
  <div style={{ marginTop: 8, display: "flex", gap: 8, justifyContent: "center" }}>
  <button
  onClick={() => setShowPsi2(!showPsi2)}
  style={{
- padding: "5px 12px", fontFamily: "monospace", fontSize: 11,
+ padding: "5px 12px", fontFamily: "monospace", fontSize: 14,
  background: showPsi2 ? T.eo_valence : T.panel,
  color: showPsi2 ? "var(--ch-on-accent)" : T.ink,
  border: `1px solid ${T.eo_valence}`, borderRadius: 4, cursor: "pointer"
@@ -2353,37 +2404,37 @@ function SchrodingerSection() {
  {/* Info */}
  <div style={{ width: "100%", display: "flex", flexDirection: "column", gap: 12 }}>
  <div style={{ background: T.panel, border: `1px solid ${T.border}`, borderRadius: 8, padding: 14 }}>
- <div style={{ fontSize: 14, fontWeight: "500", marginBottom: 10, color: T.eo_valence }}>
+ <div style={{ fontSize: 15.5, fontWeight: "500", marginBottom: 10, color: T.eo_valence }}>
  The Schr{"ö"}dinger Equation
  </div>
- <div style={{ fontSize: 13, color: T.eo_valence, fontWeight: 500, marginBottom: 8, textAlign: "center" }}>
+ <div style={{ fontSize: 17, color: T.eo_valence, fontWeight: 500, marginBottom: 8, textAlign: "center" }}>
  {"Ĥ"}{"ψ"} = E{"ψ"}
  </div>
- <div style={{ fontSize: 11, color: T.ink, lineHeight: 1.8, marginBottom: 6 }}>
+ <div style={{ fontSize: 16.5, color: T.ink, lineHeight: 1.8, marginBottom: 6 }}>
  <strong>{"Ĥ"}</strong> (H-hat) is the <strong>Hamiltonian operator</strong> {"—"} it represents the total energy of the system (kinetic + potential energy).
  </div>
- <div style={{ fontSize: 11, color: T.ink, lineHeight: 1.8, marginBottom: 6 }}>
+ <div style={{ fontSize: 16.5, color: T.ink, lineHeight: 1.8, marginBottom: 6 }}>
  <strong>{"ψ"}</strong> (psi) is the <strong>wavefunction</strong> {"—"} it describes the quantum state of the electron. |{"ψ"}|{"²"} gives the probability of finding the electron at each position.
  </div>
- <div style={{ fontSize: 11, color: T.ink, lineHeight: 1.8, marginBottom: 6 }}>
+ <div style={{ fontSize: 16.5, color: T.ink, lineHeight: 1.8, marginBottom: 6 }}>
  <strong>E</strong> is the <strong>energy eigenvalue</strong> {"—"} only specific discrete energy values are allowed. These are the "energy levels."
  </div>
- <div style={{ fontSize: 11, color: T.muted, lineHeight: 1.8, borderTop: `1px solid ${T.border}`, padding: "8px 6px 2px", marginTop: 6 }}>
- <strong>For hydrogen:</strong> E{"ₙ"} = {"-"}13.6/n{"²"} eV {"—"} the electron is bound by the Coulomb potential of the proton.
- Higher n = larger orbit = less tightly bound. At n={"∞"}, E=0 and the electron is free.
+ <div style={{ fontSize: 16.5, color: T.muted, lineHeight: 1.8, borderTop: `1px solid ${T.border}`, padding: "8px 6px 2px", marginTop: 6 }}>
+ <strong>For hydrogen:</strong> E{"ₙ"} <span>=</span> {"-"}13.6/n{"²"} eV {"—"} the electron is bound by the Coulomb potential of the proton.
+ Higher n <span>=</span> larger orbit <span>=</span> less tightly bound. At n<span>=</span>{"∞"}, E<span>=</span>0 and the electron is free.
  </div>
- <div style={{ fontSize: 11, color: T.muted, lineHeight: 1.8, marginTop: 4 }}>
+ <div style={{ fontSize: 16.5, color: T.muted, lineHeight: 1.8, marginTop: 4 }}>
  <strong>Most probable radius:</strong> The electron is not at a fixed distance {"—"} it forms a probability cloud.
  The R(r){"²"}{"·"}r{"²"} curve shows where you are most likely to find the electron at each distance from the nucleus.
  </div>
  </div>
 
  <div style={{ background: T.panel, border: `1px solid ${T.border}`, borderRadius: 8, padding: 14 }}>
- <div style={{ fontSize: 12, color: T.muted, marginBottom: 6 }}>Select energy level (click or use buttons):</div>
+ <div style={{ fontSize: 14.5, color: T.muted, marginBottom: 6 }}>Select energy level (click or use buttons):</div>
  <div style={{ display: "flex", gap: 6, marginBottom: 12 }}>
  {[1, 2, 3, 4].map((n) => (
  <button key={n} onClick={() => setNQ(n)} style={{
- flex: 1, height: 32, fontFamily: "monospace", fontSize: 12,
+ flex: 1, height: 32, fontFamily: "monospace", fontSize: 14.5,
  background: n === nQ ? T.eo_valence : T.surface,
  color: n === nQ ? "var(--ch-on-accent)" : T.ink,
  border: `1px solid ${n === nQ ? T.eo_valence : T.border}`,
@@ -2391,38 +2442,38 @@ function SchrodingerSection() {
  }}>n={n}</button>
  ))}
  </div>
- <div style={{ background: T.surface, padding: 10, borderRadius: 6, fontSize: 12 }}>
+ <div style={{ background: T.surface, padding: 10, borderRadius: 6, fontSize: 14.5 }}>
  <div><strong>E{"ₙ"}</strong> = {energyN(nQ).toFixed(2)} eV</div>
  <div><strong>Most probable r</strong> = {orb.peakPm} pm</div>
  <div><strong>Nodes</strong> = {orb.nodes.length} (n{"−"}1 for s orbitals)</div>
- <div style={{ fontSize: 11, color: T.muted, marginTop: 4 }}>{orb.desc}</div>
+ <div style={{ fontSize: 15, lineHeight: 1.65, color: T.muted, marginTop: 4 }}>{orb.desc}</div>
  </div>
 
- <div style={{ background: T.bg, padding: 10, borderRadius: 6, fontSize: 11, marginTop: 8, lineHeight: 1.7, color: T.ink }}>
+ <div style={{ background: T.bg, padding: 10, borderRadius: 6, fontSize: 16.5, marginTop: 8, lineHeight: 1.8, color: T.ink }}>
  <div style={{ fontWeight: 500, color: T.eo_core, marginBottom: 4 }}>How to read the R(r){"²"}{"·"}r{"²"} curve</div>
  <div>This curve is the <strong>radial probability density</strong> {"—"} the chance of finding the electron at distance r from the nucleus.</div>
- <div style={{ marginTop: 4 }}><span style={{ color: T.eo_gap }}></span> <strong>Peaks</strong> = most likely distances (marked with dashed line)</div>
- <div><span style={{ color: T.eo_hole }}></span> <strong>Nodes</strong> = zero probability {"—"} the wavefunction crosses zero here. An ns orbital has (n{"−"}1) nodes.</div>
- <div style={{ marginTop: 4, color: T.muted }}>For n=1: one peak, no nodes. For n=2: two peaks separated by 1 node at 212 pm. The electron can be found on either side of the node but never at the node itself.</div>
+ <div style={{ marginTop: 4 }}><span style={{ color: T.eo_gap }}></span> <strong>Peaks</strong> <span>=</span> most likely distances (marked with dashed line)</div>
+ <div><span style={{ color: T.eo_hole }}></span> <strong>Nodes</strong> <span>=</span> zero probability {"—"} the wavefunction crosses zero here. An ns orbital has (n{"−"}1) nodes.</div>
+ <div style={{ marginTop: 4, color: T.muted }}>For n<span>=</span>1: one peak, no nodes. For n<span>=</span>2: two peaks separated by 1 node at 212 pm. The electron can be found on either side of the node but never at the node itself.</div>
  </div>
  </div>
 
  <div style={{ background: T.surface, borderRadius: 6, padding: 10, marginBottom: 10, border: `1px solid ${T.border}` }}>
- <div style={{ fontSize: 11, fontWeight: 500, marginBottom: 4, color: T.eo_core }}>The Story</div>
- <div style={{ fontSize: 11, color: T.muted, lineHeight: 1.6 }}>
+ <div style={{ fontSize: 15.5, fontWeight: 500, marginBottom: 4, color: T.eo_core }}>The Story</div>
+ <div style={{ fontSize: 16.5, color: T.muted, lineHeight: 1.8 }}>
  Inspired by de Broglie{"'"}s 1924 thesis on matter waves, Erwin Schr{"ö"}dinger derived his famous wave equation during a Christmas vacation in 1925 at a villa in Arosa, Switzerland. Meanwhile, Werner Heisenberg independently developed an equivalent "matrix mechanics" approach in G{"ö"}ttingen. The two formulations were later shown to be mathematically identical. Max Born provided the crucial interpretation: the wavefunction {"ψ"} itself is not physical, but |{"ψ"}|{"²"} gives the probability of finding the electron at a given location — replacing deterministic orbits with probability clouds.
  </div>
  </div>
 
  <NCard title="Numerical Example: Quantum Confinement in a CdSe Quantum Dot" color={T.eo_core} formula="Eₙ = n²h² / (8mL²)">
- <div style={{ fontSize: 12, color: T.ink, lineHeight: 1.7, marginBottom: 14 }}>
+ <div style={{ fontSize: 16.5, color: T.ink, lineHeight: 1.8, marginBottom: 14 }}>
  <strong>The Experiment:</strong> A CdSe quantum dot is essentially a "particle in a box" — electrons are confined to a nanoscale region. Using the 1D particle-in-a-box model with L = 5 nm, we can estimate the confinement energy and predict why smaller dots glow bluer (quantum confinement blueshift).
  </div>
  <div style={{ padding: "3px 0", marginBottom: 14 }}>
- <div style={{ fontSize: 10, fontWeight: 500, color: T.eo_core, marginBottom: 6 }}>Think of it this way:</div>
- <div style={{ fontSize: 11, color: T.ink, lineHeight: 1.7 }}>Imagine a guitar string. A shorter string vibrates at higher frequency (higher pitch). Similarly, an electron confined to a smaller box has a higher energy ground state. This is why 2 nm CdSe dots glow blue while 6 nm dots glow red — the "note" changes with size.</div>
+ <div style={{ fontSize: 14.5, fontWeight: 500, color: T.eo_core, marginBottom: 6 }}>Think of it this way:</div>
+ <div style={{ fontSize: 16.5, color: T.ink, lineHeight: 1.8 }}>Imagine a guitar string. A shorter string vibrates at higher frequency (higher pitch). Similarly, an electron confined to a smaller box has a higher energy ground state. This is why 2 nm CdSe dots glow blue while 6 nm dots glow red — the "note" changes with size.</div>
  </div>
- <div style={{ fontSize: 11, color: T.muted, marginBottom: 8 }}>
+ <div style={{ fontSize: 15, color: T.muted, marginBottom: 8 }}>
  <strong style={{ color: T.ink }}>Step 1 — Given values:</strong>
  </div>
  <div style={{ display: "flex", flexDirection: "column", gap: 4, marginBottom: 14 }}>
@@ -2430,7 +2481,7 @@ function SchrodingerSection() {
  <InfoRow label="m* (CdSe effective mass ≈ 0.13 m₀)" value="1.184 × 10⁻³¹ kg" />
  <InfoRow label="L (dot diameter)" value="5 nm = 5 × 10⁻⁹ m" />
  </div>
- <div style={{ fontSize: 11, color: T.muted, marginBottom: 8 }}>
+ <div style={{ fontSize: 15, color: T.muted, marginBottom: 8 }}>
  <strong style={{ color: T.ink }}>Step 2 — Calculate energy levels:</strong>
  </div>
  <div style={{ display: "flex", flexDirection: "column", gap: 2, marginBottom: 14 }}>
@@ -2442,20 +2493,20 @@ function SchrodingerSection() {
  <CalcRow eq="E₃ = 9 × E₁" result="1.043 eV" color={T.eo_core} />
  </div>
  <div style={{ padding: "3px 0" }}>
- <div style={{ fontSize: 9, letterSpacing: 2, color: T.eo_core, fontWeight: 500, marginBottom: 4 }}>Interpretation</div>
- <div style={{ fontSize: 11, color: T.ink, lineHeight: 1.7 }}>The confinement energy of 0.116 eV adds to CdSe's bulk bandgap of 1.74 eV, shifting the effective gap to ~1.86 eV for a 5 nm dot. For a 2 nm dot, confinement energy would be ~0.73 eV (scales as 1/L²), pushing the gap to ~2.47 eV (blue light). This is why quantum dot displays can produce any color simply by changing dot size — a direct, practical consequence of the Schr{"ö"}dinger equation.</div>
+ <div style={{ fontSize: 14, letterSpacing: 1.5, color: T.eo_core, fontWeight: 500, marginBottom: 4 }}>Interpretation</div>
+ <div style={{ fontSize: 16.5, color: T.ink, lineHeight: 1.8 }}>The confinement energy of 0.116 eV adds to CdSe's bulk bandgap of 1.74 eV, shifting the effective gap to ~1.86 eV for a 5 nm dot. For a 2 nm dot, confinement energy would be ~0.73 eV (scales as 1/L²), pushing the gap to ~2.47 eV (blue light). This is why quantum dot displays can produce any color simply by changing dot size — a direct, practical consequence of the Schr{"ö"}dinger equation.</div>
  </div>
  </NCard>
 
  <NCard title="Numerical Example: Hydrogen Atom Ground State Energy" color={T.eo_core} formula="Eₙ = −13.6 / n² eV">
- <div style={{ fontSize: 12, color: T.ink, lineHeight: 1.7, marginBottom: 14 }}>
+ <div style={{ fontSize: 16.5, color: T.ink, lineHeight: 1.8, marginBottom: 14 }}>
  <strong>The Experiment:</strong> The Schr{"ö"}dinger equation for the hydrogen atom can be solved exactly. Let's verify the ground state energy using fundamental constants and find the most probable radius for the 1s orbital.
  </div>
  <div style={{ padding: "3px 0", marginBottom: 14 }}>
- <div style={{ fontSize: 10, fontWeight: 500, color: T.eo_core, marginBottom: 6 }}>Think of it this way:</div>
- <div style={{ fontSize: 11, color: T.ink, lineHeight: 1.7 }}>The Schr{"ö"}dinger equation balances two competing effects: kinetic energy wants to spread the electron out (lowering momentum uncertainty), while the Coulomb attraction pulls it toward the nucleus. The ground state is nature's compromise — the Bohr radius a₀ is exactly where these two tendencies balance.</div>
+ <div style={{ fontSize: 14.5, fontWeight: 500, color: T.eo_core, marginBottom: 6 }}>Think of it this way:</div>
+ <div style={{ fontSize: 16.5, color: T.ink, lineHeight: 1.8 }}>The Schr{"ö"}dinger equation balances two competing effects: kinetic energy wants to spread the electron out (lowering momentum uncertainty), while the Coulomb attraction pulls it toward the nucleus. The ground state is nature's compromise — the Bohr radius a₀ is exactly where these two tendencies balance.</div>
  </div>
- <div style={{ fontSize: 11, color: T.muted, marginBottom: 8 }}>
+ <div style={{ fontSize: 15, color: T.muted, marginBottom: 8 }}>
  <strong style={{ color: T.ink }}>Step 1 — Fundamental constants:</strong>
  </div>
  <div style={{ display: "flex", flexDirection: "column", gap: 4, marginBottom: 14 }}>
@@ -2464,7 +2515,7 @@ function SchrodingerSection() {
  <InfoRow label="ε₀ (vacuum permittivity)" value="8.854 × 10⁻¹² F/m" />
  <InfoRow label="h (Planck's constant)" value="6.626 × 10⁻³⁴ J·s" />
  </div>
- <div style={{ fontSize: 11, color: T.muted, marginBottom: 8 }}>
+ <div style={{ fontSize: 15, color: T.muted, marginBottom: 8 }}>
  <strong style={{ color: T.ink }}>Step 2 — Calculate ground state energy and Bohr radius:</strong>
  </div>
  <div style={{ display: "flex", flexDirection: "column", gap: 2, marginBottom: 14 }}>
@@ -2475,27 +2526,27 @@ function SchrodingerSection() {
  <CalcRow eq="= 5.292 × 10⁻¹¹ m" result="0.529 Å" color={T.eo_core} />
  </div>
  <div style={{ padding: "3px 0" }}>
- <div style={{ fontSize: 9, letterSpacing: 2, color: T.eo_core, fontWeight: 500, marginBottom: 4 }}>Interpretation</div>
- <div style={{ fontSize: 11, color: T.ink, lineHeight: 1.7 }}>The ground state energy of −13.6 eV matches the ionization energy of hydrogen exactly. The Bohr radius a₀ = 0.529 Å is where the radial probability density 4πr²|ψ₁ₛ|² is maximum — the most likely place to find the 1s electron. Note that the wavefunction ψ₁ₛ = (1/√π)(1/a₀)<sup>3/2</sup> × e<sup>−r/a₀</sup> has no angular dependence — it's a perfect sphere, unlike Bohr's circular orbit.</div>
+ <div style={{ fontSize: 14, letterSpacing: 1.5, color: T.eo_core, fontWeight: 500, marginBottom: 4 }}>Interpretation</div>
+ <div style={{ fontSize: 16.5, color: T.ink, lineHeight: 1.8 }}>The ground state energy of −13.6 eV matches the ionization energy of hydrogen exactly. The Bohr radius a₀ = 0.529 Å is where the radial probability density 4πr²|ψ₁ₛ|² is maximum — the most likely place to find the 1s electron. Note that the wavefunction ψ₁ₛ = (1/√π)(1/a₀)<sup>3/2</sup> × e<sup>−r/a₀</sup> has no angular dependence — it's a perfect sphere, unlike Bohr's circular orbit.</div>
  </div>
  </NCard>
 
  <NCard title="Numerical Example 3: Tunneling Probability Through a Barrier" color={T.eo_core} formula="T = exp(−2κL)">
- <div style={{ fontSize: 12, color: T.ink, lineHeight: 1.7, marginBottom: 14 }}>
+ <div style={{ fontSize: 16.5, color: T.ink, lineHeight: 1.8, marginBottom: 14 }}>
  <strong>The Experiment:</strong> In classical physics, a ball can't pass through a wall if it lacks the energy to go over. But quantum mechanically, an electron can "tunnel" through a potential barrier — its wavefunction decays exponentially inside the barrier but doesn't reach zero. This is the basis of scanning tunneling microscopy (STM) and flash memory.
  </div>
  <div style={{ padding: "3px 0", marginBottom: 14 }}>
- <div style={{ fontSize: 10, fontWeight: 500, color: T.eo_core, marginBottom: 6 }}>Think of it this way:</div>
- <div style={{ fontSize: 11, color: T.ink, lineHeight: 1.7 }}>Imagine rolling a ball toward a hill that's taller than the ball's energy allows it to climb. Classically, it bounces back every time. But if the hill is thin enough, quantum mechanics says there's a chance the ball "ghosts" through to the other side. The thinner and lower the hill, the better the odds.</div>
+ <div style={{ fontSize: 14.5, fontWeight: 500, color: T.eo_core, marginBottom: 6 }}>Think of it this way:</div>
+ <div style={{ fontSize: 16.5, color: T.ink, lineHeight: 1.8 }}>Imagine rolling a ball toward a hill that's taller than the ball's energy allows it to climb. Classically, it bounces back every time. But if the hill is thin enough, quantum mechanics says there's a chance the ball "ghosts" through to the other side. The thinner and lower the hill, the better the odds.</div>
  </div>
- <div style={{ fontSize: 11, color: T.muted, marginBottom: 8 }}><strong style={{ color: T.ink }}>Step 1 — Define the Barrier:</strong></div>
+ <div style={{ fontSize: 15, color: T.muted, marginBottom: 8 }}><strong style={{ color: T.ink }}>Step 1 — Define the Barrier:</strong></div>
  <div style={{ display: "flex", flexDirection: "column", gap: 4, marginBottom: 14 }}>
  <InfoRow label="Electron energy E" value="1.0 eV = 1.602 × 10⁻¹⁹ J" />
  <InfoRow label="Barrier height V₀" value="2.0 eV = 3.204 × 10⁻¹⁹ J" />
  <InfoRow label="Barrier width L" value="0.5 nm = 5 × 10⁻¹⁰ m" />
  <InfoRow label="ℏ" value="1.055 × 10⁻³⁴ J·s" />
  </div>
- <div style={{ fontSize: 11, color: T.muted, marginBottom: 8 }}><strong style={{ color: T.ink }}>Step 2 — Calculate Tunneling Probability:</strong></div>
+ <div style={{ fontSize: 15, color: T.muted, marginBottom: 8 }}><strong style={{ color: T.ink }}>Step 2 — Calculate Tunneling Probability:</strong></div>
  <div style={{ display: "flex", flexDirection: "column", gap: 2, marginBottom: 14 }}>
  <CalcRow eq="κ = √(2m_e(V₀ − E)) / ℏ" result="" color={T.eo_core} />
  <CalcRow eq="= √(2 × 9.109×10⁻³¹ × 1.602×10⁻¹⁹) / 1.055×10⁻³⁴" result="" color={T.eo_core} />
@@ -2505,26 +2556,26 @@ function SchrodingerSection() {
  <CalcRow eq="T = exp(−5.123)" result="≈ 0.006 (0.6%)" color={T.eo_core} />
  </div>
  <div style={{ padding: "3px 0" }}>
- <div style={{ fontSize: 9, letterSpacing: 2, color: T.eo_core, fontWeight: 500, marginBottom: 4 }}>Interpretation</div>
- <div style={{ fontSize: 11, color: T.ink, lineHeight: 1.7 }}>About 0.6% of electrons tunnel through this 0.5 nm barrier — classically impossible but quantum mechanically routine. If the barrier were 1 nm, T drops to ~0.003%; at 0.1 nm, it rises to ~36%. This exponential sensitivity to distance is exploited in STM, where a tip-sample gap change of just 0.1 nm changes the tunnel current by an order of magnitude, giving atomic-resolution images of surfaces.</div>
+ <div style={{ fontSize: 14, letterSpacing: 1.5, color: T.eo_core, fontWeight: 500, marginBottom: 4 }}>Interpretation</div>
+ <div style={{ fontSize: 16.5, color: T.ink, lineHeight: 1.8 }}>About 0.6% of electrons tunnel through this 0.5 nm barrier — classically impossible but quantum mechanically routine. If the barrier were 1 nm, T drops to ~0.003%; at 0.1 nm, it rises to ~36%. This exponential sensitivity to distance is exploited in STM, where a tip-sample gap change of just 0.1 nm changes the tunnel current by an order of magnitude, giving atomic-resolution images of surfaces.</div>
  </div>
  </NCard>
 
  <NCard title="Numerical Example 4: Infinite Square Well — Photon Absorbed in GaAs Quantum Wire" color={T.eo_core} formula="Eₙ = n²h² / (8m*L²)">
- <div style={{ fontSize: 12, color: T.ink, lineHeight: 1.7, marginBottom: 14 }}>
- <strong>The Experiment:</strong> A GaAs quantum wire confines electrons to a 10 nm region in one dimension. The effective mass of electrons in GaAs is only 0.067m_e due to the crystal potential. When an electron absorbs a photon and jumps from n=1 to n=2, the photon wavelength reveals the confinement energy.
+ <div style={{ fontSize: 16.5, color: T.ink, lineHeight: 1.8, marginBottom: 14 }}>
+ <strong>The Experiment:</strong> A GaAs quantum wire confines electrons to a 10 nm region in one dimension. The effective mass of electrons in GaAs is only 0.067m<sub>e</sub> due to the crystal potential. When an electron absorbs a photon and jumps from n=1 to n=2, the photon wavelength reveals the confinement energy.
  </div>
  <div style={{ padding: "3px 0", marginBottom: 14 }}>
- <div style={{ fontSize: 10, fontWeight: 500, color: T.eo_core, marginBottom: 6 }}>Think of it this way:</div>
- <div style={{ fontSize: 11, color: T.ink, lineHeight: 1.7 }}>Imagine a guitar string of fixed length. Its lowest note (n=1) has one half-wavelength fitting in the length. The next note (n=2) has two half-wavelengths and four times the energy. A quantum wire is an "electron guitar string" — shorter wires play higher notes (emit bluer light).</div>
+ <div style={{ fontSize: 14.5, fontWeight: 500, color: T.eo_core, marginBottom: 6 }}>Think of it this way:</div>
+ <div style={{ fontSize: 16.5, color: T.ink, lineHeight: 1.8 }}>Imagine a guitar string of fixed length. Its lowest note (n<span>=</span>1) has one half-wavelength fitting in the length. The next note (n<span>=</span>2) has two half-wavelengths and four times the energy. A quantum wire is an "electron guitar string" — shorter wires play higher notes (emit bluer light).</div>
  </div>
- <div style={{ fontSize: 11, color: T.muted, marginBottom: 8 }}><strong style={{ color: T.ink }}>Step 1 — Define Parameters:</strong></div>
+ <div style={{ fontSize: 15, color: T.muted, marginBottom: 8 }}><strong style={{ color: T.ink }}>Step 1 — Define Parameters:</strong></div>
  <div style={{ display: "flex", flexDirection: "column", gap: 4, marginBottom: 14 }}>
  <InfoRow label="Wire width L" value="10 nm = 10⁻⁸ m" />
  <InfoRow label="Effective mass m*" value="0.067 × 9.109×10⁻³¹ = 6.103×10⁻³² kg" />
  <InfoRow label="Planck constant h" value="6.626 × 10⁻³⁴ J·s" />
  </div>
- <div style={{ fontSize: 11, color: T.muted, marginBottom: 8 }}><strong style={{ color: T.ink }}>Step 2 — Calculate Transition Wavelength:</strong></div>
+ <div style={{ fontSize: 15, color: T.muted, marginBottom: 8 }}><strong style={{ color: T.ink }}>Step 2 — Calculate Transition Wavelength:</strong></div>
  <div style={{ display: "flex", flexDirection: "column", gap: 2, marginBottom: 14 }}>
  <CalcRow eq="E₁ = (1)²(6.626×10⁻³⁴)² / (8 × 6.103×10⁻³² × (10⁻⁸)²)" result="" color={T.eo_core} />
  <CalcRow eq="= 4.390×10⁻⁶⁷ / 4.883×10⁻⁴⁷" result="E₁ = 0.0899 eV" color={T.eo_core} />
@@ -2533,26 +2584,26 @@ function SchrodingerSection() {
  <CalcRow eq="λ = hc / ΔE = 1240 eV·nm / 0.270 eV" result="4593 nm (mid-IR)" color={T.eo_core} />
  </div>
  <div style={{ padding: "3px 0" }}>
- <div style={{ fontSize: 9, letterSpacing: 2, color: T.eo_core, fontWeight: 500, marginBottom: 4 }}>Interpretation</div>
- <div style={{ fontSize: 11, color: T.ink, lineHeight: 1.7 }}>The 1→2 transition emits mid-infrared light at 4.6 μm. The light effective mass of GaAs (0.067m_e) amplifies confinement effects by ~15× compared to free electrons. This is exactly the physics behind quantum cascade lasers (QCLs), which use engineered quantum wells to produce tunable mid-IR and terahertz radiation for gas sensing, medical imaging, and defense applications.</div>
+ <div style={{ fontSize: 14, letterSpacing: 1.5, color: T.eo_core, fontWeight: 500, marginBottom: 4 }}>Interpretation</div>
+ <div style={{ fontSize: 16.5, color: T.ink, lineHeight: 1.8 }}>The 1<span>→</span>2 transition emits mid-infrared light at 4.6 μm. The light effective mass of GaAs (0.067m<sub>e</sub>) amplifies confinement effects by ~15× compared to free electrons. This is exactly the physics behind quantum cascade lasers (QCLs), which use engineered quantum wells to produce tunable mid-IR and terahertz radiation for gas sensing, medical imaging, and defense applications.</div>
  </div>
  </NCard>
 
  <NCard title="Numerical Example 5: Harmonic Oscillator — Phonon Energy in Diamond" color={T.eo_core} formula="Eₙ = (n + ½)ℏω">
- <div style={{ fontSize: 12, color: T.ink, lineHeight: 1.7, marginBottom: 14 }}>
+ <div style={{ fontSize: 16.5, color: T.ink, lineHeight: 1.8, marginBottom: 14 }}>
  <strong>The Experiment:</strong> Diamond has the highest optical phonon frequency of any material because of its light carbon atoms and extremely stiff sp³ bonds. The quantum harmonic oscillator model gives the discrete energy levels of these vibrations, including the zero-point energy that persists even at absolute zero.
  </div>
  <div style={{ padding: "3px 0", marginBottom: 14 }}>
- <div style={{ fontSize: 10, fontWeight: 500, color: T.eo_core, marginBottom: 6 }}>Think of it this way:</div>
- <div style={{ fontSize: 11, color: T.ink, lineHeight: 1.7 }}>Imagine two carbon atoms connected by the stiffest spring in nature. Even at absolute zero, they can never stop vibrating — that's the zero-point energy, a purely quantum effect. Each additional quantum of vibration (phonon) adds exactly one energy step ℏω.</div>
+ <div style={{ fontSize: 14.5, fontWeight: 500, color: T.eo_core, marginBottom: 6 }}>Think of it this way:</div>
+ <div style={{ fontSize: 16.5, color: T.ink, lineHeight: 1.8 }}>Imagine two carbon atoms connected by the stiffest spring in nature. Even at absolute zero, they can never stop vibrating — that's the zero-point energy, a purely quantum effect. Each additional quantum of vibration (phonon) adds exactly one energy step ℏω.</div>
  </div>
- <div style={{ fontSize: 11, color: T.muted, marginBottom: 8 }}><strong style={{ color: T.ink }}>Step 1 — Identify Parameters:</strong></div>
+ <div style={{ fontSize: 15, color: T.muted, marginBottom: 8 }}><strong style={{ color: T.ink }}>Step 1 — Identify Parameters:</strong></div>
  <div style={{ display: "flex", flexDirection: "column", gap: 4, marginBottom: 14 }}>
  <InfoRow label="Diamond optical phonon frequency ω" value="2.5 × 10¹⁴ rad/s" />
  <InfoRow label="ℏ" value="1.055 × 10⁻³⁴ J·s" />
  <InfoRow label="1 eV" value="1.602 × 10⁻¹⁹ J" />
  </div>
- <div style={{ fontSize: 11, color: T.muted, marginBottom: 8 }}><strong style={{ color: T.ink }}>Step 2 — Calculate Energy Levels:</strong></div>
+ <div style={{ fontSize: 15, color: T.muted, marginBottom: 8 }}><strong style={{ color: T.ink }}>Step 2 — Calculate Energy Levels:</strong></div>
  <div style={{ display: "flex", flexDirection: "column", gap: 2, marginBottom: 14 }}>
  <CalcRow eq="ℏω = 1.055×10⁻³⁴ × 2.5×10¹⁴" result="2.638 × 10⁻²⁰ J" color={T.eo_core} />
  <CalcRow eq="ℏω = 2.638×10⁻²⁰ / 1.602×10⁻¹⁹" result="0.165 eV" color={T.eo_core} />
@@ -2560,27 +2611,27 @@ function SchrodingerSection() {
  <CalcRow eq="E₁ = (3/2)ℏω (first excited state, n=1)" result="0.247 eV" color={T.eo_core} />
  </div>
  <div style={{ padding: "3px 0" }}>
- <div style={{ fontSize: 9, letterSpacing: 2, color: T.eo_core, fontWeight: 500, marginBottom: 4 }}>Interpretation</div>
- <div style={{ fontSize: 11, color: T.ink, lineHeight: 1.7 }}>Diamond's phonon energy of 0.165 eV (1332 cm⁻¹) is the highest of any crystal, which is why diamond has extraordinary thermal conductivity (2200 W/m·K) — its stiff bonds transmit vibrations efficiently. The zero-point energy of 0.082 eV means the atoms never stop vibrating even at 0 K. At room temperature, k_BT = 0.026 eV {"<"} ℏω, so most phonon modes are frozen out, explaining diamond's low specific heat at moderate temperatures — a direct prediction of quantum mechanics that classical physics gets wrong.</div>
+ <div style={{ fontSize: 14, letterSpacing: 1.5, color: T.eo_core, fontWeight: 500, marginBottom: 4 }}>Interpretation</div>
+ <div style={{ fontSize: 16.5, color: T.ink, lineHeight: 1.8 }}>Diamond's phonon energy of 0.165 eV (1332 cm⁻¹) is the highest of any crystal, which is why diamond has extraordinary thermal conductivity (2200 W/m·K) — its stiff bonds transmit vibrations efficiently. The zero-point energy of 0.082 eV means the atoms never stop vibrating even at 0 K. At room temperature, k<sub>B</sub>T = 0.026 eV {"<"} ℏω, so most phonon modes are frozen out, explaining diamond's low specific heat at moderate temperatures — a direct prediction of quantum mechanics that classical physics gets wrong.</div>
  </div>
  </NCard>
 
  <NCard title="Numerical Example 6: Hydrogen 2p→1s Transition — Lyman Alpha Emission" color={T.eo_core} formula="ΔE = 13.6(1/n₁² − 1/n₂²) eV">
- <div style={{ fontSize: 12, color: T.ink, lineHeight: 1.7, marginBottom: 14 }}>
- <strong>The Experiment:</strong> The 2p→1s transition in hydrogen produces the Lyman-alpha line at 121.6 nm — the most important spectral line in astrophysics. The Schrödinger equation predicts not only the energy but also the transition rate via the Einstein A coefficient, which depends on the overlap integral between the 2p and 1s wavefunctions.
+ <div style={{ fontSize: 16.5, color: T.ink, lineHeight: 1.8, marginBottom: 14 }}>
+ <strong>The Experiment:</strong> The 2p<span>→</span>1s transition in hydrogen produces the Lyman-alpha line at 121.6 nm — the most important spectral line in astrophysics. The Schrödinger equation predicts not only the energy but also the transition rate via the Einstein A coefficient, which depends on the overlap integral between the 2p and 1s wavefunctions.
  </div>
  <div style={{ padding: "3px 0", marginBottom: 14 }}>
- <div style={{ fontSize: 10, fontWeight: 500, color: T.eo_core, marginBottom: 6 }}>Think of it this way:</div>
- <div style={{ fontSize: 11, color: T.ink, lineHeight: 1.7 }}>Imagine an electron on the second floor of a building jumping down to the first floor. It must release the exact energy difference as a photon. How fast it jumps depends on how well the two "rooms" (orbitals) connect — the 2p and 1s have good overlap because Δl = 1 (an allowed transition).</div>
+ <div style={{ fontSize: 14.5, fontWeight: 500, color: T.eo_core, marginBottom: 6 }}>Think of it this way:</div>
+ <div style={{ fontSize: 16.5, color: T.ink, lineHeight: 1.8 }}>Imagine an electron on the second floor of a building jumping down to the first floor. It must release the exact energy difference as a photon. How fast it jumps depends on how well the two "rooms" (orbitals) connect — the 2p and 1s have good overlap because Δl = 1 (an allowed transition).</div>
  </div>
- <div style={{ fontSize: 11, color: T.muted, marginBottom: 8 }}><strong style={{ color: T.ink }}>Step 1 — Calculate Energy and Wavelength:</strong></div>
+ <div style={{ fontSize: 15, color: T.muted, marginBottom: 8 }}><strong style={{ color: T.ink }}>Step 1 — Calculate Energy and Wavelength:</strong></div>
  <div style={{ display: "flex", flexDirection: "column", gap: 4, marginBottom: 14 }}>
  <InfoRow label="n₂ (initial)" value="2 (2p state)" />
  <InfoRow label="n₁ (final)" value="1 (1s state)" />
  <InfoRow label="E₂" value="−13.6/4 = −3.40 eV" />
  <InfoRow label="E₁" value="−13.6/1 = −13.6 eV" />
  </div>
- <div style={{ fontSize: 11, color: T.muted, marginBottom: 8 }}><strong style={{ color: T.ink }}>Step 2 — Calculate Photon Properties:</strong></div>
+ <div style={{ fontSize: 15, color: T.muted, marginBottom: 8 }}><strong style={{ color: T.ink }}>Step 2 — Calculate Photon Properties:</strong></div>
  <div style={{ display: "flex", flexDirection: "column", gap: 2, marginBottom: 14 }}>
  <CalcRow eq="ΔE = E₂ − E₁ = −3.40 − (−13.6)" result="10.2 eV" color={T.eo_core} />
  <CalcRow eq="λ = hc/ΔE = 1240/10.2" result="121.6 nm (UV)" color={T.eo_core} />
@@ -2588,16 +2639,16 @@ function SchrodingerSection() {
  <CalcRow eq="Lifetime τ = 1/A" result="1.60 ns" color={T.eo_core} />
  </div>
  <div style={{ padding: "3px 0" }}>
- <div style={{ fontSize: 9, letterSpacing: 2, color: T.eo_core, fontWeight: 500, marginBottom: 4 }}>Interpretation</div>
- <div style={{ fontSize: 11, color: T.ink, lineHeight: 1.7 }}>The 2p state lives for only 1.6 nanoseconds before emitting a 121.6 nm UV photon — this is fast because 2p→1s is a dipole-allowed transition (Δl = 1). The 2s→1s transition is forbidden (Δl = 0) and takes ~0.14 seconds via two-photon emission — 10⁸ times slower! This selection rule comes directly from the angular parts of the Schrödinger wavefunctions and determines which spectral lines are bright vs. absent, critical for understanding emission spectra of semiconductor materials.</div>
+ <div style={{ fontSize: 14, letterSpacing: 1.5, color: T.eo_core, fontWeight: 500, marginBottom: 4 }}>Interpretation</div>
+ <div style={{ fontSize: 16.5, color: T.ink, lineHeight: 1.8 }}>The 2p state lives for only 1.6 nanoseconds before emitting a 121.6 nm UV photon — this is fast because 2p→1s is a dipole-allowed transition (Δl = 1). The 2s→1s transition is forbidden (Δl = 0) and takes ~0.14 seconds via two-photon emission — 10⁸ times slower! This selection rule comes directly from the angular parts of the Schrödinger wavefunctions and determines which spectral lines are bright vs. absent, critical for understanding emission spectra of semiconductor materials.</div>
  </div>
  </NCard>
 
  <div style={{
  background: `${tint(T.eo_valence, "11")}`, border: `1px solid ${tint(T.eo_valence, "44")}`,
- borderRadius: 8, padding: 14, fontSize: 12, lineHeight: 1.6
+ borderRadius: 8, padding: 14, fontSize: 16.5, lineHeight: 1.8
  }}>
- <div style={{ fontWeight: "500", color: T.eo_valence, marginBottom: 4 }}>Why This Leads to Quantum Numbers {"→"}</div>
+ <div style={{ fontWeight: "500", color: T.eo_valence, marginBottom: 4 , textAlign: "left" }}>Why This Leads to Quantum Numbers {"→"}</div>
  <div style={{ color: T.ink }}>
  Hydrogen has only <strong>one</strong> quantum number (n). But the full 3D solution reveals
  <strong> three more</strong>: l (shape), m{"ₗ"} (orientation), m{"ₛ"} (spin).
@@ -2772,8 +2823,8 @@ function QuantumNumbersSection() {
  </AnalogyBox>
  <div style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 10 }}>
  {/* SVG */}
- <div style={{ flexShrink: 0 }}>
- <svg viewBox="0 0 320 320" style={{ background: T.surface, borderRadius: 8, border: `1px solid ${T.border}`, width: "100%", maxWidth: 352 }}>
+ <div style={{ flexShrink: 0, width: "100%" }}>
+ <svg viewBox="0 0 320 320" style={{ background: T.surface, borderRadius: 8, border: `1px solid ${T.border}`, width: "100%", maxWidth: 440 }}>
  {!showAll ? (
  <g>
  {/* Axes */}
@@ -2783,7 +2834,7 @@ function QuantumNumbersSection() {
  <text x={292} y={cy - 4} fontSize={13} fill={T.muted}>x</text>
  {drawOrbital()}
  <text x={cx} y={308} fontSize={14} fill={T.eo_e} textAnchor="middle" fontWeight="500">
- {orbitalName} (m_l={ml})
+ {orbitalName} (m<tspan baselineShift="sub" fontSize="0.72em">l</tspan>={ml})
  </text>
  <rect x={10} y={10} width={10} height={10} fill={`${tint(T.eo_e, "99")}`} rx={2} />
  <text x={24} y={19} fontSize={13} fill={T.muted}>+ lobe</text>
@@ -2858,7 +2909,7 @@ function QuantumNumbersSection() {
  </svg>
  <div style={{ marginTop: 6, textAlign: "center" }}>
  <button onClick={() => setShowAll(!showAll)} style={{
- padding: "5px 14px", fontFamily: "monospace", fontSize: 11,
+ padding: "5px 14px", fontFamily: "monospace", fontSize: 14,
  background: showAll ? T.eo_core : T.panel,
  color: showAll ? "var(--ch-on-accent)" : T.ink,
  border: `1px solid ${T.eo_core}`, borderRadius: 4, cursor: "pointer"
@@ -2872,17 +2923,17 @@ function QuantumNumbersSection() {
  <div style={{ width: "100%", display: "flex", flexDirection: "column", gap: 10 }}>
  {/* Quantum number selectors */}
  <div style={{ background: T.panel, border: `1px solid ${T.border}`, borderRadius: 8, padding: 14 }}>
- <div style={{ fontSize: 14, fontWeight: "500", marginBottom: 10, color: T.eo_core }}>
+ <div style={{ fontSize: 15.5, fontWeight: "500", marginBottom: 10, color: T.eo_core }}>
  Quantum Numbers
  </div>
 
  {/* n */}
  <div style={{ marginBottom: 8 }}>
- <span style={{ fontSize: 11, color: T.muted }}>n (principal, shell): </span>
+ <span style={{ fontSize: 14, color: T.muted }}>n (principal, shell): </span>
  <div style={{ display: "flex", gap: 4, marginTop: 4 }}>
  {[1, 2, 3, 4, 5, 6, 7].map((v) => (
  <button key={v} onClick={() => setN(v)} style={{
- width: 26, height: 24, fontSize: 11, fontFamily: "monospace",
+ minWidth: 32, height: 28, fontSize: 14, fontFamily: "monospace",
  background: v === n ? T.eo_core : T.surface, color: v === n ? "var(--ch-on-accent)" : T.ink,
  border: `1px solid ${v === n ? T.eo_core : T.border}`, borderRadius: 3, cursor: "pointer"
  }}>{v}</button>
@@ -2892,11 +2943,11 @@ function QuantumNumbersSection() {
 
  {/* l */}
  <div style={{ marginBottom: 8 }}>
- <span style={{ fontSize: 11, color: T.muted }}>l (angular, subshell): </span>
+ <span style={{ fontSize: 14, color: T.muted }}>l (angular, subshell): </span>
  <div style={{ display: "flex", gap: 4, marginTop: 4 }}>
  {Array.from({ length: n }, (_, i) => i).map((v) => (
  <button key={v} onClick={() => setL(v)} style={{
- minWidth: 30, height: 24, fontSize: 11, fontFamily: "monospace",
+ minWidth: 36, height: 28, fontSize: 14, fontFamily: "monospace",
  background: v === l ? T.eo_e : T.surface, color: v === l ? "var(--ch-on-accent)" : T.ink,
  border: `1px solid ${v === l ? T.eo_e : T.border}`, borderRadius: 3, cursor: "pointer",
  padding: "0 4px"
@@ -2907,11 +2958,11 @@ function QuantumNumbersSection() {
 
  {/* ml */}
  <div style={{ marginBottom: 8 }}>
- <span style={{ fontSize: 11, color: T.muted }}>m<sub>l</sub> (magnetic): </span>
+ <span style={{ fontSize: 14, color: T.muted }}>m<sub>l</sub> (magnetic): </span>
  <div style={{ display: "flex", gap: 4, marginTop: 4, flexWrap: "wrap" }}>
  {Array.from({ length: 2 * l + 1 }, (_, i) => i - l).map((v) => (
  <button key={v} onClick={() => setMl(v)} style={{
- width: 30, height: 24, fontSize: 11, fontFamily: "monospace",
+ minWidth: 34, height: 28, fontSize: 14, fontFamily: "monospace",
  background: v === ml ? T.eo_cond : T.surface, color: v === ml ? "var(--ch-on-accent)" : T.ink,
  border: `1px solid ${v === ml ? T.eo_cond : T.border}`, borderRadius: 3, cursor: "pointer"
  }}>{v > 0 ? `+${v}` : v}</button>
@@ -2921,11 +2972,11 @@ function QuantumNumbersSection() {
 
  {/* ms */}
  <div>
- <span style={{ fontSize: 11, color: T.muted }}>m<sub>s</sub> (spin): </span>
+ <span style={{ fontSize: 14, color: T.muted }}>m<sub>s</sub> (spin): </span>
  <div style={{ display: "flex", gap: 4, marginTop: 4 }}>
  {[0.5, -0.5].map((v) => (
  <button key={v} onClick={() => setMs(v)} style={{
- minWidth: 36, height: 24, fontSize: 11, fontFamily: "monospace",
+ minWidth: 44, height: 28, fontSize: 14, fontFamily: "monospace",
  background: v === ms ? T.eo_hole : T.surface, color: v === ms ? "var(--ch-on-accent)" : T.ink,
  border: `1px solid ${v === ms ? T.eo_hole : T.border}`, borderRadius: 3, cursor: "pointer"
  }}>{v > 0 ? "+½" : "−½"}</button>
@@ -2935,22 +2986,22 @@ function QuantumNumbersSection() {
  </div>
 
  <div style={{ background: T.panel, border: `1px solid ${T.border}`, borderRadius: 8, padding: 12 }}>
- <div style={{ fontSize: 12, marginBottom: 4 }}>
+ <div style={{ fontSize: 14.5, marginBottom: 4 }}>
  <strong>Orbital:</strong> {orbitalName} | <strong>Electrons in subshell:</strong> {electronsInSubshell}
  </div>
- <div style={{ fontSize: 11, color: T.muted }}>
+ <div style={{ fontSize: 14, color: T.muted }}>
  2(2l+1) = 2({2 * l + 1}) = {electronsInSubshell}
  </div>
  </div>
 
  <div style={{ background: T.panel, border: `1px solid ${T.border}`, borderRadius: 8, padding: 12 }}>
- <div style={{ fontSize: 11, fontWeight: "500", color: T.muted, marginBottom: 6 }}>
+ <div style={{ fontSize: 15.5, fontWeight: "500", color: T.muted, marginBottom: 6 }}>
  Filling Order (Aufbau):
  </div>
  <div style={{ display: "flex", flexWrap: "wrap", gap: 3 }}>
  {fillingOrder.map((orb) => (
  <span key={orb} style={{
- fontSize: 10, padding: "2px 5px", borderRadius: 3,
+ fontSize: 13.5, padding: "3px 7px", borderRadius: 4,
  background: orb === orbitalName ? T.eo_e : T.surface,
  color: orb === orbitalName ? "var(--ch-on-accent)" : T.muted,
  border: `1px solid ${orb === orbitalName ? T.eo_e : T.border}`
@@ -2960,34 +3011,34 @@ function QuantumNumbersSection() {
  </div>
 
  <div style={{ background: T.surface, borderRadius: 6, padding: 10, marginBottom: 10, border: `1px solid ${T.border}` }}>
- <div style={{ fontSize: 11, fontWeight: 500, marginBottom: 4, color: T.eo_core }}>The Story</div>
- <div style={{ fontSize: 11, color: T.muted, lineHeight: 1.6 }}>
- Spectroscopists in the late 1800s noticed that spectral lines split when atoms were placed in a magnetic field (the Zeeman effect), hinting that electrons have additional quantum properties beyond energy level. In 1922, Otto Stern and Walther Gerlach fired silver atoms through an inhomogeneous magnetic field and observed the beam split into exactly two spots — direct proof that angular momentum is quantized and that electrons possess an intrinsic "spin." These experiments revealed the four quantum numbers (n, l, m_l, m_s) needed to fully describe each electron in an atom.
+ <div style={{ fontSize: 15.5, fontWeight: 500, marginBottom: 4, color: T.eo_core }}>The Story</div>
+ <div style={{ fontSize: 16.5, color: T.muted, lineHeight: 1.8 }}>
+ Spectroscopists in the late 1800s noticed that spectral lines split when atoms were placed in a magnetic field (the Zeeman effect), hinting that electrons have additional quantum properties beyond energy level. In 1922, Otto Stern and Walther Gerlach fired silver atoms through an inhomogeneous magnetic field and observed the beam split into exactly two spots — direct proof that angular momentum is quantized and that electrons possess an intrinsic "spin." These experiments revealed the four quantum numbers (n, l, m<sub>l</sub>, m<sub>s</sub>) needed to fully describe each electron in an atom.
  </div>
  </div>
 
  <div style={{
  background: `${tint(T.eo_core, "11")}`, border: `1px solid ${tint(T.eo_core, "44")}`,
- borderRadius: 8, padding: 12, fontSize: 12, lineHeight: 1.6
+ borderRadius: 8, padding: 12, fontSize: 16.5, lineHeight: 1.8
  }}>
  <div style={{ fontWeight: "500", color: T.eo_core, marginBottom: 4 }}>
  Periodic Table Connection
  </div>
- <div style={{ color: T.ink, fontSize: 11 }}>
+ <div style={{ color: T.ink, fontSize: 16.5, lineHeight: 1.8 }}>
  s-block: groups 1{"–2"} | p-block: groups 13{"–18"} | d-block: groups 3{"–12"} | f-block: lanthanides/actinides.
  The filling of these orbitals gives the periodic table its shape.
  </div>
  </div>
 
  <NCard title="Numerical Example: Enumerating Quantum States for n=3 Shell" color={T.eo_core} formula="Total states = 2n²">
- <div style={{ fontSize: 12, color: T.ink, lineHeight: 1.7, marginBottom: 14 }}>
- <strong>The Experiment:</strong> For the n = 3 shell, let's enumerate every valid combination of quantum numbers (n, l, m_l, m_s) and verify the formula gives 2n² = 2(9) = 18 states. This counting is essential for understanding shell capacities in electron configurations.
+ <div style={{ fontSize: 16.5, color: T.ink, lineHeight: 1.8, marginBottom: 14 }}>
+ <strong>The Experiment:</strong> For the n <span>=</span> 3 shell, let's enumerate every valid combination of quantum numbers (n, l, m<sub>l</sub>, m<sub>s</sub>) and verify the formula gives 2n² <span>=</span> 2(9) <span>=</span> 18 states. This counting is essential for understanding shell capacities in electron configurations.
  </div>
  <div style={{ padding: "3px 0", marginBottom: 14 }}>
- <div style={{ fontSize: 10, fontWeight: 500, color: T.eo_core, marginBottom: 6 }}>Think of it this way:</div>
- <div style={{ fontSize: 11, color: T.ink, lineHeight: 1.7 }}>Think of a hotel where floor 3 has apartments of different sizes: one studio (l=0, s-orbital), three 1-bedrooms (l=1, p-orbitals), and five 2-bedrooms (l=2, d-orbitals). Each apartment holds exactly 2 guests (spin up/down). Total capacity = 2×(1+3+5) = 18 guests.</div>
+ <div style={{ fontSize: 14.5, fontWeight: 500, color: T.eo_core, marginBottom: 6 }}>Think of it this way:</div>
+ <div style={{ fontSize: 16.5, color: T.ink, lineHeight: 1.8 }}>Think of a hotel where floor 3 has apartments of different sizes: one studio (l<span>=</span>0, s-orbital), three 1-bedrooms (l<span>=</span>1, p-orbitals), and five 2-bedrooms (l<span>=</span>2, d-orbitals). Each apartment holds exactly 2 guests (spin up/down). Total capacity <span>=</span> 2×(1+3+5) <span>=</span> 18 guests.</div>
  </div>
- <div style={{ fontSize: 11, color: T.muted, marginBottom: 8 }}>
+ <div style={{ fontSize: 15, color: T.muted, marginBottom: 8 }}>
  <strong style={{ color: T.ink }}>Step 1 — List subshells (l = 0 to n−1):</strong>
  </div>
  <div style={{ display: "flex", flexDirection: "column", gap: 4, marginBottom: 14 }}>
@@ -2995,7 +3046,7 @@ function QuantumNumbersSection() {
  <InfoRow label="l = 1 (3p): mₗ = {−1, 0, +1}" value="3 orbitals × 2 spins = 6 states" />
  <InfoRow label="l = 2 (3d): mₗ = {−2, −1, 0, +1, +2}" value="5 orbitals × 2 spins = 10 states" />
  </div>
- <div style={{ fontSize: 11, color: T.muted, marginBottom: 8 }}>
+ <div style={{ fontSize: 15, color: T.muted, marginBottom: 8 }}>
  <strong style={{ color: T.ink }}>Step 2 — Verify total count:</strong>
  </div>
  <div style={{ display: "flex", flexDirection: "column", gap: 2, marginBottom: 14 }}>
@@ -3004,20 +3055,20 @@ function QuantumNumbersSection() {
  <CalcRow eq="Formula check: 2n² = 2(3²)" result="18 " color={T.eo_core} />
  </div>
  <div style={{ padding: "3px 0" }}>
- <div style={{ fontSize: 9, letterSpacing: 2, color: T.eo_core, fontWeight: 500, marginBottom: 4 }}>Interpretation</div>
- <div style={{ fontSize: 11, color: T.ink, lineHeight: 1.7 }}>The n=3 shell holds exactly 18 electrons (matching Period 4's 18-element span if 3d were filled in order). The general pattern 2n² explains shell capacities: n=1 holds 2, n=2 holds 8, n=3 holds 18, n=4 holds 32. The Pauli exclusion principle guarantees no two electrons share the same four quantum numbers — this is why matter has volume and doesn't collapse.</div>
+ <div style={{ fontSize: 14, letterSpacing: 1.5, color: T.eo_core, fontWeight: 500, marginBottom: 4 }}>Interpretation</div>
+ <div style={{ fontSize: 16.5, color: T.ink, lineHeight: 1.8 }}>The n<span>=</span>3 shell holds exactly 18 electrons (matching Period 4's 18-element span if 3d were filled in order). The general pattern 2n² explains shell capacities: n<span>=</span>1 holds 2, n<span>=</span>2 holds 8, n<span>=</span>3 holds 18, n<span>=</span>4 holds 32. The Pauli exclusion principle guarantees no two electrons share the same four quantum numbers — this is why matter has volume and doesn't collapse.</div>
  </div>
  </NCard>
 
  <NCard title="Numerical Example: Stern-Gerlach — Predicting Beam Splitting" color={T.eo_core} formula="Beam spots = 2J + 1">
- <div style={{ fontSize: 12, color: T.ink, lineHeight: 1.7, marginBottom: 14 }}>
+ <div style={{ fontSize: 16.5, color: T.ink, lineHeight: 1.8, marginBottom: 14 }}>
  <strong>The Experiment:</strong> In 1922, Stern and Gerlach sent silver atoms through an inhomogeneous magnetic field. Classically, the beam should spread continuously. Instead, it split into exactly 2 discrete spots — direct evidence for spin quantization. Let's predict this from quantum numbers.
  </div>
  <div style={{ padding: "3px 0", marginBottom: 14 }}>
- <div style={{ fontSize: 10, fontWeight: 500, color: T.eo_core, marginBottom: 6 }}>Think of it this way:</div>
- <div style={{ fontSize: 11, color: T.ink, lineHeight: 1.7 }}>Imagine tossing a coin through a sorting machine. A "classical" coin could land at any angle, producing a smeared-out pattern. But a quantum coin can only land heads or tails — nothing in between. The Stern-Gerlach experiment shows that electron spin is exactly like this: only "up" or "down," never sideways.</div>
+ <div style={{ fontSize: 14.5, fontWeight: 500, color: T.eo_core, marginBottom: 6 }}>Think of it this way:</div>
+ <div style={{ fontSize: 16.5, color: T.ink, lineHeight: 1.8 }}>Imagine tossing a coin through a sorting machine. A "classical" coin could land at any angle, producing a smeared-out pattern. But a quantum coin can only land heads or tails — nothing in between. The Stern-Gerlach experiment shows that electron spin is exactly like this: only "up" or "down," never sideways.</div>
  </div>
- <div style={{ fontSize: 11, color: T.muted, marginBottom: 8 }}>
+ <div style={{ fontSize: 15, color: T.muted, marginBottom: 8 }}>
  <strong style={{ color: T.ink }}>Step 1 — Silver atom electron configuration:</strong>
  </div>
  <div style={{ display: "flex", flexDirection: "column", gap: 4, marginBottom: 14 }}>
@@ -3026,7 +3077,7 @@ function QuantumNumbersSection() {
  <InfoRow label="5s¹ electron" value="l=0, so mₗ=0" />
  <InfoRow label="Total angular momentum" value="Only spin: J = S = ½" />
  </div>
- <div style={{ fontSize: 11, color: T.muted, marginBottom: 8 }}>
+ <div style={{ fontSize: 15, color: T.muted, marginBottom: 8 }}>
  <strong style={{ color: T.ink }}>Step 2 — Predict number of beam spots:</strong>
  </div>
  <div style={{ display: "flex", flexDirection: "column", gap: 2, marginBottom: 14 }}>
@@ -3035,27 +3086,27 @@ function QuantumNumbersSection() {
  <CalcRow eq="Hypothetical p-electron (l=1): mₗ = −1, 0, +1" result="3 spots" color={T.eo_core} />
  </div>
  <div style={{ padding: "3px 0" }}>
- <div style={{ fontSize: 9, letterSpacing: 2, color: T.eo_core, fontWeight: 500, marginBottom: 4 }}>Interpretation</div>
- <div style={{ fontSize: 11, color: T.ink, lineHeight: 1.7 }}>The 2-spot splitting confirmed that electrons have an intrinsic angular momentum (spin) with only two allowed orientations. Stern and Gerlach originally thought they were testing orbital angular momentum — they accidentally discovered spin! If they had used boron (2p¹ electron, l=1), they would have seen 2 spots from J=½ (due to spin-orbit coupling), not 3. The ms = ±½ quantum number was the missing piece needed to explain the periodic table.</div>
+ <div style={{ fontSize: 14, letterSpacing: 1.5, color: T.eo_core, fontWeight: 500, marginBottom: 4 }}>Interpretation</div>
+ <div style={{ fontSize: 16.5, color: T.ink, lineHeight: 1.8 }}>The 2-spot splitting confirmed that electrons have an intrinsic angular momentum (spin) with only two allowed orientations. Stern and Gerlach originally thought they were testing orbital angular momentum — they accidentally discovered spin! If they had used boron (2p¹ electron, l=1), they would have seen 2 spots from J=½ (due to spin-orbit coupling), not 3. The ms = ±½ quantum number was the missing piece needed to explain the periodic table.</div>
  </div>
  </NCard>
 
  <NCard title="Numerical Example 3: Spin-Orbit Coupling — Sodium D-Line Doublet" color={T.eo_core} formula="ΔE = (α²Eₙ) / (n³ l(l+½)(l+1))">
- <div style={{ fontSize: 12, color: T.ink, lineHeight: 1.7, marginBottom: 14 }}>
+ <div style={{ fontSize: 16.5, color: T.ink, lineHeight: 1.8, marginBottom: 14 }}>
  <strong>The Experiment:</strong> Sodium's famous yellow "D-line" is actually a doublet: two closely spaced lines at 589.0 nm and 589.6 nm. This splitting occurs because the 3p electron's orbital angular momentum (l=1) couples with its spin (s=½), creating two total angular momentum states j=3/2 and j=1/2 with slightly different energies.
  </div>
  <div style={{ padding: "3px 0", marginBottom: 14 }}>
- <div style={{ fontSize: 10, fontWeight: 500, color: T.eo_core, marginBottom: 6 }}>Think of it this way:</div>
- <div style={{ fontSize: 11, color: T.ink, lineHeight: 1.7 }}>Imagine a figure skater (electron) spinning (spin angular momentum) while orbiting the rink (orbital angular momentum). When the two rotations align (j=3/2), the total is larger; when opposed (j=1/2), it's smaller. Each configuration has a slightly different energy, splitting one spectral line into two.</div>
+ <div style={{ fontSize: 14.5, fontWeight: 500, color: T.eo_core, marginBottom: 6 }}>Think of it this way:</div>
+ <div style={{ fontSize: 16.5, color: T.ink, lineHeight: 1.8 }}>Imagine a figure skater (electron) spinning (spin angular momentum) while orbiting the rink (orbital angular momentum). When the two rotations align (j=3/2), the total is larger; when opposed (j=1/2), it's smaller. Each configuration has a slightly different energy, splitting one spectral line into two.</div>
  </div>
- <div style={{ fontSize: 11, color: T.muted, marginBottom: 8 }}><strong style={{ color: T.ink }}>Step 1 — Identify the Quantum Numbers:</strong></div>
+ <div style={{ fontSize: 15, color: T.muted, marginBottom: 8 }}><strong style={{ color: T.ink }}>Step 1 — Identify the Quantum Numbers:</strong></div>
  <div style={{ display: "flex", flexDirection: "column", gap: 4, marginBottom: 14 }}>
  <InfoRow label="Sodium 3p state: n, l" value="n = 3, l = 1" />
  <InfoRow label="Spin s" value="½" />
  <InfoRow label="Possible j values" value="j = l+s = 3/2 and j = l−s = 1/2" />
  <InfoRow label="Fine structure constant α" value="1/137 ≈ 7.297 × 10⁻³" />
  </div>
- <div style={{ fontSize: 11, color: T.muted, marginBottom: 8 }}><strong style={{ color: T.ink }}>Step 2 — Calculate the Splitting:</strong></div>
+ <div style={{ fontSize: 15, color: T.muted, marginBottom: 8 }}><strong style={{ color: T.ink }}>Step 2 — Calculate the Splitting:</strong></div>
  <div style={{ display: "flex", flexDirection: "column", gap: 2, marginBottom: 14 }}>
  <CalcRow eq="E₃ = −13.6 / 9 = −1.511 eV (hydrogen-like)" result="" color={T.eo_core} />
  <CalcRow eq="Spin-orbit ΔE ≈ α² × |E₃| / (n³ × l(l+1))" result="" color={T.eo_core} />
@@ -3064,27 +3115,27 @@ function QuantumNumbersSection() {
  <CalcRow eq="Experimental Na D-line splitting" result="2.13 × 10⁻³ eV (0.6 nm)" color={T.eo_core} />
  </div>
  <div style={{ padding: "3px 0" }}>
- <div style={{ fontSize: 9, letterSpacing: 2, color: T.eo_core, fontWeight: 500, marginBottom: 4 }}>Interpretation</div>
- <div style={{ fontSize: 11, color: T.ink, lineHeight: 1.7 }}>The hydrogen-like estimate gives the right order of magnitude but underestimates the splitting because sodium's 3p electron experiences a much larger effective nuclear charge than hydrogen's. The actual splitting (2.1 meV, 0.6 nm) makes sodium vapor lamps produce that characteristic warm yellow glow. Spin-orbit coupling scales as Z⁴, so for heavy atoms like Pb or Bi in thermoelectric materials, the splitting reaches hundreds of meV and profoundly affects band structure.</div>
+ <div style={{ fontSize: 14, letterSpacing: 1.5, color: T.eo_core, fontWeight: 500, marginBottom: 4 }}>Interpretation</div>
+ <div style={{ fontSize: 16.5, color: T.ink, lineHeight: 1.8 }}>The hydrogen-like estimate gives the right order of magnitude but underestimates the splitting because sodium's 3p electron experiences a much larger effective nuclear charge than hydrogen's. The actual splitting (2.1 meV, 0.6 nm) makes sodium vapor lamps produce that characteristic warm yellow glow. Spin-orbit coupling scales as Z⁴, so for heavy atoms like Pb or Bi in thermoelectric materials, the splitting reaches hundreds of meV and profoundly affects band structure.</div>
  </div>
  </NCard>
 
  <NCard title="Numerical Example 4: Selection Rules — Which Transitions Are Allowed?" color={T.eo_core} formula="Δl = ±1, Δm_l = 0, ±1">
- <div style={{ fontSize: 12, color: T.ink, lineHeight: 1.7, marginBottom: 14 }}>
+ <div style={{ fontSize: 16.5, color: T.ink, lineHeight: 1.8, marginBottom: 14 }}>
  <strong>The Experiment:</strong> Not all quantum transitions are equally likely. Electric dipole selection rules dictate that the orbital quantum number must change by exactly 1 (Δl = ±1) and the magnetic quantum number by 0 or ±1. This explains why some spectral lines are bright (allowed) and others are absent (forbidden).
  </div>
  <div style={{ padding: "3px 0", marginBottom: 14 }}>
- <div style={{ fontSize: 10, fontWeight: 500, color: T.eo_core, marginBottom: 6 }}>Think of it this way:</div>
- <div style={{ fontSize: 11, color: T.ink, lineHeight: 1.7 }}>Imagine an elevator that only goes up or down one floor at a time for the "l" number. It can't skip floors (Δl ≠ ±2) and it can't stay on the same floor (Δl ≠ 0). This rule comes from the photon carrying exactly 1 unit of angular momentum.</div>
+ <div style={{ fontSize: 14.5, fontWeight: 500, color: T.eo_core, marginBottom: 6 }}>Think of it this way:</div>
+ <div style={{ fontSize: 16.5, color: T.ink, lineHeight: 1.8 }}>Imagine an elevator that only goes up or down one floor at a time for the "l" number. It can't skip floors (Δl ≠ ±2) and it can't stay on the same floor (Δl ≠ 0). This rule comes from the photon carrying exactly 1 unit of angular momentum.</div>
  </div>
- <div style={{ fontSize: 11, color: T.muted, marginBottom: 8 }}><strong style={{ color: T.ink }}>Step 1 — List All 3d Substates:</strong></div>
+ <div style={{ fontSize: 15, color: T.muted, marginBottom: 8 }}><strong style={{ color: T.ink }}>Step 1 — List All 3d Substates:</strong></div>
  <div style={{ display: "flex", flexDirection: "column", gap: 4, marginBottom: 14 }}>
  <InfoRow label="3d state: n=3, l=2" value="m_l = −2, −1, 0, +1, +2" />
  <InfoRow label="Possible lower states" value="2p (n=2, l=1) or 2s (n=2, l=0)" />
  <InfoRow label="Selection rule: Δl = ±1" value="3d → 2p: Δl = −1 " />
  <InfoRow label="Selection rule: Δl = ±1" value="3d → 2s: Δl = −2 FORBIDDEN" />
  </div>
- <div style={{ fontSize: 11, color: T.muted, marginBottom: 8 }}><strong style={{ color: T.ink }}>Step 2 — Count Allowed Transitions:</strong></div>
+ <div style={{ fontSize: 15, color: T.muted, marginBottom: 8 }}><strong style={{ color: T.ink }}>Step 2 — Count Allowed Transitions:</strong></div>
  <div style={{ display: "flex", flexDirection: "column", gap: 2, marginBottom: 14 }}>
  <CalcRow eq="3d (m_l=0) → 2p (m_l=0): Δm_l=0" result=" Allowed" color={T.eo_core} />
  <CalcRow eq="3d (m_l=0) → 2p (m_l=±1): Δm_l=±1" result=" Allowed" color={T.eo_core} />
@@ -3093,27 +3144,27 @@ function QuantumNumbersSection() {
  <CalcRow eq="3d → 2p: Total allowed (with m_l constraint)" result="9 transitions" color={T.eo_core} />
  </div>
  <div style={{ padding: "3px 0" }}>
- <div style={{ fontSize: 9, letterSpacing: 2, color: T.eo_core, fontWeight: 500, marginBottom: 4 }}>Interpretation</div>
- <div style={{ fontSize: 11, color: T.ink, lineHeight: 1.7 }}>Of all possible downward transitions from 3d, only 3d → 2p is allowed by the Δl = ±1 rule. The 3d → 2s and 3d → 3s transitions are forbidden because Δl = 2 and the photon cannot carry 2 units of angular momentum. In materials science, these rules determine which optical transitions are "bright" (allowed) vs "dark" (forbidden), which is critical for understanding photoluminescence in quantum dots and LED efficiency in semiconductor devices.</div>
+ <div style={{ fontSize: 14, letterSpacing: 1.5, color: T.eo_core, fontWeight: 500, marginBottom: 4 }}>Interpretation</div>
+ <div style={{ fontSize: 16.5, color: T.ink, lineHeight: 1.8 }}>Of all possible downward transitions from 3d, only 3d <span>→</span> 2p is allowed by the Δl <span>=</span> ±1 rule. The 3d <span>→</span> 2s and 3d <span>→</span> 3s transitions are forbidden because Δl <span>=</span> 2 and the photon cannot carry 2 units of angular momentum. In materials science, these rules determine which optical transitions are "bright" (allowed) vs "dark" (forbidden), which is critical for understanding photoluminescence in quantum dots and LED efficiency in semiconductor devices.</div>
  </div>
  </NCard>
 
  <NCard title="Numerical Example 5: Zeeman Effect — Splitting in External Magnetic Field" color={T.eo_core} formula="ΔE = m_l × μ_B × B">
- <div style={{ fontSize: 12, color: T.ink, lineHeight: 1.7, marginBottom: 14 }}>
- <strong>The Experiment:</strong> When an atom is placed in an external magnetic field B, each energy level with orbital quantum number l splits into (2l+1) sublevels corresponding to different m_l values. The Zeeman effect was one of the first confirmations that m_l is a real, measurable quantum number.
+ <div style={{ fontSize: 16.5, color: T.ink, lineHeight: 1.8, marginBottom: 14 }}>
+ <strong>The Experiment:</strong> When an atom is placed in an external magnetic field B, each energy level with orbital quantum number l splits into (2l+1) sublevels corresponding to different m<sub>l</sub> values. The Zeeman effect was one of the first confirmations that m<sub>l</sub> is a real, measurable quantum number.
  </div>
  <div style={{ padding: "3px 0", marginBottom: 14 }}>
- <div style={{ fontSize: 10, fontWeight: 500, color: T.eo_core, marginBottom: 6 }}>Think of it this way:</div>
- <div style={{ fontSize: 11, color: T.ink, lineHeight: 1.7 }}>Imagine a compass needle (electron's orbital magnetic moment) in a magnetic field. It can point with the field, against it, or at specific angles in between. Each orientation has a different energy, splitting one spectral line into a fan of closely spaced lines.</div>
+ <div style={{ fontSize: 14.5, fontWeight: 500, color: T.eo_core, marginBottom: 6 }}>Think of it this way:</div>
+ <div style={{ fontSize: 16.5, color: T.ink, lineHeight: 1.8 }}>Imagine a compass needle (electron's orbital magnetic moment) in a magnetic field. It can point with the field, against it, or at specific angles in between. Each orientation has a different energy, splitting one spectral line into a fan of closely spaced lines.</div>
  </div>
- <div style={{ fontSize: 11, color: T.muted, marginBottom: 8 }}><strong style={{ color: T.ink }}>Step 1 — Define the Setup:</strong></div>
+ <div style={{ fontSize: 15, color: T.muted, marginBottom: 8 }}><strong style={{ color: T.ink }}>Step 1 — Define the Setup:</strong></div>
  <div style={{ display: "flex", flexDirection: "column", gap: 4, marginBottom: 14 }}>
  <InfoRow label="External magnetic field B" value="1.0 T" />
  <InfoRow label="Bohr magneton μ_B" value="9.274 × 10⁻²⁴ J/T = 5.788 × 10⁻⁵ eV/T" />
  <InfoRow label="Consider p orbital (l = 1)" value="m_l = −1, 0, +1" />
  <InfoRow label="Thermal energy at 300 K" value="k_BT = 0.0259 eV" />
  </div>
- <div style={{ fontSize: 11, color: T.muted, marginBottom: 8 }}><strong style={{ color: T.ink }}>Step 2 — Calculate Zeeman Splitting:</strong></div>
+ <div style={{ fontSize: 15, color: T.muted, marginBottom: 8 }}><strong style={{ color: T.ink }}>Step 2 — Calculate Zeeman Splitting:</strong></div>
  <div style={{ display: "flex", flexDirection: "column", gap: 2, marginBottom: 14 }}>
  <CalcRow eq="ΔE per m_l step = μ_B × B = 5.788×10⁻⁵ × 1.0" result="5.79 × 10⁻⁵ eV" color={T.eo_core} />
  <CalcRow eq="Total splitting (m_l = −1 to +1) = 2 × ΔE" result="1.16 × 10⁻⁴ eV" color={T.eo_core} />
@@ -3121,27 +3172,27 @@ function QuantumNumbersSection() {
  <CalcRow eq="ΔE ≪ k_BT at 300 K" result="Splitting unresolved thermally" color={T.eo_core} />
  </div>
  <div style={{ padding: "3px 0" }}>
- <div style={{ fontSize: 9, letterSpacing: 2, color: T.eo_core, fontWeight: 500, marginBottom: 4 }}>Interpretation</div>
- <div style={{ fontSize: 11, color: T.ink, lineHeight: 1.7 }}>At B = 1 T, the Zeeman splitting (58 μeV) is ~450× smaller than thermal energy at room temperature. This means magnetic effects on orbital energies are negligible for most material properties at room temperature. However, at cryogenic temperatures (below ~1 K, where k_BT ≈ 86 μeV), Zeeman splitting becomes resolvable. In MRI machines (1.5–3 T), the nuclear Zeeman effect on proton spins is what produces medical images. In semiconductor spintronics, engineering the Zeeman splitting of carriers is key to spin-based quantum computing.</div>
+ <div style={{ fontSize: 14, letterSpacing: 1.5, color: T.eo_core, fontWeight: 500, marginBottom: 4 }}>Interpretation</div>
+ <div style={{ fontSize: 16.5, color: T.ink, lineHeight: 1.8 }}>At B <span>=</span> 1 T, the Zeeman splitting (58 μeV) is ~450× smaller than thermal energy at room temperature. This means magnetic effects on orbital energies are negligible for most material properties at room temperature. However, at cryogenic temperatures (below ~1 K, where k<sub>B</sub>T ≈ 86 μeV), Zeeman splitting becomes resolvable. In MRI machines (1.5–3 T), the nuclear Zeeman effect on proton spins is what produces medical images. In semiconductor spintronics, engineering the Zeeman splitting of carriers is key to spin-based quantum computing.</div>
  </div>
  </NCard>
 
  <NCard title="Numerical Example 6: Counting Electrons in the d-Block — Iron" color={T.eo_core} formula="Fe: [Ar]3d⁶4s² → 4 unpaired electrons">
- <div style={{ fontSize: 12, color: T.ink, lineHeight: 1.7, marginBottom: 14 }}>
- <strong>The Experiment:</strong> Iron (Z=26) is ferromagnetic — the most important magnetic material in technology. Its magnetism arises from 4 unpaired 3d electrons. By carefully enumerating all quantum numbers for the 3d⁶ configuration, we can predict exactly how many electrons are unpaired and therefore how strong the magnetism is.
+ <div style={{ fontSize: 16.5, color: T.ink, lineHeight: 1.8, marginBottom: 14 }}>
+ <strong>The Experiment:</strong> Iron (Z<span>=</span>26) is ferromagnetic — the most important magnetic material in technology. Its magnetism arises from 4 unpaired 3d electrons. By carefully enumerating all quantum numbers for the 3d⁶ configuration, we can predict exactly how many electrons are unpaired and therefore how strong the magnetism is.
  </div>
  <div style={{ padding: "3px 0", marginBottom: 14 }}>
- <div style={{ fontSize: 10, fontWeight: 500, color: T.eo_core, marginBottom: 6 }}>Think of it this way:</div>
- <div style={{ fontSize: 11, color: T.ink, lineHeight: 1.7 }}>Imagine 5 parking spots (d orbitals) and 6 cars (electrons). Hund's rule says: fill each spot with one car first (all facing the same way), then start doubling up. With 6 cars in 5 spots, you get 4 single-occupied spots (4 unpaired electrons) and 1 double-occupied spot.</div>
+ <div style={{ fontSize: 14.5, fontWeight: 500, color: T.eo_core, marginBottom: 6 }}>Think of it this way:</div>
+ <div style={{ fontSize: 16.5, color: T.ink, lineHeight: 1.8 }}>Imagine 5 parking spots (d orbitals) and 6 cars (electrons). Hund's rule says: fill each spot with one car first (all facing the same way), then start doubling up. With 6 cars in 5 spots, you get 4 single-occupied spots (4 unpaired electrons) and 1 double-occupied spot.</div>
  </div>
- <div style={{ fontSize: 11, color: T.muted, marginBottom: 8 }}><strong style={{ color: T.ink }}>Step 1 — Enumerate 3d Quantum Numbers:</strong></div>
+ <div style={{ fontSize: 15, color: T.muted, marginBottom: 8 }}><strong style={{ color: T.ink }}>Step 1 — Enumerate 3d Quantum Numbers:</strong></div>
  <div style={{ display: "flex", flexDirection: "column", gap: 4, marginBottom: 14 }}>
  <InfoRow label="Fe (Z=26) config" value="[Ar] 3d⁶ 4s²" />
  <InfoRow label="3d orbitals (l=2)" value="m_l = −2, −1, 0, +1, +2" />
  <InfoRow label="Hund's rule: fill singly first" value="↑ ↑ ↑ ↑ ↑ (5 electrons, all m_s=+½)" />
  <InfoRow label="6th electron pairs up" value="↑↓ ↑ ↑ ↑ ↑ (m_l=−2 gets paired)" />
  </div>
- <div style={{ fontSize: 11, color: T.muted, marginBottom: 8 }}><strong style={{ color: T.ink }}>Step 2 — Count Unpaired Electrons and Magnetic Moment:</strong></div>
+ <div style={{ fontSize: 15, color: T.muted, marginBottom: 8 }}><strong style={{ color: T.ink }}>Step 2 — Count Unpaired Electrons and Magnetic Moment:</strong></div>
  <div style={{ display: "flex", flexDirection: "column", gap: 2, marginBottom: 14 }}>
  <CalcRow eq="Unpaired electrons = 5 (from d⁵) − 1 (paired by 6th)" result="4 unpaired" color={T.eo_core} />
  <CalcRow eq="Spin-only magnetic moment μ = √(n(n+2)) μ_B" result="" color={T.eo_core} />
@@ -3149,18 +3200,18 @@ function QuantumNumbersSection() {
  <CalcRow eq="Experimental moment of Fe²⁺" result="~5.4 μ_B (includes orbital)" color={T.eo_core} />
  </div>
  <div style={{ padding: "3px 0" }}>
- <div style={{ fontSize: 9, letterSpacing: 2, color: T.eo_core, fontWeight: 500, marginBottom: 4 }}>Interpretation</div>
- <div style={{ fontSize: 11, color: T.ink, lineHeight: 1.7 }}>Iron's 4 unpaired 3d electrons give it a large magnetic moment of ~4.9 μ_B per atom. When these moments align cooperatively (ferromagnetism below the Curie temperature of 770°C), iron becomes the strongest common magnet. The predicted spin-only moment (4.9 μ_B) is close to the experimental value (~5.4 μ_B), with the small difference due to orbital angular momentum contribution. This same counting exercise predicts that Mn (3d⁵) has 5 unpaired electrons, Co (3d⁷) has 3, and Ni (3d⁸) has 2 — exactly matching their measured magnetic moments.</div>
+ <div style={{ fontSize: 14, letterSpacing: 1.5, color: T.eo_core, fontWeight: 500, marginBottom: 4 }}>Interpretation</div>
+ <div style={{ fontSize: 16.5, color: T.ink, lineHeight: 1.8 }}>Iron's 4 unpaired 3d electrons give it a large magnetic moment of ~4.9 μ<sub>B</sub> per atom. When these moments align cooperatively (ferromagnetism below the Curie temperature of 770°C), iron becomes the strongest common magnet. The predicted spin-only moment (4.9 μ<sub>B</sub>) is close to the experimental value (~5.4 μ<sub>B</sub>), with the small difference due to orbital angular momentum contribution. This same counting exercise predicts that Mn (3d⁵) has 5 unpaired electrons, Co (3d⁷) has 3, and Ni (3d⁸) has 2 — exactly matching their measured magnetic moments.</div>
  </div>
  </NCard>
 
  <div style={{
  background: `${tint(T.eo_core, "11")}`, border: `1px solid ${tint(T.eo_core, "44")}`,
- borderRadius: 8, padding: 14, fontSize: 12, lineHeight: 1.6
+ borderRadius: 8, padding: 14, fontSize: 16.5, lineHeight: 1.8
  }}>
- <div style={{ fontWeight: "500", color: T.eo_core, marginBottom: 4 }}>Coming Next: Aufbau & Pauli {"→"}</div>
+ <div style={{ fontWeight: "500", color: T.eo_core, marginBottom: 4 , textAlign: "left" }}>Coming Next: Aufbau & Pauli {"→"}</div>
  <div style={{ color: T.ink }}>
- Now that we know the four quantum numbers (n, l, m_l, m_s) define every possible orbital, we need rules for how electrons actually fill them. The Aufbau principle and Pauli exclusion principle tell us the filling order — and explain why elements have the electron configurations they do.
+ Now that we know the four quantum numbers (n, l, m<sub>l</sub>, m<sub>s</sub>) define every possible orbital, we need rules for how electrons actually fill them. The Aufbau principle and Pauli exclusion principle tell us the filling order — and explain why elements have the electron configurations they do.
  </div>
  </div>
  </div>
@@ -3249,8 +3300,8 @@ function PeriodicTrendsSection() {
  </AnalogyBox>
  <div style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 10 }}>
  {/* SVG */}
- <div style={{ flexShrink: 0 }}>
- <svg viewBox="0 0 340 320" style={{ background: T.surface, borderRadius: 8, border: `1px solid ${T.border}`, width: "100%", maxWidth: 374 }}>
+ <div style={{ flexShrink: 0, width: "100%" }}>
+ <svg viewBox="0 0 340 320" style={{ background: T.surface, borderRadius: 8, border: `1px solid ${T.border}`, width: "100%", maxWidth: 460 }}>
  {/* Title */}
  <text x={170} y={14} fontSize={12} fill={T.muted} textAnchor="middle" fontWeight="500">
  {pc.label} Heatmap
@@ -3311,7 +3362,7 @@ function PeriodicTrendsSection() {
  <div style={{ width: "100%", display: "flex", flexDirection: "column", gap: 10 }}>
  {/* Property toggle */}
  <div style={{ background: T.panel, border: `1px solid ${T.border}`, borderRadius: 8, padding: 12 }}>
- <div style={{ fontSize: 12, fontWeight: "500", color: T.eo_gap, marginBottom: 8 }}>
+ <div style={{ fontSize: 16.5, fontWeight: "500", color: T.eo_gap, marginBottom: 8 }}>
  Select Property
  </div>
  <div style={{ display: "flex", flexWrap: "wrap", gap: 6 }}>
@@ -3322,7 +3373,7 @@ function PeriodicTrendsSection() {
  ["ea", "Electron Affinity"],
  ].map(([key, label]) => (
  <button key={key} onClick={() => setProperty(key)} style={{
- padding: "5px 10px", fontSize: 10, fontFamily: "monospace",
+ padding: "5px 10px", fontSize: 14, fontFamily: "monospace",
  background: property === key ? T.eo_gap : T.surface,
  color: property === key ? "var(--ch-on-accent)" : T.ink,
  border: `1px solid ${property === key ? T.eo_gap : T.border}`,
@@ -3346,25 +3397,25 @@ function PeriodicTrendsSection() {
  {selData[0]}
  </div>
  <div>
- <div style={{ fontSize: 14, fontWeight: "500" }}>{selData[0]}</div>
- <div style={{ fontSize: 11, color: T.muted }}>Z = {selData[3]}</div>
+ <div style={{ fontSize: 15.5, fontWeight: "500" }}>{selData[0]}</div>
+ <div style={{ fontSize: 14, color: T.muted }}>Z = {selData[3]}</div>
  </div>
  </div>
- <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(280px, 1fr))", gap: 6, fontSize: 11 }}>
+ <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(280px, 1fr))", gap: 8, fontSize: 15, textAlign: "left" }}>
  <div style={{ background: T.surface, padding: 6, borderRadius: 4 }}>
- <div style={{ color: T.muted, fontSize: 9 }}>Electronegativity</div>
+ <div style={{ color: T.muted, fontSize: 14 }}>Electronegativity</div>
  <strong>{selData[4].toFixed(2)}</strong>
  </div>
  <div style={{ background: T.surface, padding: 6, borderRadius: 4 }}>
- <div style={{ color: T.muted, fontSize: 9 }}>Atomic Radius</div>
+ <div style={{ color: T.muted, fontSize: 14 }}>Atomic Radius</div>
  <strong>{selData[5]} pm</strong>
  </div>
  <div style={{ background: T.surface, padding: 6, borderRadius: 4 }}>
- <div style={{ color: T.muted, fontSize: 9 }}>Ionization Energy</div>
+ <div style={{ color: T.muted, fontSize: 14 }}>Ionization Energy</div>
  <strong>{selData[6].toFixed(2)} eV</strong>
  </div>
  <div style={{ background: T.surface, padding: 6, borderRadius: 4 }}>
- <div style={{ color: T.muted, fontSize: 9 }}>Electron Affinity</div>
+ <div style={{ color: T.muted, fontSize: 14 }}>Electron Affinity</div>
  <strong>{selData[7].toFixed(2)} eV</strong>
  </div>
  </div>
@@ -3373,10 +3424,10 @@ function PeriodicTrendsSection() {
 
  {/* Property definition */}
  <div style={{ background: T.surface, borderRadius: 6, padding: 10, marginBottom: 10, border: `1px solid ${T.border}` }}>
- <div style={{ fontSize: 11, fontWeight: 500, marginBottom: 4, color: T.eo_e }}>
+ <div style={{ fontSize: 15.5, fontWeight: 500, marginBottom: 4, color: T.eo_e }}>
  {property === "en" ? "What is Electronegativity?" : property === "radius" ? "What is Atomic Radius?" : property === "ie" ? "What is Ionization Energy?" : "What is Electron Affinity?"}
  </div>
- <div style={{ fontSize: 11, color: T.muted, lineHeight: 1.7 }}>
+ <div style={{ fontSize: 16.5, color: T.muted, lineHeight: 1.8 }}>
  {property === "en" && <span>
  <strong>Electronegativity</strong> measures how strongly an atom pulls shared electrons in a bond.
  Pauling{"’"}s scale (0.7{"–"}4.0) uses bond energies. The <strong>difference</strong> ({"Δ"}{"χ"}) between bonded atoms predicts bond type:
@@ -3402,7 +3453,7 @@ function PeriodicTrendsSection() {
  </div>
 
  {/* Trend explanation */}
- <div style={{ background: T.panel, border: `1px solid ${T.border}`, borderRadius: 8, padding: 12, fontSize: 11, lineHeight: 1.6 }}>
+ <div style={{ background: T.panel, border: `1px solid ${T.border}`, borderRadius: 8, padding: 12, fontSize: 16.5, lineHeight: 1.8 }}>
  <div style={{ fontWeight: "500", marginBottom: 6, color: T.eo_gap }}>Periodic Trends</div>
  <div style={{ display: "flex", gap: 16, marginBottom: 6 }}>
  <div>
@@ -3426,10 +3477,10 @@ function PeriodicTrendsSection() {
 
  <div style={{
  background: `${tint(T.eo_gap, "11")}`, border: `1px solid ${tint(T.eo_gap, "44")}`,
- borderRadius: 8, padding: 12, fontSize: 12, lineHeight: 1.6
+ borderRadius: 8, padding: 12, fontSize: 16.5, lineHeight: 1.8
  }}>
  <div style={{ fontWeight: "500", color: T.eo_gap, marginBottom: 4 }}>Key Insight</div>
- <div style={{ color: T.ink, fontSize: 11 }}>
+ <div style={{ color: T.ink, fontSize: 16.5, lineHeight: 1.8 }}>
  Electronegativity difference predicts bond type. Radius determines crystal
  structure. These trends drive all of materials science {"—"} from semiconductor
  doping (Si + P/B) to compound formation (GaAs, CdTe, InSb).
@@ -3437,14 +3488,14 @@ function PeriodicTrendsSection() {
  </div>
 
  <NCard title="Numerical Example: Predicting Bond Character of ZnTe from Periodic Trends" color={T.eo_core} formula="Δχ → % ionic character">
- <div style={{ fontSize: 12, color: T.ink, lineHeight: 1.7, marginBottom: 14 }}>
+ <div style={{ fontSize: 16.5, color: T.ink, lineHeight: 1.8, marginBottom: 14 }}>
  <strong>The Experiment:</strong> ZnTe is a II-VI semiconductor used in solar cell back contacts. Is it ionic or covalent? We can predict its bond character from electronegativity differences using the Pauling scale, and compare with a clearly ionic compound (NaCl).
  </div>
  <div style={{ padding: "3px 0", marginBottom: 14 }}>
- <div style={{ fontSize: 10, fontWeight: 500, color: T.eo_core, marginBottom: 6 }}>Think of it this way:</div>
- <div style={{ fontSize: 11, color: T.ink, lineHeight: 1.7 }}>Imagine a tug-of-war between two atoms pulling on shared electrons. If both pull equally (Δχ ≈ 0), the bond is pure covalent. If one side is much stronger (Δχ {">"} 1.7), the electron is essentially kidnapped — that's ionic bonding. ZnTe is somewhere in between — mostly covalent but with a slight electron shift toward Te.</div>
+ <div style={{ fontSize: 14.5, fontWeight: 500, color: T.eo_core, marginBottom: 6 }}>Think of it this way:</div>
+ <div style={{ fontSize: 16.5, color: T.ink, lineHeight: 1.8 }}>Imagine a tug-of-war between two atoms pulling on shared electrons. If both pull equally (Δχ ≈ 0), the bond is pure covalent. If one side is much stronger (Δχ {">"} 1.7), the electron is essentially kidnapped — that's ionic bonding. ZnTe is somewhere in between — mostly covalent but with a slight electron shift toward Te.</div>
  </div>
- <div style={{ fontSize: 11, color: T.muted, marginBottom: 8 }}>
+ <div style={{ fontSize: 15, color: T.muted, marginBottom: 8 }}>
  <strong style={{ color: T.ink }}>Step 1 — Look up electronegativities (Pauling scale):</strong>
  </div>
  <div style={{ display: "flex", flexDirection: "column", gap: 4, marginBottom: 14 }}>
@@ -3453,7 +3504,7 @@ function PeriodicTrendsSection() {
  <InfoRow label="Δχ(ZnTe) = |2.10 − 1.65|" value="0.45" />
  <InfoRow label="For comparison: χ(Na) = 0.93, χ(Cl) = 3.16" value="Δχ(NaCl) = 2.23" />
  </div>
- <div style={{ fontSize: 11, color: T.muted, marginBottom: 8 }}>
+ <div style={{ fontSize: 15, color: T.muted, marginBottom: 8 }}>
  <strong style={{ color: T.ink }}>Step 2 — Estimate percent ionic character:</strong>
  </div>
  <div style={{ display: "flex", flexDirection: "column", gap: 2, marginBottom: 14 }}>
@@ -3462,20 +3513,20 @@ function PeriodicTrendsSection() {
  <CalcRow eq="NaCl: (1 − e^(−2.23²/4)) × 100 = (1 − e^(−1.243)) × 100" result="≈ 71%" color={T.eo_core} />
  </div>
  <div style={{ padding: "3px 0" }}>
- <div style={{ fontSize: 9, letterSpacing: 2, color: T.eo_core, fontWeight: 500, marginBottom: 4 }}>Interpretation</div>
- <div style={{ fontSize: 11, color: T.ink, lineHeight: 1.7 }}>ZnTe is ~95% covalent (only ~5% ionic character), which is why it crystallizes in the zinc blende structure with sp³ tetrahedral bonding — just like Si and GaAs. NaCl, with 71% ionic character, forms the rock salt structure instead. This covalent nature gives ZnTe its semiconductor properties: a direct bandgap of 2.26 eV, useful as a back contact layer in CdTe solar cells.</div>
+ <div style={{ fontSize: 14, letterSpacing: 1.5, color: T.eo_core, fontWeight: 500, marginBottom: 4 }}>Interpretation</div>
+ <div style={{ fontSize: 16.5, color: T.ink, lineHeight: 1.8 }}>ZnTe is ~95% covalent (only ~5% ionic character), which is why it crystallizes in the zinc blende structure with sp³ tetrahedral bonding — just like Si and GaAs. NaCl, with 71% ionic character, forms the rock salt structure instead. This covalent nature gives ZnTe its semiconductor properties: a direct bandgap of 2.26 eV, useful as a back contact layer in CdTe solar cells.</div>
  </div>
  </NCard>
 
  <NCard title="Numerical Example: Ionization Energies Across Period 3 Using Slater's Rules" color={T.eo_core} formula="Z_eff = Z − σ">
- <div style={{ fontSize: 12, color: T.ink, lineHeight: 1.7, marginBottom: 14 }}>
+ <div style={{ fontSize: 16.5, color: T.ink, lineHeight: 1.8, marginBottom: 14 }}>
  <strong>The Experiment:</strong> Ionization energy generally increases across a period because nuclear charge increases while shielding doesn't fully compensate. Let's calculate the effective nuclear charge Z<sub>eff</sub> using Slater's rules for Na through Ar and explain the anomalies at Al and S.
  </div>
  <div style={{ padding: "3px 0", marginBottom: 14 }}>
- <div style={{ fontSize: 10, fontWeight: 500, color: T.eo_core, marginBottom: 6 }}>Think of it this way:</div>
- <div style={{ fontSize: 11, color: T.ink, lineHeight: 1.7 }}>Imagine trying to pull a child away from a crowd around a candy jar (the nucleus). Each person in the crowd (inner electrons) partially blocks the child's view of the candy. Slater's rules quantify how much each "blocker" reduces the effective attraction. More blockers (shielding) = easier to pull the child away (lower IE).</div>
+ <div style={{ fontSize: 14.5, fontWeight: 500, color: T.eo_core, marginBottom: 6 }}>Think of it this way:</div>
+ <div style={{ fontSize: 16.5, color: T.ink, lineHeight: 1.8 }}>Imagine trying to pull a child away from a crowd around a candy jar (the nucleus). Each person in the crowd (inner electrons) partially blocks the child's view of the candy. Slater's rules quantify how much each "blocker" reduces the effective attraction. More blockers (shielding) = easier to pull the child away (lower IE).</div>
  </div>
- <div style={{ fontSize: 11, color: T.muted, marginBottom: 8 }}>
+ <div style={{ fontSize: 15, color: T.muted, marginBottom: 8 }}>
  <strong style={{ color: T.ink }}>Step 1 — Slater's rules for 3p electron of Si [Ne]3s²3p²:</strong>
  </div>
  <div style={{ display: "flex", flexDirection: "column", gap: 4, marginBottom: 14 }}>
@@ -3485,7 +3536,7 @@ function PeriodicTrendsSection() {
  <InfoRow label="Total shielding σ" value="1.05 + 6.80 + 2.00 = 9.85" />
  <InfoRow label="Z_eff(Si) = 14 − 9.85" value="4.15" />
  </div>
- <div style={{ fontSize: 11, color: T.muted, marginBottom: 8 }}>
+ <div style={{ fontSize: 15, color: T.muted, marginBottom: 8 }}>
  <strong style={{ color: T.ink }}>Step 2 — Z<sub>eff</sub> across Period 3:</strong>
  </div>
  <div style={{ display: "flex", flexDirection: "column", gap: 2, marginBottom: 14 }}>
@@ -3499,27 +3550,27 @@ function PeriodicTrendsSection() {
  <CalcRow eq="Ar (Z=18): Z_eff = 18 − 11.25 = 6.75" result="IE = 15.76 eV" color={T.eo_core} />
  </div>
  <div style={{ padding: "3px 0" }}>
- <div style={{ fontSize: 9, letterSpacing: 2, color: T.eo_core, fontWeight: 500, marginBottom: 4 }}>Interpretation</div>
- <div style={{ fontSize: 11, color: T.ink, lineHeight: 1.7 }}>Two anomalies break the upward trend: (1) Al (5.99 eV) is lower than Mg (7.65 eV) because Al's outermost electron is in a higher-energy 3p orbital, easier to remove than Mg's 3s. (2) S (10.36 eV) is lower than P (10.49 eV) because S's 3p⁴ forces electron pairing, and the pair repulsion makes one electron easier to remove than from P's half-filled 3p³. These anomalies directly affect doping behavior in semiconductors.</div>
+ <div style={{ fontSize: 14, letterSpacing: 1.5, color: T.eo_core, fontWeight: 500, marginBottom: 4 }}>Interpretation</div>
+ <div style={{ fontSize: 16.5, color: T.ink, lineHeight: 1.8 }}>Two anomalies break the upward trend: (1) Al (5.99 eV) is lower than Mg (7.65 eV) because Al's outermost electron is in a higher-energy 3p orbital, easier to remove than Mg's 3s. (2) S (10.36 eV) is lower than P (10.49 eV) because S's 3p⁴ forces electron pairing, and the pair repulsion makes one electron easier to remove than from P's half-filled 3p³. These anomalies directly affect doping behavior in semiconductors.</div>
  </div>
  </NCard>
 
  <NCard title="Numerical Example 3: Electron Affinity Trend — Why Cl > F" color={T.eo_core} formula="EA: F = 3.40 eV, Cl = 3.61 eV">
- <div style={{ fontSize: 12, color: T.ink, lineHeight: 1.7, marginBottom: 14 }}>
+ <div style={{ fontSize: 16.5, color: T.ink, lineHeight: 1.8, marginBottom: 14 }}>
  <strong>The Experiment:</strong> Electron affinity (EA) measures the energy released when a neutral atom gains one electron. Naively, smaller atoms should have higher EA because the added electron is closer to the nucleus. But fluorine (3.40 eV) has a lower EA than chlorine (3.61 eV) — a famous anomaly explained by electron-electron repulsion in the compact 2p shell.
  </div>
  <div style={{ padding: "3px 0", marginBottom: 14 }}>
- <div style={{ fontSize: 10, fontWeight: 500, color: T.eo_core, marginBottom: 6 }}>Think of it this way:</div>
- <div style={{ fontSize: 11, color: T.ink, lineHeight: 1.7 }}>Imagine two apartment rooms — one tiny (F's 2p) and one medium (Cl's 3p). Both have 5 tenants and want to add a 6th. The tiny room is so cramped that the new tenant feels strong repulsion from the others, even though the landlord (nucleus) is strong. The medium room accommodates the 6th tenant more comfortably.</div>
+ <div style={{ fontSize: 14.5, fontWeight: 500, color: T.eo_core, marginBottom: 6 }}>Think of it this way:</div>
+ <div style={{ fontSize: 16.5, color: T.ink, lineHeight: 1.8 }}>Imagine two apartment rooms — one tiny (F's 2p) and one medium (Cl's 3p). Both have 5 tenants and want to add a 6th. The tiny room is so cramped that the new tenant feels strong repulsion from the others, even though the landlord (nucleus) is strong. The medium room accommodates the 6th tenant more comfortably.</div>
  </div>
- <div style={{ fontSize: 11, color: T.muted, marginBottom: 8 }}><strong style={{ color: T.ink }}>Step 1 — Compare F and Cl:</strong></div>
+ <div style={{ fontSize: 15, color: T.muted, marginBottom: 8 }}><strong style={{ color: T.ink }}>Step 1 — Compare F and Cl:</strong></div>
  <div style={{ display: "flex", flexDirection: "column", gap: 4, marginBottom: 14 }}>
  <InfoRow label="F (Z=9): [He]2s²2p⁵" value="Small 2p orbital, high e⁻ density" />
  <InfoRow label="Cl (Z=17): [Ne]3s²3p⁵" value="Larger 3p orbital, less crowding" />
  <InfoRow label="F atomic radius" value="64 pm (very compact)" />
  <InfoRow label="Cl atomic radius" value="99 pm (more spacious)" />
  </div>
- <div style={{ fontSize: 11, color: T.muted, marginBottom: 8 }}><strong style={{ color: T.ink }}>Step 2 — Analyze the Energy Balance:</strong></div>
+ <div style={{ fontSize: 15, color: T.muted, marginBottom: 8 }}><strong style={{ color: T.ink }}>Step 2 — Analyze the Energy Balance:</strong></div>
  <div style={{ display: "flex", flexDirection: "column", gap: 2, marginBottom: 14 }}>
  <CalcRow eq="F: Nuclear attraction for added e⁻" result="Strong (small r)" color={T.eo_core} />
  <CalcRow eq="F: Electron-electron repulsion in 2p" result="Very strong (compact shell)" color={T.eo_core} />
@@ -3528,26 +3579,26 @@ function PeriodicTrendsSection() {
  <CalcRow eq="Cl: Net EA = attraction − repulsion" result="3.61 eV > F!" color={T.eo_core} />
  </div>
  <div style={{ padding: "3px 0" }}>
- <div style={{ fontSize: 9, letterSpacing: 2, color: T.eo_core, fontWeight: 500, marginBottom: 4 }}>Interpretation</div>
- <div style={{ fontSize: 11, color: T.ink, lineHeight: 1.7 }}>Chlorine has the highest electron affinity of all elements (3.61 eV) because it strikes the optimal balance between nuclear attraction and electron repulsion. This is why Cl is a better oxidizing agent in solution than F (despite F having higher electronegativity). For materials science, high EA elements like Cl and Br are used as etchants in semiconductor processing — they eagerly grab electrons from surface atoms, breaking bonds and volatilizing the products.</div>
+ <div style={{ fontSize: 14, letterSpacing: 1.5, color: T.eo_core, fontWeight: 500, marginBottom: 4 }}>Interpretation</div>
+ <div style={{ fontSize: 16.5, color: T.ink, lineHeight: 1.8 }}>Chlorine has the highest electron affinity of all elements (3.61 eV) because it strikes the optimal balance between nuclear attraction and electron repulsion. This is why Cl is a better oxidizing agent in solution than F (despite F having higher electronegativity). For materials science, high EA elements like Cl and Br are used as etchants in semiconductor processing — they eagerly grab electrons from surface atoms, breaking bonds and volatilizing the products.</div>
  </div>
  </NCard>
 
  <NCard title="Numerical Example 4: Lattice Constant from Atomic Radii — Si vs Ge vs Sn" color={T.eo_core} formula="a = 8r / √3 (diamond cubic)">
- <div style={{ fontSize: 12, color: T.ink, lineHeight: 1.7, marginBottom: 14 }}>
+ <div style={{ fontSize: 16.5, color: T.ink, lineHeight: 1.8, marginBottom: 14 }}>
  <strong>The Experiment:</strong> Silicon, germanium, and tin (gray, α-Sn) all adopt the diamond cubic structure. The lattice constant a can be predicted from covalent radii because nearest neighbors touch along the body diagonal. This simple geometric relationship connects atomic-scale radii (a periodic trend) to measurable crystal parameters.
  </div>
  <div style={{ padding: "3px 0", marginBottom: 14 }}>
- <div style={{ fontSize: 10, fontWeight: 500, color: T.eo_core, marginBottom: 6 }}>Think of it this way:</div>
- <div style={{ fontSize: 11, color: T.ink, lineHeight: 1.7 }}>In the diamond cubic structure, atoms form a tetrahedral network. The bond length d equals twice the covalent radius. Four bond lengths fit along the cube's body diagonal (length a√3), giving us d = a√3/4, or a = 4d/√3 = 8r/√3.</div>
+ <div style={{ fontSize: 14.5, fontWeight: 500, color: T.eo_core, marginBottom: 6 }}>Think of it this way:</div>
+ <div style={{ fontSize: 16.5, color: T.ink, lineHeight: 1.8 }}>In the diamond cubic structure, atoms form a tetrahedral network. The bond length d equals twice the covalent radius. Four bond lengths fit along the cube's body diagonal (length a√3), giving us d = a√3/4, or a = 4d/√3 = 8r/√3.</div>
  </div>
- <div style={{ fontSize: 11, color: T.muted, marginBottom: 8 }}><strong style={{ color: T.ink }}>Step 1 — Look Up Covalent Radii:</strong></div>
+ <div style={{ fontSize: 15, color: T.muted, marginBottom: 8 }}><strong style={{ color: T.ink }}>Step 1 — Look Up Covalent Radii:</strong></div>
  <div style={{ display: "flex", flexDirection: "column", gap: 4, marginBottom: 14 }}>
  <InfoRow label="Si covalent radius" value="117 pm" />
  <InfoRow label="Ge covalent radius" value="122 pm" />
  <InfoRow label="α-Sn covalent radius" value="140 pm" />
  </div>
- <div style={{ fontSize: 11, color: T.muted, marginBottom: 8 }}><strong style={{ color: T.ink }}>Step 2 — Calculate Lattice Constants:</strong></div>
+ <div style={{ fontSize: 15, color: T.muted, marginBottom: 8 }}><strong style={{ color: T.ink }}>Step 2 — Calculate Lattice Constants:</strong></div>
  <div style={{ display: "flex", flexDirection: "column", gap: 2, marginBottom: 14 }}>
  <CalcRow eq="Si: a = 8 × 117 / √3 = 936 / 1.732" result="540 pm (expt: 543 pm)" color={T.eo_core} />
  <CalcRow eq="Ge: a = 8 × 122 / √3 = 976 / 1.732" result="564 pm (expt: 566 pm)" color={T.eo_core} />
@@ -3555,26 +3606,26 @@ function PeriodicTrendsSection() {
  <CalcRow eq="Agreement within" result="< 1% for all three!" color={T.eo_core} />
  </div>
  <div style={{ padding: "3px 0" }}>
- <div style={{ fontSize: 9, letterSpacing: 2, color: T.eo_core, fontWeight: 500, marginBottom: 4 }}>Interpretation</div>
- <div style={{ fontSize: 11, color: T.ink, lineHeight: 1.7 }}>The predicted lattice constants agree with experiment to within 1% — remarkable for such a simple model. The trend Si {"<"} Ge {"<"} Sn follows the increase in atomic radius down Group IVA. This matters enormously for heteroepitaxy: growing Ge on Si creates 4.2% lattice mismatch strain, which can be exploited to engineer band gaps in SiGe alloys for high-speed transistors, or accommodated with graded buffer layers in multijunction solar cells.</div>
+ <div style={{ fontSize: 14, letterSpacing: 1.5, color: T.eo_core, fontWeight: 500, marginBottom: 4 }}>Interpretation</div>
+ <div style={{ fontSize: 16.5, color: T.ink, lineHeight: 1.8 }}>The predicted lattice constants agree with experiment to within 1% — remarkable for such a simple model. The trend Si {"<"} Ge {"<"} Sn follows the increase in atomic radius down Group IVA. This matters enormously for heteroepitaxy: growing Ge on Si creates 4.2% lattice mismatch strain, which can be exploited to engineer band gaps in SiGe alloys for high-speed transistors, or accommodated with graded buffer layers in multijunction solar cells.</div>
  </div>
  </NCard>
 
  <NCard title="Numerical Example 5: Polarizability and Dielectric Constant Across Period 3" color={T.eo_core} formula="(ε−1)/(ε+2) = Nα / (3ε₀) (Clausius-Mossotti)">
- <div style={{ fontSize: 12, color: T.ink, lineHeight: 1.7, marginBottom: 14 }}>
+ <div style={{ fontSize: 16.5, color: T.ink, lineHeight: 1.8, marginBottom: 14 }}>
  <strong>The Experiment:</strong> Atomic polarizability — how easily the electron cloud deforms in an electric field — increases with atomic size (a periodic trend). Through the Clausius-Mossotti relation, this microscopic property determines the macroscopic dielectric constant, which controls capacitance, optical refraction, and insulation in electronic devices.
  </div>
  <div style={{ padding: "3px 0", marginBottom: 14 }}>
- <div style={{ fontSize: 10, fontWeight: 500, color: T.eo_core, marginBottom: 6 }}>Think of it this way:</div>
- <div style={{ fontSize: 11, color: T.ink, lineHeight: 1.7 }}>Imagine each atom as a water balloon. A small, tightly filled balloon (small atom) is hard to deform. A large, loosely filled balloon (large atom) squishes easily in an electric field. Pack many squishy balloons together and the whole material becomes highly polarizable — a high dielectric constant.</div>
+ <div style={{ fontSize: 14.5, fontWeight: 500, color: T.eo_core, marginBottom: 6 }}>Think of it this way:</div>
+ <div style={{ fontSize: 16.5, color: T.ink, lineHeight: 1.8 }}>Imagine each atom as a water balloon. A small, tightly filled balloon (small atom) is hard to deform. A large, loosely filled balloon (large atom) squishes easily in an electric field. Pack many squishy balloons together and the whole material becomes highly polarizable — a high dielectric constant.</div>
  </div>
- <div style={{ fontSize: 11, color: T.muted, marginBottom: 8 }}><strong style={{ color: T.ink }}>Step 1 — Silicon Parameters:</strong></div>
+ <div style={{ fontSize: 15, color: T.muted, marginBottom: 8 }}><strong style={{ color: T.ink }}>Step 1 — Silicon Parameters:</strong></div>
  <div style={{ display: "flex", flexDirection: "column", gap: 4, marginBottom: 14 }}>
  <InfoRow label="Si electronic polarizability α" value="5.38 × 10⁻³⁰ m³ (≈ 5.38 ų)" />
  <InfoRow label="Si atomic density N" value="5.0 × 10²⁸ atoms/m³" />
  <InfoRow label="ε₀" value="8.854 × 10⁻¹² F/m" />
  </div>
- <div style={{ fontSize: 11, color: T.muted, marginBottom: 8 }}><strong style={{ color: T.ink }}>Step 2 — Apply Clausius-Mossotti:</strong></div>
+ <div style={{ fontSize: 15, color: T.muted, marginBottom: 8 }}><strong style={{ color: T.ink }}>Step 2 — Apply Clausius-Mossotti:</strong></div>
  <div style={{ display: "flex", flexDirection: "column", gap: 2, marginBottom: 14 }}>
  <CalcRow eq="Nα/(3ε₀) = (5.0×10²⁸ × 5.38×10⁻³⁰) / (3 × 8.854×10⁻¹²)" result="" color={T.eo_core} />
  <CalcRow eq="= 0.269 / 2.656×10⁻¹¹ = ...wait, use CGS:" result="" color={T.eo_core} />
@@ -3583,27 +3634,27 @@ function PeriodicTrendsSection() {
  <CalcRow eq="0.103ε = 2.794 → ε" result="≈ 11.7 (expt: 11.68)" color={T.eo_core} />
  </div>
  <div style={{ padding: "3px 0" }}>
- <div style={{ fontSize: 9, letterSpacing: 2, color: T.eo_core, fontWeight: 500, marginBottom: 4 }}>Interpretation</div>
- <div style={{ fontSize: 11, color: T.ink, lineHeight: 1.7 }}>The Clausius-Mossotti relation predicts Si's dielectric constant of 11.7 almost exactly from just atomic polarizability and density. Going down Group IVA: C (diamond, ε=5.7), Si (ε=11.7), Ge (ε=16.2) — the dielectric constant increases with atomic radius because larger atoms are more polarizable. This trend directly affects semiconductor device design: higher ε means more capacitance per area, which is why Ge-based devices can achieve higher gate capacitance than Si at the same thickness.</div>
+ <div style={{ fontSize: 14, letterSpacing: 1.5, color: T.eo_core, fontWeight: 500, marginBottom: 4 }}>Interpretation</div>
+ <div style={{ fontSize: 16.5, color: T.ink, lineHeight: 1.8 }}>The Clausius-Mossotti relation predicts Si's dielectric constant of 11.7 almost exactly from just atomic polarizability and density. Going down Group IVA: C (diamond, ε=5.7), Si (ε=11.7), Ge (ε=16.2) — the dielectric constant increases with atomic radius because larger atoms are more polarizable. This trend directly affects semiconductor device design: higher ε means more capacitance per area, which is why Ge-based devices can achieve higher gate capacitance than Si at the same thickness.</div>
  </div>
  </NCard>
 
  <NCard title="Numerical Example 6: Effective Nuclear Charge and Core-Level Binding Energies" color={T.eo_core} formula="Z_eff(1s) ≈ Z − σ(1s)">
- <div style={{ fontSize: 12, color: T.ink, lineHeight: 1.7, marginBottom: 14 }}>
+ <div style={{ fontSize: 16.5, color: T.ink, lineHeight: 1.8, marginBottom: 14 }}>
  <strong>The Experiment:</strong> X-ray photoelectron spectroscopy (XPS) measures the binding energy of core electrons. The 1s binding energy increases dramatically with atomic number because the 1s electron sees almost the full nuclear charge. Using Slater's rules for the 1s shell, we can predict these core-level energies for C, Si, and Ge.
  </div>
  <div style={{ padding: "3px 0", marginBottom: 14 }}>
- <div style={{ fontSize: 10, fontWeight: 500, color: T.eo_core, marginBottom: 6 }}>Think of it this way:</div>
- <div style={{ fontSize: 11, color: T.ink, lineHeight: 1.7 }}>A 1s electron sits right next to the nucleus, like a front-row seat at a concert. No matter how many people (electrons) fill the seats behind it, it hears the full sound (nuclear charge) with only minor interference from the one other person sharing its row (the other 1s electron).</div>
+ <div style={{ fontSize: 14.5, fontWeight: 500, color: T.eo_core, marginBottom: 6 }}>Think of it this way:</div>
+ <div style={{ fontSize: 16.5, color: T.ink, lineHeight: 1.8 }}>A 1s electron sits right next to the nucleus, like a front-row seat at a concert. No matter how many people (electrons) fill the seats behind it, it hears the full sound (nuclear charge) with only minor interference from the one other person sharing its row (the other 1s electron).</div>
  </div>
- <div style={{ fontSize: 11, color: T.muted, marginBottom: 8 }}><strong style={{ color: T.ink }}>Step 1 — Calculate Z<sub>eff</sub> for 1s Electrons:</strong></div>
+ <div style={{ fontSize: 15, color: T.muted, marginBottom: 8 }}><strong style={{ color: T.ink }}>Step 1 — Calculate Z<sub>eff</sub> for 1s Electrons:</strong></div>
  <div style={{ display: "flex", flexDirection: "column", gap: 4, marginBottom: 14 }}>
  <InfoRow label="Slater σ for 1s-1s pair" value="0.30" />
  <InfoRow label="C (Z=6): Z_eff(1s)" value="6 − 0.30 = 5.70" />
  <InfoRow label="Si (Z=14): Z_eff(1s)" value="14 − 0.30 = 13.70" />
  <InfoRow label="Ge (Z=32): Z_eff(1s)" value="32 − 0.30 = 31.70" />
  </div>
- <div style={{ fontSize: 11, color: T.muted, marginBottom: 8 }}><strong style={{ color: T.ink }}>Step 2 — Predict 1s Binding Energies:</strong></div>
+ <div style={{ fontSize: 15, color: T.muted, marginBottom: 8 }}><strong style={{ color: T.ink }}>Step 2 — Predict 1s Binding Energies:</strong></div>
  <div style={{ display: "flex", flexDirection: "column", gap: 2, marginBottom: 14 }}>
  <CalcRow eq="BE(1s) ≈ 13.6 × Z_eff² eV (hydrogen-like)" result="" color={T.eo_core} />
  <CalcRow eq="C: BE = 13.6 × 5.70² = 442 eV" result="(XPS: 284 eV)" color={T.eo_core} />
@@ -3611,16 +3662,16 @@ function PeriodicTrendsSection() {
  <CalcRow eq="Ge: BE = 13.6 × 31.70² = 13,666 eV" result="(XPS: 11,103 eV)" color={T.eo_core} />
  </div>
  <div style={{ padding: "3px 0" }}>
- <div style={{ fontSize: 9, letterSpacing: 2, color: T.eo_core, fontWeight: 500, marginBottom: 4 }}>Interpretation</div>
- <div style={{ fontSize: 11, color: T.ink, lineHeight: 1.7 }}>The simple Z<sub>eff</sub> model correctly predicts that 1s binding energies scale roughly as Z² and captures the right order of magnitude. The systematic overestimate occurs because our formula ignores electron-electron correlation and relativistic effects (important for Ge). XPS exploits these element-specific binding energies for chemical identification: each element has unique core-level "fingerprints." In thin-film analysis, XPS can determine not just which elements are present but their oxidation states, since chemical bonding shifts core levels by 1–5 eV.</div>
+ <div style={{ fontSize: 14, letterSpacing: 1.5, color: T.eo_core, fontWeight: 500, marginBottom: 4 }}>Interpretation</div>
+ <div style={{ fontSize: 16.5, color: T.ink, lineHeight: 1.8 }}>The simple Z<sub>eff</sub> model correctly predicts that 1s binding energies scale roughly as Z² and captures the right order of magnitude. The systematic overestimate occurs because our formula ignores electron-electron correlation and relativistic effects (important for Ge). XPS exploits these element-specific binding energies for chemical identification: each element has unique core-level "fingerprints." In thin-film analysis, XPS can determine not just which elements are present but their oxidation states, since chemical bonding shifts core levels by 1–5 eV.</div>
  </div>
  </NCard>
 
  <div style={{
  background: `${tint(T.eo_core, "11")}`, border: `1px solid ${tint(T.eo_core, "44")}`,
- borderRadius: 8, padding: 14, fontSize: 12, lineHeight: 1.6
+ borderRadius: 8, padding: 14, fontSize: 16.5, lineHeight: 1.8
  }}>
- <div style={{ fontWeight: "500", color: T.eo_core, marginBottom: 4 }}>Coming Next: Chemical Bonding {"→"}</div>
+ <div style={{ fontWeight: "500", color: T.eo_core, marginBottom: 4 , textAlign: "left" }}>Coming Next: Chemical Bonding {"→"}</div>
  <div style={{ color: T.ink }}>
  Electronegativity differences between atoms determine how they share or transfer electrons — which is exactly what defines bond types. Understanding periodic trends lets us predict whether atoms will form covalent, ionic, or metallic bonds.
  </div>
@@ -3691,12 +3742,12 @@ function AtomSection() {
  cursor: "pointer",
  fontSize: 16,
  fontWeight: 500
- }}>{at.sym}<br /><span style={{ fontSize: 10, color: T.muted }}>Z={at.Z}</span></button>
+ }}>{at.sym}<br /><span style={{ fontSize: 14, color: T.muted }}>Z={at.Z}</span></button>
  ))}
  </div>
 
  {/* Bohr model SVG */}
- <svg viewBox="0 0 320 320" style={{ flex: "0 0 320px", width: "100%", maxWidth: 352 }}>
+ <svg viewBox="0 0 320 320" style={{ flex: "0 0 320px", width: "100%", maxWidth: 440 }}>
  <rect width={320} height={320} fill={T.bg} rx={12} />
  {/* Orbits */}
  {a.shells.map((_, i) => (
@@ -3750,11 +3801,11 @@ function AtomSection() {
  <Tag color={T.eo_core}>Core: {a.shells.slice(0, -1).reduce((s, v) => s + v, 0)} electrons</Tag>
  <Tag color={a.color}>Valence: {a.valence} electrons</Tag>
  </div>
- <p style={{ fontSize: 13, color: T.ink, lineHeight: 1.8, marginBottom: 14 }}>{a.desc}</p>
+ <p style={{ fontSize: 16.5, color: T.ink, lineHeight: 1.8, marginBottom: 14 }}>{a.desc}</p>
 
  {/* Shell breakdown table */}
  <div style={{ background: T.bg, borderRadius: 8, padding: 12, border: `1px solid ${T.border}` }}>
- <div style={{ fontSize: 11, color: T.muted, marginBottom: 8, letterSpacing: 0.5 }}>Shell breakdown</div>
+ <div style={{ fontSize: 14, color: T.muted, marginBottom: 8, letterSpacing: 0.5 }}>Shell breakdown</div>
  {a.shells.map((count, i) => {
  const isV = i === a.shells.length - 1;
  return (
@@ -3764,7 +3815,7 @@ function AtomSection() {
  background: isV ? tint(a.color, "15") : "transparent",
  border: isV ? `1px solid ${tint(a.color, "33")}` : "1px solid transparent"
  }}>
- <div style={{ fontSize: 11, color: isV ? a.color : T.muted, minWidth: 90, fontFamily: "monospace" }}>{a.labels[i]}</div>
+ <div style={{ fontSize: 14, color: isV ? a.color : T.muted, minWidth: 108, fontFamily: "monospace", textAlign: "left" }}>{a.labels[i]}</div>
  <div style={{ display: "flex", gap: 3 }}>
  {Array.from({ length: Math.min(count, 10) }, (_, j) => (
  <div key={j} style={{
@@ -3774,7 +3825,7 @@ function AtomSection() {
  }} />
  ))}
  </div>
- <div style={{ fontSize: 11, color: isV ? a.color : T.muted, fontWeight: isV ? 500 : 400 }}>
+ <div style={{ fontSize: 14, color: isV ? a.color : T.muted, fontWeight: isV ? 500 : 400 }}>
  {count}e⁻ {isV ? "← valence" : "← core"}
  </div>
  </div>
@@ -3808,21 +3859,21 @@ function ChemicalBondingSection() {
  const bondTypes = {
  Covalent: {
  desc: "Electrons shared equally between atoms of similar electronegativity.",
- example: "Si-Si (Dc = 0), C-C, Ge-Ge",
+ example: "Si-Si (Δχ = 0), C-C, Ge-Ge",
  strength: "Strong (2-4 eV)",
  directionality: "Highly directional",
  conductivity: "Semiconductor/Insulator"
  },
  "Polar Covalent": {
  desc: "Electrons shared unequally; partial charges develop on atoms.",
- example: "Zn-Te (Dc = 0.6), Ga-As (Dc = 0.4)",
+ example: "Zn-Te (Δχ = 0.6), Ga-As (Δχ = 0.4)",
  strength: "Strong (1.5-4 eV)",
  directionality: "Directional",
  conductivity: "Semiconductor"
  },
  Ionic: {
  desc: "Complete electron transfer; electrostatic attraction between ions.",
- example: "Na-Cl (Dc = 2.1), Mg-O (Dc = 2.3)",
+ example: "Na-Cl (Δχ = 2.1), Mg-O (Δχ = 2.3)",
  strength: "Strong (3-8 eV)",
  directionality: "Non-directional",
  conductivity: "Insulator (solid)"
@@ -3872,8 +3923,8 @@ function ChemicalBondingSection() {
  Atoms connect in different ways. Sometimes one atom gives an electron to another (ionic bond, like salt). Sometimes they share electrons equally (covalent bond, like diamond). Sometimes many atoms put their electrons in a shared pool (metallic bond, like copper). The way atoms share decides what the material is like.
  </AnalogyBox>
  <div style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 10 }}>
- <div style={{ width: 340, maxWidth: 374, flexShrink: 0 }}>
- <svg viewBox="0 0 340 320" style={{ background: T.surface, borderRadius: 8, border: `1px solid ${T.border}`, width: "100%", maxWidth: 374 }}>
+ <div style={{ flexShrink: 0, width: "100%" }}>
+ <svg viewBox="0 0 340 320" style={{ background: T.surface, borderRadius: 8, border: `1px solid ${T.border}`, width: "100%", maxWidth: 460 }}>
  <defs>
  <marker id="arrowPolar" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto"><path d="M0,0 L8,3 L0,6" fill={T.muted} /></marker>
  <marker id="arrowIonic" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto"><path d="M0,0 L8,3 L0,6" fill={T.eo_gap} /></marker>
@@ -4005,13 +4056,13 @@ function ChemicalBondingSection() {
  })()}
 
  <text x={100} y={295} fontSize={13} fill={T.eo_gap}>
- E_bond = {bondEnergy.toFixed(1)} eV
+ E<tspan baselineShift="sub" fontSize="0.72em">bond</tspan> = {bondEnergy.toFixed(1)} eV
  </text>
  </svg>
 
  <div style={{ marginTop: 8 }}>
- <div style={{ fontSize: 11, color: T.muted, marginBottom: 4 }}>
- Electronegativity difference (Dc): {dChi.toFixed(1)}
+ <div style={{ fontSize: 14, color: T.muted, marginBottom: 4 }}>
+ Electronegativity difference (Δχ): {dChi.toFixed(1)}
  </div>
  <input
  type="range"
@@ -4022,7 +4073,7 @@ function ChemicalBondingSection() {
  onChange={(e) => setDChi(parseFloat(e.target.value))}
  style={{ width: "100%" }}
  />
- <div style={{ display: "flex", justifyContent: "space-between", fontSize: 11, color: T.muted }}>
+ <div style={{ display: "flex", justifyContent: "space-between", fontSize: 14, color: T.muted }}>
  <span>0 (Covalent)</span>
  <span>1 (Polar)</span>
  <span>2+ (Ionic)</span>
@@ -4036,7 +4087,7 @@ function ChemicalBondingSection() {
  onClick={() => setDChi(p.dchi)}
  style={{
  padding: "3px 8px",
- fontSize: 10,
+ fontSize: 14,
  fontFamily: "monospace",
  background: T.surface,
  border: `1px solid ${T.border}`,
@@ -4044,14 +4095,14 @@ function ChemicalBondingSection() {
  cursor: "pointer"
  }}
  >
- {p.label} (Dc={p.dchi})
+ {p.label} (Δχ={p.dchi})
  </button>
  ))}
  </div>
  </div>
 
  <div style={{ flex: 1, minWidth: 280 }}>
- <div style={{ fontSize: 15, fontWeight: 500, marginBottom: 8 }}>Chemical Bonding</div>
+ <div style={{ fontSize: 17, fontWeight: 500, marginBottom: 8 }}>Chemical Bonding</div>
 
  <div style={{ display: "flex", gap: 4, flexWrap: "wrap", marginBottom: 10 }}>
  {Object.keys(bondTypes).map((bt) => (
@@ -4060,7 +4111,7 @@ function ChemicalBondingSection() {
  onClick={() => { setBondType(bt); setDChi(bt === "Covalent" ? 0 : bt === "Polar Covalent" ? 0.6 : bt === "Ionic" ? 2.1 : bt === "Metallic" ? 0 : 0); }}
  style={{
  padding: "4px 10px",
- fontSize: 11,
+ fontSize: 14,
  fontFamily: "monospace",
  background: bondType === bt ? T.eo_e : T.surface,
  color: bondType === bt ? "var(--ch-on-accent)" : T.ink,
@@ -4075,14 +4126,14 @@ function ChemicalBondingSection() {
  </div>
 
  <div style={{ background: T.surface, borderRadius: 6, padding: 12, marginBottom: 10, border: `1px solid ${T.border}` }}>
- <div style={{ fontSize: 12, fontWeight: 500, marginBottom: 4 }}>{bondType}</div>
- <div style={{ fontSize: 11, color: T.muted, lineHeight: 1.5 }}>{info.desc}</div>
- <div style={{ fontSize: 11, color: T.eo_valence, marginTop: 4 }}>Example: {info.example}</div>
+ <div style={{ fontSize: 16.5, fontWeight: 500, marginBottom: 4 }}>{bondType}</div>
+ <div style={{ fontSize: 16.5, color: T.muted, lineHeight: 1.8 }}>{info.desc}</div>
+ <div style={{ fontSize: 15, lineHeight: 1.65, color: T.eo_valence, marginTop: 4, textAlign: "left" }}>Example: {fmtProse(info.example)}</div>
  </div>
 
- <div style={{ fontSize: 11, marginBottom: 6, fontWeight: 500 }}>Property Comparison</div>
+ <div style={{ fontSize: 15.5, marginBottom: 6, fontWeight: 500 }}>Property Comparison</div>
  <div style={{ overflowX: "auto" }}>
- <table style={{ width: "100%", fontSize: 10, borderCollapse: "collapse", marginBottom: 12 }}>
+ <table style={{ width: "100%", fontSize: 14, borderCollapse: "collapse", marginBottom: 12 }}>
  <thead>
  <tr style={{ borderBottom: `1px solid ${T.border}` }}>
  <th style={{ textAlign: "left", padding: "4px 6px", color: T.muted }}>Property</th>
@@ -4105,29 +4156,29 @@ function ChemicalBondingSection() {
  </div>
 
  <div style={{ background: T.surface, borderRadius: 6, padding: 10, marginBottom: 10, border: `1px solid ${T.border}` }}>
- <div style={{ fontSize: 11, fontWeight: 500, marginBottom: 4, color: T.eo_core }}>The Story</div>
- <div style={{ fontSize: 11, color: T.muted, lineHeight: 1.6 }}>
+ <div style={{ fontSize: 15.5, fontWeight: 500, marginBottom: 4, color: T.eo_core }}>The Story</div>
+ <div style={{ fontSize: 16.5, color: T.muted, lineHeight: 1.8 }}>
  In 1916, Gilbert N. Lewis proposed that atoms form bonds by sharing pairs of electrons, introducing the concept of the covalent bond using simple dot diagrams. Two decades later, Linus Pauling developed the electronegativity scale and published his landmark book "The Nature of the Chemical Bond" (1939), which unified ionic and covalent bonding into a single spectrum based on electronegativity difference. Pauling{"'"}s insight that bond character is a continuum — not a sharp binary — is essential for understanding why compound semiconductors like ZnTe and GaAs have partially ionic character.
  </div>
  </div>
 
  <div style={{ background: "color-mix(in srgb, var(--ch-accent) 4%, transparent)", borderRadius: 6, padding: 10, border: `1px solid ${T.eo_photon}` }}>
- <div style={{ fontSize: 11, fontWeight: 500, color: T.eo_photon, marginBottom: 3 }}>Key Insight</div>
- <div style={{ fontSize: 11, lineHeight: 1.5, color: T.ink }}>
- ZnTe has Dc ~ 0.6 -- polar covalent. This partial ionicity affects defect formation energies
+ <div style={{ fontSize: 15.5, fontWeight: 500, color: T.eo_photon, marginBottom: 3 }}>Key Insight</div>
+ <div style={{ fontSize: 16.5, lineHeight: 1.8, color: T.ink }}>
+ ZnTe has Δχ ~ 0.6 — polar covalent. This partial ionicity affects defect formation energies
  and is why compound semiconductors have different native defect landscapes than elemental Si.
  </div>
  </div>
 
  <NCard title="Numerical Example: Lattice Energy of NaCl" color={T.eo_valence} formula="U = -(N_A M z⁺ z⁻ e²)/(4πε₀ r₀) × (1 − 1/n)">
- <div style={{ fontSize: 12, color: T.ink, lineHeight: 1.7, marginBottom: 14 }}>
+ <div style={{ fontSize: 16.5, color: T.ink, lineHeight: 1.8, marginBottom: 14 }}>
  <strong>The Experiment:</strong> The Born-Landé equation predicts the total electrostatic energy holding an ionic crystal together. For NaCl, we use the known Madelung constant, interionic distance, and Born exponent to calculate the lattice energy and compare with experiment.
  </div>
  <div style={{ padding: "3px 0", marginBottom: 14 }}>
- <div style={{ fontSize: 10, fontWeight: 500, color: T.eo_valence, marginBottom: 6 }}>Think of it this way:</div>
- <div style={{ fontSize: 11, color: T.ink, lineHeight: 1.7 }}>Picture a city grid where every other building is positively or negatively charged. The Madelung constant captures the net attraction from all those neighbors — some attract, some repel, but the sum converges to a positive number (M = 1.748 for NaCl), meaning attraction wins. The Born repulsion term (1 − 1/n) is a small correction for electron cloud overlap at short range.</div>
+ <div style={{ fontSize: 14.5, fontWeight: 500, color: T.eo_valence, marginBottom: 6 }}>Think of it this way:</div>
+ <div style={{ fontSize: 16.5, color: T.ink, lineHeight: 1.8 }}>Picture a city grid where every other building is positively or negatively charged. The Madelung constant captures the net attraction from all those neighbors — some attract, some repel, but the sum converges to a positive number (M = 1.748 for NaCl), meaning attraction wins. The Born repulsion term (1 − 1/n) is a small correction for electron cloud overlap at short range.</div>
  </div>
- <div style={{ fontSize: 11, color: T.muted, marginBottom: 8 }}><strong style={{ color: T.ink }}>Step 1 -- Gather constants:</strong></div>
+ <div style={{ fontSize: 15, color: T.muted, marginBottom: 8 }}><strong style={{ color: T.ink }}>Step 1 -- Gather constants:</strong></div>
  <div style={{ display: "flex", flexDirection: "column", gap: 4, marginBottom: 14 }}>
  <InfoRow label="Madelung constant M" value="1.748 (NaCl structure)" />
  <InfoRow label="Interionic distance r₀" value="2.81 Å = 2.81 × 10⁻¹⁰ m" />
@@ -4135,7 +4186,7 @@ function ChemicalBondingSection() {
  <InfoRow label="z⁺, z⁻" value="+1, −1" />
  <InfoRow label="e²/(4πε₀)" value="1.389 eV·nm = 2.307 × 10⁻²⁸ J·m" />
  </div>
- <div style={{ fontSize: 11, color: T.muted, marginBottom: 8 }}><strong style={{ color: T.ink }}>Step 2 -- Calculate lattice energy:</strong></div>
+ <div style={{ fontSize: 15, color: T.muted, marginBottom: 8 }}><strong style={{ color: T.ink }}>Step 2 -- Calculate lattice energy:</strong></div>
  <div style={{ display: "flex", flexDirection: "column", gap: 2, marginBottom: 14 }}>
  <CalcRow eq="U = -(N_A × M × e²)/(4πε₀ r₀) × (1 − 1/n)" result="" color={T.eo_valence} />
  <CalcRow eq="Coulomb term = (6.022×10²³)(1.748)(2.307×10⁻²⁸) / (2.81×10⁻¹⁰)" result="" color={T.eo_valence} />
@@ -4145,20 +4196,20 @@ function ChemicalBondingSection() {
  <CalcRow eq="Experimental value" result="−786 kJ/mol" color={T.eo_valence} />
  </div>
  <div style={{ padding: "3px 0" }}>
- <div style={{ fontSize: 9, letterSpacing: 2, color: T.eo_valence, fontWeight: 500, marginBottom: 4 }}>Interpretation</div>
- <div style={{ fontSize: 11, color: T.ink, lineHeight: 1.7 }}>Our calculated −756 kJ/mol is within 4% of the experimental −786 kJ/mol. The remaining error comes from van der Waals attractions and zero-point energy that the simple Born-Landé model neglects. The large magnitude (~8 eV per ion pair) explains why ionic crystals have high melting points and are mechanically hard.</div>
+ <div style={{ fontSize: 14, letterSpacing: 1.5, color: T.eo_valence, fontWeight: 500, marginBottom: 4 }}>Interpretation</div>
+ <div style={{ fontSize: 16.5, color: T.ink, lineHeight: 1.8 }}>Our calculated −756 kJ/mol is within 4% of the experimental −786 kJ/mol. The remaining error comes from van der Waals attractions and zero-point energy that the simple Born-Landé model neglects. The large magnitude (~8 eV per ion pair) explains why ionic crystals have high melting points and are mechanically hard.</div>
  </div>
  </NCard>
 
  <NCard title="Numerical Example: Bond Polarity in ZnTe vs GaAs" color={T.eo_valence} formula="Δχ and % ionic character">
- <div style={{ fontSize: 12, color: T.ink, lineHeight: 1.7, marginBottom: 14 }}>
+ <div style={{ fontSize: 16.5, color: T.ink, lineHeight: 1.8, marginBottom: 14 }}>
  <strong>The Experiment:</strong> How do we quantify whether a bond is more ionic or covalent? The Pauling electronegativity difference Δχ determines the percent ionic character and the bond dipole moment. We compare two important semiconductors: ZnTe and GaAs.
  </div>
  <div style={{ padding: "3px 0", marginBottom: 14 }}>
- <div style={{ fontSize: 10, fontWeight: 500, color: T.eo_valence, marginBottom: 6 }}>Think of it this way:</div>
- <div style={{ fontSize: 11, color: T.ink, lineHeight: 1.7 }}>Electronegativity is like a tug-of-war score. When two atoms pull on shared electrons, the one with higher χ wins more electron density. The bigger the mismatch, the more the bond looks like an ionic bond rather than a fair 50-50 sharing.</div>
+ <div style={{ fontSize: 14.5, fontWeight: 500, color: T.eo_valence, marginBottom: 6 }}>Think of it this way:</div>
+ <div style={{ fontSize: 16.5, color: T.ink, lineHeight: 1.8 }}>Electronegativity is like a tug-of-war score. When two atoms pull on shared electrons, the one with higher χ wins more electron density. The bigger the mismatch, the more the bond looks like an ionic bond rather than a fair 50-50 sharing.</div>
  </div>
- <div style={{ fontSize: 11, color: T.muted, marginBottom: 8 }}><strong style={{ color: T.ink }}>Step 1 -- Electronegativity values (Pauling scale):</strong></div>
+ <div style={{ fontSize: 15, color: T.muted, marginBottom: 8 }}><strong style={{ color: T.ink }}>Step 1 -- Electronegativity values (Pauling scale):</strong></div>
  <div style={{ display: "flex", flexDirection: "column", gap: 4, marginBottom: 14 }}>
  <InfoRow label="Zn" value="χ = 1.65" />
  <InfoRow label="Te" value="χ = 2.10" />
@@ -4167,7 +4218,7 @@ function ChemicalBondingSection() {
  <InfoRow label="As" value="χ = 2.18" />
  <InfoRow label="Δχ (GaAs)" value="|2.18 − 1.81| = 0.37" />
  </div>
- <div style={{ fontSize: 11, color: T.muted, marginBottom: 8 }}><strong style={{ color: T.ink }}>Step 2 -- Calculate percent ionic character:</strong></div>
+ <div style={{ fontSize: 15, color: T.muted, marginBottom: 8 }}><strong style={{ color: T.ink }}>Step 2 -- Calculate percent ionic character:</strong></div>
  <div style={{ display: "flex", flexDirection: "column", gap: 2, marginBottom: 14 }}>
  <CalcRow eq="Pauling formula: % ionic = 100 × (1 − e^(−Δχ²/4))" result="" color={T.eo_valence} />
  <CalcRow eq="ZnTe: 100 × (1 − e^(−0.45²/4)) = 100 × (1 − e^(−0.0506))" result="" color={T.eo_valence} />
@@ -4176,47 +4227,47 @@ function ChemicalBondingSection() {
  <CalcRow eq="GaAs % ionic" result="≈ 3.4%" color={T.eo_valence} />
  </div>
  <div style={{ padding: "3px 0" }}>
- <div style={{ fontSize: 9, letterSpacing: 2, color: T.eo_valence, fontWeight: 500, marginBottom: 4 }}>Interpretation</div>
- <div style={{ fontSize: 11, color: T.ink, lineHeight: 1.7 }}>ZnTe (Δχ = 0.45, ~5% ionic) is slightly more polar than GaAs (Δχ = 0.37, ~3.4% ionic). Both are predominantly covalent, but ZnTe{"'"}s extra polarity affects its defect chemistry: native point defects like V_Zn (zinc vacancies) carry effective charges that are influenced by this ionic component. This is why II-VI compounds generally have more complex defect landscapes than III-V semiconductors.</div>
+ <div style={{ fontSize: 14, letterSpacing: 1.5, color: T.eo_valence, fontWeight: 500, marginBottom: 4 }}>Interpretation</div>
+ <div style={{ fontSize: 16.5, color: T.ink, lineHeight: 1.8 }}>ZnTe (Δχ <span>=</span> 0.45, ~5% ionic) is slightly more polar than GaAs (Δχ <span>=</span> 0.37, ~3.4% ionic). Both are predominantly covalent, but ZnTe{"'"}s extra polarity affects its defect chemistry: native point defects like V<sub>Zn</sub> (zinc vacancies) carry effective charges that are influenced by this ionic component. This is why II-VI compounds generally have more complex defect landscapes than III-V semiconductors.</div>
  </div>
  </NCard>
 
  <NCard title="Numerical Example 3: Coulomb Energy of an Ion Pair — Na⁺Cl⁻" color={T.eo_valence} formula="E = −kq²/r">
- <div style={{ fontSize: 12, color: T.ink, lineHeight: 1.7, marginBottom: 14 }}>
+ <div style={{ fontSize: 16.5, color: T.ink, lineHeight: 1.8, marginBottom: 14 }}>
  <strong>The Experiment:</strong> Before tackling an entire crystal, let us calculate the electrostatic energy of a single Na⁺Cl⁻ ion pair separated by their equilibrium distance. This gives the fundamental building block of ionic bonding energy.
  </div>
  <div style={{ padding: "3px 0", marginBottom: 14 }}>
- <div style={{ fontSize: 10, fontWeight: 500, color: T.eo_valence, marginBottom: 6 }}>Think of it this way:</div>
- <div style={{ fontSize: 11, color: T.ink, lineHeight: 1.7 }}>Two opposite charges attract like magnets snapping together. The closer they get, the stronger the pull. The Coulomb energy tells us how much energy was released when the pair came together from infinity — like measuring how hard the magnets slammed.</div>
+ <div style={{ fontSize: 14.5, fontWeight: 500, color: T.eo_valence, marginBottom: 6 }}>Think of it this way:</div>
+ <div style={{ fontSize: 16.5, color: T.ink, lineHeight: 1.8 }}>Two opposite charges attract like magnets snapping together. The closer they get, the stronger the pull. The Coulomb energy tells us how much energy was released when the pair came together from infinity — like measuring how hard the magnets slammed.</div>
  </div>
- <div style={{ fontSize: 11, color: T.muted, marginBottom: 8 }}><strong style={{ color: T.ink }}>Step 1 -- Gather parameters:</strong></div>
+ <div style={{ fontSize: 15, color: T.muted, marginBottom: 8 }}><strong style={{ color: T.ink }}>Step 1 -- Gather parameters:</strong></div>
  <div style={{ display: "flex", flexDirection: "column", gap: 4, marginBottom: 14 }}>
  <InfoRow label="Charge on Na⁺" value="q = +1.602 × 10⁻¹⁹ C" />
  <InfoRow label="Charge on Cl⁻" value="q = −1.602 × 10⁻¹⁹ C" />
  <InfoRow label="Equilibrium separation" value="r = 2.81 Å = 2.81 × 10⁻¹⁰ m" />
  <InfoRow label="Coulomb constant k" value="8.988 × 10⁹ N·m²/C²" />
  </div>
- <div style={{ fontSize: 11, color: T.muted, marginBottom: 8 }}><strong style={{ color: T.ink }}>Step 2 -- Calculate Coulomb energy:</strong></div>
+ <div style={{ fontSize: 15, color: T.muted, marginBottom: 8 }}><strong style={{ color: T.ink }}>Step 2 -- Calculate Coulomb energy:</strong></div>
  <div style={{ display: "flex", flexDirection: "column", gap: 2, marginBottom: 14 }}>
  <CalcRow eq="E = −kq²/r = −(8.988×10⁹)(1.602×10⁻¹⁹)² / (2.81×10⁻¹⁰)" result="" color={T.eo_valence} />
  <CalcRow eq="E = −(8.988×10⁹)(2.566×10⁻³⁸) / (2.81×10⁻¹⁰)" result="" color={T.eo_valence} />
  <CalcRow eq="E = −8.20 × 10⁻¹⁹ J" result="= −5.12 eV" color={T.eo_valence} />
  </div>
  <div style={{ padding: "3px 0" }}>
- <div style={{ fontSize: 9, letterSpacing: 2, color: T.eo_valence, fontWeight: 500, marginBottom: 4 }}>Interpretation</div>
- <div style={{ fontSize: 11, color: T.ink, lineHeight: 1.7 }}>A single Na⁺Cl⁻ pair releases 5.12 eV of electrostatic energy. The NaCl crystal lattice energy is 7.86 eV per pair — much larger because the Madelung sum includes all neighbors. The single-pair result captures about 65% of the total, showing that nearest-neighbor attraction dominates but long-range interactions contribute significantly.</div>
+ <div style={{ fontSize: 14, letterSpacing: 1.5, color: T.eo_valence, fontWeight: 500, marginBottom: 4 }}>Interpretation</div>
+ <div style={{ fontSize: 16.5, color: T.ink, lineHeight: 1.8 }}>A single Na⁺Cl⁻ pair releases 5.12 eV of electrostatic energy. The NaCl crystal lattice energy is 7.86 eV per pair — much larger because the Madelung sum includes all neighbors. The single-pair result captures about 65% of the total, showing that nearest-neighbor attraction dominates but long-range interactions contribute significantly.</div>
  </div>
  </NCard>
 
  <NCard title="Numerical Example 4: Born-Haber Cycle for MgO" color={T.eo_valence} formula="ΔH_f = sum of thermochemical steps">
- <div style={{ fontSize: 12, color: T.ink, lineHeight: 1.7, marginBottom: 14 }}>
- <strong>The Experiment:</strong> The Born-Haber cycle breaks MgO formation into measurable steps: sublimation, ionization, dissociation, electron affinity, and lattice energy. By summing all steps we verify ΔH_f = −602 kJ/mol.
+ <div style={{ fontSize: 16.5, color: T.ink, lineHeight: 1.8, marginBottom: 14 }}>
+ <strong>The Experiment:</strong> The Born-Haber cycle breaks MgO formation into measurable steps: sublimation, ionization, dissociation, electron affinity, and lattice energy. By summing all steps we verify ΔH<sub>f</sub> = −602 kJ/mol.
  </div>
  <div style={{ padding: "3px 0", marginBottom: 14 }}>
- <div style={{ fontSize: 10, fontWeight: 500, color: T.eo_valence, marginBottom: 6 }}>Think of it this way:</div>
- <div style={{ fontSize: 11, color: T.ink, lineHeight: 1.7 }}>Building MgO from elements is like assembling furniture. You cannot measure the total effort in one step, but you can break it into pieces: unwrap parts (sublimation), reshape them (ionization), cut raw material (dissociation), snap pieces together (electron affinity), and assemble the structure (lattice energy). The total effort is the sum of all steps.</div>
+ <div style={{ fontSize: 14.5, fontWeight: 500, color: T.eo_valence, marginBottom: 6 }}>Think of it this way:</div>
+ <div style={{ fontSize: 16.5, color: T.ink, lineHeight: 1.8 }}>Building MgO from elements is like assembling furniture. You cannot measure the total effort in one step, but you can break it into pieces: unwrap parts (sublimation), reshape them (ionization), cut raw material (dissociation), snap pieces together (electron affinity), and assemble the structure (lattice energy). The total effort is the sum of all steps.</div>
  </div>
- <div style={{ fontSize: 11, color: T.muted, marginBottom: 8 }}><strong style={{ color: T.ink }}>Step 1 -- List all thermochemical steps:</strong></div>
+ <div style={{ fontSize: 15, color: T.muted, marginBottom: 8 }}><strong style={{ color: T.ink }}>Step 1 -- List all thermochemical steps:</strong></div>
  <div style={{ display: "flex", flexDirection: "column", gap: 4, marginBottom: 14 }}>
  <InfoRow label="Sublimation of Mg(s)" value="ΔH_sub = +148 kJ/mol" />
  <InfoRow label="IE₁ + IE₂ of Mg" value="738 + 1451 = +2189 kJ/mol" />
@@ -4224,76 +4275,76 @@ function ChemicalBondingSection() {
  <InfoRow label="EA₁ + EA₂ of O" value="−141 + (+744) = +603 kJ/mol" />
  <InfoRow label="Lattice energy U(MgO)" value="−3791 kJ/mol" />
  </div>
- <div style={{ fontSize: 11, color: T.muted, marginBottom: 8 }}><strong style={{ color: T.ink }}>Step 2 -- Sum the cycle:</strong></div>
+ <div style={{ fontSize: 15, color: T.muted, marginBottom: 8 }}><strong style={{ color: T.ink }}>Step 2 -- Sum the cycle:</strong></div>
  <div style={{ display: "flex", flexDirection: "column", gap: 2, marginBottom: 14 }}>
  <CalcRow eq="ΔH_f = 148 + 2189 + 249 + 603 + (−3791)" result="" color={T.eo_valence} />
  <CalcRow eq="ΔH_f = 3189 − 3791" result="" color={T.eo_valence} />
  <CalcRow eq="ΔH_f" result="= −602 kJ/mol " color={T.eo_valence} />
  </div>
  <div style={{ padding: "3px 0" }}>
- <div style={{ fontSize: 9, letterSpacing: 2, color: T.eo_valence, fontWeight: 500, marginBottom: 4 }}>Interpretation</div>
- <div style={{ fontSize: 11, color: T.ink, lineHeight: 1.7 }}>The cycle closes perfectly at −602 kJ/mol, matching experiment. The enormous lattice energy (−3791 kJ/mol) dwarfs NaCl{"'"}s −786 kJ/mol because Mg²⁺ and O²⁻ carry double charges and sit closer together (2.11 vs 2.81 Å). This is why MgO melts at 2852°C, one of the highest melting points of any oxide.</div>
+ <div style={{ fontSize: 14, letterSpacing: 1.5, color: T.eo_valence, fontWeight: 500, marginBottom: 4 }}>Interpretation</div>
+ <div style={{ fontSize: 16.5, color: T.ink, lineHeight: 1.8 }}>The cycle closes perfectly at −602 kJ/mol, matching experiment. The enormous lattice energy (−3791 kJ/mol) dwarfs NaCl{"'"}s −786 kJ/mol because Mg²⁺ and O²⁻ carry double charges and sit closer together (2.11 vs 2.81 Å). This is why MgO melts at 2852°C, one of the highest melting points of any oxide.</div>
  </div>
  </NCard>
 
  <NCard title="Numerical Example 5: Metallic Bond — Cohesive Energy of Copper" color={T.eo_valence} formula="E_coh ≈ (3/5)E_F per electron">
- <div style={{ fontSize: 12, color: T.ink, lineHeight: 1.7, marginBottom: 14 }}>
- <strong>The Experiment:</strong> In the free-electron model, conduction electrons fill states up to the Fermi energy. The average kinetic energy per electron is (3/5)E_F. We estimate the cohesive energy of copper and compare with the experimental value.
+ <div style={{ fontSize: 16.5, color: T.ink, lineHeight: 1.8, marginBottom: 14 }}>
+ <strong>The Experiment:</strong> In the free-electron model, conduction electrons fill states up to the Fermi energy. The average kinetic energy per electron is (3/5)E<sub>F</sub>. We estimate the cohesive energy of copper and compare with the experimental value.
  </div>
  <div style={{ padding: "3px 0", marginBottom: 14 }}>
- <div style={{ fontSize: 10, fontWeight: 500, color: T.eo_valence, marginBottom: 6 }}>Think of it this way:</div>
- <div style={{ fontSize: 11, color: T.ink, lineHeight: 1.7 }}>Metallic bonding is like a communal pool — each copper atom donates one electron to a shared sea. The electrons zoom around with kinetic energy up to E<sub>F</sub>. The average energy of this electron gas gives a rough estimate of how tightly the metal is held together.</div>
+ <div style={{ fontSize: 14.5, fontWeight: 500, color: T.eo_valence, marginBottom: 6 }}>Think of it this way:</div>
+ <div style={{ fontSize: 16.5, color: T.ink, lineHeight: 1.8 }}>Metallic bonding is like a communal pool — each copper atom donates one electron to a shared sea. The electrons zoom around with kinetic energy up to E<sub>F</sub>. The average energy of this electron gas gives a rough estimate of how tightly the metal is held together.</div>
  </div>
- <div style={{ fontSize: 11, color: T.muted, marginBottom: 8 }}><strong style={{ color: T.ink }}>Step 1 -- Parameters for copper:</strong></div>
+ <div style={{ fontSize: 15, color: T.muted, marginBottom: 8 }}><strong style={{ color: T.ink }}>Step 1 -- Parameters for copper:</strong></div>
  <div style={{ display: "flex", flexDirection: "column", gap: 4, marginBottom: 14 }}>
  <InfoRow label="Fermi energy of Cu" value="E_F = 7.04 eV" />
  <InfoRow label="Valence electrons per atom" value="1" />
  <InfoRow label="Average KE per electron" value="⟨E⟩ = (3/5) × E_F" />
  </div>
- <div style={{ fontSize: 11, color: T.muted, marginBottom: 8 }}><strong style={{ color: T.ink }}>Step 2 -- Calculate cohesive energy estimate:</strong></div>
+ <div style={{ fontSize: 15, color: T.muted, marginBottom: 8 }}><strong style={{ color: T.ink }}>Step 2 -- Calculate cohesive energy estimate:</strong></div>
  <div style={{ display: "flex", flexDirection: "column", gap: 2, marginBottom: 14 }}>
  <CalcRow eq="⟨E⟩ = (3/5) × 7.04 eV" result="= 4.22 eV" color={T.eo_valence} />
  <CalcRow eq="Experimental cohesive energy of Cu" result="= 3.49 eV/atom" color={T.eo_valence} />
  <CalcRow eq="Overestimate: 4.22 / 3.49" result="≈ 1.21 (21% high)" color={T.eo_valence} />
  </div>
  <div style={{ padding: "3px 0" }}>
- <div style={{ fontSize: 9, letterSpacing: 2, color: T.eo_valence, fontWeight: 500, marginBottom: 4 }}>Interpretation</div>
- <div style={{ fontSize: 11, color: T.ink, lineHeight: 1.7 }}>The free-electron estimate overshoots by ~21% because it ignores electron-ion attraction and correlation. Still, it captures the right order of magnitude and explains why metals with higher E<sub>F</sub> (like tungsten, 9.2 eV) tend to have higher melting points. The non-directional electron sea also explains metallic ductility — planes slide without breaking directional bonds.</div>
+ <div style={{ fontSize: 14, letterSpacing: 1.5, color: T.eo_valence, fontWeight: 500, marginBottom: 4 }}>Interpretation</div>
+ <div style={{ fontSize: 16.5, color: T.ink, lineHeight: 1.8 }}>The free-electron estimate overshoots by ~21% because it ignores electron-ion attraction and correlation. Still, it captures the right order of magnitude and explains why metals with higher E<sub>F</sub> (like tungsten, 9.2 eV) tend to have higher melting points. The non-directional electron sea also explains metallic ductility — planes slide without breaking directional bonds.</div>
  </div>
  </NCard>
 
  <NCard title="Numerical Example 6: Hydrogen Bond Strength — Water vs Ice" color={T.eo_valence} formula="E_H-bond ≈ 0.25 eV">
- <div style={{ fontSize: 12, color: T.ink, lineHeight: 1.7, marginBottom: 14 }}>
- <strong>The Experiment:</strong> Hydrogen bonds hold water molecules together in ice. Each molecule forms ~4 H-bonds. We estimate the energy to break all H-bonds in one mole of ice and compare with the experimental enthalpy of fusion ΔH_fus = 6.01 kJ/mol.
+ <div style={{ fontSize: 16.5, color: T.ink, lineHeight: 1.8, marginBottom: 14 }}>
+ <strong>The Experiment:</strong> Hydrogen bonds hold water molecules together in ice. Each molecule forms ~4 H-bonds. We estimate the energy to break all H-bonds in one mole of ice and compare with the experimental enthalpy of fusion ΔH<sub>fus</sub> = 6.01 kJ/mol.
  </div>
  <div style={{ padding: "3px 0", marginBottom: 14 }}>
- <div style={{ fontSize: 10, fontWeight: 500, color: T.eo_valence, marginBottom: 6 }}>Think of it this way:</div>
- <div style={{ fontSize: 11, color: T.ink, lineHeight: 1.7 }}>Ice is like a Lego structure where each brick connects to 4 neighbors with weak clips (H-bonds). Melting does not break all the clips — it only breaks enough to let bricks move around. That is why the heat of fusion is much less than the total H-bond energy.</div>
+ <div style={{ fontSize: 14.5, fontWeight: 500, color: T.eo_valence, marginBottom: 6 }}>Think of it this way:</div>
+ <div style={{ fontSize: 16.5, color: T.ink, lineHeight: 1.8 }}>Ice is like a Lego structure where each brick connects to 4 neighbors with weak clips (H-bonds). Melting does not break all the clips — it only breaks enough to let bricks move around. That is why the heat of fusion is much less than the total H-bond energy.</div>
  </div>
- <div style={{ fontSize: 11, color: T.muted, marginBottom: 8 }}><strong style={{ color: T.ink }}>Step 1 -- H-bond parameters:</strong></div>
+ <div style={{ fontSize: 15, color: T.muted, marginBottom: 8 }}><strong style={{ color: T.ink }}>Step 1 -- H-bond parameters:</strong></div>
  <div style={{ display: "flex", flexDirection: "column", gap: 4, marginBottom: 14 }}>
  <InfoRow label="H-bond energy" value="~0.25 eV ≈ 24.1 kJ/mol" />
  <InfoRow label="H-bonds per molecule in ice" value="4 (each shared by 2 molecules → 2 per molecule)" />
  <InfoRow label="Total H-bond energy per mole" value="2 × 24.1 = 48.2 kJ/mol" />
  </div>
- <div style={{ fontSize: 11, color: T.muted, marginBottom: 8 }}><strong style={{ color: T.ink }}>Step 2 -- Compare with enthalpy of fusion:</strong></div>
+ <div style={{ fontSize: 15, color: T.muted, marginBottom: 8 }}><strong style={{ color: T.ink }}>Step 2 -- Compare with enthalpy of fusion:</strong></div>
  <div style={{ display: "flex", flexDirection: "column", gap: 2, marginBottom: 14 }}>
  <CalcRow eq="ΔH_fus (experimental)" result="= 6.01 kJ/mol" color={T.eo_valence} />
  <CalcRow eq="Fraction of H-bonds broken: 6.01 / 48.2" result="≈ 12.5%" color={T.eo_valence} />
  <CalcRow eq="H-bonds remaining in liquid water" result="≈ 87.5%" color={T.eo_valence} />
  </div>
  <div style={{ padding: "3px 0" }}>
- <div style={{ fontSize: 9, letterSpacing: 2, color: T.eo_valence, fontWeight: 500, marginBottom: 4 }}>Interpretation</div>
- <div style={{ fontSize: 11, color: T.ink, lineHeight: 1.7 }}>Melting ice only breaks ~12.5% of hydrogen bonds. Liquid water retains most of its H-bond network — it is a highly structured liquid. This explains water{"'"}s anomalously high heat capacity and boiling point. For comparison, covalent bonds (~3-4 eV) are 12-16x stronger than H-bonds, which is why covalent solids like diamond melt at much higher temperatures.</div>
+ <div style={{ fontSize: 14, letterSpacing: 1.5, color: T.eo_valence, fontWeight: 500, marginBottom: 4 }}>Interpretation</div>
+ <div style={{ fontSize: 16.5, color: T.ink, lineHeight: 1.8 }}>Melting ice only breaks ~12.5% of hydrogen bonds. Liquid water retains most of its H-bond network — it is a highly structured liquid. This explains water{"'"}s anomalously high heat capacity and boiling point. For comparison, covalent bonds (~3-4 eV) are 12-16x stronger than H-bonds, which is why covalent solids like diamond melt at much higher temperatures.</div>
  </div>
  </NCard>
 
 
  <div style={{
  background: `${tint(T.eo_valence, "11")}`, border: `1px solid ${tint(T.eo_valence, "44")}`,
- borderRadius: 8, padding: 14, fontSize: 12, lineHeight: 1.6
+ borderRadius: 8, padding: 14, fontSize: 16.5, lineHeight: 1.8
  }}>
- <div style={{ fontWeight: "500", color: T.eo_valence, marginBottom: 4 }}>Coming Next: Hybridization {"→"}</div>
+ <div style={{ fontWeight: "500", color: T.eo_valence, marginBottom: 4 , textAlign: "left" }}>Coming Next: Hybridization {"→"}</div>
  <div style={{ color: T.ink }}>
  We know atoms bond by sharing electrons, but how do atomic orbitals rearrange to form those bonds? Hybridization explains how s and p orbitals mix to create new shapes — giving molecules their 3D geometry.
  </div>
@@ -4390,8 +4441,8 @@ function HybridizationSection() {
  When atoms form bonds, they sometimes mix their different-shaped spaces into new, equal-shaped spaces. For example, carbon can mix one round and three dumbbell spaces to make four equal spaces pointing to the corners of a triangle shape. This mixing lets atoms form stronger and more even bonds.
  </AnalogyBox>
  <div style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 10 }}>
- <div style={{ flexShrink: 0 }}>
- <svg viewBox="0 0 340 340" style={{ background: T.surface, borderRadius: 8, border: `1px solid ${T.border}`, width: "100%", maxWidth: 374 }}>
+ <div style={{ flexShrink: 0, width: "100%" }}>
+ <svg viewBox="0 0 340 340" style={{ background: T.surface, borderRadius: 8, border: `1px solid ${T.border}`, width: "100%", maxWidth: 460 }}>
  <text x={170} y={20} textAnchor="middle" fontSize={13} fontWeight={500} fill={T.ink}>
  {hybridType} Hybridization
  </text>
@@ -4453,7 +4504,7 @@ function HybridizationSection() {
  style={{
  flex: 1,
  padding: "5px 0",
- fontSize: 12,
+ fontSize: 14.5,
  fontFamily: "monospace",
  fontWeight: hybridType === h ? 500 : 400,
  background: hybridType === h ? T.eo_core : T.surface,
@@ -4473,7 +4524,7 @@ function HybridizationSection() {
  width: "100%",
  marginTop: 6,
  padding: "5px 0",
- fontSize: 11,
+ fontSize: 14,
  fontFamily: "monospace",
  background: showMixing ? T.eo_valence : T.panel,
  color: showMixing ? "var(--ch-on-accent)" : T.ink,
@@ -4487,14 +4538,14 @@ function HybridizationSection() {
  </div>
 
  <div style={{ flex: 1, minWidth: 280 }}>
- <div style={{ fontSize: 15, fontWeight: 500, marginBottom: 8 }}>Hybridization</div>
- <div style={{ fontSize: 11, color: T.muted, lineHeight: 1.5, marginBottom: 10 }}>
+ <div style={{ fontSize: 17, fontWeight: 500, marginBottom: 8 }}>Hybridization</div>
+ <div style={{ fontSize: 16.5, color: T.muted, lineHeight: 1.8, marginBottom: 10 }}>
  Atoms mix atomic orbitals (s, p, d) to form new <strong>hybrid orbitals</strong> optimized for bonding.
  The resulting geometry minimizes electron repulsion (VSEPR).
  </div>
 
  <div style={{ overflowX: "auto" }}>
- <table style={{ width: "100%", fontSize: 10, borderCollapse: "collapse", marginBottom: 12 }}>
+ <table style={{ width: "100%", fontSize: 14, borderCollapse: "collapse", marginBottom: 12 }}>
  <thead>
  <tr style={{ borderBottom: `2px solid ${T.border}` }}>
  {["Type", "# Orbitals", "Geometry", "Angle"].map((h) => (
@@ -4526,8 +4577,8 @@ function HybridizationSection() {
  </div>
 
  <div style={{ background: T.surface, borderRadius: 6, padding: 10, marginBottom: 10, border: `1px solid ${T.border}` }}>
- <div style={{ fontSize: 11, fontWeight: 500, marginBottom: 4 }}>What is Hybridization?</div>
- <div style={{ fontSize: 10, color: T.muted, lineHeight: 1.7 }}>
+ <div style={{ fontSize: 15.5, fontWeight: 500, marginBottom: 4 }}>What is Hybridization?</div>
+ <div style={{ fontSize: 16.5, color: T.muted, lineHeight: 1.8 }}>
  <strong>Problem:</strong> Atomic orbitals (s, p) have different shapes and energies. But in CH{"₄"}, all 4 bonds are identical at 109.5{"°"}. How?<br /><br />
  <strong>Solution:</strong> Atoms mix their orbitals to create new <strong>equivalent</strong> hybrid orbitals optimized for bonding.<br /><br />
  {hybridType === "sp" && <><span style={{ color: T.eo_e }}><strong>sp:</strong></span> 1s + 1p {"→"} 2 hybrids at 180{"°"} (linear). Used in CO{"₂"}, acetylene. 2 leftover p orbitals form {"π"} bonds.</>}
@@ -4540,35 +4591,35 @@ function HybridizationSection() {
  </div>
 
  <div style={{ background: T.surface, borderRadius: 6, padding: 10, marginBottom: 10, border: `1px solid ${T.border}` }}>
- <div style={{ fontSize: 11, fontWeight: 500, marginBottom: 4, color: T.eo_core }}>The Story</div>
- <div style={{ fontSize: 11, color: T.muted, lineHeight: 1.6 }}>
+ <div style={{ fontSize: 15.5, fontWeight: 500, marginBottom: 4, color: T.eo_core }}>The Story</div>
+ <div style={{ fontSize: 16.5, color: T.muted, lineHeight: 1.8 }}>
  In 1931, Linus Pauling introduced the concept of hybridization to explain a puzzle: carbon has two 2s and two 2p electrons, yet methane (CH{"₄"}) has four identical bonds arranged tetrahedrally. Pauling showed that atomic orbitals can mathematically "mix" to form equivalent hybrid orbitals pointing in optimal directions. This idea was later applied to semiconductors — sp{"³"} hybridization explains why silicon, germanium, and zincblende compounds all adopt tetrahedral crystal structures with bond angles of 109.5{"°"}.
  </div>
  </div>
 
  <div style={{ background: "color-mix(in srgb, var(--ch-accent) 4%, transparent)", borderRadius: 6, padding: 10, border: `1px solid ${T.eo_photon}` }}>
- <div style={{ fontSize: 11, fontWeight: 500, color: T.eo_photon, marginBottom: 3 }}>Key Insight</div>
- <div style={{ fontSize: 11, lineHeight: 1.5, color: T.ink }}>
+ <div style={{ fontSize: 15.5, fontWeight: 500, color: T.eo_photon, marginBottom: 3 }}>Key Insight</div>
+ <div style={{ fontSize: 16.5, lineHeight: 1.8, color: T.ink }}>
  sp{"³"} hybridization is WHY zincblende semiconductors (ZnTe, CdTe, GaAs, CZTS) form
  tetrahedral crystal structures. Each atom forms 4 equivalent bonds at 109.5 degrees.
  </div>
  </div>
 
  <NCard title="Numerical Example: sp³ Hybridization in Diamond and Silicon" color={T.eo_valence} formula="cos⁻¹(−1/3) = 109.47°">
- <div style={{ fontSize: 12, color: T.ink, lineHeight: 1.7, marginBottom: 14 }}>
+ <div style={{ fontSize: 16.5, color: T.ink, lineHeight: 1.8, marginBottom: 14 }}>
  <strong>The Experiment:</strong> In sp³ hybridization, one s and three p orbitals mix to form four equivalent hybrid orbitals pointing toward the corners of a tetrahedron. We calculate the exact bond angle, then use lattice constants to find bond lengths in diamond and silicon.
  </div>
  <div style={{ padding: "3px 0", marginBottom: 14 }}>
- <div style={{ fontSize: 10, fontWeight: 500, color: T.eo_valence, marginBottom: 6 }}>Think of it this way:</div>
- <div style={{ fontSize: 11, color: T.ink, lineHeight: 1.7 }}>Imagine inflating four identical balloons tied at a central knot. They naturally push apart to maximize space, settling at exactly 109.47° apart — the tetrahedral angle. This is why diamond and silicon both form the same geometry despite being very different materials.</div>
+ <div style={{ fontSize: 14.5, fontWeight: 500, color: T.eo_valence, marginBottom: 6 }}>Think of it this way:</div>
+ <div style={{ fontSize: 16.5, color: T.ink, lineHeight: 1.8 }}>Imagine inflating four identical balloons tied at a central knot. They naturally push apart to maximize space, settling at exactly 109.47° apart — the tetrahedral angle. This is why diamond and silicon both form the same geometry despite being very different materials.</div>
  </div>
- <div style={{ fontSize: 11, color: T.muted, marginBottom: 8 }}><strong style={{ color: T.ink }}>Step 1 -- Calculate the tetrahedral bond angle:</strong></div>
+ <div style={{ fontSize: 15, color: T.muted, marginBottom: 8 }}><strong style={{ color: T.ink }}>Step 1 -- Calculate the tetrahedral bond angle:</strong></div>
  <div style={{ display: "flex", flexDirection: "column", gap: 4, marginBottom: 14 }}>
  <InfoRow label="Four equivalent sp³ orbitals" value="pointing to tetrahedron vertices" />
  <InfoRow label="Dot product of two bond vectors" value="−⅓" />
  <InfoRow label="θ = cos⁻¹(−1/3)" value="= 109.47°" />
  </div>
- <div style={{ fontSize: 11, color: T.muted, marginBottom: 8 }}><strong style={{ color: T.ink }}>Step 2 -- Calculate bond lengths from lattice constants:</strong></div>
+ <div style={{ fontSize: 15, color: T.muted, marginBottom: 8 }}><strong style={{ color: T.ink }}>Step 2 -- Calculate bond lengths from lattice constants:</strong></div>
  <div style={{ display: "flex", flexDirection: "column", gap: 2, marginBottom: 14 }}>
  <CalcRow eq="Bond length = a√3 / 4" result="" color={T.eo_valence} />
  <CalcRow eq="Diamond: a = 3.567 Å" result="" color={T.eo_valence} />
@@ -4578,26 +4629,26 @@ function HybridizationSection() {
  <CalcRow eq="Ratio: d_Si / d_C = 2.352 / 1.545" result="= 1.52" color={T.eo_valence} />
  </div>
  <div style={{ padding: "3px 0" }}>
- <div style={{ fontSize: 9, letterSpacing: 2, color: T.eo_valence, fontWeight: 500, marginBottom: 4 }}>Interpretation</div>
- <div style={{ fontSize: 11, color: T.ink, lineHeight: 1.7 }}>Both diamond and silicon have perfect tetrahedral sp³ bonding at 109.47°, but Si bonds are 52% longer. Longer bonds mean weaker overlap, which is why silicon{"'"}s band gap (1.12 eV) is much smaller than diamond{"'"}s (5.47 eV). The geometry is identical; the physics changes because of atomic size.</div>
+ <div style={{ fontSize: 14, letterSpacing: 1.5, color: T.eo_valence, fontWeight: 500, marginBottom: 4 }}>Interpretation</div>
+ <div style={{ fontSize: 16.5, color: T.ink, lineHeight: 1.8 }}>Both diamond and silicon have perfect tetrahedral sp³ bonding at 109.47°, but Si bonds are 52% longer. Longer bonds mean weaker overlap, which is why silicon{"'"}s band gap (1.12 eV) is much smaller than diamond{"'"}s (5.47 eV). The geometry is identical; the physics changes because of atomic size.</div>
  </div>
  </NCard>
 
  <NCard title="Numerical Example: sp² in Graphene" color={T.eo_valence} formula="a = √3 × d_CC = 2.46 Å">
- <div style={{ fontSize: 12, color: T.ink, lineHeight: 1.7, marginBottom: 14 }}>
- <strong>The Experiment:</strong> In graphene, each carbon uses sp² hybridization to form three in-plane σ bonds at 120°, leaving one unhybridized p_z orbital perpendicular to the plane. We calculate the lattice constant from the C–C bond length and explain how the leftover p_z orbital creates the π band.
+ <div style={{ fontSize: 16.5, color: T.ink, lineHeight: 1.8, marginBottom: 14 }}>
+ <strong>The Experiment:</strong> In graphene, each carbon uses sp² hybridization to form three in-plane σ bonds at 120°, leaving one unhybridized p<sub>z</sub> orbital perpendicular to the plane. We calculate the lattice constant from the C–C bond length and explain how the leftover p<sub>z</sub> orbital creates the π band.
  </div>
  <div style={{ padding: "3px 0", marginBottom: 14 }}>
- <div style={{ fontSize: 10, fontWeight: 500, color: T.eo_valence, marginBottom: 6 }}>Think of it this way:</div>
- <div style={{ fontSize: 11, color: T.ink, lineHeight: 1.7 }}>Think of graphene as a honeycomb tile floor. Each tile vertex connects to exactly three neighbors at 120°. The sp² bonds are the strong grout holding tiles together. But each carbon also has an electron sticking straight up (the p<sub>z</sub> orbital) — these overlap sideways across the entire sheet, creating a highway for electron flow. That is why graphene is such an extraordinary conductor.</div>
+ <div style={{ fontSize: 14.5, fontWeight: 500, color: T.eo_valence, marginBottom: 6 }}>Think of it this way:</div>
+ <div style={{ fontSize: 16.5, color: T.ink, lineHeight: 1.8 }}>Think of graphene as a honeycomb tile floor. Each tile vertex connects to exactly three neighbors at 120°. The sp² bonds are the strong grout holding tiles together. But each carbon also has an electron sticking straight up (the p<sub>z</sub> orbital) — these overlap sideways across the entire sheet, creating a highway for electron flow. That is why graphene is such an extraordinary conductor.</div>
  </div>
- <div style={{ fontSize: 11, color: T.muted, marginBottom: 8 }}><strong style={{ color: T.ink }}>Step 1 -- Bond geometry:</strong></div>
+ <div style={{ fontSize: 15, color: T.muted, marginBottom: 8 }}><strong style={{ color: T.ink }}>Step 1 -- Bond geometry:</strong></div>
  <div style={{ display: "flex", flexDirection: "column", gap: 4, marginBottom: 14 }}>
  <InfoRow label="C–C bond length in graphene" value="d = 1.42 Å" />
  <InfoRow label="Bond angle (sp²)" value="120° exactly" />
  <InfoRow label="Atoms per unit cell" value="2 (honeycomb has 2-atom basis)" />
  </div>
- <div style={{ fontSize: 11, color: T.muted, marginBottom: 8 }}><strong style={{ color: T.ink }}>Step 2 -- Calculate lattice constant and nearest-neighbor geometry:</strong></div>
+ <div style={{ fontSize: 15, color: T.muted, marginBottom: 8 }}><strong style={{ color: T.ink }}>Step 2 -- Calculate lattice constant and nearest-neighbor geometry:</strong></div>
  <div style={{ display: "flex", flexDirection: "column", gap: 2, marginBottom: 14 }}>
  <CalcRow eq="Hexagonal lattice: a = √3 × d_CC" result="" color={T.eo_valence} />
  <CalcRow eq="a = 1.732 × 1.42" result="= 2.46 Å" color={T.eo_valence} />
@@ -4605,20 +4656,20 @@ function HybridizationSection() {
  <CalcRow eq="Next-nearest neighbor = a" result="= 2.46 Å" color={T.eo_valence} />
  </div>
  <div style={{ padding: "3px 0" }}>
- <div style={{ fontSize: 9, letterSpacing: 2, color: T.eo_valence, fontWeight: 500, marginBottom: 4 }}>Interpretation</div>
- <div style={{ fontSize: 11, color: T.ink, lineHeight: 1.7 }}>The 1.42 Å C–C bond in graphene is shorter than diamond{"'"}s 1.54 Å because sp² bonds (33% s-character) overlap more strongly than sp³ (25% s-character). The unhybridized p_z orbitals overlap laterally across the entire sheet, forming a delocalized π band. At the K point of the Brillouin zone, these π and π* bands touch in a single point — making graphene a zero-gap semiconductor with linear (Dirac) dispersion.</div>
+ <div style={{ fontSize: 14, letterSpacing: 1.5, color: T.eo_valence, fontWeight: 500, marginBottom: 4 }}>Interpretation</div>
+ <div style={{ fontSize: 16.5, color: T.ink, lineHeight: 1.8 }}>The 1.42 Å C–C bond in graphene is shorter than diamond{"'"}s 1.54 Å because sp² bonds (33% s-character) overlap more strongly than sp³ (25% s-character). The unhybridized p<sub>z</sub> orbitals overlap laterally across the entire sheet, forming a delocalized π band. At the K point of the Brillouin zone, these π and π* bands touch in a single point — making graphene a zero-gap semiconductor with linear (Dirac) dispersion.</div>
  </div>
  </NCard>
 
  <NCard title="Numerical Example 3: sp³d² in SF₆ — Octahedral Geometry" color={T.eo_valence} formula="6 equivalent hybrid orbitals at 90°">
- <div style={{ fontSize: 12, color: T.ink, lineHeight: 1.7, marginBottom: 14 }}>
+ <div style={{ fontSize: 16.5, color: T.ink, lineHeight: 1.8, marginBottom: 14 }}>
  <strong>The Experiment:</strong> Sulfur hexafluoride uses sp³d² hybridization to form 6 equivalent bonds pointing to the vertices of an octahedron. We verify the geometry and calculate the S–F bond length.
  </div>
  <div style={{ padding: "3px 0", marginBottom: 14 }}>
- <div style={{ fontSize: 10, fontWeight: 500, color: T.eo_valence, marginBottom: 6 }}>Think of it this way:</div>
- <div style={{ fontSize: 11, color: T.ink, lineHeight: 1.7 }}>Imagine you are holding 6 balloons tied at one point. They naturally push apart to form an octahedron — three pairs at 90° to each other. That is exactly what 6 equivalent hybrid orbitals do around sulfur.</div>
+ <div style={{ fontSize: 14.5, fontWeight: 500, color: T.eo_valence, marginBottom: 6 }}>Think of it this way:</div>
+ <div style={{ fontSize: 16.5, color: T.ink, lineHeight: 1.8 }}>Imagine you are holding 6 balloons tied at one point. They naturally push apart to form an octahedron — three pairs at 90° to each other. That is exactly what 6 equivalent hybrid orbitals do around sulfur.</div>
  </div>
- <div style={{ fontSize: 11, color: T.muted, marginBottom: 8 }}><strong style={{ color: T.ink }}>Step 1 -- Orbital accounting:</strong></div>
+ <div style={{ fontSize: 15, color: T.muted, marginBottom: 8 }}><strong style={{ color: T.ink }}>Step 1 -- Orbital accounting:</strong></div>
  <div style={{ display: "flex", flexDirection: "column", gap: 4, marginBottom: 14 }}>
  <InfoRow label="S ground state" value="[Ne] 3s² 3p⁴" />
  <InfoRow label="S promoted state" value="3s¹ 3p³ 3d²" />
@@ -4626,7 +4677,7 @@ function HybridizationSection() {
  <InfoRow label="Bond angles" value="90° between adjacent bonds" />
  <InfoRow label="Experimental S–F bond length" value="1.56 Å" />
  </div>
- <div style={{ fontSize: 11, color: T.muted, marginBottom: 8 }}><strong style={{ color: T.ink }}>Step 2 -- Verify geometry:</strong></div>
+ <div style={{ fontSize: 15, color: T.muted, marginBottom: 8 }}><strong style={{ color: T.ink }}>Step 2 -- Verify geometry:</strong></div>
  <div style={{ display: "flex", flexDirection: "column", gap: 2, marginBottom: 14 }}>
  <CalcRow eq="Octahedron: 6 vertices, 12 edges, 8 faces" result="" color={T.eo_valence} />
  <CalcRow eq="Angle between adjacent vertices" result="= 90° " color={T.eo_valence} />
@@ -4635,27 +4686,27 @@ function HybridizationSection() {
  <CalcRow eq="Actual bond length shorter due to ionic character" result="= 1.56 Å" color={T.eo_valence} />
  </div>
  <div style={{ padding: "3px 0" }}>
- <div style={{ fontSize: 9, letterSpacing: 2, color: T.eo_valence, fontWeight: 500, marginBottom: 4 }}>Interpretation</div>
- <div style={{ fontSize: 11, color: T.ink, lineHeight: 1.7 }}>The S–F bonds are 6% shorter than the sum of covalent radii because of partial ionic character (F is highly electronegative). The perfect octahedral symmetry (O<sub>h</sub> point group) makes SF₆ remarkably stable and chemically inert — it is used as an insulating gas in high-voltage equipment. Expanded octets like this are impossible for period-2 elements (no d orbitals available).</div>
+ <div style={{ fontSize: 14, letterSpacing: 1.5, color: T.eo_valence, fontWeight: 500, marginBottom: 4 }}>Interpretation</div>
+ <div style={{ fontSize: 16.5, color: T.ink, lineHeight: 1.8 }}>The S–F bonds are 6% shorter than the sum of covalent radii because of partial ionic character (F is highly electronegative). The perfect octahedral symmetry (O<sub>h</sub> point group) makes SF₆ remarkably stable and chemically inert — it is used as an insulating gas in high-voltage equipment. Expanded octets like this are impossible for period-2 elements (no d orbitals available).</div>
  </div>
  </NCard>
 
  <NCard title="Numerical Example 4: GaAs — sp³ Bonding with Partially Ionic Character" color={T.eo_valence} formula="d = r_Ga + r_As, a = 4d/√3">
- <div style={{ fontSize: 12, color: T.ink, lineHeight: 1.7, marginBottom: 14 }}>
+ <div style={{ fontSize: 16.5, color: T.ink, lineHeight: 1.8, marginBottom: 14 }}>
  <strong>The Experiment:</strong> GaAs uses sp³ hybridization like diamond, but with two different atoms. We calculate the bond length from covalent radii, predict the lattice constant, and compare with the experimental value a = 5.653 Å.
  </div>
  <div style={{ padding: "3px 0", marginBottom: 14 }}>
- <div style={{ fontSize: 10, fontWeight: 500, color: T.eo_valence, marginBottom: 6 }}>Think of it this way:</div>
- <div style={{ fontSize: 11, color: T.ink, lineHeight: 1.7 }}>GaAs is like diamond but with alternating colored marbles — Ga and As take turns at each tetrahedral site. Both atoms use sp³ hybrids, but since Ga and As have different sizes and electronegativities, the electron sharing is not perfectly equal.</div>
+ <div style={{ fontSize: 14.5, fontWeight: 500, color: T.eo_valence, marginBottom: 6 }}>Think of it this way:</div>
+ <div style={{ fontSize: 16.5, color: T.ink, lineHeight: 1.8 }}>GaAs is like diamond but with alternating colored marbles — Ga and As take turns at each tetrahedral site. Both atoms use sp³ hybrids, but since Ga and As have different sizes and electronegativities, the electron sharing is not perfectly equal.</div>
  </div>
- <div style={{ fontSize: 11, color: T.muted, marginBottom: 8 }}><strong style={{ color: T.ink }}>Step 1 -- Bond length from covalent radii:</strong></div>
+ <div style={{ fontSize: 15, color: T.muted, marginBottom: 8 }}><strong style={{ color: T.ink }}>Step 1 -- Bond length from covalent radii:</strong></div>
  <div style={{ display: "flex", flexDirection: "column", gap: 4, marginBottom: 14 }}>
  <InfoRow label="Covalent radius of Ga" value="r_Ga = 1.26 Å" />
  <InfoRow label="Covalent radius of As" value="r_As = 1.19 Å" />
  <InfoRow label="Predicted bond length" value="d = 1.26 + 1.19 = 2.45 Å" />
  <InfoRow label="Experimental bond length" value="d = 2.448 Å" />
  </div>
- <div style={{ fontSize: 11, color: T.muted, marginBottom: 8 }}><strong style={{ color: T.ink }}>Step 2 -- Calculate lattice constant:</strong></div>
+ <div style={{ fontSize: 15, color: T.muted, marginBottom: 8 }}><strong style={{ color: T.ink }}>Step 2 -- Calculate lattice constant:</strong></div>
  <div style={{ display: "flex", flexDirection: "column", gap: 2, marginBottom: 14 }}>
  <CalcRow eq="Zinc blende: a = 4d / √3" result="" color={T.eo_valence} />
  <CalcRow eq="a = 4 × 2.45 / 1.732" result="= 5.658 Å" color={T.eo_valence} />
@@ -4663,70 +4714,70 @@ function HybridizationSection() {
  <CalcRow eq="Error" result="= 0.09% " color={T.eo_valence} />
  </div>
  <div style={{ padding: "3px 0" }}>
- <div style={{ fontSize: 9, letterSpacing: 2, color: T.eo_valence, fontWeight: 500, marginBottom: 4 }}>Interpretation</div>
- <div style={{ fontSize: 11, color: T.ink, lineHeight: 1.7 }}>The prediction is excellent (0.09% error) because GaAs is predominantly covalent (Δχ = 0.37, only ~3.4% ionic). The sp³ tetrahedral geometry is nearly perfect. GaAs{"'"}s direct band gap of 1.42 eV makes it ideal for LEDs and solar cells — a direct consequence of the orbital symmetry at the Γ point in its zinc blende structure.</div>
+ <div style={{ fontSize: 14, letterSpacing: 1.5, color: T.eo_valence, fontWeight: 500, marginBottom: 4 }}>Interpretation</div>
+ <div style={{ fontSize: 16.5, color: T.ink, lineHeight: 1.8 }}>The prediction is excellent (0.09% error) because GaAs is predominantly covalent (Δχ = 0.37, only ~3.4% ionic). The sp³ tetrahedral geometry is nearly perfect. GaAs{"'"}s direct band gap of 1.42 eV makes it ideal for LEDs and solar cells — a direct consequence of the orbital symmetry at the Γ point in its zinc blende structure.</div>
  </div>
  </NCard>
 
  <NCard title="Numerical Example 5: Vsepr vs Hybridization — NH₃ and H₂O Bond Angles" color={T.eo_valence} formula="Ideal sp³ = 109.5° → reduced by lone pairs">
- <div style={{ fontSize: 12, color: T.ink, lineHeight: 1.7, marginBottom: 14 }}>
+ <div style={{ fontSize: 16.5, color: T.ink, lineHeight: 1.8, marginBottom: 14 }}>
  <strong>The Experiment:</strong> NH₃ and H₂O both use sp³ hybridization, but their bond angles differ from the ideal 109.5° because lone pairs occupy more angular space than bonding pairs. We quantify the deviation.
  </div>
  <div style={{ padding: "3px 0", marginBottom: 14 }}>
- <div style={{ fontSize: 10, fontWeight: 500, color: T.eo_valence, marginBottom: 6 }}>Think of it this way:</div>
- <div style={{ fontSize: 11, color: T.ink, lineHeight: 1.7 }}>Imagine 4 balloons tied together — they form a perfect tetrahedron. Now replace one balloon with a fatter one (a lone pair). The fat balloon pushes the others closer together, reducing the angle. Replace two balloons with fat ones, and the squeezing is even more pronounced.</div>
+ <div style={{ fontSize: 14.5, fontWeight: 500, color: T.eo_valence, marginBottom: 6 }}>Think of it this way:</div>
+ <div style={{ fontSize: 16.5, color: T.ink, lineHeight: 1.8 }}>Imagine 4 balloons tied together — they form a perfect tetrahedron. Now replace one balloon with a fatter one (a lone pair). The fat balloon pushes the others closer together, reducing the angle. Replace two balloons with fat ones, and the squeezing is even more pronounced.</div>
  </div>
- <div style={{ fontSize: 11, color: T.muted, marginBottom: 8 }}><strong style={{ color: T.ink }}>Step 1 -- Compare geometries:</strong></div>
+ <div style={{ fontSize: 15, color: T.muted, marginBottom: 8 }}><strong style={{ color: T.ink }}>Step 1 -- Compare geometries:</strong></div>
  <div style={{ display: "flex", flexDirection: "column", gap: 4, marginBottom: 14 }}>
  <InfoRow label="CH₄ (0 lone pairs)" value="Bond angle = 109.5° (ideal sp³)" />
  <InfoRow label="NH₃ (1 lone pair)" value="Bond angle = 107.3°" />
  <InfoRow label="H₂O (2 lone pairs)" value="Bond angle = 104.5°" />
  </div>
- <div style={{ fontSize: 11, color: T.muted, marginBottom: 8 }}><strong style={{ color: T.ink }}>Step 2 -- Calculate deviations:</strong></div>
+ <div style={{ fontSize: 15, color: T.muted, marginBottom: 8 }}><strong style={{ color: T.ink }}>Step 2 -- Calculate deviations:</strong></div>
  <div style={{ display: "flex", flexDirection: "column", gap: 2, marginBottom: 14 }}>
  <CalcRow eq="NH₃ deviation = 109.5° − 107.3°" result="= −2.2° per lone pair" color={T.eo_valence} />
  <CalcRow eq="H₂O deviation = 109.5° − 104.5°" result="= −5.0° for 2 lone pairs" color={T.eo_valence} />
  <CalcRow eq="Per-lone-pair compression in H₂O" result="= −2.5° each" color={T.eo_valence} />
  </div>
  <div style={{ padding: "3px 0" }}>
- <div style={{ fontSize: 9, letterSpacing: 2, color: T.eo_valence, fontWeight: 500, marginBottom: 4 }}>Interpretation</div>
- <div style={{ fontSize: 11, color: T.ink, lineHeight: 1.7 }}>Each lone pair compresses bond angles by about 2.2–2.5°. This matters in semiconductors: when dopant atoms substitute into a lattice, their different number of valence electrons creates lone-pair-like states that distort local geometry. Understanding these distortions is key to predicting defect energy levels.</div>
+ <div style={{ fontSize: 14, letterSpacing: 1.5, color: T.eo_valence, fontWeight: 500, marginBottom: 4 }}>Interpretation</div>
+ <div style={{ fontSize: 16.5, color: T.ink, lineHeight: 1.8 }}>Each lone pair compresses bond angles by about 2.2–2.5°. This matters in semiconductors: when dopant atoms substitute into a lattice, their different number of valence electrons creates lone-pair-like states that distort local geometry. Understanding these distortions is key to predicting defect energy levels.</div>
  </div>
  </NCard>
 
  <NCard title="Numerical Example 6: Promotion Energy — Why Carbon Hybridizes but Beryllium Prefers sp" color={T.eo_valence} formula="E_promo vs bond energy gain">
- <div style={{ fontSize: 12, color: T.ink, lineHeight: 1.7, marginBottom: 14 }}>
+ <div style={{ fontSize: 16.5, color: T.ink, lineHeight: 1.8, marginBottom: 14 }}>
  <strong>The Experiment:</strong> Carbon promotes an electron from 2s to 2p (costing energy) to form four sp³ bonds instead of two. We check whether the energy investment pays off by comparing promotion cost to bond energy gained.
  </div>
  <div style={{ padding: "3px 0", marginBottom: 14 }}>
- <div style={{ fontSize: 10, fontWeight: 500, color: T.eo_valence, marginBottom: 6 }}>Think of it this way:</div>
- <div style={{ fontSize: 11, color: T.ink, lineHeight: 1.7 }}>Promotion is like paying tuition — it costs energy upfront, but the extra bonds you can form (like a better salary) more than make up for it. Carbon{"'"}s tuition pays off handsomely; it gains 2 extra bonds worth ~4.3 eV each.</div>
+ <div style={{ fontSize: 14.5, fontWeight: 500, color: T.eo_valence, marginBottom: 6 }}>Think of it this way:</div>
+ <div style={{ fontSize: 16.5, color: T.ink, lineHeight: 1.8 }}>Promotion is like paying tuition — it costs energy upfront, but the extra bonds you can form (like a better salary) more than make up for it. Carbon{"'"}s tuition pays off handsomely; it gains 2 extra bonds worth ~4.3 eV each.</div>
  </div>
- <div style={{ fontSize: 11, color: T.muted, marginBottom: 8 }}><strong style={{ color: T.ink }}>Step 1 -- Energy accounting for carbon:</strong></div>
+ <div style={{ fontSize: 15, color: T.muted, marginBottom: 8 }}><strong style={{ color: T.ink }}>Step 1 -- Energy accounting for carbon:</strong></div>
  <div style={{ display: "flex", flexDirection: "column", gap: 4, marginBottom: 14 }}>
  <InfoRow label="C ground state" value="2s² 2p² → can form 2 bonds" />
  <InfoRow label="C promoted state" value="2s¹ 2p³ → can form 4 bonds" />
  <InfoRow label="Promotion energy cost" value="4.18 eV (2s → 2p)" />
  <InfoRow label="C–H bond energy" value="~4.3 eV per bond" />
  </div>
- <div style={{ fontSize: 11, color: T.muted, marginBottom: 8 }}><strong style={{ color: T.ink }}>Step 2 -- Calculate net energy balance:</strong></div>
+ <div style={{ fontSize: 15, color: T.muted, marginBottom: 8 }}><strong style={{ color: T.ink }}>Step 2 -- Calculate net energy balance:</strong></div>
  <div style={{ display: "flex", flexDirection: "column", gap: 2, marginBottom: 14 }}>
  <CalcRow eq="Bonds gained by promotion" result="= 2 extra bonds" color={T.eo_valence} />
  <CalcRow eq="Energy gained = 2 × 4.3 eV" result="= 8.6 eV" color={T.eo_valence} />
  <CalcRow eq="Net gain = 8.6 − 4.18" result="= +4.42 eV " color={T.eo_valence} />
  </div>
  <div style={{ padding: "3px 0" }}>
- <div style={{ fontSize: 9, letterSpacing: 2, color: T.eo_valence, fontWeight: 500, marginBottom: 4 }}>Interpretation</div>
- <div style={{ fontSize: 11, color: T.ink, lineHeight: 1.7 }}>Carbon gains a net 4.42 eV by promoting and forming 4 bonds instead of 2. This is why carbon always hybridizes in solids. For beryllium (2s²), promotion to 2s¹2p¹ costs 2.73 eV but Be–H bonds are only ~2.3 eV, so the gain from a 2nd bond barely exceeds the cost — Be prefers sp hybridization with just 2 bonds in a linear geometry (as in BeH₂).</div>
+ <div style={{ fontSize: 14, letterSpacing: 1.5, color: T.eo_valence, fontWeight: 500, marginBottom: 4 }}>Interpretation</div>
+ <div style={{ fontSize: 16.5, color: T.ink, lineHeight: 1.8 }}>Carbon gains a net 4.42 eV by promoting and forming 4 bonds instead of 2. This is why carbon always hybridizes in solids. For beryllium (2s²), promotion to 2s¹2p¹ costs 2.73 eV but Be–H bonds are only ~2.3 eV, so the gain from a 2nd bond barely exceeds the cost — Be prefers sp hybridization with just 2 bonds in a linear geometry (as in BeH₂).</div>
  </div>
  </NCard>
 
 
  <div style={{
  background: `${tint(T.eo_valence, "11")}`, border: `1px solid ${tint(T.eo_valence, "44")}`,
- borderRadius: 8, padding: 14, fontSize: 12, lineHeight: 1.6
+ borderRadius: 8, padding: 14, fontSize: 16.5, lineHeight: 1.8
  }}>
- <div style={{ fontWeight: "500", color: T.eo_valence, marginBottom: 4 }}>Coming Next: Electron Origins {"→"}</div>
+ <div style={{ fontWeight: "500", color: T.eo_valence, marginBottom: 4 , textAlign: "left" }}>Coming Next: Electron Origins {"→"}</div>
  <div style={{ color: T.ink }}>
  With bonding and orbital mixing understood, we can now trace where each electron in a real semiconductor comes from {"—"} how each atom contributes its valence electrons to build the crystal{"'"}s electronic structure.
  </div>
@@ -4764,7 +4815,7 @@ function MolecularOrbitalSection() {
  },
  4: {
  title: "N Atoms -> Energy Bands",
- desc: "In a crystal (N~10^23), discrete levels merge into continuous bands. Bonding MOs -> valence band. Antibonding MOs -> conduction band."
+ desc: "In a crystal (N ~ 10²³), discrete levels merge into continuous bands. Bonding MOs -> valence band. Antibonding MOs -> conduction band."
  }
  };
 
@@ -4797,9 +4848,9 @@ function MolecularOrbitalSection() {
  When two atoms come close, their electron spaces combine. They can combine in a helpful way (bonding {"—"} holds atoms together, lower energy) or in an unhelpful way (antibonding {"—"} pushes atoms apart, higher energy). Whether a molecule is stable depends on how many electrons are in the helpful spaces versus the unhelpful ones.
  </AnalogyBox>
  <div style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 10 }}>
- <div style={{ flexShrink: 0 }}>
- <svg viewBox="0 0 340 320" style={{ background: T.surface, borderRadius: 8, border: `1px solid ${T.border}`, width: "100%", maxWidth: 374 }}>
- <text x={170} y={20} textAnchor="middle" fontSize={13} fontWeight={500} fill={T.ink}>
+ <div style={{ flexShrink: 0, width: "100%" }}>
+ <svg viewBox="0 0 340 320" style={{ background: T.surface, borderRadius: 8, border: `1px solid ${T.border}`, width: "100%", maxWidth: 460 }}>
+ <text x={170} y={20} textAnchor="middle" fontSize={14} fontWeight={500} fill={T.ink}>
  {info.title}
  </text>
 
@@ -4823,8 +4874,8 @@ function MolecularOrbitalSection() {
  <text x={220} y={198} textAnchor="middle" fontSize={13} fontWeight={500} fill={T.eo_hole}>
  Atom B
  </text>
- {drawLevel(120, 160, 50, T.eo_e, "E_atom", true, "l1")}
- {drawLevel(220, 160, 50, T.eo_hole, "E_atom", true, "l2")}
+ {drawLevel(120, 160, 50, T.eo_e, <>E<tspan baselineShift="sub" fontSize="0.72em">atom</tspan></>, true, "l1")}
+ {drawLevel(220, 160, 50, T.eo_hole, <>E<tspan baselineShift="sub" fontSize="0.72em">atom</tspan></>, true, "l2")}
  </>
  )}
 
@@ -4833,10 +4884,10 @@ function MolecularOrbitalSection() {
  {/* Bonding + antibonding */}
  {drawLevel(150, 210, 70, T.eo_valence, "", true, "bond")}
  {drawLevel(150, 100, 70, T.eo_gap, "", false, "antibond")}
- <text x={190} y={224} fontSize={10} fill={T.eo_valence}>σ (bonding)</text>
- <text x={190} y={210} fontSize={10} fill={T.eo_valence} fontWeight={500}>Homo</text>
- <text x={190} y={114} fontSize={10} fill={T.eo_gap}>σ* (antibonding)</text>
- <text x={190} y={100} fontSize={10} fill={T.eo_gap} fontWeight={500}>Lumo</text>
+ <text x={190} y={225} fontSize={12} fill={T.eo_valence}>σ (bonding)</text>
+ <text x={190} y={208} fontSize={12} fill={T.eo_valence} fontWeight={500}>Homo</text>
+ <text x={190} y={114} fontSize={12} fill={T.eo_gap}>σ* (antibonding)</text>
+ <text x={190} y={96} fontSize={12} fill={T.eo_gap} fontWeight={500}>Lumo</text>
  {/* Dashed lines connecting to atomic levels */}
  <line x1={70} y1={160} x2={115} y2={210} stroke={T.dim} strokeDasharray="3,3" />
  <line x1={70} y1={160} x2={115} y2={100} stroke={T.dim} strokeDasharray="3,3" />
@@ -4846,7 +4897,7 @@ function MolecularOrbitalSection() {
  {drawLevel(240, 160, 40, T.eo_hole, "", true, "ar")}
  {/* Gap arrow */}
  <line x1={110} y1={200} x2={110} y2={110} stroke={T.eo_gap} strokeWidth={1.5} markerEnd="url(#arrowMO)" />
- <text x={95} y={158} fontSize={11} fill={T.eo_gap} fontWeight={500}>
+ <text x={82} y={158} fontSize={12.5} fill={T.eo_gap} fontWeight={500}>
  Gap
  </text>
  <defs>
@@ -4903,7 +4954,7 @@ function MolecularOrbitalSection() {
  <line x1={75} y1={190} x2={85} y2={190} stroke={T.eo_gap} strokeWidth={2} />
  <line x1={75} y1={120} x2={85} y2={120} stroke={T.eo_gap} strokeWidth={2} />
  <text x={58} y={158} fontSize={13} fill={T.eo_gap} fontWeight={500}>
- E_g
+ E<tspan baselineShift="sub" fontSize="0.72em">g</tspan>
  </text>
  {/* Photon excitation */}
  {frame % 80 < 40 && (
@@ -4927,7 +4978,7 @@ function MolecularOrbitalSection() {
  style={{
  flex: 1,
  padding: "5px 0",
- fontSize: 11,
+ fontSize: 14,
  fontFamily: "monospace",
  fontWeight: stage === s ? 500 : 400,
  background: stage === s ? T.eo_e : T.surface,
@@ -4944,18 +4995,18 @@ function MolecularOrbitalSection() {
  </div>
 
  <div style={{ flex: 1, minWidth: 280 }}>
- <div style={{ fontSize: 15, fontWeight: 500, marginBottom: 8 }}>Molecular Orbital Theory</div>
+ <div style={{ fontSize: 17, fontWeight: 500, marginBottom: 8 }}>Molecular Orbital Theory</div>
 
  <div style={{ background: T.surface, borderRadius: 6, padding: 12, marginBottom: 10, border: `1px solid ${T.border}` }}>
- <div style={{ fontSize: 12, fontWeight: 500, marginBottom: 4, color: T.eo_e }}>
+ <div style={{ fontSize: 16.5, fontWeight: 500, marginBottom: 4, color: T.eo_e }}>
  Stage {stage}: {info.title}
  </div>
- <div style={{ fontSize: 11, color: T.muted, lineHeight: 1.5 }}>{info.desc}</div>
+ <div style={{ fontSize: 16.5, color: T.muted, lineHeight: 1.8 }}>{fmtProse(info.desc)}</div>
  </div>
 
- <div style={{ fontSize: 11, marginBottom: 8, fontWeight: 500 }}>Progression</div>
+ <div style={{ fontSize: 15.5, marginBottom: 8, fontWeight: 500 }}>Progression</div>
  <div style={{ overflowX: "auto" }}>
- <table style={{ width: "100%", fontSize: 10, borderCollapse: "collapse", marginBottom: 12 }}>
+ <table style={{ width: "100%", fontSize: 14, borderCollapse: "collapse", marginBottom: 12 }}>
  <thead>
  <tr style={{ borderBottom: `2px solid ${T.border}` }}>
  {["Atoms", "Levels", "Labels"].map((h) => (
@@ -4987,37 +5038,37 @@ function MolecularOrbitalSection() {
  </div>
 
  <div style={{ background: T.surface, borderRadius: 6, padding: 10, marginBottom: 10, border: `1px solid ${T.border}` }}>
- <div style={{ fontSize: 10, color: T.muted, lineHeight: 1.5 }}>
- <strong>Homo</strong> (Highest Occupied MO) {"→"} becomes <strong>VBM</strong> (Valence Band Maximum)
+ <div style={{ fontSize: 16.5, color: T.muted, lineHeight: 1.8 }}>
+ <strong>Homo</strong> (Highest Occupied MO) <span>{"→"}</span> becomes <strong>VBM</strong> (Valence Band Maximum)
  <br />
- <strong>Lumo</strong> (Lowest Unoccupied MO) {"→"} becomes <strong>CBM</strong> (Conduction Band Minimum)
+ <strong>Lumo</strong> (Lowest Unoccupied MO) <span>{"→"}</span> becomes <strong>CBM</strong> (Conduction Band Minimum)
  </div>
  </div>
 
  <div style={{ background: T.surface, borderRadius: 6, padding: 10, marginBottom: 10, border: `1px solid ${T.border}` }}>
- <div style={{ fontSize: 11, fontWeight: 500, marginBottom: 4, color: T.eo_cond }}>The Story</div>
- <div style={{ fontSize: 11, color: T.muted, lineHeight: 1.6 }}>
+ <div style={{ fontSize: 15.5, fontWeight: 500, marginBottom: 4, color: T.eo_cond }}>The Story</div>
+ <div style={{ fontSize: 16.5, color: T.muted, lineHeight: 1.8 }}>
  In the 1920s-30s, Robert Mulliken and Friedrich Hund developed molecular orbital theory, challenging G.N. Lewis's picture of electrons localized between atoms. They showed that electrons belong to the entire molecule, not individual bonds. This was controversial but explained spectra that Lewis's model could not. When extended from molecules to infinite crystals, MO theory naturally becomes band theory -- the foundation of all semiconductor physics.
  </div>
  </div>
 
  <div style={{ background: "color-mix(in srgb, var(--ch-accent) 4%, transparent)", borderRadius: 6, padding: 10, border: `1px solid ${T.eo_photon}` }}>
- <div style={{ fontSize: 11, fontWeight: 500, color: T.eo_photon, marginBottom: 3 }}>Key Insight</div>
- <div style={{ fontSize: 11, lineHeight: 1.5, color: T.ink }}>
- This is the origin of bands. Bonding orbitals {"→"} valence band. Antibonding {"→"} conduction band.
- The gap between them is the band gap E_g. For ZnTe, E_g = 2.26 eV.
+ <div style={{ fontSize: 15.5, fontWeight: 500, color: T.eo_photon, marginBottom: 3 }}>Key Insight</div>
+ <div style={{ fontSize: 16.5, lineHeight: 1.8, color: T.ink }}>
+ This is the origin of bands. Bonding orbitals <span>{"→"}</span> valence band. Antibonding <span>{"→"}</span> conduction band.
+ The gap between them is the band gap E<sub>g</sub>. For ZnTe, E<sub>g</sub> <span>=</span> 2.26 eV.
  </div>
  </div>
 
  <NCard title="Numerical Example: MO Diagram and Bond Order of O₂" color={T.eo_cond} formula="Bond Order = (8 − 4)/2 = 2">
- <div style={{ fontSize: 12, color: T.ink, lineHeight: 1.7, marginBottom: 14 }}>
+ <div style={{ fontSize: 16.5, color: T.ink, lineHeight: 1.8, marginBottom: 14 }}>
  <strong>The Experiment:</strong> Oxygen has 8 electrons per atom, so O₂ has 16 total. By filling the molecular orbital diagram in energy order, we calculate the bond order and predict O₂{"'"}s magnetic behavior — a triumph of MO theory over Lewis structures.
  </div>
  <div style={{ padding: "3px 0", marginBottom: 14 }}>
- <div style={{ fontSize: 10, fontWeight: 500, color: T.eo_cond, marginBottom: 6 }}>Think of it this way:</div>
- <div style={{ fontSize: 11, color: T.ink, lineHeight: 1.7 }}>Each bonding MO is like a brick strengthening a wall; each antibonding MO removes a brick. Bond order counts the net bricks. For O₂, we end up with a net of 2 — a double bond. But the surprise is that the last two antibonding electrons go into separate orbitals with parallel spins (Hund{"'"}s rule), making O₂ paramagnetic.</div>
+ <div style={{ fontSize: 14.5, fontWeight: 500, color: T.eo_cond, marginBottom: 6 }}>Think of it this way:</div>
+ <div style={{ fontSize: 16.5, color: T.ink, lineHeight: 1.8 }}>Each bonding MO is like a brick strengthening a wall; each antibonding MO removes a brick. Bond order counts the net bricks. For O₂, we end up with a net of 2 — a double bond. But the surprise is that the last two antibonding electrons go into separate orbitals with parallel spins (Hund{"'"}s rule), making O₂ paramagnetic.</div>
  </div>
- <div style={{ fontSize: 11, color: T.muted, marginBottom: 8 }}><strong style={{ color: T.ink }}>Step 1 -- Fill the MO diagram (16 electrons):</strong></div>
+ <div style={{ fontSize: 15, color: T.muted, marginBottom: 8 }}><strong style={{ color: T.ink }}>Step 1 -- Fill the MO diagram (16 electrons):</strong></div>
  <div style={{ display: "flex", flexDirection: "column", gap: 4, marginBottom: 14 }}>
  <InfoRow label="σ(1s)" value="↑↓ (2 e⁻) — bonding" />
  <InfoRow label="σ*(1s)" value="↑↓ (2 e⁻) — antibonding" />
@@ -5027,7 +5078,7 @@ function MolecularOrbitalSection() {
  <InfoRow label="π(2p_x), π(2p_y)" value="↑↓, ↑↓ (4 e⁻) — bonding" />
  <InfoRow label="π*(2p_x), π*(2p_y)" value="↑ , ↑ (2 e⁻) — antibonding, UNPAIRED" />
  </div>
- <div style={{ fontSize: 11, color: T.muted, marginBottom: 8 }}><strong style={{ color: T.ink }}>Step 2 -- Calculate bond order:</strong></div>
+ <div style={{ fontSize: 15, color: T.muted, marginBottom: 8 }}><strong style={{ color: T.ink }}>Step 2 -- Calculate bond order:</strong></div>
  <div style={{ display: "flex", flexDirection: "column", gap: 2, marginBottom: 14 }}>
  <CalcRow eq="Bonding electrons: σ(1s) + σ(2s) + σ(2p) + π(2p)" result="= 2+2+2+4 = 10" color={T.eo_cond} />
  <CalcRow eq="Antibonding electrons: σ*(1s) + σ*(2s) + π*(2p)" result="= 2+2+2 = 6" color={T.eo_cond} />
@@ -5035,20 +5086,20 @@ function MolecularOrbitalSection() {
  <CalcRow eq="Unpaired electrons in π*" result="= 2 → paramagnetic" color={T.eo_cond} />
  </div>
  <div style={{ padding: "3px 0" }}>
- <div style={{ fontSize: 9, letterSpacing: 2, color: T.eo_cond, fontWeight: 500, marginBottom: 4 }}>Interpretation</div>
- <div style={{ fontSize: 11, color: T.ink, lineHeight: 1.7 }}>MO theory correctly predicts O₂ is paramagnetic (attracted to magnets), which Lewis dot structures cannot explain. The two unpaired electrons in the degenerate π* orbitals give O₂ a magnetic moment of ~2.8 Bohr magnetons. This same MO counting approach scales to solids: in a crystal with N atoms, the N bonding MOs fill to become the valence band.</div>
+ <div style={{ fontSize: 14, letterSpacing: 1.5, color: T.eo_cond, fontWeight: 500, marginBottom: 4 }}>Interpretation</div>
+ <div style={{ fontSize: 16.5, color: T.ink, lineHeight: 1.8 }}>MO theory correctly predicts O₂ is paramagnetic (attracted to magnets), which Lewis dot structures cannot explain. The two unpaired electrons in the degenerate π* orbitals give O₂ a magnetic moment of ~2.8 Bohr magnetons. This same MO counting approach scales to solids: in a crystal with N atoms, the N bonding MOs fill to become the valence band.</div>
  </div>
  </NCard>
 
  <NCard title="Numerical Example: Why β-Carotene is Orange" color={T.eo_cond} formula="E = h²(2n+1) / (8mL²)">
- <div style={{ fontSize: 12, color: T.ink, lineHeight: 1.7, marginBottom: 14 }}>
+ <div style={{ fontSize: 16.5, color: T.ink, lineHeight: 1.8, marginBottom: 14 }}>
  <strong>The Experiment:</strong> β-carotene has 11 conjugated double bonds, creating a long π system. Using the particle-in-a-box model, we estimate the HOMO→LUMO transition energy and predict the absorption wavelength — explaining why carrots are orange.
  </div>
  <div style={{ padding: "3px 0", marginBottom: 14 }}>
- <div style={{ fontSize: 10, fontWeight: 500, color: T.eo_cond, marginBottom: 6 }}>Think of it this way:</div>
- <div style={{ fontSize: 11, color: T.ink, lineHeight: 1.7 }}>The conjugated π electrons are like a ball rolling in a trough. The longer the trough (more double bonds), the lower the energy needed to jump to the next level. With 11 double bonds, the box is long enough that the homo→lumo gap falls right in the blue-violet range — the molecule absorbs blue light and we see the complementary color: orange.</div>
+ <div style={{ fontSize: 14.5, fontWeight: 500, color: T.eo_cond, marginBottom: 6 }}>Think of it this way:</div>
+ <div style={{ fontSize: 16.5, color: T.ink, lineHeight: 1.8 }}>The conjugated π electrons are like a ball rolling in a trough. The longer the trough (more double bonds), the lower the energy needed to jump to the next level. With 11 double bonds, the box is long enough that the homo→lumo gap falls right in the blue-violet range — the molecule absorbs blue light and we see the complementary color: orange.</div>
  </div>
- <div style={{ fontSize: 11, color: T.muted, marginBottom: 8 }}><strong style={{ color: T.ink }}>Step 1 -- Set up the particle-in-a-box:</strong></div>
+ <div style={{ fontSize: 15, color: T.muted, marginBottom: 8 }}><strong style={{ color: T.ink }}>Step 1 -- Set up the particle-in-a-box:</strong></div>
  <div style={{ display: "flex", flexDirection: "column", gap: 4, marginBottom: 14 }}>
  <InfoRow label="Conjugated double bonds" value="11" />
  <InfoRow label="π electrons (2 per double bond)" value="22 e⁻" />
@@ -5056,7 +5107,7 @@ function MolecularOrbitalSection() {
  <InfoRow label="HOMO level" value="n = 11 (22 e⁻ fill levels 1–11)" />
  <InfoRow label="LUMO level" value="n = 12" />
  </div>
- <div style={{ fontSize: 11, color: T.muted, marginBottom: 8 }}><strong style={{ color: T.ink }}>Step 2 -- Calculate transition energy:</strong></div>
+ <div style={{ fontSize: 15, color: T.muted, marginBottom: 8 }}><strong style={{ color: T.ink }}>Step 2 -- Calculate transition energy:</strong></div>
  <div style={{ display: "flex", flexDirection: "column", gap: 2, marginBottom: 14 }}>
  <CalcRow eq="ΔE = h²(2n+1) / (8m_e L²), n = 11" result="" color={T.eo_cond} />
  <CalcRow eq="h²/(8m_e) = (6.626×10⁻³⁴)² / (8 × 9.109×10⁻³¹)" result="" color={T.eo_cond} />
@@ -5067,20 +5118,20 @@ function MolecularOrbitalSection() {
  <CalcRow eq="λ = hc/ΔE = 1240 eV·nm / 2.88 eV" result="≈ 431 nm (violet-blue)" color={T.eo_cond} />
  </div>
  <div style={{ padding: "3px 0" }}>
- <div style={{ fontSize: 9, letterSpacing: 2, color: T.eo_cond, fontWeight: 500, marginBottom: 4 }}>Interpretation</div>
- <div style={{ fontSize: 11, color: T.ink, lineHeight: 1.7 }}>β-carotene absorbs at ~450 nm (experimental), and our simple box model gives ~431 nm — remarkably close. The molecule absorbs blue-violet light, so we see the transmitted/reflected orange. This same homo-lumo concept maps directly to band gaps in semiconductors: the valence band is the collection of all filled HOMOs, and the conduction band is the collection of all empty LUMOs.</div>
+ <div style={{ fontSize: 14, letterSpacing: 1.5, color: T.eo_cond, fontWeight: 500, marginBottom: 4 }}>Interpretation</div>
+ <div style={{ fontSize: 16.5, color: T.ink, lineHeight: 1.8 }}>β-carotene absorbs at ~450 nm (experimental), and our simple box model gives ~431 nm — remarkably close. The molecule absorbs blue-violet light, so we see the transmitted/reflected orange. This same homo-lumo concept maps directly to band gaps in semiconductors: the valence band is the collection of all filled HOMOs, and the conduction band is the collection of all empty LUMOs.</div>
  </div>
  </NCard>
 
  <NCard title="Numerical Example 3: N₂ Triple Bond — Why Nitrogen Is So Inert" color={T.eo_cond} formula="Bond Order = (10 − 4)/2 = 3">
- <div style={{ fontSize: 12, color: T.ink, lineHeight: 1.7, marginBottom: 14 }}>
+ <div style={{ fontSize: 16.5, color: T.ink, lineHeight: 1.8, marginBottom: 14 }}>
  <strong>The Experiment:</strong> We fill the MO diagram for N₂ (14 electrons) and calculate the bond order. The result explains why N₂ has one of the strongest bonds in nature (945 kJ/mol) and is remarkably unreactive.
  </div>
  <div style={{ padding: "3px 0", marginBottom: 14 }}>
- <div style={{ fontSize: 10, fontWeight: 500, color: T.eo_cond, marginBottom: 6 }}>Think of it this way:</div>
- <div style={{ fontSize: 11, color: T.ink, lineHeight: 1.7 }}>N₂ is like a triple-locked door — you need to break three bonds (one σ + two π) to get through. That is why nitrogen gas is so inert that it takes extreme conditions (lightning, or the Haber process at 450°C and 200 atm) to crack it open.</div>
+ <div style={{ fontSize: 14.5, fontWeight: 500, color: T.eo_cond, marginBottom: 6 }}>Think of it this way:</div>
+ <div style={{ fontSize: 16.5, color: T.ink, lineHeight: 1.8 }}>N₂ is like a triple-locked door — you need to break three bonds (one σ + two π) to get through. That is why nitrogen gas is so inert that it takes extreme conditions (lightning, or the Haber process at 450°C and 200 atm) to crack it open.</div>
  </div>
- <div style={{ fontSize: 11, color: T.muted, marginBottom: 8 }}><strong style={{ color: T.ink }}>Step 1 -- Fill the MO diagram (14 electrons):</strong></div>
+ <div style={{ fontSize: 15, color: T.muted, marginBottom: 8 }}><strong style={{ color: T.ink }}>Step 1 -- Fill the MO diagram (14 electrons):</strong></div>
  <div style={{ display: "flex", flexDirection: "column", gap: 4, marginBottom: 14 }}>
  <InfoRow label="σ1s²" value="2 e⁻ (bonding)" />
  <InfoRow label="σ*1s²" value="2 e⁻ (antibonding)" />
@@ -5089,7 +5140,7 @@ function MolecularOrbitalSection() {
  <InfoRow label="π2p⁴ (two degenerate)" value="4 e⁻ (bonding)" />
  <InfoRow label="σ2p²" value="2 e⁻ (bonding)" />
  </div>
- <div style={{ fontSize: 11, color: T.muted, marginBottom: 8 }}><strong style={{ color: T.ink }}>Step 2 -- Calculate bond order:</strong></div>
+ <div style={{ fontSize: 15, color: T.muted, marginBottom: 8 }}><strong style={{ color: T.ink }}>Step 2 -- Calculate bond order:</strong></div>
  <div style={{ display: "flex", flexDirection: "column", gap: 2, marginBottom: 14 }}>
  <CalcRow eq="Bonding electrons: 2+2+4+2 = 10" result="" color={T.eo_cond} />
  <CalcRow eq="Antibonding electrons: 2+2 = 4" result="" color={T.eo_cond} />
@@ -5098,27 +5149,27 @@ function MolecularOrbitalSection() {
  <CalcRow eq="Compare O=O (BO=2)" result="= 498 kJ/mol" color={T.eo_cond} />
  </div>
  <div style={{ padding: "3px 0" }}>
- <div style={{ fontSize: 9, letterSpacing: 2, color: T.eo_cond, fontWeight: 500, marginBottom: 4 }}>Interpretation</div>
- <div style={{ fontSize: 11, color: T.ink, lineHeight: 1.7 }}>N₂{"'"}s bond order of 3 gives it nearly twice the bond energy of O₂ (bond order 2). All bonding MOs are full and all antibonding MOs in the valence shell are empty — there are no unpaired electrons, so N₂ is diamagnetic. This electronic perfection is why 78% of our atmosphere is unreactive N₂.</div>
+ <div style={{ fontSize: 14, letterSpacing: 1.5, color: T.eo_cond, fontWeight: 500, marginBottom: 4 }}>Interpretation</div>
+ <div style={{ fontSize: 16.5, color: T.ink, lineHeight: 1.8 }}>N₂{"'"}s bond order of 3 gives it nearly twice the bond energy of O₂ (bond order 2). All bonding MOs are full and all antibonding MOs in the valence shell are empty — there are no unpaired electrons, so N₂ is diamagnetic. This electronic perfection is why 78% of our atmosphere is unreactive N₂.</div>
  </div>
  </NCard>
 
  <NCard title="Numerical Example 4: F₂ — The Weakest Homonuclear Halogen Bond" color={T.eo_cond} formula="Bond Order = 1, but unusually weak">
- <div style={{ fontSize: 12, color: T.ink, lineHeight: 1.7, marginBottom: 14 }}>
+ <div style={{ fontSize: 16.5, color: T.ink, lineHeight: 1.8, marginBottom: 14 }}>
  <strong>The Experiment:</strong> F₂ has 18 electrons and a bond order of 1, yet its bond energy (155 kJ/mol) is surprisingly weaker than Cl₂ (242 kJ/mol). We use the MO diagram to understand why.
  </div>
  <div style={{ padding: "3px 0", marginBottom: 14 }}>
- <div style={{ fontSize: 10, fontWeight: 500, color: T.eo_cond, marginBottom: 6 }}>Think of it this way:</div>
- <div style={{ fontSize: 11, color: T.ink, lineHeight: 1.7 }}>Fluorine atoms are tiny and packed with lone pairs. When two F atoms come close, their lone pairs bump into each other like two people in a narrow hallway — the repulsion weakens the bond despite the single-bond order.</div>
+ <div style={{ fontSize: 14.5, fontWeight: 500, color: T.eo_cond, marginBottom: 6 }}>Think of it this way:</div>
+ <div style={{ fontSize: 16.5, color: T.ink, lineHeight: 1.8 }}>Fluorine atoms are tiny and packed with lone pairs. When two F atoms come close, their lone pairs bump into each other like two people in a narrow hallway — the repulsion weakens the bond despite the single-bond order.</div>
  </div>
- <div style={{ fontSize: 11, color: T.muted, marginBottom: 8 }}><strong style={{ color: T.ink }}>Step 1 -- Fill the MO diagram (18 electrons):</strong></div>
+ <div style={{ fontSize: 15, color: T.muted, marginBottom: 8 }}><strong style={{ color: T.ink }}>Step 1 -- Fill the MO diagram (18 electrons):</strong></div>
  <div style={{ display: "flex", flexDirection: "column", gap: 4, marginBottom: 14 }}>
  <InfoRow label="Core: σ1s², σ*1s², σ2s², σ*2s²" value="8 e⁻" />
  <InfoRow label="σ2p²" value="2 e⁻ (bonding)" />
  <InfoRow label="π2p⁴" value="4 e⁻ (bonding)" />
  <InfoRow label="π*2p⁴" value="4 e⁻ (antibonding)" />
  </div>
- <div style={{ fontSize: 11, color: T.muted, marginBottom: 8 }}><strong style={{ color: T.ink }}>Step 2 -- Bond order and energy comparison:</strong></div>
+ <div style={{ fontSize: 15, color: T.muted, marginBottom: 8 }}><strong style={{ color: T.ink }}>Step 2 -- Bond order and energy comparison:</strong></div>
  <div style={{ display: "flex", flexDirection: "column", gap: 2, marginBottom: 14 }}>
  <CalcRow eq="Bonding: 2+2+4+2 = 10, Antibonding: 2+2+4 = 8" result="" color={T.eo_cond} />
  <CalcRow eq="Bond order = (10 − 8)/2" result="= 1" color={T.eo_cond} />
@@ -5127,27 +5178,27 @@ function MolecularOrbitalSection() {
  <CalcRow eq="Ratio: Cl₂/F₂" result="= 1.56×" color={T.eo_cond} />
  </div>
  <div style={{ padding: "3px 0" }}>
- <div style={{ fontSize: 9, letterSpacing: 2, color: T.eo_cond, fontWeight: 500, marginBottom: 4 }}>Interpretation</div>
- <div style={{ fontSize: 11, color: T.ink, lineHeight: 1.7 }}>Despite the same bond order, F₂ is 36% weaker than Cl₂. The culprit is lone-pair repulsion: fluorine{"'"}s tiny atomic radius (0.64 Å) forces 3 lone pairs on each atom into close proximity. In Cl₂, the larger radius (0.99 Å) reduces this repulsion. This lone-pair effect is important in solid-state chemistry — it explains why fluorides often have different crystal structures than other halides.</div>
+ <div style={{ fontSize: 14, letterSpacing: 1.5, color: T.eo_cond, fontWeight: 500, marginBottom: 4 }}>Interpretation</div>
+ <div style={{ fontSize: 16.5, color: T.ink, lineHeight: 1.8 }}>Despite the same bond order, F₂ is 36% weaker than Cl₂. The culprit is lone-pair repulsion: fluorine{"'"}s tiny atomic radius (0.64 Å) forces 3 lone pairs on each atom into close proximity. In Cl₂, the larger radius (0.99 Å) reduces this repulsion. This lone-pair effect is important in solid-state chemistry — it explains why fluorides often have different crystal structures than other halides.</div>
  </div>
  </NCard>
 
  <NCard title="Numerical Example 5: CO — Isoelectronic with N₂ but with a Surprise Dipole" color={T.eo_cond} formula="14 e⁻, same MO filling as N₂">
- <div style={{ fontSize: 12, color: T.ink, lineHeight: 1.7, marginBottom: 14 }}>
+ <div style={{ fontSize: 16.5, color: T.ink, lineHeight: 1.8, marginBottom: 14 }}>
  <strong>The Experiment:</strong> CO has 14 electrons, identical to N₂. We fill the MO diagram and predict the bond order. The surprise: CO{"'"}s dipole moment points from O to C (C⁻O⁺), opposite to what electronegativity alone predicts.
  </div>
  <div style={{ padding: "3px 0", marginBottom: 14 }}>
- <div style={{ fontSize: 10, fontWeight: 500, color: T.eo_cond, marginBottom: 6 }}>Think of it this way:</div>
- <div style={{ fontSize: 11, color: T.ink, lineHeight: 1.7 }}>You might expect the more electronegative O to hog all the electrons (making C⁺O⁻). But the lone pair on carbon in the σ homo sticks out far from the molecule, creating a large opposing dipole that actually wins. It is like a tug-of-war where the losing side has a longer lever arm.</div>
+ <div style={{ fontSize: 14.5, fontWeight: 500, color: T.eo_cond, marginBottom: 6 }}>Think of it this way:</div>
+ <div style={{ fontSize: 16.5, color: T.ink, lineHeight: 1.8 }}>You might expect the more electronegative O to hog all the electrons (making C⁺O⁻). But the lone pair on carbon in the σ homo sticks out far from the molecule, creating a large opposing dipole that actually wins. It is like a tug-of-war where the losing side has a longer lever arm.</div>
  </div>
- <div style={{ fontSize: 11, color: T.muted, marginBottom: 8 }}><strong style={{ color: T.ink }}>Step 1 -- MO filling (14 electrons):</strong></div>
+ <div style={{ fontSize: 15, color: T.muted, marginBottom: 8 }}><strong style={{ color: T.ink }}>Step 1 -- MO filling (14 electrons):</strong></div>
  <div style={{ display: "flex", flexDirection: "column", gap: 4, marginBottom: 14 }}>
  <InfoRow label="MO filling" value="Same sequence as N₂" />
  <InfoRow label="Bond order" value="(10 − 4)/2 = 3 (triple bond)" />
  <InfoRow label="Homo" value="σ₃ (concentrated on C)" />
  <InfoRow label="Bond length" value="1.128 Å (vs N₂: 1.098 Å)" />
  </div>
- <div style={{ fontSize: 11, color: T.muted, marginBottom: 8 }}><strong style={{ color: T.ink }}>Step 2 -- Dipole analysis:</strong></div>
+ <div style={{ fontSize: 15, color: T.muted, marginBottom: 8 }}><strong style={{ color: T.ink }}>Step 2 -- Dipole analysis:</strong></div>
  <div style={{ display: "flex", flexDirection: "column", gap: 2, marginBottom: 14 }}>
  <CalcRow eq="Electronegativity dipole: C⁺ → O⁻" result="(toward O)" color={T.eo_cond} />
  <CalcRow eq="Lone pair dipole: C lone pair extends outward" result="(toward C)" color={T.eo_cond} />
@@ -5155,20 +5206,20 @@ function MolecularOrbitalSection() {
  <CalcRow eq="Polarity assignment" result="C⁻O⁺" color={T.eo_cond} />
  </div>
  <div style={{ padding: "3px 0" }}>
- <div style={{ fontSize: 9, letterSpacing: 2, color: T.eo_cond, fontWeight: 500, marginBottom: 4 }}>Interpretation</div>
- <div style={{ fontSize: 11, color: T.ink, lineHeight: 1.7 }}>CO{"'"}s reversed dipole (0.112 D, C⁻O⁺) shows that MO theory captures subtleties that simple electronegativity arguments miss. The carbon lone pair in the HOMO is why CO is such a powerful ligand — it donates this lone pair to metals, forming strong metal-carbonyl bonds. This same concept (HOMO donation) governs how adsorbates bind to semiconductor surfaces.</div>
+ <div style={{ fontSize: 14, letterSpacing: 1.5, color: T.eo_cond, fontWeight: 500, marginBottom: 4 }}>Interpretation</div>
+ <div style={{ fontSize: 16.5, color: T.ink, lineHeight: 1.8 }}>CO{"'"}s reversed dipole (0.112 D, C⁻O⁺) shows that MO theory captures subtleties that simple electronegativity arguments miss. The carbon lone pair in the HOMO is why CO is such a powerful ligand — it donates this lone pair to metals, forming strong metal-carbonyl bonds. This same concept (HOMO donation) governs how adsorbates bind to semiconductor surfaces.</div>
  </div>
  </NCard>
 
  <NCard title="Numerical Example 6: Band Formation from MOs — From H₂ to H_N Chain" color={T.eo_cond} formula="Bandwidth W = 4t (tight-binding)">
- <div style={{ fontSize: 12, color: T.ink, lineHeight: 1.7, marginBottom: 14 }}>
+ <div style={{ fontSize: 16.5, color: T.ink, lineHeight: 1.8, marginBottom: 14 }}>
  <strong>The Experiment:</strong> We show how molecular orbitals of 2, 4, 8, and N hydrogen atoms progressively merge into a continuous energy band. The tight-binding model predicts a bandwidth W = 4t, where t is the hopping integral.
  </div>
  <div style={{ padding: "3px 0", marginBottom: 14 }}>
- <div style={{ fontSize: 10, fontWeight: 500, color: T.eo_cond, marginBottom: 6 }}>Think of it this way:</div>
- <div style={{ fontSize: 11, color: T.ink, lineHeight: 1.7 }}>Start with 2 tuning forks coupled by a spring — you get 2 frequencies. Add more forks and you get more frequencies. With N = 10²³ forks, the individual frequencies blur into a continuous band. The bandwidth depends on how strongly the forks are coupled (the hopping integral t).</div>
+ <div style={{ fontSize: 14.5, fontWeight: 500, color: T.eo_cond, marginBottom: 6 }}>Think of it this way:</div>
+ <div style={{ fontSize: 16.5, color: T.ink, lineHeight: 1.8 }}>Start with 2 tuning forks coupled by a spring — you get 2 frequencies. Add more forks and you get more frequencies. With N = 10²³ forks, the individual frequencies blur into a continuous band. The bandwidth depends on how strongly the forks are coupled (the hopping integral t).</div>
  </div>
- <div style={{ fontSize: 11, color: T.muted, marginBottom: 8 }}><strong style={{ color: T.ink }}>Step 1 -- MO count vs atom count:</strong></div>
+ <div style={{ fontSize: 15, color: T.muted, marginBottom: 8 }}><strong style={{ color: T.ink }}>Step 1 -- MO count vs atom count:</strong></div>
  <div style={{ display: "flex", flexDirection: "column", gap: 4, marginBottom: 14 }}>
  <InfoRow label="H₂ (N=2)" value="2 MOs: σ and σ*, split by 2t" />
  <InfoRow label="H₄ (N=4)" value="4 MOs spread over ~3.4t" />
@@ -5176,7 +5227,7 @@ function MolecularOrbitalSection() {
  <InfoRow label="H_∞ (N→∞)" value="Continuous band, width = 4t" />
  <InfoRow label="Typical t for H chain (d=1Å)" value="t ≈ 3 eV" />
  </div>
- <div style={{ fontSize: 11, color: T.muted, marginBottom: 8 }}><strong style={{ color: T.ink }}>Step 2 -- Calculate bandwidth:</strong></div>
+ <div style={{ fontSize: 15, color: T.muted, marginBottom: 8 }}><strong style={{ color: T.ink }}>Step 2 -- Calculate bandwidth:</strong></div>
  <div style={{ display: "flex", flexDirection: "column", gap: 2, marginBottom: 14 }}>
  <CalcRow eq="Tight-binding dispersion: E(k) = ε₀ − 2t cos(ka)" result="" color={T.eo_cond} />
  <CalcRow eq="Band minimum: E_min = ε₀ − 2t" result="" color={T.eo_cond} />
@@ -5184,17 +5235,17 @@ function MolecularOrbitalSection() {
  <CalcRow eq="Bandwidth W = E_max − E_min = 4t" result="= 4 × 3 = 12 eV" color={T.eo_cond} />
  </div>
  <div style={{ padding: "3px 0" }}>
- <div style={{ fontSize: 9, letterSpacing: 2, color: T.eo_cond, fontWeight: 500, marginBottom: 4 }}>Interpretation</div>
- <div style={{ fontSize: 11, color: T.ink, lineHeight: 1.7 }}>As N grows, discrete MO levels merge into a continuous band of width 4t. For a half-filled band (1 electron per atom), the chain is metallic. This is exactly how atomic s-orbitals form the valence band in real solids. The bandwidth determines the effective mass: wider bands mean lighter electrons and higher mobility — directly connecting MO theory to semiconductor transport.</div>
+ <div style={{ fontSize: 14, letterSpacing: 1.5, color: T.eo_cond, fontWeight: 500, marginBottom: 4 }}>Interpretation</div>
+ <div style={{ fontSize: 16.5, color: T.ink, lineHeight: 1.8 }}>As N grows, discrete MO levels merge into a continuous band of width 4t. For a half-filled band (1 electron per atom), the chain is metallic. This is exactly how atomic s-orbitals form the valence band in real solids. The bandwidth determines the effective mass: wider bands mean lighter electrons and higher mobility — directly connecting MO theory to semiconductor transport.</div>
  </div>
  </NCard>
 
 
  <div style={{
  background: `${tint(T.eo_cond, "11")}`, border: `1px solid ${tint(T.eo_cond, "44")}`,
- borderRadius: 8, padding: 14, fontSize: 12, lineHeight: 1.6
+ borderRadius: 8, padding: 14, fontSize: 16.5, lineHeight: 1.8
  }}>
- <div style={{ fontWeight: "500", color: T.eo_cond, marginBottom: 4 }}>Coming Next: Crystal Symmetry {"→"}</div>
+ <div style={{ fontWeight: "500", color: T.eo_cond, marginBottom: 4 , textAlign: "left" }}>Coming Next: Crystal Symmetry {"→"}</div>
  <div style={{ color: T.ink }}>
  When billions of atoms arrange into a crystal, their molecular orbitals merge into bands. But the crystal's symmetry determines which orbital combinations are allowed — and symmetry operations define the repeating unit cell.
  </div>
@@ -5281,8 +5332,8 @@ function CrystalSymmetrySection() {
  A crystal is made by repeating one small block over and over in all directions, like tiles on a floor. This small block is called the unit cell. If you know the shape of one tile, you know the entire pattern. There are 14 basic tile shapes that nature uses to build all crystals.
  </AnalogyBox>
  <div style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 10 }}>
- <div style={{ flexShrink: 0 }}>
- <svg viewBox="0 0 500 500" style={{ background: T.surface, borderRadius: 8, border: `1px solid ${T.border}`, width: "100%", maxWidth: 520 }}>
+ <div style={{ flexShrink: 0, width: "100%" }}>
+ <svg viewBox="0 0 500 500" style={{ background: T.surface, borderRadius: 8, border: `1px solid ${T.border}`, width: "100%", maxWidth: 560 }}>
  <text x={250} y={20} textAnchor="middle" fontSize={14} fontWeight={500} fill={T.ink}>
  {lattice} Structure
  </text>
@@ -5373,7 +5424,7 @@ function CrystalSymmetrySection() {
  style={{
  flex: 1,
  padding: "4px 2px",
- fontSize: 10,
+ fontSize: 14,
  fontFamily: "monospace",
  fontWeight: lattice === lt ? 500 : 400,
  background: lattice === lt ? T.eo_core : T.surface,
@@ -5391,10 +5442,10 @@ function CrystalSymmetrySection() {
  </div>
 
  <div style={{ flex: 1, minWidth: 280 }}>
- <div style={{ fontSize: 15, fontWeight: 500, marginBottom: 8 }}>Crystal Symmetry</div>
+ <div style={{ fontSize: 17, fontWeight: 500, marginBottom: 8 }}>Crystal Symmetry</div>
 
  <div style={{ overflowX: "auto" }}>
- <table style={{ width: "100%", fontSize: 10, borderCollapse: "collapse", marginBottom: 12 }}>
+ <table style={{ width: "100%", fontSize: 14, borderCollapse: "collapse", marginBottom: 12 }}>
  <tbody>
  {[
  ["Space Group", data.spaceGroup],
@@ -5413,8 +5464,9 @@ function CrystalSymmetrySection() {
  </div>
 
  <div style={{ background: T.surface, borderRadius: 6, padding: 10, marginBottom: 10, border: `1px solid ${T.border}` }}>
- <div style={{ fontSize: 11, fontWeight: 500, marginBottom: 4 }}>Bravais Lattice Comparison</div>
- <table style={{ width: "100%", fontSize: 9, borderCollapse: "collapse" }}>
+ <div style={{ fontSize: 15.5, fontWeight: 500, marginBottom: 6 }}>Bravais Lattice Comparison</div>
+ <div style={{ overflowX: "auto" }}>
+ <table style={{ width: "100%", fontSize: 14, borderCollapse: "collapse" }}>
  <thead>
  <tr style={{ borderBottom: `1px solid ${T.border}` }}>
  {["Lattice", "#/cell", "CN", "Pack%"].map((h) => (
@@ -5451,31 +5503,32 @@ function CrystalSymmetrySection() {
  </tbody>
  </table>
  </div>
+ </div>
 
  <div style={{ background: T.surface, borderRadius: 6, padding: 10, marginBottom: 10, border: `1px solid ${T.border}` }}>
- <div style={{ fontSize: 11, fontWeight: 500, marginBottom: 4, color: T.eo_cond }}>The Story</div>
- <div style={{ fontSize: 11, color: T.muted, lineHeight: 1.6 }}>
+ <div style={{ fontSize: 15.5, fontWeight: 500, marginBottom: 4, color: T.eo_cond }}>The Story</div>
+ <div style={{ fontSize: 16.5, color: T.muted, lineHeight: 1.8 }}>
  In 1850, Auguste Bravais classified all 14 possible lattice types in three dimensions -- a purely mathematical achievement. Decades later, in 1913, the Braggs used X-ray diffraction to reveal actual crystal structures for the first time. The zincblende structure of ZnS was among the earliest solved, confirming tetrahedral atomic arrangement.
  </div>
  </div>
 
  <div style={{ background: "color-mix(in srgb, var(--ch-accent) 4%, transparent)", borderRadius: 6, padding: 10, border: `1px solid ${T.eo_photon}` }}>
- <div style={{ fontSize: 11, fontWeight: 500, color: T.eo_photon, marginBottom: 3 }}>Key Insight</div>
- <div style={{ fontSize: 11, lineHeight: 1.5, color: T.ink }}>
+ <div style={{ fontSize: 15.5, fontWeight: 500, color: T.eo_photon, marginBottom: 3 }}>Key Insight</div>
+ <div style={{ fontSize: 16.5, lineHeight: 1.8, color: T.ink }}>
  Zincblende (F-43m) is THE structure for most important semiconductors: Si (diamond variant),
  GaAs, ZnTe, CdTe. The tetrahedral coordination arises directly from sp{"³"} hybridization.
  </div>
  </div>
 
  <NCard title="Numerical Example: Miller Indices and d-spacing in Silicon" color={T.eo_cond} formula="d = a / √(h² + k² + l²)">
- <div style={{ fontSize: 12, color: T.ink, lineHeight: 1.7, marginBottom: 14 }}>
+ <div style={{ fontSize: 16.5, color: T.ink, lineHeight: 1.8, marginBottom: 14 }}>
  <strong>The Experiment:</strong> X-ray diffraction reveals crystal planes through sharp peaks at specific angles. We index the three strongest peaks of silicon and calculate their d-spacings from the known lattice constant.
  </div>
  <div style={{ padding: "3px 0", marginBottom: 14 }}>
- <div style={{ fontSize: 10, fontWeight: 500, color: T.eo_cond, marginBottom: 6 }}>Think of it this way:</div>
- <div style={{ fontSize: 11, color: T.ink, lineHeight: 1.7 }}>Miller indices are like an address system for crystal planes. The (111) plane slices equally through all three axes; the (220) plane cuts twice along x and y but is parallel to z. The d-spacing is the distance between adjacent parallel planes — tighter-packed planes have larger d-spacings and diffract at smaller angles.</div>
+ <div style={{ fontSize: 14.5, fontWeight: 500, color: T.eo_cond, marginBottom: 6 }}>Think of it this way:</div>
+ <div style={{ fontSize: 16.5, color: T.ink, lineHeight: 1.8 }}>Miller indices are like an address system for crystal planes. The (111) plane slices equally through all three axes; the (220) plane cuts twice along x and y but is parallel to z. The d-spacing is the distance between adjacent parallel planes — tighter-packed planes have larger d-spacings and diffract at smaller angles.</div>
  </div>
- <div style={{ fontSize: 11, color: T.muted, marginBottom: 8 }}><strong style={{ color: T.ink }}>Step 1 -- Identify planes and their (hkl) indices:</strong></div>
+ <div style={{ fontSize: 15, color: T.muted, marginBottom: 8 }}><strong style={{ color: T.ink }}>Step 1 -- Identify planes and their (hkl) indices:</strong></div>
  <div style={{ display: "flex", flexDirection: "column", gap: 4, marginBottom: 14 }}>
  <InfoRow label="Silicon structure" value="Diamond cubic (FCC + basis), a = 5.431 Å" />
  <InfoRow label="Strongest reflections" value="(111), (220), (311)" />
@@ -5483,7 +5536,7 @@ function CrystalSymmetrySection() {
  <InfoRow label="h²+k²+l² for (220)" value="4+4+0 = 8" />
  <InfoRow label="h²+k²+l² for (311)" value="9+1+1 = 11" />
  </div>
- <div style={{ fontSize: 11, color: T.muted, marginBottom: 8 }}><strong style={{ color: T.ink }}>Step 2 -- Calculate d-spacings:</strong></div>
+ <div style={{ fontSize: 15, color: T.muted, marginBottom: 8 }}><strong style={{ color: T.ink }}>Step 2 -- Calculate d-spacings:</strong></div>
  <div style={{ display: "flex", flexDirection: "column", gap: 2, marginBottom: 14 }}>
  <CalcRow eq="d(111) = 5.431 / √3 = 5.431 / 1.732" result="= 3.136 Å" color={T.eo_cond} />
  <CalcRow eq="d(220) = 5.431 / √8 = 5.431 / 2.828" result="= 1.920 Å" color={T.eo_cond} />
@@ -5492,27 +5545,27 @@ function CrystalSymmetrySection() {
  <CalcRow eq="2θ = 2 × sin⁻¹(1.5406 / (2×3.136))" result="= 28.44°" color={T.eo_cond} />
  </div>
  <div style={{ padding: "3px 0" }}>
- <div style={{ fontSize: 9, letterSpacing: 2, color: T.eo_cond, fontWeight: 500, marginBottom: 4 }}>Interpretation</div>
- <div style={{ fontSize: 11, color: T.ink, lineHeight: 1.7 }}>The (111) planes have the largest d-spacing (3.136 Å) and appear first in the XRD pattern at the lowest angle. Note that (100) and (200) reflections are absent in diamond cubic due to the two-atom basis — the structure factor causes destructive interference. This systematic absence is a fingerprint of the diamond crystal structure.</div>
+ <div style={{ fontSize: 14, letterSpacing: 1.5, color: T.eo_cond, fontWeight: 500, marginBottom: 4 }}>Interpretation</div>
+ <div style={{ fontSize: 16.5, color: T.ink, lineHeight: 1.8 }}>The (111) planes have the largest d-spacing (3.136 Å) and appear first in the XRD pattern at the lowest angle. Note that (100) and (200) reflections are absent in diamond cubic due to the two-atom basis — the structure factor causes destructive interference. This systematic absence is a fingerprint of the diamond crystal structure.</div>
  </div>
  </NCard>
 
  <NCard title="Numerical Example: Zinc Blende Structure of ZnTe" color={T.eo_cond} formula="d_nn = a√3/4, CN = 4">
- <div style={{ fontSize: 12, color: T.ink, lineHeight: 1.7, marginBottom: 14 }}>
+ <div style={{ fontSize: 16.5, color: T.ink, lineHeight: 1.8, marginBottom: 14 }}>
  <strong>The Experiment:</strong> ZnTe crystallizes in the zinc blende structure (space group F̄3m, #216). We work out the atom positions, count the coordination, and calculate the nearest-neighbor distance from the lattice constant.
  </div>
  <div style={{ padding: "3px 0", marginBottom: 14 }}>
- <div style={{ fontSize: 10, fontWeight: 500, color: T.eo_cond, marginBottom: 6 }}>Think of it this way:</div>
- <div style={{ fontSize: 11, color: T.ink, lineHeight: 1.7 }}>Zinc blende is two interlocking FCC lattices, offset by one quarter of the body diagonal. Imagine two identical jungle gyms, one shifted so its corners sit inside the other{"'"}s cubes. Zn atoms form one gym, Te atoms form the other. Each atom touches exactly 4 atoms of the opposite type.</div>
+ <div style={{ fontSize: 14.5, fontWeight: 500, color: T.eo_cond, marginBottom: 6 }}>Think of it this way:</div>
+ <div style={{ fontSize: 16.5, color: T.ink, lineHeight: 1.8 }}>Zinc blende is two interlocking FCC lattices, offset by one quarter of the body diagonal. Imagine two identical jungle gyms, one shifted so its corners sit inside the other{"'"}s cubes. Zn atoms form one gym, Te atoms form the other. Each atom touches exactly 4 atoms of the opposite type.</div>
  </div>
- <div style={{ fontSize: 11, color: T.muted, marginBottom: 8 }}><strong style={{ color: T.ink }}>Step 1 -- Atom positions in the unit cell:</strong></div>
+ <div style={{ fontSize: 15, color: T.muted, marginBottom: 8 }}><strong style={{ color: T.ink }}>Step 1 -- Atom positions in the unit cell:</strong></div>
  <div style={{ display: "flex", flexDirection: "column", gap: 4, marginBottom: 14 }}>
  <InfoRow label="Zn positions (FCC)" value="(0,0,0), (½,½,0), (½,0,½), (0,½,½)" />
  <InfoRow label="Te positions (FCC + ¼¼¼)" value="(¼,¼,¼), (¾,¾,¼), (¾,¼,¾), (¼,¾,¾)" />
  <InfoRow label="Atoms per unit cell" value="4 Zn + 4 Te = 8 total" />
  <InfoRow label="Formula units per cell" value="4 ZnTe" />
  </div>
- <div style={{ fontSize: 11, color: T.muted, marginBottom: 8 }}><strong style={{ color: T.ink }}>Step 2 -- Calculate nearest-neighbor distance:</strong></div>
+ <div style={{ fontSize: 15, color: T.muted, marginBottom: 8 }}><strong style={{ color: T.ink }}>Step 2 -- Calculate nearest-neighbor distance:</strong></div>
  <div style={{ display: "flex", flexDirection: "column", gap: 2, marginBottom: 14 }}>
  <CalcRow eq="a (ZnTe) = 6.10 Å" result="" color={T.eo_cond} />
  <CalcRow eq="d_nn = a√3 / 4" result="" color={T.eo_cond} />
@@ -5521,26 +5574,26 @@ function CrystalSymmetrySection() {
  <CalcRow eq="Packing fraction (zinc blende)" result="≈ 34%" color={T.eo_cond} />
  </div>
  <div style={{ padding: "3px 0" }}>
- <div style={{ fontSize: 9, letterSpacing: 2, color: T.eo_cond, fontWeight: 500, marginBottom: 4 }}>Interpretation</div>
- <div style={{ fontSize: 11, color: T.ink, lineHeight: 1.7 }}>The 2.64 Å nearest-neighbor distance and coordination number of 4 confirm tetrahedral sp³ bonding. The low packing fraction (34% vs 74% for close-packed metals) reflects the directional covalent bonds — atoms sacrifice packing efficiency to maintain the optimal sp³ geometry. The F̄3m space group lacks inversion symmetry, which is why ZnTe is piezoelectric and has different properties along [111] vs [̒1̒1̒].</div>
+ <div style={{ fontSize: 14, letterSpacing: 1.5, color: T.eo_cond, fontWeight: 500, marginBottom: 4 }}>Interpretation</div>
+ <div style={{ fontSize: 16.5, color: T.ink, lineHeight: 1.8 }}>The 2.64 Å nearest-neighbor distance and coordination number of 4 confirm tetrahedral sp³ bonding. The low packing fraction (34% vs 74% for close-packed metals) reflects the directional covalent bonds — atoms sacrifice packing efficiency to maintain the optimal sp³ geometry. The F̄3m space group lacks inversion symmetry, which is why ZnTe is piezoelectric and has different properties along [111] vs [̒1̒1̒].</div>
  </div>
  </NCard>
 
  <NCard title="Numerical Example 3: Packing Fraction — FCC vs BCC vs Diamond" color={T.eo_cond} formula="PF = (atoms × V_atom) / V_cell">
- <div style={{ fontSize: 12, color: T.ink, lineHeight: 1.7, marginBottom: 14 }}>
+ <div style={{ fontSize: 16.5, color: T.ink, lineHeight: 1.8, marginBottom: 14 }}>
  <strong>The Experiment:</strong> Different crystal structures pack atoms with different efficiency. We calculate the packing fraction for FCC (74%), BCC (68%), and diamond (34%) from pure geometry.
  </div>
  <div style={{ padding: "3px 0", marginBottom: 14 }}>
- <div style={{ fontSize: 10, fontWeight: 500, color: T.eo_cond, marginBottom: 6 }}>Think of it this way:</div>
- <div style={{ fontSize: 11, color: T.ink, lineHeight: 1.7 }}>Imagine packing oranges in a box. FCC is like the optimal stacking at a grocery store (74% full). BCC leaves a bit more space (68%). Diamond cubic is like an airy framework — only 34% full — because directional bonds force atoms into specific positions rather than close-packed arrangements.</div>
+ <div style={{ fontSize: 14.5, fontWeight: 500, color: T.eo_cond, marginBottom: 6 }}>Think of it this way:</div>
+ <div style={{ fontSize: 16.5, color: T.ink, lineHeight: 1.8 }}>Imagine packing oranges in a box. FCC is like the optimal stacking at a grocery store (74% full). BCC leaves a bit more space (68%). Diamond cubic is like an airy framework — only 34% full — because directional bonds force atoms into specific positions rather than close-packed arrangements.</div>
  </div>
- <div style={{ fontSize: 11, color: T.muted, marginBottom: 8 }}><strong style={{ color: T.ink }}>Step 1 -- Geometry for each structure:</strong></div>
+ <div style={{ fontSize: 15, color: T.muted, marginBottom: 8 }}><strong style={{ color: T.ink }}>Step 1 -- Geometry for each structure:</strong></div>
  <div style={{ display: "flex", flexDirection: "column", gap: 4, marginBottom: 14 }}>
  <InfoRow label="FCC: atoms per cell" value="4, touching along face diagonal: 4r = a√2" />
  <InfoRow label="BCC: atoms per cell" value="2, touching along body diagonal: 4r = a√3" />
  <InfoRow label="Diamond: atoms per cell" value="8, touching along ¼ body diagonal: 8r = a√3" />
  </div>
- <div style={{ fontSize: 11, color: T.muted, marginBottom: 8 }}><strong style={{ color: T.ink }}>Step 2 -- Calculate packing fractions:</strong></div>
+ <div style={{ fontSize: 15, color: T.muted, marginBottom: 8 }}><strong style={{ color: T.ink }}>Step 2 -- Calculate packing fractions:</strong></div>
  <div style={{ display: "flex", flexDirection: "column", gap: 2, marginBottom: 14 }}>
  <CalcRow eq="FCC: PF = 4×(4π/3)r³ / a³, a = 2√2 r" result="" color={T.eo_cond} />
  <CalcRow eq="FCC: PF = 4×(4π/3)r³ / (2√2 r)³ = π/(3√2)" result="= 74.05%" color={T.eo_cond} />
@@ -5548,27 +5601,27 @@ function CrystalSymmetrySection() {
  <CalcRow eq="Diamond: PF = 8×(4π/3)r³ / (8r/√3)³ = π√3/16" result="= 34.01%" color={T.eo_cond} />
  </div>
  <div style={{ padding: "3px 0" }}>
- <div style={{ fontSize: 9, letterSpacing: 2, color: T.eo_cond, fontWeight: 500, marginBottom: 4 }}>Interpretation</div>
- <div style={{ fontSize: 11, color: T.ink, lineHeight: 1.7 }}>Diamond{"'"}s packing fraction is exactly half of FCC{"'"}s because it uses only half the tetrahedral sites. This open structure is the price of directional sp³ bonding — atoms must maintain 109.5° angles rather than pack as tightly as possible. The empty space in diamond/zinc blende structures creates channels that allow interstitial impurities to diffuse, which is critical for semiconductor doping.</div>
+ <div style={{ fontSize: 14, letterSpacing: 1.5, color: T.eo_cond, fontWeight: 500, marginBottom: 4 }}>Interpretation</div>
+ <div style={{ fontSize: 16.5, color: T.ink, lineHeight: 1.8 }}>Diamond{"'"}s packing fraction is exactly half of FCC{"'"}s because it uses only half the tetrahedral sites. This open structure is the price of directional sp³ bonding — atoms must maintain 109.5° angles rather than pack as tightly as possible. The empty space in diamond/zinc blende structures creates channels that allow interstitial impurities to diffuse, which is critical for semiconductor doping.</div>
  </div>
  </NCard>
 
  <NCard title="Numerical Example 4: Systematic Absences — Why FCC Shows Only Unmixed Indices" color={T.eo_cond} formula="F_hkl = 4f (unmixed) or 0 (mixed)">
- <div style={{ fontSize: 12, color: T.ink, lineHeight: 1.7, marginBottom: 14 }}>
+ <div style={{ fontSize: 16.5, color: T.ink, lineHeight: 1.8, marginBottom: 14 }}>
  <strong>The Experiment:</strong> In FCC, certain X-ray reflections are systematically absent. We calculate the structure factor to show that only reflections with all-odd or all-even Miller indices appear.
  </div>
  <div style={{ padding: "3px 0", marginBottom: 14 }}>
- <div style={{ fontSize: 10, fontWeight: 500, color: T.eo_cond, marginBottom: 6 }}>Think of it this way:</div>
- <div style={{ fontSize: 11, color: T.ink, lineHeight: 1.7 }}>Imagine 4 speakers at FCC positions playing the same note. For some directions, two speakers are exactly half a wavelength out of phase with the other two — they cancel out perfectly. Only when all 4 speakers are in phase (unmixed indices) do you hear the full sound.</div>
+ <div style={{ fontSize: 14.5, fontWeight: 500, color: T.eo_cond, marginBottom: 6 }}>Think of it this way:</div>
+ <div style={{ fontSize: 16.5, color: T.ink, lineHeight: 1.8 }}>Imagine 4 speakers at FCC positions playing the same note. For some directions, two speakers are exactly half a wavelength out of phase with the other two — they cancel out perfectly. Only when all 4 speakers are in phase (unmixed indices) do you hear the full sound.</div>
  </div>
- <div style={{ fontSize: 11, color: T.muted, marginBottom: 8 }}><strong style={{ color: T.ink }}>Step 1 -- FCC basis positions:</strong></div>
+ <div style={{ fontSize: 15, color: T.muted, marginBottom: 8 }}><strong style={{ color: T.ink }}>Step 1 -- FCC basis positions:</strong></div>
  <div style={{ display: "flex", flexDirection: "column", gap: 4, marginBottom: 14 }}>
  <InfoRow label="Atom 1" value="(0, 0, 0)" />
  <InfoRow label="Atom 2" value="(½, ½, 0)" />
  <InfoRow label="Atom 3" value="(½, 0, ½)" />
  <InfoRow label="Atom 4" value="(0, ½, ½)" />
  </div>
- <div style={{ fontSize: 11, color: T.muted, marginBottom: 8 }}><strong style={{ color: T.ink }}>Step 2 -- Calculate structure factor:</strong></div>
+ <div style={{ fontSize: 15, color: T.muted, marginBottom: 8 }}><strong style={{ color: T.ink }}>Step 2 -- Calculate structure factor:</strong></div>
  <div style={{ display: "flex", flexDirection: "column", gap: 2, marginBottom: 14 }}>
  <CalcRow eq="F = f[1 + e^(iπ(h+k)) + e^(iπ(h+l)) + e^(iπ(k+l))]" result="" color={T.eo_cond} />
  <CalcRow eq="(111): F = f[1 + e^(2πi) + e^(2πi) + e^(2πi)] = f[1+1+1+1]" result="= 4f " color={T.eo_cond} />
@@ -5577,27 +5630,27 @@ function CrystalSymmetrySection() {
  <CalcRow eq="(110): F = f[1 + e^(2πi) + e^(iπ) + e^(iπ)] = f[1+1−1−1]" result="= 0 " color={T.eo_cond} />
  </div>
  <div style={{ padding: "3px 0" }}>
- <div style={{ fontSize: 9, letterSpacing: 2, color: T.eo_cond, fontWeight: 500, marginBottom: 4 }}>Interpretation</div>
- <div style={{ fontSize: 11, color: T.ink, lineHeight: 1.7 }}>The selection rule is clear: F = 4f when h,k,l are all odd or all even (unmixed), and F = 0 for mixed indices. This is why the Si(100) reflection is forbidden while Si(111) is strong. In the diamond structure, an additional selection rule from the 2-atom basis further eliminates some unmixed reflections (like 200), making the diffraction pattern a unique fingerprint of the crystal structure.</div>
+ <div style={{ fontSize: 14, letterSpacing: 1.5, color: T.eo_cond, fontWeight: 500, marginBottom: 4 }}>Interpretation</div>
+ <div style={{ fontSize: 16.5, color: T.ink, lineHeight: 1.8 }}>The selection rule is clear: F <span>=</span> 4f when h,k,l are all odd or all even (unmixed), and F <span>=</span> 0 for mixed indices. This is why the Si(100) reflection is forbidden while Si(111) is strong. In the diamond structure, an additional selection rule from the 2-atom basis further eliminates some unmixed reflections (like 200), making the diffraction pattern a unique fingerprint of the crystal structure.</div>
  </div>
  </NCard>
 
  <NCard title="Numerical Example 5: Unit Cell Volume and Density of GaAs" color={T.eo_cond} formula="ρ = (Z × M) / (N_A × a³)">
- <div style={{ fontSize: 12, color: T.ink, lineHeight: 1.7, marginBottom: 14 }}>
- <strong>The Experiment:</strong> GaAs has the zinc blende structure with a = 5.653 Å and 4 formula units per cell. We calculate the theoretical density and compare with the measured value of 5.317 g/cm³.
+ <div style={{ fontSize: 16.5, color: T.ink, lineHeight: 1.8, marginBottom: 14 }}>
+ <strong>The Experiment:</strong> GaAs has the zinc blende structure with a <span>=</span> 5.653 Å and 4 formula units per cell. We calculate the theoretical density and compare with the measured value of 5.317 g/cm³.
  </div>
  <div style={{ padding: "3px 0", marginBottom: 14 }}>
- <div style={{ fontSize: 10, fontWeight: 500, color: T.eo_cond, marginBottom: 6 }}>Think of it this way:</div>
- <div style={{ fontSize: 11, color: T.ink, lineHeight: 1.7 }}>Density is just mass divided by volume. We know exactly how many atoms fit in one unit cell (4 Ga + 4 As) and the cell{"'"}s exact dimensions. It is like calculating the weight of a perfectly organized warehouse when you know the weight of each item and the warehouse dimensions.</div>
+ <div style={{ fontSize: 14.5, fontWeight: 500, color: T.eo_cond, marginBottom: 6 }}>Think of it this way:</div>
+ <div style={{ fontSize: 16.5, color: T.ink, lineHeight: 1.8 }}>Density is just mass divided by volume. We know exactly how many atoms fit in one unit cell (4 Ga + 4 As) and the cell{"'"}s exact dimensions. It is like calculating the weight of a perfectly organized warehouse when you know the weight of each item and the warehouse dimensions.</div>
  </div>
- <div style={{ fontSize: 11, color: T.muted, marginBottom: 8 }}><strong style={{ color: T.ink }}>Step 1 -- Unit cell parameters:</strong></div>
+ <div style={{ fontSize: 15, color: T.muted, marginBottom: 8 }}><strong style={{ color: T.ink }}>Step 1 -- Unit cell parameters:</strong></div>
  <div style={{ display: "flex", flexDirection: "column", gap: 4, marginBottom: 14 }}>
  <InfoRow label="Lattice constant" value="a = 5.653 Å = 5.653 × 10⁻⁸ cm" />
  <InfoRow label="Formula units per cell" value="Z = 4" />
  <InfoRow label="Molar mass of GaAs" value="M = 69.72 + 74.92 = 144.64 g/mol" />
  <InfoRow label="Avogadro's number" value="N_A = 6.022 × 10²³" />
  </div>
- <div style={{ fontSize: 11, color: T.muted, marginBottom: 8 }}><strong style={{ color: T.ink }}>Step 2 -- Calculate density:</strong></div>
+ <div style={{ fontSize: 15, color: T.muted, marginBottom: 8 }}><strong style={{ color: T.ink }}>Step 2 -- Calculate density:</strong></div>
  <div style={{ display: "flex", flexDirection: "column", gap: 2, marginBottom: 14 }}>
  <CalcRow eq="V_cell = a³ = (5.653 × 10⁻⁸)³" result="= 1.807 × 10⁻²² cm³" color={T.eo_cond} />
  <CalcRow eq="ρ = (4 × 144.64) / (6.022×10²³ × 1.807×10⁻²²)" result="" color={T.eo_cond} />
@@ -5605,26 +5658,26 @@ function CrystalSymmetrySection() {
  <CalcRow eq="Experimental density" result="= 5.317 g/cm³ " color={T.eo_cond} />
  </div>
  <div style={{ padding: "3px 0" }}>
- <div style={{ fontSize: 9, letterSpacing: 2, color: T.eo_cond, fontWeight: 500, marginBottom: 4 }}>Interpretation</div>
- <div style={{ fontSize: 11, color: T.ink, lineHeight: 1.7 }}>The calculated density matches experiment to 4 significant figures — a testament to the precision of X-ray crystallography. This calculation works in reverse too: measuring density and lattice constant reveals how many atoms are in the unit cell, which is how the zinc blende structure was originally confirmed.</div>
+ <div style={{ fontSize: 14, letterSpacing: 1.5, color: T.eo_cond, fontWeight: 500, marginBottom: 4 }}>Interpretation</div>
+ <div style={{ fontSize: 16.5, color: T.ink, lineHeight: 1.8 }}>The calculated density matches experiment to 4 significant figures — a testament to the precision of X-ray crystallography. This calculation works in reverse too: measuring density and lattice constant reveals how many atoms are in the unit cell, which is how the zinc blende structure was originally confirmed.</div>
  </div>
  </NCard>
 
  <NCard title="Numerical Example 6: Point Group Symmetry — Td vs Oh" color={T.eo_cond} formula="Td: no inversion; Oh: has inversion">
- <div style={{ fontSize: 12, color: T.ink, lineHeight: 1.7, marginBottom: 14 }}>
+ <div style={{ fontSize: 16.5, color: T.ink, lineHeight: 1.8, marginBottom: 14 }}>
  <strong>The Experiment:</strong> ZnTe (zinc blende) belongs to point group Td while NaCl (rock salt) belongs to Oh. The key difference is inversion symmetry. We count symmetry operations and explain the consequences for Raman and IR spectroscopy.
  </div>
  <div style={{ padding: "3px 0", marginBottom: 14 }}>
- <div style={{ fontSize: 10, fontWeight: 500, color: T.eo_cond, marginBottom: 6 }}>Think of it this way:</div>
- <div style={{ fontSize: 11, color: T.ink, lineHeight: 1.7 }}>Inversion symmetry means that for every atom at position (x,y,z) there is an identical atom at (−x,−y,−z). NaCl has this because Na and Cl form separate FCC lattices related by inversion. ZnTe does not — Zn and Te are different atoms, so swapping positions changes the crystal.</div>
+ <div style={{ fontSize: 14.5, fontWeight: 500, color: T.eo_cond, marginBottom: 6 }}>Think of it this way:</div>
+ <div style={{ fontSize: 16.5, color: T.ink, lineHeight: 1.8 }}>Inversion symmetry means that for every atom at position (x,y,z) there is an identical atom at (−x,−y,−z). NaCl has this because Na and Cl form separate FCC lattices related by inversion. ZnTe does not — Zn and Te are different atoms, so swapping positions changes the crystal.</div>
  </div>
- <div style={{ fontSize: 11, color: T.muted, marginBottom: 8 }}><strong style={{ color: T.ink }}>Step 1 -- Count symmetry operations:</strong></div>
+ <div style={{ fontSize: 15, color: T.muted, marginBottom: 8 }}><strong style={{ color: T.ink }}>Step 1 -- Count symmetry operations:</strong></div>
  <div style={{ display: "flex", flexDirection: "column", gap: 4, marginBottom: 14 }}>
  <InfoRow label="Td (ZnTe)" value="24 operations: E, 8C₃, 3C₂, 6S₄, 6σ_d" />
  <InfoRow label="Oh (NaCl)" value="48 operations: Td + inversion + related" />
  <InfoRow label="Key difference" value="Oh has inversion (i); Td does not" />
  </div>
- <div style={{ fontSize: 11, color: T.muted, marginBottom: 8 }}><strong style={{ color: T.ink }}>Step 2 -- Spectroscopic consequences:</strong></div>
+ <div style={{ fontSize: 15, color: T.muted, marginBottom: 8 }}><strong style={{ color: T.ink }}>Step 2 -- Spectroscopic consequences:</strong></div>
  <div style={{ display: "flex", flexDirection: "column", gap: 2, marginBottom: 14 }}>
  <CalcRow eq="Rule of mutual exclusion (Oh): IR-active ≠ Raman-active" result="" color={T.eo_cond} />
  <CalcRow eq="NaCl TO phonon: IR-active, Raman-inactive" result="" color={T.eo_cond} />
@@ -5632,17 +5685,17 @@ function CrystalSymmetrySection() {
  <CalcRow eq="ZnTe TO phonon: both IR-active and Raman-active" result="" color={T.eo_cond} />
  </div>
  <div style={{ padding: "3px 0" }}>
- <div style={{ fontSize: 9, letterSpacing: 2, color: T.eo_cond, fontWeight: 500, marginBottom: 4 }}>Interpretation</div>
- <div style={{ fontSize: 11, color: T.ink, lineHeight: 1.7 }}>The absence of inversion symmetry in Td (zinc blende) has profound consequences: it allows piezoelectricity (stress generates voltage), second-harmonic generation (frequency doubling of light), and Raman activity of polar phonons. These properties are forbidden in Oh (rock salt) structures. This is why ZnTe is used as a THz emitter — its lack of inversion symmetry enables optical rectification.</div>
+ <div style={{ fontSize: 14, letterSpacing: 1.5, color: T.eo_cond, fontWeight: 500, marginBottom: 4 }}>Interpretation</div>
+ <div style={{ fontSize: 16.5, color: T.ink, lineHeight: 1.8 }}>The absence of inversion symmetry in Td (zinc blende) has profound consequences: it allows piezoelectricity (stress generates voltage), second-harmonic generation (frequency doubling of light), and Raman activity of polar phonons. These properties are forbidden in Oh (rock salt) structures. This is why ZnTe is used as a THz emitter — its lack of inversion symmetry enables optical rectification.</div>
  </div>
  </NCard>
 
 
  <div style={{
  background: `${tint(T.eo_cond, "11")}`, border: `1px solid ${tint(T.eo_cond, "44")}`,
- borderRadius: 8, padding: 14, fontSize: 12, lineHeight: 1.6
+ borderRadius: 8, padding: 14, fontSize: 16.5, lineHeight: 1.8
  }}>
- <div style={{ fontWeight: "500", color: T.eo_cond, marginBottom: 4 }}>Coming Next: Reciprocal Space {"→"}</div>
+ <div style={{ fontWeight: "500", color: T.eo_cond, marginBottom: 4 , textAlign: "left" }}>Coming Next: Reciprocal Space {"→"}</div>
  <div style={{ color: T.ink }}>
  Crystal symmetry in real space has a mathematical mirror: reciprocal space. X-ray diffraction patterns directly reveal the reciprocal lattice, and the Brillouin zone defines where we calculate electronic band structures.
  </div>
@@ -5712,9 +5765,9 @@ function ReciprocalSpaceSection() {
  There are two ways to look at a crystal. Real space shows where the atoms are. Reciprocal space shows the repeating patterns and distances that matter most. X-ray experiments directly measure reciprocal space. It helps scientists understand which wavelengths of electrons fit naturally in the crystal.
  </AnalogyBox>
  <div style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 10 }}>
- <div style={{ flexShrink: 0 }}>
- <svg viewBox="0 0 340 320" style={{ background: T.surface, borderRadius: 8, border: `1px solid ${T.border}`, width: "100%", maxWidth: 374 }}>
- <text x={170} y={20} textAnchor="middle" fontSize={13} fontWeight={500} fill={T.ink}>
+ <div style={{ flexShrink: 0, width: "100%" }}>
+ <svg viewBox="0 0 340 330" style={{ background: T.surface, borderRadius: 8, border: `1px solid ${T.border}`, width: "100%", maxWidth: 460 }}>
+ <text x={170} y={20} textAnchor="middle" fontSize={14} fontWeight={500} fill={T.ink}>
  {showReciprocal ? "Reciprocal Space" : "Real Space"} ({latticeType})
  </text>
 
@@ -5828,12 +5881,12 @@ function ReciprocalSpaceSection() {
  </defs>
 
  {/* Relationship formula */}
- <text x={170} y={300} textAnchor="middle" fontSize={12} fill={T.muted}>
+ <text x={170} y={304} textAnchor="middle" fontSize={12.5} fill={T.muted}>
  b{"ᵢ"} {"·"} a{"ⱼ"} = 2{"π"}{"δ"}{"ᵢⱼ"}
  </text>
 
- <text x={170} y={315} textAnchor="middle" fontSize={9} fill={T.dim}>
- (Reciprocal vectors orthogonal to real-space planes)
+ <text x={170} y={322} textAnchor="middle" fontSize={11.5} fill={T.muted}>
+ (Reciprocal vectors ⊥ real-space planes)
  </text>
  </svg>
 
@@ -5843,7 +5896,7 @@ function ReciprocalSpaceSection() {
  style={{
  flex: 1,
  padding: "5px 0",
- fontSize: 11,
+ fontSize: 14,
  fontFamily: "monospace",
  fontWeight: !showReciprocal ? 500 : 400,
  background: !showReciprocal ? T.eo_e : T.surface,
@@ -5860,7 +5913,7 @@ function ReciprocalSpaceSection() {
  style={{
  flex: 1,
  padding: "5px 0",
- fontSize: 11,
+ fontSize: 14,
  fontFamily: "monospace",
  fontWeight: showReciprocal ? 500 : 400,
  background: showReciprocal ? T.eo_core : T.surface,
@@ -5882,7 +5935,7 @@ function ReciprocalSpaceSection() {
  style={{
  flex: 1,
  padding: "4px 0",
- fontSize: 10,
+ fontSize: 14,
  fontFamily: "monospace",
  background: latticeType === lt ? T.eo_valence : T.surface,
  color: latticeType === lt ? "var(--ch-on-accent)" : T.ink,
@@ -5898,25 +5951,25 @@ function ReciprocalSpaceSection() {
  </div>
 
  <div style={{ flex: 1, minWidth: 280 }}>
- <div style={{ fontSize: 15, fontWeight: 500, marginBottom: 8 }}>Reciprocal Space</div>
+ <div style={{ fontSize: 17, fontWeight: 500, marginBottom: 8 }}>Reciprocal Space</div>
 
  <div style={{ background: T.surface, borderRadius: 6, padding: 12, marginBottom: 10, border: `1px solid ${T.border}` }}>
- <div style={{ fontSize: 11, fontWeight: 500, marginBottom: 4 }}>Why Reciprocal Space?</div>
- <div style={{ fontSize: 11, color: T.muted, lineHeight: 1.5 }}>
+ <div style={{ fontSize: 15.5, fontWeight: 500, marginBottom: 4 }}>Why Reciprocal Space?</div>
+ <div style={{ fontSize: 16.5, color: T.muted, lineHeight: 1.8 }}>
  Electron wavefunctions in crystals are Bloch waves labeled by wavevector <strong>k</strong>.
  The set of all unique k-vectors forms the first <strong>Brillouin zone</strong> (BZ) in reciprocal space.
  </div>
  </div>
 
  <div style={{ background: T.surface, borderRadius: 6, padding: 10, marginBottom: 10, border: `1px solid ${T.border}` }}>
- <div style={{ fontSize: 11, fontWeight: 500, marginBottom: 4 }}>Band Structure = E(k)</div>
- <div style={{ fontSize: 10, color: T.muted, lineHeight: 1.5 }}>
+ <div style={{ fontSize: 15.5, fontWeight: 500, marginBottom: 4 }}>Band Structure = E(k)</div>
+ <div style={{ fontSize: 16.5, color: T.muted, lineHeight: 1.8 }}>
  Band structure plots E(k) along high-symmetry paths in the BZ:
  </div>
- <div style={{ fontSize: 11, color: T.eo_e, fontWeight: 500, marginTop: 4 }}>
+ <div style={{ fontSize: 15.5, color: T.eo_e, fontWeight: 500, marginTop: 4 }}>
  {"Γ"} {"→"} X {"→"} L {"→"} {"Γ"} {"→"} K
  </div>
- <div style={{ fontSize: 10, color: T.muted, marginTop: 4, lineHeight: 1.5 }}>
+ <div style={{ fontSize: 14, color: T.muted, marginTop: 4, lineHeight: 1.6, fontFamily: "monospace", textAlign: "left" }}>
  {"Γ"} = (0,0,0) = zone center{"\n"}
  X = (1,0,0){"·"}{"π"}/a = zone edge along [100]{"\n"}
  L = ({"½"},{"½"},{"½"}){"·"}{"π"}/a = zone edge along [111]
@@ -5924,8 +5977,9 @@ function ReciprocalSpaceSection() {
  </div>
 
  <div style={{ background: T.surface, borderRadius: 6, padding: 10, marginBottom: 10, border: `1px solid ${T.border}` }}>
- <div style={{ fontSize: 11, fontWeight: 500, marginBottom: 4 }}>High-Symmetry Points (FCC BZ)</div>
- <table style={{ width: "100%", fontSize: 10, borderCollapse: "collapse" }}>
+ <div style={{ fontSize: 15.5, fontWeight: 500, marginBottom: 6 }}>High-Symmetry Points (FCC BZ)</div>
+ <div style={{ overflowX: "auto" }}>
+ <table style={{ width: "100%", fontSize: 14, borderCollapse: "collapse" }}>
  <tbody>
  {[
  ["Γ", "(0,0,0)", "Zone center"],
@@ -5943,17 +5997,18 @@ function ReciprocalSpaceSection() {
  </tbody>
  </table>
  </div>
+ </div>
 
  <div style={{ background: T.surface, borderRadius: 6, padding: 10, marginBottom: 10, border: `1px solid ${T.border}` }}>
- <div style={{ fontSize: 11, fontWeight: 500, marginBottom: 4, color: T.eo_cond }}>The Story</div>
- <div style={{ fontSize: 11, color: T.muted, lineHeight: 1.6 }}>
+ <div style={{ fontSize: 15.5, fontWeight: 500, marginBottom: 4, color: T.eo_cond }}>The Story</div>
+ <div style={{ fontSize: 16.5, color: T.muted, lineHeight: 1.8 }}>
  Max von Laue's 1912 X-ray diffraction experiment proved that crystals are periodic arrays of atoms. Leon Brillouin (1930) introduced zones in reciprocal space, showing that a crystal's Fourier transform determines its electronic properties. The Brillouin zone boundaries are where electron waves undergo Bragg reflection, opening up band gaps -- connecting diffraction physics directly to electronic structure.
  </div>
  </div>
 
  <div style={{ background: "color-mix(in srgb, var(--ch-accent) 4%, transparent)", borderRadius: 6, padding: 10, border: `1px solid ${T.eo_photon}` }}>
- <div style={{ fontSize: 11, fontWeight: 500, color: T.eo_photon, marginBottom: 3 }}>Key Insight</div>
- <div style={{ fontSize: 11, lineHeight: 1.5, color: T.ink }}>
+ <div style={{ fontSize: 15.5, fontWeight: 500, color: T.eo_photon, marginBottom: 3 }}>Key Insight</div>
+ <div style={{ fontSize: 16.5, lineHeight: 1.8, color: T.ink }}>
  Direct vs indirect band gap is determined by whether VBM and CBM are at the same k-point.
  ZnTe: direct gap at {"Γ"} (good for optics). Si: indirect gap {"Γ"}{"→"}X (poor absorber).
  This controls optical absorption strength.
@@ -5961,21 +6016,21 @@ function ReciprocalSpaceSection() {
  </div>
 
  <NCard title="Numerical Example: Reciprocal Lattice of FCC Silicon" color={T.eo_cond} formula="b_i = 2π(a_j × a_k) / (a_1 · a_2 × a_3)">
- <div style={{ fontSize: 12, color: T.ink, lineHeight: 1.7, marginBottom: 14 }}>
+ <div style={{ fontSize: 16.5, color: T.ink, lineHeight: 1.8, marginBottom: 14 }}>
  <strong>The Experiment:</strong> Silicon{"'"}s FCC real-space lattice has a BCC reciprocal lattice. We compute the reciprocal lattice vectors, verify the FCC → BCC duality, and calculate the volume of the first Brillouin zone.
  </div>
  <div style={{ padding: "3px 0", marginBottom: 14 }}>
- <div style={{ fontSize: 10, fontWeight: 500, color: T.eo_cond, marginBottom: 6 }}>Think of it this way:</div>
- <div style={{ fontSize: 11, color: T.ink, lineHeight: 1.7 }}>Reciprocal space is like a frequency domain for crystals. Just as a short pulse in time has a broad frequency spectrum, a compact real-space unit cell produces a spread-out reciprocal lattice. FCC (tightly packed) transforms to BCC (less dense) in reciprocal space, and vice versa.</div>
+ <div style={{ fontSize: 14.5, fontWeight: 500, color: T.eo_cond, marginBottom: 6 }}>Think of it this way:</div>
+ <div style={{ fontSize: 16.5, color: T.ink, lineHeight: 1.8 }}>Reciprocal space is like a frequency domain for crystals. Just as a short pulse in time has a broad frequency spectrum, a compact real-space unit cell produces a spread-out reciprocal lattice. FCC (tightly packed) transforms to BCC (less dense) in reciprocal space, and vice versa.</div>
  </div>
- <div style={{ fontSize: 11, color: T.muted, marginBottom: 8 }}><strong style={{ color: T.ink }}>Step 1 -- FCC primitive vectors (a = 5.431 Å):</strong></div>
+ <div style={{ fontSize: 15, color: T.muted, marginBottom: 8 }}><strong style={{ color: T.ink }}>Step 1 -- FCC primitive vectors (a = 5.431 Å):</strong></div>
  <div style={{ display: "flex", flexDirection: "column", gap: 4, marginBottom: 14 }}>
  <InfoRow label="a₁" value="(a/2)(0, 1, 1) = (0, 2.716, 2.716) Å" />
  <InfoRow label="a₂" value="(a/2)(1, 0, 1) = (2.716, 0, 2.716) Å" />
  <InfoRow label="a₃" value="(a/2)(1, 1, 0) = (2.716, 2.716, 0) Å" />
  <InfoRow label="Unit cell volume" value="V = a³/4 = 40.05 Å³" />
  </div>
- <div style={{ fontSize: 11, color: T.muted, marginBottom: 8 }}><strong style={{ color: T.ink }}>Step 2 -- Calculate reciprocal vectors:</strong></div>
+ <div style={{ fontSize: 15, color: T.muted, marginBottom: 8 }}><strong style={{ color: T.ink }}>Step 2 -- Calculate reciprocal vectors:</strong></div>
  <div style={{ display: "flex", flexDirection: "column", gap: 2, marginBottom: 14 }}>
  <CalcRow eq="b₁ = (2π/a)(−1, 1, 1)" result="" color={T.eo_cond} />
  <CalcRow eq="b₂ = (2π/a)(1, −1, 1)" result="" color={T.eo_cond} />
@@ -5985,27 +6040,27 @@ function ReciprocalSpaceSection() {
  <CalcRow eq="BZ volume = (2π)³ / V_real = 2 × (2π/a)³" result="= 3.11 Å⁻³" color={T.eo_cond} />
  </div>
  <div style={{ padding: "3px 0" }}>
- <div style={{ fontSize: 9, letterSpacing: 2, color: T.eo_cond, fontWeight: 500, marginBottom: 4 }}>Interpretation</div>
- <div style={{ fontSize: 11, color: T.ink, lineHeight: 1.7 }}>The reciprocal lattice vectors point along (±1,±1,±1) directions — the body diagonals of a cube — confirming BCC symmetry. The first Brillouin zone is a truncated octahedron with high-symmetry points Γ (center), X (face center), L (body corner), and K (edge midpoint). Band structure calculations along Γ→X→L→Γ paths reveal the full electronic structure.</div>
+ <div style={{ fontSize: 14, letterSpacing: 1.5, color: T.eo_cond, fontWeight: 500, marginBottom: 4 }}>Interpretation</div>
+ <div style={{ fontSize: 16.5, color: T.ink, lineHeight: 1.8 }}>The reciprocal lattice vectors point along (±1,±1,±1) directions — the body diagonals of a cube — confirming BCC symmetry. The first Brillouin zone is a truncated octahedron with high-symmetry points Γ (center), X (face center), L (body corner), and K (edge midpoint). Band structure calculations along Γ→X→L→Γ paths reveal the full electronic structure.</div>
  </div>
  </NCard>
 
  <NCard title="Numerical Example: Bragg Diffraction as Reciprocal Space Condition" color={T.eo_cond} formula="2d sinθ = nλ ⇔ Δk = G">
- <div style={{ fontSize: 12, color: T.ink, lineHeight: 1.7, marginBottom: 14 }}>
+ <div style={{ fontSize: 16.5, color: T.ink, lineHeight: 1.8, marginBottom: 14 }}>
  <strong>The Experiment:</strong> Bragg{"'"}s law and the Laue condition are two ways of saying the same thing. We show their equivalence using Cu Kα radiation on silicon, and connect diffraction peaks to reciprocal lattice vectors via the Ewald sphere.
  </div>
  <div style={{ padding: "3px 0", marginBottom: 14 }}>
- <div style={{ fontSize: 10, fontWeight: 500, color: T.eo_cond, marginBottom: 6 }}>Think of it this way:</div>
- <div style={{ fontSize: 11, color: T.ink, lineHeight: 1.7 }}>The Ewald sphere is a clever geometric construction. Draw a sphere in reciprocal space with radius k = 2π/λ centered on the crystal. Wherever the sphere intersects a reciprocal lattice point, a diffraction peak appears. Bragg{"'"}s law just describes when these intersections occur.</div>
+ <div style={{ fontSize: 14.5, fontWeight: 500, color: T.eo_cond, marginBottom: 6 }}>Think of it this way:</div>
+ <div style={{ fontSize: 16.5, color: T.ink, lineHeight: 1.8 }}>The Ewald sphere is a clever geometric construction. Draw a sphere in reciprocal space with radius k = 2π/λ centered on the crystal. Wherever the sphere intersects a reciprocal lattice point, a diffraction peak appears. Bragg{"'"}s law just describes when these intersections occur.</div>
  </div>
- <div style={{ fontSize: 11, color: T.muted, marginBottom: 8 }}><strong style={{ color: T.ink }}>Step 1 -- Set up the Ewald sphere:</strong></div>
+ <div style={{ fontSize: 15, color: T.muted, marginBottom: 8 }}><strong style={{ color: T.ink }}>Step 1 -- Set up the Ewald sphere:</strong></div>
  <div style={{ display: "flex", flexDirection: "column", gap: 4, marginBottom: 14 }}>
  <InfoRow label="Cu Kα wavelength" value="λ = 1.5406 Å" />
  <InfoRow label="Wavevector magnitude" value="k = 2π/λ = 4.078 Å⁻¹" />
  <InfoRow label="Ewald sphere radius" value="4.078 Å⁻¹" />
  <InfoRow label="Si (111) d-spacing" value="3.136 Å" />
  </div>
- <div style={{ fontSize: 11, color: T.muted, marginBottom: 8 }}><strong style={{ color: T.ink }}>Step 2 -- Show Bragg ⇔ Laue equivalence:</strong></div>
+ <div style={{ fontSize: 15, color: T.muted, marginBottom: 8 }}><strong style={{ color: T.ink }}>Step 2 -- Show Bragg ⇔ Laue equivalence:</strong></div>
  <div style={{ display: "flex", flexDirection: "column", gap: 2, marginBottom: 14 }}>
  <CalcRow eq="Bragg: sinθ = λ/(2d) = 1.5406/(2×3.136)" result="" color={T.eo_cond} />
  <CalcRow eq="sinθ = 0.2457 → θ = 14.22°" result="" color={T.eo_cond} />
@@ -6014,26 +6069,26 @@ function ReciprocalSpaceSection() {
  <CalcRow eq="Δk = |G(111)| ?" result=" 2.003 ≈ 2.004" color={T.eo_cond} />
  </div>
  <div style={{ padding: "3px 0" }}>
- <div style={{ fontSize: 9, letterSpacing: 2, color: T.eo_cond, fontWeight: 500, marginBottom: 4 }}>Interpretation</div>
- <div style={{ fontSize: 11, color: T.ink, lineHeight: 1.7 }}>The momentum transfer Δk exactly equals the reciprocal lattice vector G(111), confirming that Bragg{"'"}s law is just the real-space statement of the Laue condition Δk = G. Every XRD peak maps to a reciprocal lattice point. At Brillouin zone boundaries, electron waves satisfy this same condition — they undergo Bragg reflection inside the crystal, which is exactly what opens up band gaps.</div>
+ <div style={{ fontSize: 14, letterSpacing: 1.5, color: T.eo_cond, fontWeight: 500, marginBottom: 4 }}>Interpretation</div>
+ <div style={{ fontSize: 16.5, color: T.ink, lineHeight: 1.8 }}>The momentum transfer Δk exactly equals the reciprocal lattice vector G(111), confirming that Bragg{"'"}s law is just the real-space statement of the Laue condition Δk = G. Every XRD peak maps to a reciprocal lattice point. At Brillouin zone boundaries, electron waves satisfy this same condition — they undergo Bragg reflection inside the crystal, which is exactly what opens up band gaps.</div>
  </div>
  </NCard>
 
  <NCard title="Numerical Example 3: Brillouin Zone Volume and Density of k-States" color={T.eo_cond} formula="V_BZ = (2π)³ / V_cell">
- <div style={{ fontSize: 12, color: T.ink, lineHeight: 1.7, marginBottom: 14 }}>
+ <div style={{ fontSize: 16.5, color: T.ink, lineHeight: 1.8, marginBottom: 14 }}>
  <strong>The Experiment:</strong> The first Brillouin zone contains exactly as many k-states as there are unit cells in the crystal. We calculate the BZ volume for silicon and the density of allowed k-points.
  </div>
  <div style={{ padding: "3px 0", marginBottom: 14 }}>
- <div style={{ fontSize: 10, fontWeight: 500, color: T.eo_cond, marginBottom: 6 }}>Think of it this way:</div>
- <div style={{ fontSize: 11, color: T.ink, lineHeight: 1.7 }}>Real space and reciprocal space are inversely related — a large crystal has a tiny spacing between allowed k-points, like how a long guitar string has closely spaced harmonics. The BZ is the fundamental "container" holding all unique k-states.</div>
+ <div style={{ fontSize: 14.5, fontWeight: 500, color: T.eo_cond, marginBottom: 6 }}>Think of it this way:</div>
+ <div style={{ fontSize: 16.5, color: T.ink, lineHeight: 1.8 }}>Real space and reciprocal space are inversely related — a large crystal has a tiny spacing between allowed k-points, like how a long guitar string has closely spaced harmonics. The BZ is the fundamental "container" holding all unique k-states.</div>
  </div>
- <div style={{ fontSize: 11, color: T.muted, marginBottom: 8 }}><strong style={{ color: T.ink }}>Step 1 -- Silicon unit cell:</strong></div>
+ <div style={{ fontSize: 15, color: T.muted, marginBottom: 8 }}><strong style={{ color: T.ink }}>Step 1 -- Silicon unit cell:</strong></div>
  <div style={{ display: "flex", flexDirection: "column", gap: 4, marginBottom: 14 }}>
  <InfoRow label="Si lattice constant" value="a = 5.431 Å = 5.431 × 10⁻¹⁰ m" />
  <InfoRow label="FCC unit cell volume" value="V_cell = a³ = 1.602 × 10⁻²⁸ m³" />
  <InfoRow label="Atoms per unit cell" value="8 (diamond cubic)" />
  </div>
- <div style={{ fontSize: 11, color: T.muted, marginBottom: 8 }}><strong style={{ color: T.ink }}>Step 2 -- Calculate BZ volume:</strong></div>
+ <div style={{ fontSize: 15, color: T.muted, marginBottom: 8 }}><strong style={{ color: T.ink }}>Step 2 -- Calculate BZ volume:</strong></div>
  <div style={{ display: "flex", flexDirection: "column", gap: 2, marginBottom: 14 }}>
  <CalcRow eq="V_BZ = (2π)³ / V_cell" result="" color={T.eo_cond} />
  <CalcRow eq="V_BZ = 248.05 / (1.602 × 10⁻²⁸)" result="= 1.549 × 10³⁰ m⁻³" color={T.eo_cond} />
@@ -6042,26 +6097,26 @@ function ReciprocalSpaceSection() {
  <CalcRow eq="With spin: 2N states per band" result="= 1.25 × 10²²" color={T.eo_cond} />
  </div>
  <div style={{ padding: "3px 0" }}>
- <div style={{ fontSize: 9, letterSpacing: 2, color: T.eo_cond, fontWeight: 500, marginBottom: 4 }}>Interpretation</div>
- <div style={{ fontSize: 11, color: T.ink, lineHeight: 1.7 }}>A 1 cm³ silicon crystal has ~6.2 × 10²¹ allowed k-points in each band. With 2 spin states per k-point, each band holds ~1.25 × 10²² electrons. Since silicon has 4 valence electrons per atom and 5 × 10²² atoms per cm³, it needs ~5 filled bands — exactly matching the 4 valence bands in the silicon band structure.</div>
+ <div style={{ fontSize: 14, letterSpacing: 1.5, color: T.eo_cond, fontWeight: 500, marginBottom: 4 }}>Interpretation</div>
+ <div style={{ fontSize: 16.5, color: T.ink, lineHeight: 1.8 }}>A 1 cm³ silicon crystal has ~6.2 × 10²¹ allowed k-points in each band. With 2 spin states per k-point, each band holds ~1.25 × 10²² electrons. Since silicon has 4 valence electrons per atom and 5 × 10²² atoms per cm³, it needs ~5 filled bands — exactly matching the 4 valence bands in the silicon band structure.</div>
  </div>
  </NCard>
 
  <NCard title="Numerical Example 4: Free Electron Band Structure — E(k) = ℏ²k²/2m" color={T.eo_cond} formula="E(k) = ℏ²k² / 2m">
- <div style={{ fontSize: 12, color: T.ink, lineHeight: 1.7, marginBottom: 14 }}>
+ <div style={{ fontSize: 16.5, color: T.ink, lineHeight: 1.8, marginBottom: 14 }}>
  <strong>The Experiment:</strong> In the free-electron model, E(k) is a simple parabola. When folded into the first Brillouin zone (reduced zone scheme), it creates multiple bands. We calculate the bandwidth of the first band.
  </div>
  <div style={{ padding: "3px 0", marginBottom: 14 }}>
- <div style={{ fontSize: 10, fontWeight: 500, color: T.eo_cond, marginBottom: 6 }}>Think of it this way:</div>
- <div style={{ fontSize: 11, color: T.ink, lineHeight: 1.7 }}>Imagine a long staircase (the extended zone parabola) that you fold like an accordion at each zone boundary. The folded segments become different bands. The first fold — from k = −π/a to +π/a — creates the first band.</div>
+ <div style={{ fontSize: 14.5, fontWeight: 500, color: T.eo_cond, marginBottom: 6 }}>Think of it this way:</div>
+ <div style={{ fontSize: 16.5, color: T.ink, lineHeight: 1.8 }}>Imagine a long staircase (the extended zone parabola) that you fold like an accordion at each zone boundary. The folded segments become different bands. The first fold — from k = −π/a to +π/a — creates the first band.</div>
  </div>
- <div style={{ fontSize: 11, color: T.muted, marginBottom: 8 }}><strong style={{ color: T.ink }}>Step 1 -- Set up for a 1D chain with spacing a = 3 Å:</strong></div>
+ <div style={{ fontSize: 15, color: T.muted, marginBottom: 8 }}><strong style={{ color: T.ink }}>Step 1 -- Set up for a 1D chain with spacing a = 3 Å:</strong></div>
  <div style={{ display: "flex", flexDirection: "column", gap: 4, marginBottom: 14 }}>
  <InfoRow label="Lattice constant" value="a = 3.0 Å = 3.0 × 10⁻¹⁰ m" />
  <InfoRow label="Zone boundary" value="k_max = π/a = 1.047 × 10¹⁰ m⁻¹" />
  <InfoRow label="ℏ²/2m" value="7.62 × 10⁻³⁸ J·m² = 0.476 eV·Å²" />
  </div>
- <div style={{ fontSize: 11, color: T.muted, marginBottom: 8 }}><strong style={{ color: T.ink }}>Step 2 -- Calculate first-band width:</strong></div>
+ <div style={{ fontSize: 15, color: T.muted, marginBottom: 8 }}><strong style={{ color: T.ink }}>Step 2 -- Calculate first-band width:</strong></div>
  <div style={{ display: "flex", flexDirection: "column", gap: 2, marginBottom: 14 }}>
  <CalcRow eq="E(k=0) = 0" result="" color={T.eo_cond} />
  <CalcRow eq="E(k=π/a) = ℏ²(π/a)²/2m = 0.476 × (π/3.0)²" result="" color={T.eo_cond} />
@@ -6069,26 +6124,26 @@ function ReciprocalSpaceSection() {
  <CalcRow eq="First band width W₁ = E(π/a) − E(0)" result="= 0.522 eV" color={T.eo_cond} />
  </div>
  <div style={{ padding: "3px 0" }}>
- <div style={{ fontSize: 9, letterSpacing: 2, color: T.eo_cond, fontWeight: 500, marginBottom: 4 }}>Interpretation</div>
- <div style={{ fontSize: 11, color: T.ink, lineHeight: 1.7 }}>The free-electron first band spans ~0.52 eV for a = 3 Å. In a real crystal, the periodic potential opens gaps at the zone boundary — the free-electron bands split apart. The size of the gap depends on the Fourier component of the crystal potential. Weak potentials (nearly free electrons) give small gaps; strong potentials (tight binding) give large gaps. Silicon{"'"}s 1.12 eV gap arises from the intermediate-strength potential of its sp³ bonds.</div>
+ <div style={{ fontSize: 14, letterSpacing: 1.5, color: T.eo_cond, fontWeight: 500, marginBottom: 4 }}>Interpretation</div>
+ <div style={{ fontSize: 16.5, color: T.ink, lineHeight: 1.8 }}>The free-electron first band spans ~0.52 eV for a <span>=</span> 3 Å. In a real crystal, the periodic potential opens gaps at the zone boundary — the free-electron bands split apart. The size of the gap depends on the Fourier component of the crystal potential. Weak potentials (nearly free electrons) give small gaps; strong potentials (tight binding) give large gaps. Silicon{"'"}s 1.12 eV gap arises from the intermediate-strength potential of its sp³ bonds.</div>
  </div>
  </NCard>
 
  <NCard title="Numerical Example 5: Debye Model — Maximum Phonon Wavevector" color={T.eo_cond} formula="k_D = (6π²n)^(1/3)">
- <div style={{ fontSize: 12, color: T.ink, lineHeight: 1.7, marginBottom: 14 }}>
- <strong>The Experiment:</strong> The Debye model replaces the real Brillouin zone with a sphere of the same volume. We calculate the Debye wavevector k_D and Debye temperature Θ_D for copper.
+ <div style={{ fontSize: 16.5, color: T.ink, lineHeight: 1.8, marginBottom: 14 }}>
+ <strong>The Experiment:</strong> The Debye model replaces the real Brillouin zone with a sphere of the same volume. We calculate the Debye wavevector k<sub>D</sub> and Debye temperature Θ<sub>D</sub> for copper.
  </div>
  <div style={{ padding: "3px 0", marginBottom: 14 }}>
- <div style={{ fontSize: 10, fontWeight: 500, color: T.eo_cond, marginBottom: 6 }}>Think of it this way:</div>
- <div style={{ fontSize: 11, color: T.ink, lineHeight: 1.7 }}>The real BZ has a complicated shape (truncated octahedron for FCC). Debye{"'"}s trick: replace it with a sphere of equal volume. The sphere{"'"}s radius k_D sets the highest phonon frequency, and Θ_D = ℏω_D/k_B tells us the temperature scale where quantum effects in lattice vibrations kick in.</div>
+ <div style={{ fontSize: 14.5, fontWeight: 500, color: T.eo_cond, marginBottom: 6 }}>Think of it this way:</div>
+ <div style={{ fontSize: 16.5, color: T.ink, lineHeight: 1.8 }}>The real BZ has a complicated shape (truncated octahedron for FCC). Debye{"'"}s trick: replace it with a sphere of equal volume. The sphere{"'"}s radius k<sub>D</sub> sets the highest phonon frequency, and Θ<sub>D</sub> = ℏω<sub>D</sub>/k<sub>B</sub> tells us the temperature scale where quantum effects in lattice vibrations kick in.</div>
  </div>
- <div style={{ fontSize: 11, color: T.muted, marginBottom: 8 }}><strong style={{ color: T.ink }}>Step 1 -- Copper parameters:</strong></div>
+ <div style={{ fontSize: 15, color: T.muted, marginBottom: 8 }}><strong style={{ color: T.ink }}>Step 1 -- Copper parameters:</strong></div>
  <div style={{ display: "flex", flexDirection: "column", gap: 4, marginBottom: 14 }}>
  <InfoRow label="Atom density of Cu" value="n = 8.49 × 10²⁸ m⁻³" />
  <InfoRow label="Speed of sound in Cu" value="v_s ≈ 3570 m/s (average)" />
  <InfoRow label="Boltzmann constant" value="k_B = 1.381 × 10⁻²³ J/K" />
  </div>
- <div style={{ fontSize: 11, color: T.muted, marginBottom: 8 }}><strong style={{ color: T.ink }}>Step 2 -- Calculate k<sub>D</sub> and Θ<sub>D</sub>:</strong></div>
+ <div style={{ fontSize: 15, color: T.muted, marginBottom: 8 }}><strong style={{ color: T.ink }}>Step 2 -- Calculate k<sub>D</sub> and Θ<sub>D</sub>:</strong></div>
  <div style={{ display: "flex", flexDirection: "column", gap: 2, marginBottom: 14 }}>
  <CalcRow eq="k_D = (6π² × 8.49×10²⁸)^(1/3)" result="" color={T.eo_cond} />
  <CalcRow eq="k_D = (5.03 × 10³⁰)^(1/3)" result="= 1.713 × 10¹⁰ m⁻¹" color={T.eo_cond} />
@@ -6097,27 +6152,27 @@ function ReciprocalSpaceSection() {
  <CalcRow eq="Experimental Θ_D for Cu" result="= 343 K" color={T.eo_cond} />
  </div>
  <div style={{ padding: "3px 0" }}>
- <div style={{ fontSize: 9, letterSpacing: 2, color: T.eo_cond, fontWeight: 500, marginBottom: 4 }}>Interpretation</div>
- <div style={{ fontSize: 11, color: T.ink, lineHeight: 1.7 }}>Our estimate (467 K) overshoots the experimental 343 K by ~36% because the Debye model uses a single average sound speed and assumes linear dispersion up to k_D, while real phonon dispersion curves flatten near the zone boundary. Below Θ_D, the heat capacity follows the T³ law; above it, C_V approaches the classical 3Nk_B (Dulong-Petit). At room temperature (300 K {"<"} 343 K), copper{"'"}s phonons are not yet fully classical.</div>
+ <div style={{ fontSize: 14, letterSpacing: 1.5, color: T.eo_cond, fontWeight: 500, marginBottom: 4 }}>Interpretation</div>
+ <div style={{ fontSize: 16.5, color: T.ink, lineHeight: 1.8 }}>Our estimate (467 K) overshoots the experimental 343 K by ~36% because the Debye model uses a single average sound speed and assumes linear dispersion up to k<sub>D</sub>, while real phonon dispersion curves flatten near the zone boundary. Below Θ<sub>D</sub>, the heat capacity follows the T³ law; above it, C<sub>V</sub> approaches the classical 3Nk<sub>B</sub> (Dulong-Petit). At room temperature (300 K {"<"} 343 K), copper{"'"}s phonons are not yet fully classical.</div>
  </div>
  </NCard>
 
  <NCard title="Numerical Example 6: ARPES — Mapping Band Structure Experimentally" color={T.eo_cond} formula="E_B = hν − E_kin − φ, k∥ = √(2mE_kin)/ℏ × sinθ">
- <div style={{ fontSize: 12, color: T.ink, lineHeight: 1.7, marginBottom: 14 }}>
+ <div style={{ fontSize: 16.5, color: T.ink, lineHeight: 1.8, marginBottom: 14 }}>
  <strong>The Experiment:</strong> Angle-Resolved Photoemission Spectroscopy (ARPES) directly maps E(k) by measuring the kinetic energy and emission angle of photoelectrons. We use He I radiation (21.2 eV) on a copper surface to extract a data point on the band structure.
  </div>
  <div style={{ padding: "3px 0", marginBottom: 14 }}>
- <div style={{ fontSize: 10, fontWeight: 500, color: T.eo_cond, marginBottom: 6 }}>Think of it this way:</div>
- <div style={{ fontSize: 11, color: T.ink, lineHeight: 1.7 }}>Arpes is like shining light on a pinball machine and catching the balls that fly out. The speed of each ball tells you its energy inside the machine, and the angle tells you which direction it was moving. Together, you reconstruct the full energy-momentum map of the electrons.</div>
+ <div style={{ fontSize: 14.5, fontWeight: 500, color: T.eo_cond, marginBottom: 6 }}>Think of it this way:</div>
+ <div style={{ fontSize: 16.5, color: T.ink, lineHeight: 1.8 }}>Arpes is like shining light on a pinball machine and catching the balls that fly out. The speed of each ball tells you its energy inside the machine, and the angle tells you which direction it was moving. Together, you reconstruct the full energy-momentum map of the electrons.</div>
  </div>
- <div style={{ fontSize: 11, color: T.muted, marginBottom: 8 }}><strong style={{ color: T.ink }}>Step 1 -- Measurement parameters:</strong></div>
+ <div style={{ fontSize: 15, color: T.muted, marginBottom: 8 }}><strong style={{ color: T.ink }}>Step 1 -- Measurement parameters:</strong></div>
  <div style={{ display: "flex", flexDirection: "column", gap: 4, marginBottom: 14 }}>
  <InfoRow label="Photon energy (He I)" value="hν = 21.2 eV" />
  <InfoRow label="Work function of Cu" value="φ = 4.65 eV" />
  <InfoRow label="Measured kinetic energy" value="E_kin = 16.1 eV" />
  <InfoRow label="Emission angle" value="θ = 30°" />
  </div>
- <div style={{ fontSize: 11, color: T.muted, marginBottom: 8 }}><strong style={{ color: T.ink }}>Step 2 -- Extract E(k):</strong></div>
+ <div style={{ fontSize: 15, color: T.muted, marginBottom: 8 }}><strong style={{ color: T.ink }}>Step 2 -- Extract E(k):</strong></div>
  <div style={{ display: "flex", flexDirection: "column", gap: 2, marginBottom: 14 }}>
  <CalcRow eq="Binding energy: E_B = hν − E_kin − φ" result="" color={T.eo_cond} />
  <CalcRow eq="E_B = 21.2 − 16.1 − 4.65" result="= 0.45 eV below E_F" color={T.eo_cond} />
@@ -6126,17 +6181,17 @@ function ReciprocalSpaceSection() {
  <CalcRow eq="k∥ = 2.056 × 10⁹ × 0.5" result="= 1.03 Å⁻¹" color={T.eo_cond} />
  </div>
  <div style={{ padding: "3px 0" }}>
- <div style={{ fontSize: 9, letterSpacing: 2, color: T.eo_cond, fontWeight: 500, marginBottom: 4 }}>Interpretation</div>
- <div style={{ fontSize: 11, color: T.ink, lineHeight: 1.7 }}>We found one point on Cu{"'"}s band structure: an electron state at 0.45 eV below the Fermi level with parallel momentum 1.03 Å⁻¹. By sweeping the angle from −90° to +90°, ARPES traces out the full E(k) dispersion. This is how the Cu(111) Shockley surface state — a nearly free 2D electron gas with effective mass m* ≈ 0.42m_e — was directly observed, confirming band theory predictions.</div>
+ <div style={{ fontSize: 14, letterSpacing: 1.5, color: T.eo_cond, fontWeight: 500, marginBottom: 4 }}>Interpretation</div>
+ <div style={{ fontSize: 16.5, color: T.ink, lineHeight: 1.8 }}>We found one point on Cu{"'"}s band structure: an electron state at 0.45 eV below the Fermi level with parallel momentum 1.03 Å⁻¹. By sweeping the angle from −90° to +90°, ARPES traces out the full E(k) dispersion. This is how the Cu(111) Shockley surface state — a nearly free 2D electron gas with effective mass m* ≈ 0.42m<sub>e</sub> — was directly observed, confirming band theory predictions.</div>
  </div>
  </NCard>
 
 
  <div style={{
  background: `${tint(T.eo_cond, "11")}`, border: `1px solid ${tint(T.eo_cond, "44")}`,
- borderRadius: 8, padding: 14, fontSize: 12, lineHeight: 1.6
+ borderRadius: 8, padding: 14, fontSize: 16.5, lineHeight: 1.8
  }}>
- <div style={{ fontWeight: "500", color: T.eo_cond, marginBottom: 4 }}>Coming Next: Energy Bands {"→"}</div>
+ <div style={{ fontWeight: "500", color: T.eo_cond, marginBottom: 4 , textAlign: "left" }}>Coming Next: Energy Bands {"→"}</div>
  <div style={{ color: T.ink }}>
  The Brillouin zone gives us the stage. Now we calculate what happens on it — electrons moving through the periodic potential form energy bands, with allowed and forbidden energy ranges that define metals, semiconductors, and insulators.
  </div>
@@ -6177,23 +6232,23 @@ function BandSection() {
  </AnalogyBox>
  <div style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 10 }}>
  {/* Band diagram */}
- <div style={{ flexShrink: 0 }}>
- <svg viewBox="0 0 320 320" style={{ display: "block", width: "100%", maxWidth: 352 }}>
+ <div style={{ flexShrink: 0, width: "100%" }}>
+ <svg viewBox="0 0 320 320" style={{ display: "block", width: "100%", maxWidth: 440, margin: "0 auto" }}>
  <rect width={320} height={320} fill={T.bg} rx={10} />
 
  {/* Valence band */}
- <rect x={20} y={VBtop} width={W - 40} height={60} rx={4}
+ <rect x={20} y={VBtop} width={W - 40} height={68} rx={4}
  fill={tint(T.eo_valence, "22")} stroke={T.eo_valence} strokeWidth={1.5} />
- <text x={30} y={VBtop + 18} fill={T.eo_valence} fontSize={11} fontWeight="500">Valence Band</text>
- <text x={30} y={VBtop + 32} fill={T.muted} fontSize={9}>All states filled with electrons</text>
- <text x={30} y={VBtop + 44} fill={T.muted} fontSize={9}>from Zn and Te atoms</text>
+ <text x={30} y={VBtop + 18} fill={T.eo_valence} fontSize={12.5} fontWeight="500">Valence Band</text>
+ <text x={30} y={VBtop + 35} fill={T.muted} fontSize={11.5}>All states filled with electrons</text>
+ <text x={30} y={VBtop + 50} fill={T.muted} fontSize={11.5}>from Zn and Te atoms</text>
 
  {/* Conduction band */}
- <rect x={20} y={40} width={W - 40} height={55} rx={4}
+ <rect x={20} y={38} width={W - 40} height={58} rx={4}
  fill={tint(T.eo_cond, "11")} stroke={T.eo_cond} strokeWidth={1.5} />
- <text x={30} y={60} fill={T.eo_cond} fontSize={12} fontWeight="500">Conduction Band</text>
- <text x={30} y={76} fill={T.muted} fontSize={12}>Empty in pure crystal</text>
- <text x={30} y={90} fill={T.muted} fontSize={12}>Free electrons here = conductivity</text>
+ <text x={30} y={56} fill={T.eo_cond} fontSize={12.5} fontWeight="500">Conduction Band</text>
+ <text x={30} y={73} fill={T.muted} fontSize={12}>Empty in pure crystal</text>
+ <text x={30} y={89} fill={T.muted} fontSize={12}>Free electrons here = conductivity</text>
 
  {/* Band gap */}
  <rect x={20} y={CBbot} width={W - 40} height={VBtop - CBbot} rx={0}
@@ -6238,18 +6293,18 @@ function BandSection() {
  {/* Filled electrons in VB (dots) */}
  {Array.from({ length: 8 }, (_, i) => (
  <circle key={i}
- cx={35 + i * 33} cy={VBtop + 52}
+ cx={35 + i * 33} cy={VBtop + 60}
  r={4} fill={T.eo_valence} opacity={0.7} />
  ))}
  </svg>
 
  {/* Controls */}
  <div style={{ marginTop: 10, display: "flex", flexDirection: "column", gap: 8 }}>
- <div style={{ fontSize: 11, color: T.muted, letterSpacing: 0.5 }}>Temperature</div>
+ <div style={{ fontSize: 14, color: T.muted, letterSpacing: 0.5 }}>Temperature</div>
  <div style={{ display: "flex", gap: 6 }}>
  {["0 K", "300 K", "Hot"].map((t, i) => (
  <button key={i} onClick={() => setTemp(i)} style={{
- flex: 1, padding: "7px 0", borderRadius: 7, fontSize: 12,
+ flex: 1, padding: "7px 0", borderRadius: 7, fontSize: 14.5,
  background: temp === i ? tint(T.eo_hole, "22") : T.surface,
  border: `1px solid ${temp === i ? T.eo_hole : T.border}`,
  color: temp === i ? T.eo_hole : T.muted,
@@ -6258,7 +6313,7 @@ function BandSection() {
  ))}
  </div>
  <button onClick={() => setLight(l => !l)} style={{
- padding: "8px 0", borderRadius: 7, fontSize: 12,
+ padding: "8px 0", borderRadius: 7, fontSize: 14.5,
  background: light ? tint(T.eo_photon, "22") : T.surface,
  border: `1px solid ${light ? T.eo_photon : T.border}`,
  color: light ? T.eo_photon : T.muted,
@@ -6276,11 +6331,11 @@ function BandSection() {
  background: T.surface, borderRadius: 10, padding: 14,
  border: `1px solid ${T.border}`
  }}>
- <div style={{ fontSize: 11, color: T.muted, marginBottom: 8, letterSpacing: 0.5 }}>Current state</div>
+ <div style={{ fontSize: 14, color: T.muted, marginBottom: 8, letterSpacing: 0.5 }}>Current state</div>
  <div style={{ fontSize: 22, fontWeight: 500, color: totalExcited > 0 ? T.eo_e : T.eo_valence, marginBottom: 6 }}>
  {totalExcited} free electrons
  </div>
- <div style={{ fontSize: 12, color: T.muted }}>
+ <div style={{ fontSize: 14.5, color: T.muted }}>
  {temp === 0 && !light && "Perfect insulator at 0K — no free carriers"}
  {temp === 1 && !light && "Room temp: tiny thermal excitation (kT=0.026eV << 2.26eV gap)"}
  {temp === 2 && !light && "High temp: more thermal excitation across gap"}
@@ -6290,43 +6345,43 @@ function BandSection() {
 
  {/* Where electrons come from in each scenario */}
  <div style={{ background: T.surface, borderRadius: 10, padding: 14, border: `1px solid ${T.border}` }}>
- <div style={{ fontSize: 11, color: T.muted, marginBottom: 10, letterSpacing: 0.5 }}>Where do free electrons come from?</div>
+ <div style={{ fontSize: 14, color: T.muted, marginBottom: 10, letterSpacing: 0.5 }}>Where do free electrons come from?</div>
  {[
  { title: "Always: from atom valence electrons", desc: "All electrons in the crystal originally came from Zn and Te atoms. Valence band = reservoir of these electrons.", color: T.eo_valence },
- { title: "Thermal: kT energy kicks them up", desc: `At 300K, kT=0.026eV. Gap=2.26eV. Chance = e^(-87) ≈ 10⁻³⁸. Almost zero for ZnTe.`, color: T.eo_hole },
+ { title: "Thermal: kT energy kicks them up", desc: `At 300K, kT=0.026eV. Gap=2.26eV. Chance = e⁻⁸⁷ ≈ 10⁻³⁸. Almost zero for ZnTe.`, color: T.eo_hole },
  { title: "Light: photon energy > band gap", desc: "Photon of 2.5eV hits a valence electron and kicks it to conduction band. This is photovoltaics!", color: T.eo_photon },
  { title: "Defect: missing atom creates gap states", desc: "V_Zn vacancy creates states inside gap. Electrons from Te dangling bonds sit there. Much easier to excite.", color: T.eo_gap },
  ].map(({ title, desc, color }) => (
  <div key={title} style={{ marginBottom: 10, paddingLeft: 12 }}>
- <div style={{ fontSize: 12, fontWeight: 500, color, marginBottom: 3 }}>{fx(title)}</div>
- <div style={{ fontSize: 11, color: T.muted, lineHeight: 1.6 }}>{desc}</div>
+ <div style={{ fontSize: 16.5, fontWeight: 500, color, marginBottom: 3 }}>{fmtMath(title)}</div>
+ <div style={{ fontSize: 16.5, color: T.muted, lineHeight: 1.8 }}>{fmtProse(desc)}</div>
  </div>
  ))}
  </div>
 
  <div style={{ background: T.surface, borderRadius: 6, padding: 10, marginBottom: 10, border: `1px solid ${T.border}` }}>
- <div style={{ fontSize: 11, fontWeight: 500, marginBottom: 4, color: T.eo_photon }}>The Story</div>
- <div style={{ fontSize: 11, color: T.muted, lineHeight: 1.6 }}>
+ <div style={{ fontSize: 15.5, fontWeight: 500, marginBottom: 4, color: T.eo_photon }}>The Story</div>
+ <div style={{ fontSize: 16.5, color: T.muted, lineHeight: 1.8 }}>
  In 1928, Felix Bloch solved the Schrodinger equation for electrons in a periodic potential, proving that electrons in crystals form continuous energy bands rather than discrete levels. Alan Wilson (1931) then used band theory to explain why some materials are metals, some insulators, and some -- semiconductors -- fall in between. This framework made the transistor revolution possible.
  </div>
  </div>
 
- <NCard title="Numerical Example: Effective Mass of Electrons in GaAs" color={T.eo_photon} formula={fx("v_th = √(3k_BT / m*)")}>
- <div style={{ fontSize: 12, color: T.ink, lineHeight: 1.7, marginBottom: 14 }}>
- <strong>The Experiment:</strong> Near the conduction band minimum of GaAs, the energy dispersion is approximately parabolic: E = ℏ²k²/(2m*). GaAs has an effective electron mass m*_e = 0.067m_e -- much lighter than a free electron. Calculate the thermal velocity at 300K and compare with a free electron.
+ <NCard title="Numerical Example: Effective Mass of Electrons in GaAs" color={T.eo_photon} formula={fmtMath("v_th = √(3k_BT / m*)")}>
+ <div style={{ fontSize: 16.5, color: T.ink, lineHeight: 1.8, marginBottom: 14 }}>
+ <strong>The Experiment:</strong> Near the conduction band minimum of GaAs, the energy dispersion is approximately parabolic: E = ℏ²k²/(2m*). GaAs has an effective electron mass m*_e = 0.067m<sub>e</sub> -- much lighter than a free electron. Calculate the thermal velocity at 300K and compare with a free electron.
  </div>
  <div style={{ padding: "3px 0", marginBottom: 14 }}>
- <div style={{ fontSize: 10, fontWeight: 500, color: T.eo_photon, marginBottom: 6 }}>Think of it this way:</div>
- <div style={{ fontSize: 11, color: T.ink, lineHeight: 1.7 }}>Effective mass is the "apparent weight" an electron feels inside a crystal. The periodic potential of the lattice acts like a moving walkway at an airport -- an electron on the walkway (in a crystal) accelerates differently than one standing on solid ground (in vacuum). In GaAs, electrons ride a very fast walkway, making them behave as if they weigh only 6.7% of their true mass.</div>
+ <div style={{ fontSize: 14.5, fontWeight: 500, color: T.eo_photon, marginBottom: 6 }}>Think of it this way:</div>
+ <div style={{ fontSize: 16.5, color: T.ink, lineHeight: 1.8 }}>Effective mass is the "apparent weight" an electron feels inside a crystal. The periodic potential of the lattice acts like a moving walkway at an airport -- an electron on the walkway (in a crystal) accelerates differently than one standing on solid ground (in vacuum). In GaAs, electrons ride a very fast walkway, making them behave as if they weigh only 6.7% of their true mass.</div>
  </div>
- <div style={{ fontSize: 11, color: T.muted, marginBottom: 8 }}><strong style={{ color: T.ink }}>Step 1 -- Gather parameters:</strong></div>
+ <div style={{ fontSize: 15, color: T.muted, marginBottom: 8 }}><strong style={{ color: T.ink }}>Step 1 -- Gather parameters:</strong></div>
  <div style={{ display: "flex", flexDirection: "column", gap: 4, marginBottom: 14 }}>
  <InfoRow label="GaAs effective mass" value="m* = 0.067 × m_e = 0.067 × 9.109×10⁻³¹ kg" />
  <InfoRow label="Boltzmann constant" value="k_B = 1.381 × 10⁻²³ J/K" />
  <InfoRow label="Temperature" value="T = 300 K" />
  <InfoRow label="Free electron mass" value="m_e = 9.109 × 10⁻³¹ kg" />
  </div>
- <div style={{ fontSize: 11, color: T.muted, marginBottom: 8 }}><strong style={{ color: T.ink }}>Step 2 -- Calculate thermal velocity:</strong></div>
+ <div style={{ fontSize: 15, color: T.muted, marginBottom: 8 }}><strong style={{ color: T.ink }}>Step 2 -- Calculate thermal velocity:</strong></div>
  <div style={{ display: "flex", flexDirection: "column", gap: 2, marginBottom: 14 }}>
  <CalcRow eq="v_th(GaAs) = √(3 × 1.381×10⁻²³ × 300 / (0.067 × 9.109×10⁻³¹))" result="" color={T.eo_photon} />
  <CalcRow eq="= √(1.243×10⁻²⁰ / 6.103×10⁻³²)" result="" color={T.eo_photon} />
@@ -6335,26 +6390,26 @@ function BandSection() {
  <CalcRow eq="Ratio: v_th(GaAs) / v_th(free) = 1/√0.067" result="= 3.86× faster" color={T.eo_photon} />
  </div>
  <div style={{ padding: "3px 0" }}>
- <div style={{ fontSize: 9, letterSpacing: 2, color: T.eo_photon, fontWeight: 500, marginBottom: 4 }}>Interpretation</div>
- <div style={{ fontSize: 11, color: T.ink, lineHeight: 1.7 }}>Electrons in GaAs move nearly 4x faster than free electrons at the same temperature because their effective mass is only 6.7% of the free electron mass. This light effective mass translates to high mobility (μ = eτ/m*), which is why GaAs is preferred over silicon for high-speed electronics and microwave transistors. The lighter the effective mass, the steeper the band curvature near the band edge.</div>
+ <div style={{ fontSize: 14, letterSpacing: 1.5, color: T.eo_photon, fontWeight: 500, marginBottom: 4 }}>Interpretation</div>
+ <div style={{ fontSize: 16.5, color: T.ink, lineHeight: 1.8 }}>Electrons in GaAs move nearly 4x faster than free electrons at the same temperature because their effective mass is only 6.7% of the free electron mass. This light effective mass translates to high mobility (μ = eτ/m*), which is why GaAs is preferred over silicon for high-speed electronics and microwave transistors. The lighter the effective mass, the steeper the band curvature near the band edge.</div>
  </div>
  </NCard>
 
- <NCard title="Numerical Example: Direct vs Indirect Band Gap -- GaAs vs Silicon" color={T.eo_photon} formula={fx("λ = hc/E_g, α ∝ (E-E_g)^(1/2) (direct)")}>
- <div style={{ fontSize: 12, color: T.ink, lineHeight: 1.7, marginBottom: 14 }}>
+ <NCard title="Numerical Example: Direct vs Indirect Band Gap -- GaAs vs Silicon" color={T.eo_photon} formula={fmtMath("λ = hc/E_g, α ∝ (E-E_g)^(1/2) (direct)")}>
+ <div style={{ fontSize: 16.5, color: T.ink, lineHeight: 1.8, marginBottom: 14 }}>
  <strong>The Experiment:</strong> GaAs has a direct band gap of 1.42 eV, while silicon has an indirect gap of 1.12 eV. Calculate the absorption edge wavelength for each, and explain why GaAs dominates in LEDs and lasers while Si dominates in solar cells and logic.
  </div>
  <div style={{ padding: "3px 0", marginBottom: 14 }}>
- <div style={{ fontSize: 10, fontWeight: 500, color: T.eo_photon, marginBottom: 6 }}>Think of it this way:</div>
- <div style={{ fontSize: 11, color: T.ink, lineHeight: 1.7 }}>In a direct gap material, the conduction band minimum and valence band maximum line up at the same momentum (same k-point). An electron can absorb or emit a photon straight up/down -- like jumping between two floors in an elevator. In an indirect gap material, the electron must also change momentum -- like needing to walk across the building while changing floors. This requires a phonon to help, making the process 100-1000x less efficient.</div>
+ <div style={{ fontSize: 14.5, fontWeight: 500, color: T.eo_photon, marginBottom: 6 }}>Think of it this way:</div>
+ <div style={{ fontSize: 16.5, color: T.ink, lineHeight: 1.8 }}>In a direct gap material, the conduction band minimum and valence band maximum line up at the same momentum (same k-point). An electron can absorb or emit a photon straight up/down -- like jumping between two floors in an elevator. In an indirect gap material, the electron must also change momentum -- like needing to walk across the building while changing floors. This requires a phonon to help, making the process 100-1000x less efficient.</div>
  </div>
- <div style={{ fontSize: 11, color: T.muted, marginBottom: 8 }}><strong style={{ color: T.ink }}>Step 1 -- Calculate photon wavelengths at band edge:</strong></div>
+ <div style={{ fontSize: 15, color: T.muted, marginBottom: 8 }}><strong style={{ color: T.ink }}>Step 1 -- Calculate photon wavelengths at band edge:</strong></div>
  <div style={{ display: "flex", flexDirection: "column", gap: 4, marginBottom: 14 }}>
  <InfoRow label="hc" value="1240 eV·nm" />
  <InfoRow label="GaAs band gap" value="1.42 eV (direct, at Γ-point)" />
  <InfoRow label="Si band gap" value="1.12 eV (indirect, Γ to X)" />
  </div>
- <div style={{ fontSize: 11, color: T.muted, marginBottom: 8 }}><strong style={{ color: T.ink }}>Step 2 -- Calculate wavelengths and compare absorption:</strong></div>
+ <div style={{ fontSize: 15, color: T.muted, marginBottom: 8 }}><strong style={{ color: T.ink }}>Step 2 -- Calculate wavelengths and compare absorption:</strong></div>
  <div style={{ display: "flex", flexDirection: "column", gap: 2, marginBottom: 14 }}>
  <CalcRow eq="GaAs: λ = 1240/1.42" result="= 873 nm (near-IR)" color={T.eo_photon} />
  <CalcRow eq="Si: λ = 1240/1.12" result="= 1107 nm (IR)" color={T.eo_photon} />
@@ -6362,20 +6417,20 @@ function BandSection() {
  <CalcRow eq="Si absorption coefficient at Eg:" result="α ≈ 1 cm⁻¹ (10,000× weaker)" color={T.eo_photon} />
  </div>
  <div style={{ padding: "3px 0" }}>
- <div style={{ fontSize: 9, letterSpacing: 2, color: T.eo_photon, fontWeight: 500, marginBottom: 4 }}>Interpretation</div>
- <div style={{ fontSize: 11, color: T.ink, lineHeight: 1.7 }}>GaAs absorbs light 10,000x more strongly at its band edge because direct transitions are allowed without phonon assistance. This means a 1 μm GaAs layer absorbs as much light as a 1 cm Si wafer. GaAs is therefore ideal for LEDs (efficient photon emission), laser diodes, and thin-film solar cells. Silicon requires thicker wafers (200-300 μm) but is far cheaper to produce, which is why it dominates the solar and electronics markets.</div>
+ <div style={{ fontSize: 14, letterSpacing: 1.5, color: T.eo_photon, fontWeight: 500, marginBottom: 4 }}>Interpretation</div>
+ <div style={{ fontSize: 16.5, color: T.ink, lineHeight: 1.8 }}>GaAs absorbs light 10,000x more strongly at its band edge because direct transitions are allowed without phonon assistance. This means a 1 μm GaAs layer absorbs as much light as a 1 cm Si wafer. GaAs is therefore ideal for LEDs (efficient photon emission), laser diodes, and thin-film solar cells. Silicon requires thicker wafers (200-300 μm) but is far cheaper to produce, which is why it dominates the solar and electronics markets.</div>
  </div>
  </NCard>
 
- <NCard title="Numerical Example 3: Intrinsic Carrier Concentration vs Temperature in Ge" color={T.eo_photon} formula={fx("n_i = √(N_c N_v) exp(−E_g/2kT)")}>
- <div style={{ fontSize: 12, color: T.ink, lineHeight: 1.7, marginBottom: 14 }}>
- <strong>The Experiment:</strong> Germanium has E_g = 0.66 eV, N_c = 1.04 × 10¹⁹ cm⁻³, and N_v = 6.0 × 10¹⁸ cm⁻³ at 300 K. Calculate n_i at 300 K and 400 K. How does the narrower gap compared to Si (1.12 eV) affect the carrier count?
+ <NCard title="Numerical Example 3: Intrinsic Carrier Concentration vs Temperature in Ge" color={T.eo_photon} formula={fmtMath("n_i = √(N_c N_v) exp(−E_g/2kT)")}>
+ <div style={{ fontSize: 16.5, color: T.ink, lineHeight: 1.8, marginBottom: 14 }}>
+ <strong>The Experiment:</strong> Germanium has E<sub>g</sub> <span>=</span> 0.66 eV, N<sub>c</sub> <span>=</span> 1.04 × 10¹⁹ cm⁻³, and N<sub>v</sub> <span>=</span> 6.0 × 10¹⁸ cm⁻³ at 300 K. Calculate n<sub>i</sub> at 300 K and 400 K. How does the narrower gap compared to Si (1.12 eV) affect the carrier count?
  </div>
  <div style={{ padding: "3px 0", marginBottom: 14 }}>
- <div style={{ fontSize: 10, fontWeight: 500, color: T.eo_photon, marginBottom: 6 }}>Think of it this way:</div>
- <div style={{ fontSize: 11, color: T.ink, lineHeight: 1.7 }}>The band gap is the height of a fence electrons must jump. Germanium's fence is only 0.66 eV -- about 60% the height of silicon's 1.12 eV fence. At room temperature, exponentially more electrons clear this shorter barrier. A modest 100 K temperature increase dramatically boosts the jump rate because the exponential tail of thermal energy extends further over the barrier.</div>
+ <div style={{ fontSize: 14.5, fontWeight: 500, color: T.eo_photon, marginBottom: 6 }}>Think of it this way:</div>
+ <div style={{ fontSize: 16.5, color: T.ink, lineHeight: 1.8 }}>The band gap is the height of a fence electrons must jump. Germanium's fence is only 0.66 eV -- about 60% the height of silicon's 1.12 eV fence. At room temperature, exponentially more electrons clear this shorter barrier. A modest 100 K temperature increase dramatically boosts the jump rate because the exponential tail of thermal energy extends further over the barrier.</div>
  </div>
- <div style={{ fontSize: 11, color: T.muted, marginBottom: 8 }}><strong style={{ color: T.ink }}>Step 1 -- Given:</strong></div>
+ <div style={{ fontSize: 15, color: T.muted, marginBottom: 8 }}><strong style={{ color: T.ink }}>Step 1 -- Given:</strong></div>
  <div style={{ display: "flex", flexDirection: "column", gap: 4, marginBottom: 14 }}>
  <InfoRow label="Band gap (Ge)" value="Eg = 0.66 eV" />
  <InfoRow label="N_c (Ge, 300 K)" value="1.04 × 10¹⁹ cm⁻³" />
@@ -6383,7 +6438,7 @@ function BandSection() {
  <InfoRow label="kT at 300 K" value="0.02585 eV" />
  <InfoRow label="kT at 400 K" value="0.03446 eV" />
  </div>
- <div style={{ fontSize: 11, color: T.muted, marginBottom: 8 }}><strong style={{ color: T.ink }}>Step 2 -- Calculate:</strong></div>
+ <div style={{ fontSize: 15, color: T.muted, marginBottom: 8 }}><strong style={{ color: T.ink }}>Step 2 -- Calculate:</strong></div>
  <div style={{ display: "flex", flexDirection: "column", gap: 2, marginBottom: 14 }}>
  <CalcRow eq="√(N_c N_v) = √(1.04×10¹⁹ × 6.0×10¹⁸) = 7.90 × 10¹⁸ cm⁻³" result="" color={T.eo_photon} />
  <CalcRow eq="At 300 K: Eg/(2kT) = 0.66/(2×0.02585) = 12.76" result="" color={T.eo_photon} />
@@ -6392,97 +6447,97 @@ function BandSection() {
  <CalcRow eq="nᵢ(400 K) = 7.90×10¹⁸ × exp(−9.58)" result="n_i = 5.54 × 10¹⁴ cm⁻³" color={T.eo_photon} />
  </div>
  <div style={{ padding: "3px 0" }}>
- <div style={{ fontSize: 9, letterSpacing: 2, color: T.eo_photon, fontWeight: 500, marginBottom: 4 }}>Interpretation</div>
- <div style={{ fontSize: 11, color: T.ink, lineHeight: 1.7 }}>Germanium's n_i at 300 K is about 2.3 × 10¹³ cm⁻³ -- roughly 1000× higher than silicon's ~1.5 × 10¹⁰ cm⁻³. Heating to 400 K increases n_i by 24×. This high intrinsic carrier count is why Ge transistors failed in early computing: at modest temperatures, thermal carriers overwhelmed the doping, making devices unreliable. Silicon's wider gap gives 1000× fewer intrinsic carriers and much better thermal stability.</div>
+ <div style={{ fontSize: 14, letterSpacing: 1.5, color: T.eo_photon, fontWeight: 500, marginBottom: 4 }}>Interpretation</div>
+ <div style={{ fontSize: 16.5, color: T.ink, lineHeight: 1.8 }}>Germanium's n<sub>i</sub> at 300 K is about 2.3 × 10¹³ cm⁻³ -- roughly 1000× higher than silicon's ~1.5 × 10¹⁰ cm⁻³. Heating to 400 K increases n<sub>i</sub> by 24×. This high intrinsic carrier count is why Ge transistors failed in early computing: at modest temperatures, thermal carriers overwhelmed the doping, making devices unreliable. Silicon's wider gap gives 1000× fewer intrinsic carriers and much better thermal stability.</div>
  </div>
  </NCard>
 
  <NCard title="Numerical Example 4: Kronig-Penney Model -- Band Gap at Zone Boundary" color={T.eo_photon} formula={"Gap ≈ 2|V₁| where V₁ is first Fourier coefficient"}>
- <div style={{ fontSize: 12, color: T.ink, lineHeight: 1.7, marginBottom: 14 }}>
+ <div style={{ fontSize: 16.5, color: T.ink, lineHeight: 1.8, marginBottom: 14 }}>
  <strong>The Experiment:</strong> In the Kronig-Penney model, a 1D periodic potential with rectangular barriers of height V₀ = 5 eV and width b = 0.5 A, period a = 3 A, creates band gaps at k = nπ/a. Estimate the first band gap using the nearly-free-electron approximation.
  </div>
  <div style={{ padding: "3px 0", marginBottom: 14 }}>
- <div style={{ fontSize: 10, fontWeight: 500, color: T.eo_photon, marginBottom: 6 }}>Think of it this way:</div>
- <div style={{ fontSize: 11, color: T.ink, lineHeight: 1.7 }}>Imagine rolling a ball along a wavy road. On a flat road (free electron), the ball speeds up smoothly. But the periodic bumps (crystal potential) reflect some of the ball's energy at specific wavelengths, creating "forbidden speeds" -- energy gaps. The stronger the bumps, the wider the forbidden range. The first Fourier component of the bumps sets the first gap.</div>
+ <div style={{ fontSize: 14.5, fontWeight: 500, color: T.eo_photon, marginBottom: 6 }}>Think of it this way:</div>
+ <div style={{ fontSize: 16.5, color: T.ink, lineHeight: 1.8 }}>Imagine rolling a ball along a wavy road. On a flat road (free electron), the ball speeds up smoothly. But the periodic bumps (crystal potential) reflect some of the ball's energy at specific wavelengths, creating "forbidden speeds" -- energy gaps. The stronger the bumps, the wider the forbidden range. The first Fourier component of the bumps sets the first gap.</div>
  </div>
- <div style={{ fontSize: 11, color: T.muted, marginBottom: 8 }}><strong style={{ color: T.ink }}>Step 1 -- Given:</strong></div>
+ <div style={{ fontSize: 15, color: T.muted, marginBottom: 8 }}><strong style={{ color: T.ink }}>Step 1 -- Given:</strong></div>
  <div style={{ display: "flex", flexDirection: "column", gap: 4, marginBottom: 14 }}>
  <InfoRow label="Barrier height" value="V₀ = 5 eV" />
  <InfoRow label="Barrier width" value="b = 0.5 A" />
  <InfoRow label="Period" value="a = 3.0 A" />
  <InfoRow label="First Fourier coefficient" value="V₁ = (2V₀/πn) sin(nπb/a) for n=1" />
  </div>
- <div style={{ fontSize: 11, color: T.muted, marginBottom: 8 }}><strong style={{ color: T.ink }}>Step 2 -- Calculate:</strong></div>
+ <div style={{ fontSize: 15, color: T.muted, marginBottom: 8 }}><strong style={{ color: T.ink }}>Step 2 -- Calculate:</strong></div>
  <div style={{ display: "flex", flexDirection: "column", gap: 2, marginBottom: 14 }}>
  <CalcRow eq="V₁ = (2 × 5)/(π) × sin(π × 0.5/3.0)" result="" color={T.eo_photon} />
  <CalcRow eq="= (10/π) × sin(0.5236) = 3.183 × 0.500" result="V₁ = 1.59 eV" color={T.eo_photon} />
  <CalcRow eq="First band gap Egap ≈ 2|V₁|" result="E_gap ≈ 3.18 eV" color={T.eo_photon} />
  </div>
  <div style={{ padding: "3px 0" }}>
- <div style={{ fontSize: 9, letterSpacing: 2, color: T.eo_photon, fontWeight: 500, marginBottom: 4 }}>Interpretation</div>
- <div style={{ fontSize: 11, color: T.ink, lineHeight: 1.7 }}>The Kronig-Penney model predicts a 3.18 eV gap at the first Brillouin zone boundary -- comparable to the gap of wide-gap semiconductors like GaN (3.4 eV). The gap scales linearly with the potential strength V₀ and depends on the barrier width fraction b/a. This model elegantly shows how periodicity alone creates forbidden energy regions, bridging the free-electron picture and real band structures.</div>
+ <div style={{ fontSize: 14, letterSpacing: 1.5, color: T.eo_photon, fontWeight: 500, marginBottom: 4 }}>Interpretation</div>
+ <div style={{ fontSize: 16.5, color: T.ink, lineHeight: 1.8 }}>The Kronig-Penney model predicts a 3.18 eV gap at the first Brillouin zone boundary -- comparable to the gap of wide-gap semiconductors like GaN (3.4 eV). The gap scales linearly with the potential strength V₀ and depends on the barrier width fraction b/a. This model elegantly shows how periodicity alone creates forbidden energy regions, bridging the free-electron picture and real band structures.</div>
  </div>
  </NCard>
 
- <NCard title="Numerical Example 5: Bloch Oscillation Period in a Superlattice" color={T.eo_photon} formula={fx("T_B = h/(eEd)")}>
- <div style={{ fontSize: 12, color: T.ink, lineHeight: 1.7, marginBottom: 14 }}>
- <strong>The Experiment:</strong> A GaAs/AlAs superlattice has period d = 10 nm. An electric field E = 5 × 10⁶ V/m is applied along the growth direction. Calculate the Bloch oscillation period and frequency. Can these oscillations produce THz radiation?
+ <NCard title="Numerical Example 5: Bloch Oscillation Period in a Superlattice" color={T.eo_photon} formula={fmtMath("T_B = h/(eEd)")}>
+ <div style={{ fontSize: 16.5, color: T.ink, lineHeight: 1.8, marginBottom: 14 }}>
+ <strong>The Experiment:</strong> A GaAs/AlAs superlattice has period d <span>=</span> 10 nm. An electric field E <span>=</span> 5 × 10⁶ V/m is applied along the growth direction. Calculate the Bloch oscillation period and frequency. Can these oscillations produce THz radiation?
  </div>
  <div style={{ padding: "3px 0", marginBottom: 14 }}>
- <div style={{ fontSize: 10, fontWeight: 500, color: T.eo_photon, marginBottom: 6 }}>Think of it this way:</div>
- <div style={{ fontSize: 11, color: T.ink, lineHeight: 1.7 }}>In a crystal, an electron accelerated by a constant electric field doesn't speed up forever. When it reaches the Brillouin zone edge, it Bragg-reflects back to the opposite edge -- oscillating back and forth like a ball bouncing between two walls. In a superlattice with a large period d, these "Bloch oscillations" occur at accessible frequencies in the terahertz range.</div>
+ <div style={{ fontSize: 14.5, fontWeight: 500, color: T.eo_photon, marginBottom: 6 }}>Think of it this way:</div>
+ <div style={{ fontSize: 16.5, color: T.ink, lineHeight: 1.8 }}>In a crystal, an electron accelerated by a constant electric field doesn't speed up forever. When it reaches the Brillouin zone edge, it Bragg-reflects back to the opposite edge -- oscillating back and forth like a ball bouncing between two walls. In a superlattice with a large period d, these "Bloch oscillations" occur at accessible frequencies in the terahertz range.</div>
  </div>
- <div style={{ fontSize: 11, color: T.muted, marginBottom: 8 }}><strong style={{ color: T.ink }}>Step 1 -- Given:</strong></div>
+ <div style={{ fontSize: 15, color: T.muted, marginBottom: 8 }}><strong style={{ color: T.ink }}>Step 1 -- Given:</strong></div>
  <div style={{ display: "flex", flexDirection: "column", gap: 4, marginBottom: 14 }}>
  <InfoRow label="Superlattice period" value="d = 10 nm = 10⁻⁸ m" />
  <InfoRow label="Electric field" value="E = 5 × 10⁶ V/m" />
  <InfoRow label="Planck constant" value="h = 6.626 × 10⁻³⁴ J·s" />
  <InfoRow label="Electron charge" value="e = 1.602 × 10⁻¹⁹ C" />
  </div>
- <div style={{ fontSize: 11, color: T.muted, marginBottom: 8 }}><strong style={{ color: T.ink }}>Step 2 -- Calculate:</strong></div>
+ <div style={{ fontSize: 15, color: T.muted, marginBottom: 8 }}><strong style={{ color: T.ink }}>Step 2 -- Calculate:</strong></div>
  <div style={{ display: "flex", flexDirection: "column", gap: 2, marginBottom: 14 }}>
  <CalcRow eq="T_B = h/(eEd) = 6.626×10⁻³⁴ / (1.602×10⁻¹⁹ × 5×10⁶ × 10⁻⁸)" result="" color={T.eo_photon} />
  <CalcRow eq="= 6.626×10⁻³⁴ / (8.01×10⁻²¹)" result="T_B = 8.27 × 10⁻¹⁴ s = 82.7 fs" color={T.eo_photon} />
  <CalcRow eq="f_B = 1/T_B" result="f_B = 12.1 THz" color={T.eo_photon} />
  </div>
  <div style={{ padding: "3px 0" }}>
- <div style={{ fontSize: 9, letterSpacing: 2, color: T.eo_photon, fontWeight: 500, marginBottom: 4 }}>Interpretation</div>
- <div style={{ fontSize: 11, color: T.ink, lineHeight: 1.7 }}>The Bloch oscillation frequency of 12.1 THz falls squarely in the "THz gap" -- the frequency range between microwave electronics and infrared optics. This makes superlattices potential THz emitters for imaging, spectroscopy, and security screening. In bulk crystals, scattering destroys Bloch oscillations (τ ~ 100 fs is too short), but superlattices with larger d bring T<sub>B</sub> into an observable range.</div>
+ <div style={{ fontSize: 14, letterSpacing: 1.5, color: T.eo_photon, fontWeight: 500, marginBottom: 4 }}>Interpretation</div>
+ <div style={{ fontSize: 16.5, color: T.ink, lineHeight: 1.8 }}>The Bloch oscillation frequency of 12.1 THz falls squarely in the "THz gap" -- the frequency range between microwave electronics and infrared optics. This makes superlattices potential THz emitters for imaging, spectroscopy, and security screening. In bulk crystals, scattering destroys Bloch oscillations (τ ~ 100 fs is too short), but superlattices with larger d bring T<sub>B</sub> into an observable range.</div>
  </div>
  </NCard>
 
- <NCard title="Numerical Example 6: Deformation Potential -- Band Gap Shift Under Strain" color={T.eo_photon} formula={fx("ΔE_g = (a_c − a_v) × ε_hydro")}>
- <div style={{ fontSize: 12, color: T.ink, lineHeight: 1.7, marginBottom: 14 }}>
- <strong>The Experiment:</strong> A thin GaAs film is grown epitaxially on Si (lattice mismatch ε = -4.1%). The hydrostatic deformation potentials are a_c = -7.17 eV (conduction band) and a_v = -1.16 eV (valence band). Calculate the band gap shift under biaxial compression.
+ <NCard title="Numerical Example 6: Deformation Potential -- Band Gap Shift Under Strain" color={T.eo_photon} formula={fmtMath("ΔE_g = (a_c − a_v) × ε_hydro")}>
+ <div style={{ fontSize: 16.5, color: T.ink, lineHeight: 1.8, marginBottom: 14 }}>
+ <strong>The Experiment:</strong> A thin GaAs film is grown epitaxially on Si (lattice mismatch ε <span>=</span> -4.1%). The hydrostatic deformation potentials are a<sub>c</sub> <span>=</span> -7.17 eV (conduction band) and a<sub>v</sub> <span>=</span> -1.16 eV (valence band). Calculate the band gap shift under biaxial compression.
  </div>
  <div style={{ padding: "3px 0", marginBottom: 14 }}>
- <div style={{ fontSize: 10, fontWeight: 500, color: T.eo_photon, marginBottom: 6 }}>Think of it this way:</div>
- <div style={{ fontSize: 11, color: T.ink, lineHeight: 1.7 }}>Squeezing a crystal is like pressing the keys of a piano closer together -- it changes the pitch (energy levels). The deformation potential tells you how much each band edge shifts per unit strain. Compressive strain pushes bands apart (widens the gap), while tensile strain pulls them closer (narrows the gap).</div>
+ <div style={{ fontSize: 14.5, fontWeight: 500, color: T.eo_photon, marginBottom: 6 }}>Think of it this way:</div>
+ <div style={{ fontSize: 16.5, color: T.ink, lineHeight: 1.8 }}>Squeezing a crystal is like pressing the keys of a piano closer together -- it changes the pitch (energy levels). The deformation potential tells you how much each band edge shifts per unit strain. Compressive strain pushes bands apart (widens the gap), while tensile strain pulls them closer (narrows the gap).</div>
  </div>
- <div style={{ fontSize: 11, color: T.muted, marginBottom: 8 }}><strong style={{ color: T.ink }}>Step 1 -- Given:</strong></div>
+ <div style={{ fontSize: 15, color: T.muted, marginBottom: 8 }}><strong style={{ color: T.ink }}>Step 1 -- Given:</strong></div>
  <div style={{ display: "flex", flexDirection: "column", gap: 4, marginBottom: 14 }}>
  <InfoRow label="Lattice mismatch" value="ε_∥ = (a_Si − a_GaAs)/a_GaAs = −4.1%" />
  <InfoRow label="Hydrostatic strain (biaxial)" value="ε_hydro = 2ε_∥(1 − C₁₂/C₁₁) ≈ 2(−0.041)(1 − 0.453) ≈ −0.0448" />
  <InfoRow label="CB deformation potential" value="a_c = −7.17 eV" />
  <InfoRow label="VB deformation potential" value="a_v = −1.16 eV" />
  </div>
- <div style={{ fontSize: 11, color: T.muted, marginBottom: 8 }}><strong style={{ color: T.ink }}>Step 2 -- Calculate:</strong></div>
+ <div style={{ fontSize: 15, color: T.muted, marginBottom: 8 }}><strong style={{ color: T.ink }}>Step 2 -- Calculate:</strong></div>
  <div style={{ display: "flex", flexDirection: "column", gap: 2, marginBottom: 14 }}>
  <CalcRow eq="ΔE_CB = a_c × ε_hydro = (−7.17)(−0.0448)" result="= +0.321 eV (CB shifts up)" color={T.eo_photon} />
  <CalcRow eq="ΔE_VB = a_v × ε_hydro = (−1.16)(−0.0448)" result="= +0.052 eV (VB shifts up)" color={T.eo_photon} />
  <CalcRow eq="ΔEg = ΔE_CB − ΔE_VB = 0.321 − 0.052" result="ΔE_g = +0.269 eV" color={T.eo_photon} />
  </div>
  <div style={{ padding: "3px 0" }}>
- <div style={{ fontSize: 9, letterSpacing: 2, color: T.eo_photon, fontWeight: 500, marginBottom: 4 }}>Interpretation</div>
- <div style={{ fontSize: 11, color: T.ink, lineHeight: 1.7 }}>Biaxial compression widens the GaAs gap from 1.42 eV to about 1.69 eV -- a 19% increase. This strain engineering is used in strained-Si transistors (Intel's 90 nm node onward) to boost mobility and in iii-V quantum wells to tune laser wavelengths. The large 4.1% mismatch with Si makes thick coherent GaAs-on-Si films impossible; beyond a critical thickness, misfit dislocations relieve the strain.</div>
+ <div style={{ fontSize: 14, letterSpacing: 1.5, color: T.eo_photon, fontWeight: 500, marginBottom: 4 }}>Interpretation</div>
+ <div style={{ fontSize: 16.5, color: T.ink, lineHeight: 1.8 }}>Biaxial compression widens the GaAs gap from 1.42 eV to about 1.69 eV -- a 19% increase. This strain engineering is used in strained-Si transistors (Intel's 90 nm node onward) to boost mobility and in iii-V quantum wells to tune laser wavelengths. The large 4.1% mismatch with Si makes thick coherent GaAs-on-Si films impossible; beyond a critical thickness, misfit dislocations relieve the strain.</div>
  </div>
  </NCard>
 
  <div style={{
  background: `${tint(T.eo_photon, "11")}`, border: `1px solid ${tint(T.eo_photon, "44")}`,
- borderRadius: 8, padding: 14, fontSize: 12, lineHeight: 1.6
+ borderRadius: 8, padding: 14, fontSize: 16.5, lineHeight: 1.8
  }}>
- <div style={{ fontWeight: "500", color: T.eo_photon, marginBottom: 4 }}>Coming Next: Density of States {"→"}</div>
+ <div style={{ fontWeight: "500", color: T.eo_photon, marginBottom: 4 , textAlign: "left" }}>Coming Next: Density of States {"→"}</div>
  <div style={{ color: T.ink }}>
  Band structure shows energy vs. momentum. But to predict real properties (optical absorption, conductivity), we need to count how many states exist at each energy — that's the density of states.
  </div>
@@ -6510,7 +6565,7 @@ function DensityOfStatesSection() {
  }, []);
 
  const W = 340, H = 320;
- const marginL = 50, marginR = 20, marginT = 20, marginB = 40;
+ const marginL = 62, marginR = 20, marginT = 20, marginB = 40;
  const plotW = W - marginL - marginR;
  const plotH = H - marginT - marginB;
 
@@ -6632,9 +6687,9 @@ function DensityOfStatesSection() {
  <div style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 10 }}>
 
  {/* Left: smaller SVG + controls */}
- <div style={{ flexShrink: 0, display: "flex", flexDirection: "column", gap: 10 }}>
- <div style={{ background: T.panel, border: `1px solid ${T.border}`, borderRadius: 8, padding: 8 }}>
- <svg width={260} height={245} viewBox={`0 0 ${W} ${H}`} style={{ display: "block", background: T.surface, borderRadius: 6 }}>
+ <div style={{ flexShrink: 0, display: "flex", flexDirection: "column", alignItems: "center", gap: 10, width: "100%", maxWidth: 480 }}>
+ <div style={{ background: T.panel, border: `1px solid ${T.border}`, borderRadius: 8, padding: 8, width: "100%", boxSizing: "border-box" }}>
+ <svg viewBox={`0 0 ${W} ${H}`} style={{ display: "block", width: "100%", maxWidth: 460, margin: "0 auto", background: T.surface, borderRadius: 6 }}>
  <rect x={marginL} y={eToY(Ec)} width={plotW} height={eToY(Ev) - eToY(Ec)}
  fill={T.eo_gap} opacity={0.1} />
  <text x={marginL + plotW / 2} y={(eToY(Ec) + eToY(Ev)) / 2 + 4}
@@ -6676,25 +6731,25 @@ function DensityOfStatesSection() {
  <line x1={marginL} y1={eToY(eFermiActual)} x2={marginL + plotW} y2={eToY(eFermiActual)}
  stroke={T.eo_hole} strokeWidth={2} strokeDasharray="6,4" />
  <text x={marginL + plotW - 2} y={eToY(eFermiActual) - 5}
- textAnchor="end" fontSize={11} fill={T.eo_hole} fontFamily="monospace" fontWeight="500">E_F</text>
+ textAnchor="end" fontSize={12} fill={T.eo_hole} fontFamily="monospace" fontWeight="500">E<tspan baselineShift="sub" fontSize="0.72em">F</tspan></text>
 
  <line x1={marginL} y1={eToY(Ev)} x2={marginL + plotW} y2={eToY(Ev)}
  stroke={T.eo_valence} strokeWidth={1} opacity={0.5} />
- <text x={marginL + plotW - 2} y={eToY(Ev) + 12} textAnchor="end"
- fontSize={11} fill={T.eo_valence} fontFamily="monospace">E_v</text>
+ <text x={marginL + plotW - 2} y={eToY(Ev) + 13} textAnchor="end"
+ fontSize={12} fill={T.eo_valence} fontFamily="monospace">E<tspan baselineShift="sub" fontSize="0.72em">v</tspan></text>
 
  <line x1={marginL} y1={eToY(Ec)} x2={marginL + plotW} y2={eToY(Ec)}
  stroke={T.eo_cond} strokeWidth={1} opacity={0.5} />
  <text x={marginL + plotW - 2} y={eToY(Ec) - 4} textAnchor="end"
- fontSize={11} fill={T.eo_cond} fontFamily="monospace">E_c</text>
+ fontSize={12} fill={T.eo_cond} fontFamily="monospace">E<tspan baselineShift="sub" fontSize="0.72em">c</tspan></text>
 
  <line x1={marginL} y1={marginT} x2={marginL} y2={H - marginB}
  stroke={T.border} strokeWidth={1} />
  <line x1={marginL} y1={H - marginB} x2={W - marginR} y2={H - marginB}
  stroke={T.border} strokeWidth={1} />
 
- <text x={8} y={H / 2} textAnchor="middle" fontSize={12} fill={T.muted}
- fontFamily="monospace" transform={`rotate(-90,8,${H / 2})`}>Energy (eV)</text>
+ <text x={16} y={H / 2} textAnchor="middle" fontSize={12} fill={T.muted}
+ fontFamily="monospace" transform={`rotate(-90,16,${H / 2})`}>Energy (eV)</text>
  <text x={marginL + plotW / 2} y={H - 5} textAnchor="middle" fontSize={12}
  fill={T.muted} fontFamily="monospace">g(E)</text>
 
@@ -6711,21 +6766,21 @@ function DensityOfStatesSection() {
  </div>
 
  {/* Controls below SVG */}
- <div style={{ background: T.panel, border: `1px solid ${T.border}`, borderRadius: 8, padding: 12, width: 260, boxSizing: "border-box" }}>
- <div style={{ fontSize: 11, marginBottom: 5 }}>
+ <div style={{ background: T.panel, border: `1px solid ${T.border}`, borderRadius: 8, padding: 12, width: "100%", boxSizing: "border-box" }}>
+ <div style={{ fontSize: 14, marginBottom: 5 }}>
  <b>Fermi Level E<sub>F</sub>:</b>{" "}
  <span style={{ color: T.eo_hole }}>{eFermiActual.toFixed(2)} eV</span>
  </div>
  <input type="range" min={0} max={1} step={0.01} value={eFermi}
  onChange={e => setEFermi(+e.target.value)} style={{ width: "100%" }} />
- <div style={{ fontSize: 11, marginTop: 8, marginBottom: 5 }}>
+ <div style={{ fontSize: 14, marginTop: 8, marginBottom: 5 }}>
  <b>Temperature:</b>{" "}
  <span style={{ color: T.eo_photon }}>{temperature} K</span>
- <span style={{ fontSize: 10, color: T.muted }}> (kT = {kT.toFixed(4)} eV)</span>
+ <span style={{ fontSize: 14, color: T.muted }}> (kT = {kT.toFixed(4)} eV)</span>
  </div>
  <input type="range" min={1} max={2000} step={1} value={temperature}
  onChange={e => setTemperature(+e.target.value)} style={{ width: "100%" }} />
- <div style={{ fontSize: 10, color: T.muted, marginTop: 8, lineHeight: 1.6 }}>
+ <div style={{ fontSize: 14, color: T.muted, marginTop: 8, lineHeight: 1.6, textAlign: "left" }}>
  <span style={{ color: T.eo_photon }}>--- dashed</span>: Fermi-Dirac f(E)<br />
  <span style={{ color: T.eo_valence }}>shaded</span>: occupied g(E)·f(E)<br />
  <span style={{ color: "var(--ch-accent)" }}>s</span> / <span style={{ color: "var(--ch-accent)" }}>p</span> / <span style={{ color: "var(--ch-accent)" }}>d</span>: orbital-projected DOS
@@ -6736,58 +6791,58 @@ function DensityOfStatesSection() {
  {/* Right: text panels — fills remaining width */}
  <div style={{ width: "100%", display: "flex", flexDirection: "column", gap: 10 }}>
  <div style={{ background: T.panel, border: `1px solid ${T.border}`, borderRadius: 8, padding: 14 }}>
- <div style={{ fontSize: 15, fontWeight: 500, marginBottom: 8, color: T.eo_e }}>Density of States (DOS)</div>
- <div style={{ fontSize: 12, color: T.muted, lineHeight: 1.5 }}>
+ <div style={{ fontSize: 17, fontWeight: 500, marginBottom: 8, color: T.eo_e }}>Density of States (DOS)</div>
+ <div style={{ fontSize: 16.5, color: T.muted, lineHeight: 1.8 }}>
  The DOS tells us the <b>number of available quantum states per unit energy</b>.
  In a semiconductor, the valence band (VB) is full and the conduction band (CB) is empty at T = 0 K.
  </div>
  </div>
  <div style={{ background: T.surface, border: `1px solid ${T.border}`, borderRadius: 8, padding: 14 }}>
- <div style={{ fontSize: 11, fontWeight: 500, marginBottom: 4, color: T.eo_photon }}>Historical note</div>
- <div style={{ fontSize: 11, color: T.muted, lineHeight: 1.6 }}>
+ <div style={{ fontSize: 15.5, fontWeight: 500, marginBottom: 4, color: T.eo_photon }}>Historical note</div>
+ <div style={{ fontSize: 16.5, color: T.muted, lineHeight: 1.8 }}>
  In 1953, Leon Van Hove proved that singularities in the DOS correspond to flat regions of E(k). These Van Hove singularities produce sharp peaks measurable by photoemission spectroscopy (XPS/UPS) — bridging band theory and experiment.
  </div>
  </div>
  <div style={{ background: T.surface, border: `1px solid ${T.border}`, borderRadius: 8, padding: 14 }}>
- <div style={{ fontSize: 11, fontWeight: 500, color: T.eo_gap, marginBottom: 4 }}>Key Insight</div>
- <div style={{ fontSize: 11, color: T.muted, lineHeight: 1.5 }}>
+ <div style={{ fontSize: 15.5, fontWeight: 500, color: T.eo_gap, marginBottom: 4 }}>Key Insight</div>
+ <div style={{ fontSize: 16.5, color: T.muted, lineHeight: 1.8 }}>
  In DFT output, DOS tells you where electrons can exist. <b>Peaks</b> mean many states bunched at that energy (flat bands, Van Hove singularities). A <b>gap</b> means no allowed states. <b>Defect states</b> appear as narrow peaks inside the gap, acting as traps or recombination centers.
  </div>
  </div>
  <div style={{ background: T.panel, border: `1px solid ${T.border}`, borderRadius: 8, padding: 14 }}>
- <div style={{ fontSize: 11, fontWeight: 500, marginBottom: 6, color: "var(--ch-accent)" }}>Orbital-Projected DOS (PDOS)</div>
- <div style={{ fontSize: 11, color: T.muted, lineHeight: 1.6 }}>
+ <div style={{ fontSize: 15.5, fontWeight: 500, marginBottom: 6, color: "var(--ch-accent)" }}>Orbital-Projected DOS (PDOS)</div>
+ <div style={{ fontSize: 16.5, color: T.muted, lineHeight: 1.8 }}>
  The total DOS can be decomposed into contributions from each atomic orbital type — this is the <b>Projected DOS (PDOS)</b>. It reveals <em>which orbitals</em> contribute states at each energy:
  </div>
- <div style={{ fontSize: 11, color: T.muted, lineHeight: 1.7, marginTop: 6 }}>
+ <div style={{ fontSize: 15.5, color: T.muted, lineHeight: 1.75, marginTop: 6 }}>
  <span style={{ color: "var(--ch-accent)", fontWeight: 500 }}>s-orbital</span>: Spherically symmetric. In ZnTe, Zn 4s dominates the <b>conduction band minimum</b> (CBM). Deeper VB has Te 5s.<br />
  <span style={{ color: "var(--ch-accent)", fontWeight: 500 }}>p-orbital</span>: Directional (px, py, pz). Te 5p states dominate the <b>valence band maximum</b> (VBM) — the topmost occupied states.<br />
  <span style={{ color: "var(--ch-accent)", fontWeight: 500 }}>d-orbital</span>: Zn 3d states form a <b>narrow peak</b> deep in the VB (~1.5 eV below VBM). Their sharpness reflects localized, atom-like character.
  </div>
  </div>
  <div style={{ background: T.surface, border: `1px solid ${T.border}`, borderRadius: 8, padding: 14 }}>
- <div style={{ fontSize: 11, fontWeight: 500, marginBottom: 4, color: T.eo_photon }}>DFT Connection: Computing PDOS</div>
- <div style={{ fontSize: 11, color: T.muted, lineHeight: 1.6 }}>
+ <div style={{ fontSize: 15.5, fontWeight: 500, marginBottom: 4, color: T.eo_photon }}>DFT Connection: Computing PDOS</div>
+ <div style={{ fontSize: 16.5, color: T.muted, lineHeight: 1.8 }}>
  In VASP, set <code style={{ background: T.panel, padding: "1px 4px", borderRadius: 3 }}>Lorbit=11</code> to project DOS onto atomic orbitals. The output <b>DOSCAR</b> contains total + atom/orbital-resolved DOS. Tools like <b>pymatgen</b>, <b>VASPKIT</b>, and <b>sumo</b> parse and plot PDOS. This reveals the orbital character of each band — essential for understanding optical transitions, bonding, and defect levels.
  </div>
  </div>
 
- <NCard title="Numerical Example: Fermi Energy of Copper" color={T.eo_photon} formula={fx("E_F = (ℏ²/2m)(3π²n)^(2/3)")}>
- <div style={{ fontSize: 12, color: T.ink, lineHeight: 1.7, marginBottom: 14 }}>
- <strong>The Experiment:</strong> Copper has one free electron per atom, giving n = 8.49 × 10²⁸ m⁻³. Calculate the Fermi energy and Fermi temperature. Why are room-temperature electrons in copper considered "cold"?
+ <NCard title="Numerical Example: Fermi Energy of Copper" color={T.eo_photon} formula={fmtMath("E_F = (ℏ²/2m)(3π²n)^(2/3)")}>
+ <div style={{ fontSize: 16.5, color: T.ink, lineHeight: 1.8, marginBottom: 14 }}>
+ <strong>The Experiment:</strong> Copper has one free electron per atom, giving n <span>=</span> 8.49 × 10²⁸ m⁻³. Calculate the Fermi energy and Fermi temperature. Why are room-temperature electrons in copper considered "cold"?
  </div>
  <div style={{ padding: "3px 0", marginBottom: 14 }}>
- <div style={{ fontSize: 10, fontWeight: 500, color: T.eo_photon, marginBottom: 6 }}>Think of it this way:</div>
- <div style={{ fontSize: 11, color: T.ink, lineHeight: 1.7 }}>The Fermi energy is the highest occupied energy level at absolute zero -- like the water line in a filled pool. In copper, this "water line" sits at 7 eV, which corresponds to a temperature of 81,600K. Room temperature (300K) is only 0.4% of this, so thermal energy barely ripples the surface. Only electrons within kT of the Fermi surface can participate in conduction.</div>
+ <div style={{ fontSize: 14.5, fontWeight: 500, color: T.eo_photon, marginBottom: 6 }}>Think of it this way:</div>
+ <div style={{ fontSize: 16.5, color: T.ink, lineHeight: 1.8 }}>The Fermi energy is the highest occupied energy level at absolute zero -- like the water line in a filled pool. In copper, this "water line" sits at 7 eV, which corresponds to a temperature of 81,600K. Room temperature (300K) is only 0.4% of this, so thermal energy barely ripples the surface. Only electrons within kT of the Fermi surface can participate in conduction.</div>
  </div>
- <div style={{ fontSize: 11, color: T.muted, marginBottom: 8 }}><strong style={{ color: T.ink }}>Step 1 -- Gather constants:</strong></div>
+ <div style={{ fontSize: 15, color: T.muted, marginBottom: 8 }}><strong style={{ color: T.ink }}>Step 1 -- Gather constants:</strong></div>
  <div style={{ display: "flex", flexDirection: "column", gap: 4, marginBottom: 14 }}>
  <InfoRow label="Free electron density" value="n = 8.49 × 10²⁸ m⁻³" />
  <InfoRow label="Reduced Planck constant" value="ℏ = 1.055 × 10⁻³⁴ J·s" />
  <InfoRow label="Electron mass" value="m_e = 9.109 × 10⁻³¹ kg" />
  <InfoRow label="Boltzmann constant" value="k_B = 1.381 × 10⁻²³ J/K" />
  </div>
- <div style={{ fontSize: 11, color: T.muted, marginBottom: 8 }}><strong style={{ color: T.ink }}>Step 2 -- Calculate Fermi energy and temperature:</strong></div>
+ <div style={{ fontSize: 15, color: T.muted, marginBottom: 8 }}><strong style={{ color: T.ink }}>Step 2 -- Calculate Fermi energy and temperature:</strong></div>
  <div style={{ display: "flex", flexDirection: "column", gap: 2, marginBottom: 14 }}>
  <CalcRow eq="3π²n = 3π²(8.49×10²⁸) = 2.51 × 10³⁰ m⁻³" result="" color={T.eo_photon} />
  <CalcRow eq="(3π²n)^(2/3) = (2.51×10³⁰)^(2/3) = 1.85 × 10²⁰ m⁻²" result="" color={T.eo_photon} />
@@ -6796,27 +6851,27 @@ function DensityOfStatesSection() {
  <CalcRow eq="T_F = E_F/k_B = 1.13×10⁻¹⁸ / 1.381×10⁻²³" result="T_F = 81,600 K" color={T.eo_photon} />
  </div>
  <div style={{ padding: "3px 0" }}>
- <div style={{ fontSize: 9, letterSpacing: 2, color: T.eo_photon, fontWeight: 500, marginBottom: 4 }}>Interpretation</div>
- <div style={{ fontSize: 11, color: T.ink, lineHeight: 1.7 }}>The Fermi energy of 7.04 eV corresponds to T_F = 81,600K -- far above the melting point of copper (1358K). At room temperature, T/T_F = 300/81,600 = 0.004, meaning only ~0.4% of electrons near the Fermi surface are thermally excited. This explains why metals have small electronic heat capacities (C_e ~ γT) and why the Drude model needed quantum corrections -- most electrons are "frozen" deep below E_F.</div>
+ <div style={{ fontSize: 14, letterSpacing: 1.5, color: T.eo_photon, fontWeight: 500, marginBottom: 4 }}>Interpretation</div>
+ <div style={{ fontSize: 16.5, color: T.ink, lineHeight: 1.8 }}>The Fermi energy of 7.04 eV corresponds to T<sub>F</sub> <span>=</span> 81,600K -- far above the melting point of copper (1358K). At room temperature, T/T<sub>F</sub> <span>=</span> 300/81,600 <span>=</span> 0.004, meaning only ~0.4% of electrons near the Fermi surface are thermally excited. This explains why metals have small electronic heat capacities (C<sub>e</sub> ~ γT) and why the Drude model needed quantum corrections -- most electrons are "frozen" deep below E<sub>F</sub>.</div>
  </div>
  </NCard>
 
- <NCard title="Numerical Example: Carrier Concentration in Intrinsic Silicon at 300K" color={T.eo_photon} formula={fx("n_i = √(N_c × N_v) × exp(-E_g / 2kT)")}>
- <div style={{ fontSize: 12, color: T.ink, lineHeight: 1.7, marginBottom: 14 }}>
- <strong>The Experiment:</strong> Intrinsic (undoped) silicon at room temperature. The effective density of states is N_c = 2.8 × 10¹⁹ cm⁻³ in the conduction band and N_v = 1.04 × 10¹⁹ cm⁻³ in the valence band. With E_g = 1.12 eV, how many free carriers exist?
+ <NCard title="Numerical Example: Carrier Concentration in Intrinsic Silicon at 300K" color={T.eo_photon} formula={fmtMath("n_i = √(N_c × N_v) × exp(-E_g / 2kT)")}>
+ <div style={{ fontSize: 16.5, color: T.ink, lineHeight: 1.8, marginBottom: 14 }}>
+ <strong>The Experiment:</strong> Intrinsic (undoped) silicon at room temperature. The effective density of states is N<sub>c</sub> = 2.8 × 10¹⁹ cm⁻³ in the conduction band and N<sub>v</sub> = 1.04 × 10¹⁹ cm⁻³ in the valence band. With E<sub>g</sub> = 1.12 eV, how many free carriers exist?
  </div>
  <div style={{ padding: "3px 0", marginBottom: 14 }}>
- <div style={{ fontSize: 10, fontWeight: 500, color: T.eo_photon, marginBottom: 6 }}>Think of it this way:</div>
- <div style={{ fontSize: 11, color: T.ink, lineHeight: 1.7 }}>N<sub>c</sub> and N<sub>v</sub> are like the number of seats in the conduction and valence band "auditoriums." The exponential factor exp(-E<sub>g</sub>/2kT) is the fraction of electrons with enough thermal energy to jump across the gap. Even with billions of available seats, the exponential suppression is so severe that only 1 in 10¹³ atoms donates a free carrier at room temperature.</div>
+ <div style={{ fontSize: 14.5, fontWeight: 500, color: T.eo_photon, marginBottom: 6 }}>Think of it this way:</div>
+ <div style={{ fontSize: 16.5, color: T.ink, lineHeight: 1.8 }}>N<sub>c</sub> and N<sub>v</sub> are like the number of seats in the conduction and valence band "auditoriums." The exponential factor exp(-E<sub>g</sub>/2kT) is the fraction of electrons with enough thermal energy to jump across the gap. Even with billions of available seats, the exponential suppression is so severe that only 1 in 10¹³ atoms donates a free carrier at room temperature.</div>
  </div>
- <div style={{ fontSize: 11, color: T.muted, marginBottom: 8 }}><strong style={{ color: T.ink }}>Step 1 -- Gather the parameters:</strong></div>
+ <div style={{ fontSize: 15, color: T.muted, marginBottom: 8 }}><strong style={{ color: T.ink }}>Step 1 -- Gather the parameters:</strong></div>
  <div style={{ display: "flex", flexDirection: "column", gap: 4, marginBottom: 14 }}>
  <InfoRow label="Conduction band DOS" value="N_c = 2.8 × 10¹⁹ cm⁻³" />
  <InfoRow label="Valence band DOS" value="N_v = 1.04 × 10¹⁹ cm⁻³" />
  <InfoRow label="Band gap" value="Eg = 1.12 eV" />
  <InfoRow label="kT at 300K" value="0.02585 eV" />
  </div>
- <div style={{ fontSize: 11, color: T.muted, marginBottom: 8 }}><strong style={{ color: T.ink }}>Step 2 -- Calculate intrinsic carrier concentration:</strong></div>
+ <div style={{ fontSize: 15, color: T.muted, marginBottom: 8 }}><strong style={{ color: T.ink }}>Step 2 -- Calculate intrinsic carrier concentration:</strong></div>
  <div style={{ display: "flex", flexDirection: "column", gap: 2, marginBottom: 14 }}>
  <CalcRow eq="√(N_c × N_v) = √(2.8×10¹⁹ × 1.04×10¹⁹)" result="= 1.71 × 10¹⁹ cm⁻³" color={T.eo_photon} />
  <CalcRow eq="Eg/(2kT) = 1.12/(2 × 0.02585) = 21.66" result="" color={T.eo_photon} />
@@ -6824,27 +6879,27 @@ function DensityOfStatesSection() {
  <CalcRow eq="nᵢ = 1.71×10¹⁹ × 3.89×10⁻¹⁰" result="n_i ≈ 6.7 × 10⁹ cm⁻³" color={T.eo_photon} />
  </div>
  <div style={{ padding: "3px 0" }}>
- <div style={{ fontSize: 9, letterSpacing: 2, color: T.eo_photon, fontWeight: 500, marginBottom: 4 }}>Interpretation</div>
- <div style={{ fontSize: 11, color: T.ink, lineHeight: 1.7 }}>Only about 1.5 × 10¹⁰ cm⁻³ free carriers exist in pure Si at 300K (the standard value; our simplified calculation gives 6.7 × 10⁹, close to the accepted value when using more precise parameters). Compare this with 5 × 10²² atoms/cm³ -- only 1 in every 3 trillion atoms contributes a free carrier! This is why intrinsic Si is a poor conductor and why doping (adding 10¹⁵-10¹⁸ impurity atoms/cm³) is essential to make useful devices.</div>
+ <div style={{ fontSize: 14, letterSpacing: 1.5, color: T.eo_photon, fontWeight: 500, marginBottom: 4 }}>Interpretation</div>
+ <div style={{ fontSize: 16.5, color: T.ink, lineHeight: 1.8 }}>Only about 1.5 × 10¹⁰ cm⁻³ free carriers exist in pure Si at 300K (the standard value; our simplified calculation gives 6.7 × 10⁹, close to the accepted value when using more precise parameters). Compare this with 5 × 10²² atoms/cm³ -- only 1 in every 3 trillion atoms contributes a free carrier! This is why intrinsic Si is a poor conductor and why doping (adding 10¹⁵-10¹⁸ impurity atoms/cm³) is essential to make useful devices.</div>
  </div>
  </NCard>
 
- <NCard title="Numerical Example 3: Sommerfeld Electronic Heat Capacity of Copper" color={T.eo_photon} formula={fx("C_e = γT = (π²/3)(k_B²/E_F)nk_BT")}>
- <div style={{ fontSize: 12, color: T.ink, lineHeight: 1.7, marginBottom: 14 }}>
- <strong>The Experiment:</strong> At low temperatures, the electronic heat capacity of copper is measured as C_e = γT with γ = 0.695 mJ/(mol·K²). Verify this using the free-electron model with E_F = 7.04 eV. Why is electronic heat capacity so small compared to lattice heat capacity at room temperature?
+ <NCard title="Numerical Example 3: Sommerfeld Electronic Heat Capacity of Copper" color={T.eo_photon} formula={fmtMath("C_e = γT = (π²/3)(k_B²/E_F)nk_BT")}>
+ <div style={{ fontSize: 16.5, color: T.ink, lineHeight: 1.8, marginBottom: 14 }}>
+ <strong>The Experiment:</strong> At low temperatures, the electronic heat capacity of copper is measured as C<sub>e</sub> <span>=</span> γT with γ <span>=</span> 0.695 mJ/(mol·K²). Verify this using the free-electron model with E<sub>F</sub> <span>=</span> 7.04 eV. Why is electronic heat capacity so small compared to lattice heat capacity at room temperature?
  </div>
  <div style={{ padding: "3px 0", marginBottom: 14 }}>
- <div style={{ fontSize: 10, fontWeight: 500, color: T.eo_photon, marginBottom: 6 }}>Think of it this way:</div>
- <div style={{ fontSize: 11, color: T.ink, lineHeight: 1.7 }}>Imagine a swimming pool (the Fermi sea). Only the surface ripples when wind blows (thermal energy). Electrons deep below the surface cannot absorb kT of energy because all nearby states are already occupied (Pauli exclusion). Only the fraction ~kT/E<sub>F</sub> of electrons near the surface participate in heat capacity. At 300 K, that is only 0.4% of all electrons.</div>
+ <div style={{ fontSize: 14.5, fontWeight: 500, color: T.eo_photon, marginBottom: 6 }}>Think of it this way:</div>
+ <div style={{ fontSize: 16.5, color: T.ink, lineHeight: 1.8 }}>Imagine a swimming pool (the Fermi sea). Only the surface ripples when wind blows (thermal energy). Electrons deep below the surface cannot absorb kT of energy because all nearby states are already occupied (Pauli exclusion). Only the fraction ~kT/E<sub>F</sub> of electrons near the surface participate in heat capacity. At 300 K, that is only 0.4% of all electrons.</div>
  </div>
- <div style={{ fontSize: 11, color: T.muted, marginBottom: 8 }}><strong style={{ color: T.ink }}>Step 1 -- Given:</strong></div>
+ <div style={{ fontSize: 15, color: T.muted, marginBottom: 8 }}><strong style={{ color: T.ink }}>Step 1 -- Given:</strong></div>
  <div style={{ display: "flex", flexDirection: "column", gap: 4, marginBottom: 14 }}>
  <InfoRow label="Fermi energy (Cu)" value="E_F = 7.04 eV = 1.128 × 10⁻¹⁸ J" />
  <InfoRow label="Free electron density" value="n = 8.49 × 10²⁸ m⁻³" />
  <InfoRow label="k_B" value="1.381 × 10⁻²³ J/K" />
  <InfoRow label="Avogadro number" value="N_A = 6.022 × 10²³ mol⁻¹" />
  </div>
- <div style={{ fontSize: 11, color: T.muted, marginBottom: 8 }}><strong style={{ color: T.ink }}>Step 2 -- Calculate:</strong></div>
+ <div style={{ fontSize: 15, color: T.muted, marginBottom: 8 }}><strong style={{ color: T.ink }}>Step 2 -- Calculate:</strong></div>
  <div style={{ display: "flex", flexDirection: "column", gap: 2, marginBottom: 14 }}>
  <CalcRow eq="γ = (π²/2)(N_A k_B²/E_F) = (π²/2)(6.022×10²³ × (1.381×10⁻²³)²/1.128×10⁻¹⁸)" result="" color={T.eo_photon} />
  <CalcRow eq="= (4.935)(6.022×10²³ × 1.907×10⁻⁴⁶ / 1.128×10⁻¹⁸)" result="" color={T.eo_photon} />
@@ -6852,27 +6907,27 @@ function DensityOfStatesSection() {
  <CalcRow eq="Experimental: γ = 0.695 mJ/(mol·K²)" result="Ratio = 0.695/0.502 = 1.38" color={T.eo_photon} />
  </div>
  <div style={{ padding: "3px 0" }}>
- <div style={{ fontSize: 9, letterSpacing: 2, color: T.eo_photon, fontWeight: 500, marginBottom: 4 }}>Interpretation</div>
- <div style={{ fontSize: 11, color: T.ink, lineHeight: 1.7 }}>The free-electron model gives γ = 0.50 mJ/(mol·K²), while experiment measures 0.695 -- about 38% higher. The difference comes from electron-phonon interactions that enhance the effective mass (m* ≈ 1.38 m_e). At 300 K, C_e = 0.695 × 300 = 0.21 J/(mol·K), compared with the lattice contribution of 3R = 24.9 J/(mol·K). Electronic heat capacity is only ~0.8% of the total -- vindicating Sommerfeld's quantum theory over the classical Drude model which predicted 50%.</div>
+ <div style={{ fontSize: 14, letterSpacing: 1.5, color: T.eo_photon, fontWeight: 500, marginBottom: 4 }}>Interpretation</div>
+ <div style={{ fontSize: 16.5, color: T.ink, lineHeight: 1.8 }}>The free-electron model gives γ <span>=</span> 0.50 mJ/(mol·K²), while experiment measures 0.695 -- about 38% higher. The difference comes from electron-phonon interactions that enhance the effective mass (m* ≈ 1.38 m<sub>e</sub>). At 300 K, C<sub>e</sub> <span>=</span> 0.695 × 300 <span>=</span> 0.21 J/(mol·K), compared with the lattice contribution of 3R <span>=</span> 24.9 J/(mol·K). Electronic heat capacity is only ~0.8% of the total -- vindicating Sommerfeld's quantum theory over the classical Drude model which predicted 50%.</div>
  </div>
  </NCard>
 
- <NCard title="Numerical Example 4: Fermi Level Shift with Phosphorus Doping in Si" color={T.eo_photon} formula={fx("E_F − E_i = kT ln(n/n_i)")}>
- <div style={{ fontSize: 12, color: T.ink, lineHeight: 1.7, marginBottom: 14 }}>
- <strong>The Experiment:</strong> Silicon is doped with N_D = 10¹⁶ cm⁻³ phosphorus atoms (n-type). Given n_i = 1.5 × 10¹⁰ cm⁻³ at 300 K, how far does the Fermi level shift from its intrinsic (mid-gap) position toward the conduction band?
+ <NCard title="Numerical Example 4: Fermi Level Shift with Phosphorus Doping in Si" color={T.eo_photon} formula={fmtMath("E_F − E_i = kT ln(n/n_i)")}>
+ <div style={{ fontSize: 16.5, color: T.ink, lineHeight: 1.8, marginBottom: 14 }}>
+ <strong>The Experiment:</strong> Silicon is doped with N<sub>D</sub> <span>=</span> 10¹⁶ cm⁻³ phosphorus atoms (n-type). Given n<sub>i</sub> <span>=</span> 1.5 × 10¹⁰ cm⁻³ at 300 K, how far does the Fermi level shift from its intrinsic (mid-gap) position toward the conduction band?
  </div>
  <div style={{ padding: "3px 0", marginBottom: 14 }}>
- <div style={{ fontSize: 10, fontWeight: 500, color: T.eo_photon, marginBottom: 6 }}>Think of it this way:</div>
- <div style={{ fontSize: 11, color: T.ink, lineHeight: 1.7 }}>The Fermi level is the "water table" of electrons. In pure silicon, the water table sits at mid-gap. Adding phosphorus donors is like drilling artesian wells -- each P atom releases a free electron, raising the water table toward the conduction band. The more donors, the higher E<sub>F</sub> rises, until at very heavy doping the material becomes "degenerate" (metallic).</div>
+ <div style={{ fontSize: 14.5, fontWeight: 500, color: T.eo_photon, marginBottom: 6 }}>Think of it this way:</div>
+ <div style={{ fontSize: 16.5, color: T.ink, lineHeight: 1.8 }}>The Fermi level is the "water table" of electrons. In pure silicon, the water table sits at mid-gap. Adding phosphorus donors is like drilling artesian wells -- each P atom releases a free electron, raising the water table toward the conduction band. The more donors, the higher E<sub>F</sub> rises, until at very heavy doping the material becomes "degenerate" (metallic).</div>
  </div>
- <div style={{ fontSize: 11, color: T.muted, marginBottom: 8 }}><strong style={{ color: T.ink }}>Step 1 -- Given:</strong></div>
+ <div style={{ fontSize: 15, color: T.muted, marginBottom: 8 }}><strong style={{ color: T.ink }}>Step 1 -- Given:</strong></div>
  <div style={{ display: "flex", flexDirection: "column", gap: 4, marginBottom: 14 }}>
  <InfoRow label="Donor concentration" value="N_D = 10¹⁶ cm⁻³" />
  <InfoRow label="Intrinsic carrier concentration" value="nᵢ = 1.5 × 10¹⁰ cm⁻³" />
  <InfoRow label="kT at 300 K" value="0.02585 eV" />
  <InfoRow label="Si band gap" value="Eg = 1.12 eV" />
  </div>
- <div style={{ fontSize: 11, color: T.muted, marginBottom: 8 }}><strong style={{ color: T.ink }}>Step 2 -- Calculate:</strong></div>
+ <div style={{ fontSize: 15, color: T.muted, marginBottom: 8 }}><strong style={{ color: T.ink }}>Step 2 -- Calculate:</strong></div>
  <div style={{ display: "flex", flexDirection: "column", gap: 2, marginBottom: 14 }}>
  <CalcRow eq="n ≈ N_D = 10¹⁶ cm⁻³ (full ionization at 300 K)" result="" color={T.eo_photon} />
  <CalcRow eq="E_F − E_i = kT ln(N_D/nᵢ) = 0.02585 × ln(10¹⁶/1.5×10¹⁰)" result="" color={T.eo_photon} />
@@ -6880,27 +6935,27 @@ function DensityOfStatesSection() {
  <CalcRow eq="E_F position: E_c − E_F = Eg/2 − 0.347 = 0.56 − 0.347" result="= 0.213 eV below E_c" color={T.eo_photon} />
  </div>
  <div style={{ padding: "3px 0" }}>
- <div style={{ fontSize: 9, letterSpacing: 2, color: T.eo_photon, fontWeight: 500, marginBottom: 4 }}>Interpretation</div>
- <div style={{ fontSize: 11, color: T.ink, lineHeight: 1.7 }}>Doping with 10¹⁶ P/cm³ shifts E<sub>F</sub> by 0.347 eV above mid-gap, placing it 0.213 eV below E<sub>c</sub>. This is well within the non-degenerate regime. The hole concentration drops to p = n<sub>i</sub>²/n = 2.25 × 10⁴ cm⁻³ -- a factor of 10¹² below the electron concentration. This asymmetry is what creates rectifying p-n junctions and makes transistors possible.</div>
+ <div style={{ fontSize: 14, letterSpacing: 1.5, color: T.eo_photon, fontWeight: 500, marginBottom: 4 }}>Interpretation</div>
+ <div style={{ fontSize: 16.5, color: T.ink, lineHeight: 1.8 }}>Doping with 10¹⁶ P/cm³ shifts E<sub>F</sub> by 0.347 eV above mid-gap, placing it 0.213 eV below E<sub>c</sub>. This is well within the non-degenerate regime. The hole concentration drops to p = n<sub>i</sub>²/n = 2.25 × 10⁴ cm⁻³ -- a factor of 10¹² below the electron concentration. This asymmetry is what creates rectifying p-n junctions and makes transistors possible.</div>
  </div>
  </NCard>
 
  <NCard title="Numerical Example 5: 1D van Hove Singularity -- DOS of a Carbon Nanotube" color={T.eo_photon} formula={"g₁D(E) = (1/π) × (2m*/ℏ²)^(1/2) × 1/√(E−Eₙ)"}>
- <div style={{ fontSize: 12, color: T.ink, lineHeight: 1.7, marginBottom: 14 }}>
- <strong>The Experiment:</strong> A (10,0) semiconducting carbon nanotube has its first van Hove singularity at E₁ = 0.45 eV above the charge neutrality point. Calculate the 1D DOS at E = 0.50 eV using effective mass m* = 0.06 m_e. What is the physical meaning of the divergence at E₁?
+ <div style={{ fontSize: 16.5, color: T.ink, lineHeight: 1.8, marginBottom: 14 }}>
+ <strong>The Experiment:</strong> A (10,0) semiconducting carbon nanotube has its first van Hove singularity at E₁ = 0.45 eV above the charge neutrality point. Calculate the 1D DOS at E = 0.50 eV using effective mass m* = 0.06 m<sub>e</sub>. What is the physical meaning of the divergence at E₁?
  </div>
  <div style={{ padding: "3px 0", marginBottom: 14 }}>
- <div style={{ fontSize: 10, fontWeight: 500, color: T.eo_photon, marginBottom: 6 }}>Think of it this way:</div>
- <div style={{ fontSize: 11, color: T.ink, lineHeight: 1.7 }}>In 1D, the density of states diverges (blows up) at the bottom of each subband -- like cars piling up at a toll booth entrance. At the subband edge, the band is flat (dE/dk = 0), so many k-states map to the same energy. This creates sharp spikes in the DOS that produce dramatic optical absorption peaks, making nanotubes identifiable by color.</div>
+ <div style={{ fontSize: 14.5, fontWeight: 500, color: T.eo_photon, marginBottom: 6 }}>Think of it this way:</div>
+ <div style={{ fontSize: 16.5, color: T.ink, lineHeight: 1.8 }}>In 1D, the density of states diverges (blows up) at the bottom of each subband -- like cars piling up at a toll booth entrance. At the subband edge, the band is flat (dE/dk = 0), so many k-states map to the same energy. This creates sharp spikes in the DOS that produce dramatic optical absorption peaks, making nanotubes identifiable by color.</div>
  </div>
- <div style={{ fontSize: 11, color: T.muted, marginBottom: 8 }}><strong style={{ color: T.ink }}>Step 1 -- Given:</strong></div>
+ <div style={{ fontSize: 15, color: T.muted, marginBottom: 8 }}><strong style={{ color: T.ink }}>Step 1 -- Given:</strong></div>
  <div style={{ display: "flex", flexDirection: "column", gap: 4, marginBottom: 14 }}>
  <InfoRow label="First subband edge" value="E₁ = 0.45 eV" />
  <InfoRow label="Evaluation energy" value="E = 0.50 eV → E − E₁ = 0.05 eV" />
  <InfoRow label="Effective mass" value="m* = 0.06 m_e = 5.47 × 10⁻³² kg" />
  <InfoRow label="ℏ" value="1.055 × 10⁻³⁴ J·s" />
  </div>
- <div style={{ fontSize: 11, color: T.muted, marginBottom: 8 }}><strong style={{ color: T.ink }}>Step 2 -- Calculate:</strong></div>
+ <div style={{ fontSize: 15, color: T.muted, marginBottom: 8 }}><strong style={{ color: T.ink }}>Step 2 -- Calculate:</strong></div>
  <div style={{ display: "flex", flexDirection: "column", gap: 2, marginBottom: 14 }}>
  <CalcRow eq="E − E₁ = 0.05 eV = 8.01 × 10⁻²¹ J" result="" color={T.eo_photon} />
  <CalcRow eq="(2m*/ℏ²)^(1/2) = (2 × 5.47×10⁻³² / (1.055×10⁻³⁴)²)^(1/2)" result="" color={T.eo_photon} />
@@ -6908,26 +6963,26 @@ function DensityOfStatesSection() {
  <CalcRow eq="g₁D = (1/π) × 3.135×10¹⁸ / √(8.01×10⁻²¹)" result="g₁D = 1.12 × 10²⁸ m⁻¹J⁻¹" color={T.eo_photon} />
  </div>
  <div style={{ padding: "3px 0" }}>
- <div style={{ fontSize: 9, letterSpacing: 2, color: T.eo_photon, fontWeight: 500, marginBottom: 4 }}>Interpretation</div>
- <div style={{ fontSize: 11, color: T.ink, lineHeight: 1.7 }}>Just 0.05 eV above the subband edge, the 1D DOS is already enormous due to the 1/√(E−E₁) singularity. At E = E₁ exactly, the DOS diverges to infinity (in theory; broadening rounds it in practice). These van Hove singularities create sharp absorption/emission peaks that depend on tube diameter, explaining why sorted nanotubes of specific chiralities display distinct colors and narrow-linewidth fluorescence.</div>
+ <div style={{ fontSize: 14, letterSpacing: 1.5, color: T.eo_photon, fontWeight: 500, marginBottom: 4 }}>Interpretation</div>
+ <div style={{ fontSize: 16.5, color: T.ink, lineHeight: 1.8 }}>Just 0.05 eV above the subband edge, the 1D DOS is already enormous due to the 1/√(E−E₁) singularity. At E = E₁ exactly, the DOS diverges to infinity (in theory; broadening rounds it in practice). These van Hove singularities create sharp absorption/emission peaks that depend on tube diameter, explaining why sorted nanotubes of specific chiralities display distinct colors and narrow-linewidth fluorescence.</div>
  </div>
  </NCard>
 
  <NCard title="Numerical Example 6: 2D Quantum Well DOS -- Step Function in GaAs" color={T.eo_photon} formula={"g₂D = m*/(πℏ²) per subband (constant)"}>
- <div style={{ fontSize: 12, color: T.ink, lineHeight: 1.7, marginBottom: 14 }}>
- <strong>The Experiment:</strong> A GaAs quantum well (m* = 0.067 m_e) of width L = 5 nm confines electrons to 2D. Calculate the constant DOS per subband and the energy of the first two subbands. How does 2D DOS differ from 3D?
+ <div style={{ fontSize: 16.5, color: T.ink, lineHeight: 1.8, marginBottom: 14 }}>
+ <strong>The Experiment:</strong> A GaAs quantum well (m* <span>=</span> 0.067 m<sub>e</sub>) of width L <span>=</span> 5 nm confines electrons to 2D. Calculate the constant DOS per subband and the energy of the first two subbands. How does 2D DOS differ from 3D?
  </div>
  <div style={{ padding: "3px 0", marginBottom: 14 }}>
- <div style={{ fontSize: 10, fontWeight: 500, color: T.eo_photon, marginBottom: 6 }}>Think of it this way:</div>
- <div style={{ fontSize: 11, color: T.ink, lineHeight: 1.7 }}>In 3D, the DOS rises smoothly like a hill (∝ √E). In 2D, it looks like a staircase -- each step appears when a new quantum-well subband "turns on." Within each step, the DOS is perfectly flat because 2D motion has equal state density at every energy. This staircase shape gives quantum well lasers their superior threshold and gain properties compared to bulk lasers.</div>
+ <div style={{ fontSize: 14.5, fontWeight: 500, color: T.eo_photon, marginBottom: 6 }}>Think of it this way:</div>
+ <div style={{ fontSize: 16.5, color: T.ink, lineHeight: 1.8 }}>In 3D, the DOS rises smoothly like a hill (∝ √E). In 2D, it looks like a staircase -- each step appears when a new quantum-well subband "turns on." Within each step, the DOS is perfectly flat because 2D motion has equal state density at every energy. This staircase shape gives quantum well lasers their superior threshold and gain properties compared to bulk lasers.</div>
  </div>
- <div style={{ fontSize: 11, color: T.muted, marginBottom: 8 }}><strong style={{ color: T.ink }}>Step 1 -- Given:</strong></div>
+ <div style={{ fontSize: 15, color: T.muted, marginBottom: 8 }}><strong style={{ color: T.ink }}>Step 1 -- Given:</strong></div>
  <div style={{ display: "flex", flexDirection: "column", gap: 4, marginBottom: 14 }}>
  <InfoRow label="Effective mass" value="m* = 0.067 × 9.109×10⁻³¹ = 6.10 × 10⁻³² kg" />
  <InfoRow label="Well width" value="L = 5 nm = 5 × 10⁻⁹ m" />
  <InfoRow label="ℏ" value="1.055 × 10⁻³⁴ J·s" />
  </div>
- <div style={{ fontSize: 11, color: T.muted, marginBottom: 8 }}><strong style={{ color: T.ink }}>Step 2 -- Calculate:</strong></div>
+ <div style={{ fontSize: 15, color: T.muted, marginBottom: 8 }}><strong style={{ color: T.ink }}>Step 2 -- Calculate:</strong></div>
  <div style={{ display: "flex", flexDirection: "column", gap: 2, marginBottom: 14 }}>
  <CalcRow eq="g₂D = m*/(πℏ²) = 6.10×10⁻³² / (π × (1.055×10⁻³⁴)²)" result="" color={T.eo_photon} />
  <CalcRow eq="= 6.10×10⁻³² / (3.496×10⁻⁶⁸)" result="g₂D = 1.745 × 10³⁶ m⁻²J⁻¹ = 2.79 × 10¹⁷ m⁻²eV⁻¹" color={T.eo_photon} />
@@ -6935,8 +6990,8 @@ function DensityOfStatesSection() {
  <CalcRow eq="E₂ = 4 × E₁" result="E₂ = 0.144 eV" color={T.eo_photon} />
  </div>
  <div style={{ padding: "3px 0" }}>
- <div style={{ fontSize: 9, letterSpacing: 2, color: T.eo_photon, fontWeight: 500, marginBottom: 4 }}>Interpretation</div>
- <div style={{ fontSize: 11, color: T.ink, lineHeight: 1.7 }}>Each 2D subband contributes a constant DOS of 2.79 × 10¹⁷ m⁻²eV⁻¹. The first subband starts at E₁ = 36 meV and the second at E₂ = 144 meV above the well bottom. The step-like DOS means that electrons accumulate at specific energies rather than spreading out, producing sharp optical transitions. This is why quantum well LEDs and lasers are more efficient and have narrower emission linewidths than bulk devices.</div>
+ <div style={{ fontSize: 14, letterSpacing: 1.5, color: T.eo_photon, fontWeight: 500, marginBottom: 4 }}>Interpretation</div>
+ <div style={{ fontSize: 16.5, color: T.ink, lineHeight: 1.8 }}>Each 2D subband contributes a constant DOS of 2.79 × 10¹⁷ m⁻²eV⁻¹. The first subband starts at E₁ = 36 meV and the second at E₂ = 144 meV above the well bottom. The step-like DOS means that electrons accumulate at specific energies rather than spreading out, producing sharp optical transitions. This is why quantum well LEDs and lasers are more efficient and have narrower emission linewidths than bulk devices.</div>
  </div>
  </NCard>
 
@@ -6974,25 +7029,25 @@ function PolymerBuilder() {
 
  return (
  <div style={{ background: T.panel, borderRadius: 10, padding: 14, border: "1.5px solid color-mix(in srgb, var(--ch-accent) 20%, transparent)" }}>
- <div style={{ fontSize: 13, fontWeight: 500, color: T.accent, marginBottom: 10, textAlign: "center" }}>Interactive Polymer Builder</div>
- <div style={{ fontSize: 11, color: T.muted, marginBottom: 10, lineHeight: 1.6 }}>
+ <div style={{ fontSize: 17, fontWeight: 500, color: T.accent, marginBottom: 10, textAlign: "center" }}>Interactive Polymer Builder</div>
+ <div style={{ fontSize: 16.5, color: T.muted, marginBottom: 10, lineHeight: 1.8 }}>
  Click monomers below to build a polymer chain. Each monomer links end-to-end through addition polymerization. Watch how the chain grows and properties change!
  </div>
 
  {/* Monomer buttons */}
  <div style={{ display: "flex", gap: 6, flexWrap: "wrap", marginBottom: 12, justifyContent: "center" }}>
  {monomers.map(m => (
- <button key={m.id} onClick={() => addMonomer(m)} style={{ padding: "6px 10px", fontSize: 11, fontWeight: 500,
+ <button key={m.id} onClick={() => addMonomer(m)} style={{ padding: "6px 10px", fontSize: 14, fontWeight: 500,
  color: m.color, cursor: "pointer" }}>+ {m.label}</button>
  ))}
- <button onClick={clearChain} style={{ padding: "6px 10px", fontSize: 11, fontWeight: 500,
+ <button onClick={clearChain} style={{ padding: "6px 10px", fontSize: 14, fontWeight: 500,
  color: T.eo_gap, cursor: "pointer" }}>Clear</button>
  </div>
 
  {/* Chain visualization */}
- <svg viewBox={`0 0 ${svgW} ${svgH}`} style={{ width: "100%", maxWidth: 374, display: "block", margin: "0 auto", background: T.surface, borderRadius: 8, border: `1px solid ${T.border}` }}>
+ <svg viewBox={`0 0 ${svgW} ${svgH}`} style={{ width: "100%", maxWidth: 580, display: "block", margin: "0 auto", background: T.surface, borderRadius: 8, border: `1px solid ${T.border}` }}>
  {chain.length === 0 && (
- <text x={svgW / 2} y={svgH / 2 + 4} textAnchor="middle" fill={T.muted} fontSize={12}>Click a monomer to start building</text>
+ <text x={svgW / 2} y={svgH / 2 + 4} textAnchor="middle" fill={T.muted} fontSize={13}>Click a monomer to start building</text>
  )}
  {chain.map((m, i) => {
  const x = 20 + i * spacing;
@@ -7002,18 +7057,18 @@ function PolymerBuilder() {
  return (
  <g key={i}>
  {i < chain.length - 1 && (
- <line x1={x + 8} y1={y} x2={nextX - 8} y2={nextY} stroke={m.color} strokeWidth={2.5} opacity={0.6} />
+ <line x1={x + 10} y1={y} x2={nextX - 10} y2={nextY} stroke={m.color} strokeWidth={2.5} opacity={0.6} />
  )}
- <circle cx={x} cy={y} r={10} fill={tint(m.color, "33")} stroke={m.color} strokeWidth={1.5} />
- <text x={x} y={y + 3.5} textAnchor="middle" fill={m.color} fontSize={12} fontWeight="500">
+ <circle cx={x} cy={y} r={12} fill={tint(m.color, "33")} stroke={m.color} strokeWidth={1.5} />
+ <text x={x} y={y + 4} textAnchor="middle" fill={m.color} fontSize={13} fontWeight="500">
  {m.id === "ethylene" ? "PE" : m.id === "propylene" ? "PP" : m.id === "styrene" ? "PS" : m.id === "vinylchloride" ? "PVC" : m.id === "tetrafluoroethylene" ? "PTFE" : "PA"}
  </text>
  </g>
  );
  })}
  {chain.length > 0 && <>
- <text x={10} y={15} fill={T.muted} fontSize={12}>n = {chain.length} units</text>
- <text x={svgW - 10} y={15} textAnchor="end" fill="var(--ch-accent)" fontSize={12} fontWeight="500">
+ <text x={10} y={16} fill={T.muted} fontSize={13}>n = {chain.length} units</text>
+ <text x={svgW - 10} y={16} textAnchor="end" fill="var(--ch-accent)" fontSize={13} fontWeight="500">
  {chain.length >= 3 ? "Polymer!" : chain.length >= 2 ? "Oligomer" : "Monomer"}
  </text>
  </>}
@@ -7026,21 +7081,21 @@ function PolymerBuilder() {
  return (
  <div style={{ marginTop: 10, display: "flex", gap: 10, flexWrap: "wrap" }}>
  <div style={{ flex: 1, minWidth: 150, background: T.surface, borderRadius: 8, padding: 10, border: `1px solid ${T.border}` }}>
- <div style={{ fontSize: 10, color: T.muted, marginBottom: 4 }}>Repeat Unit</div>
- <div style={{ fontSize: 13, fontWeight: 500, color: last.color, fontFamily: "monospace" }}>{last.repeat}</div>
+ <div style={{ fontSize: 14, color: T.muted, marginBottom: 4 }}>Repeat Unit</div>
+ <div style={{ fontSize: 14.5, fontWeight: 500, color: last.color, fontFamily: "monospace" }}>{last.repeat}</div>
  </div>
  <div style={{ flex: 1, minWidth: 150, background: T.surface, borderRadius: 8, padding: 10, border: `1px solid ${T.border}` }}>
- <div style={{ fontSize: 10, color: T.muted, marginBottom: 4 }}>Band Gap</div>
- <div style={{ fontSize: 13, fontWeight: 500, color: last.color, fontFamily: "monospace" }}>{last.bandGap}</div>
+ <div style={{ fontSize: 14, color: T.muted, marginBottom: 4 }}>Band Gap</div>
+ <div style={{ fontSize: 14.5, fontWeight: 500, color: last.color, fontFamily: "monospace" }}>{last.bandGap}</div>
  </div>
  <div style={{ flex: 1, minWidth: 150, background: T.surface, borderRadius: 8, padding: 10, border: `1px solid ${T.border}` }}>
- <div style={{ fontSize: 10, color: T.muted, marginBottom: 4 }}>Application</div>
- <div style={{ fontSize: 12, fontWeight: 500, color: T.ink }}>{last.use}</div>
+ <div style={{ fontSize: 14, color: T.muted, marginBottom: 4 }}>Application</div>
+ <div style={{ fontSize: 15, fontWeight: 500, color: T.ink }}>{last.use}</div>
  </div>
  {isConjugated && (
  <div style={{ width: "100%", background: "color-mix(in srgb, var(--ch-accent) 7%, transparent)", borderRadius: 8, padding: 10, border: "1px solid color-mix(in srgb, var(--ch-accent) 20%, transparent)" }}>
- <div style={{ fontSize: 11, fontWeight: 500, color: "var(--ch-accent)", marginBottom: 4 }}>Conjugated Polymer Detected!</div>
- <div style={{ fontSize: 11, color: T.ink, lineHeight: 1.6 }}>
+ <div style={{ fontSize: 15.5, fontWeight: 500, color: "var(--ch-accent)", marginBottom: 4 }}>Conjugated Polymer Detected!</div>
+ <div style={{ fontSize: 16.5, color: T.ink, lineHeight: 1.8 }}>
  Polyacetylene has alternating single and double bonds (conjugation). This creates delocalized electrons along the chain, dramatically reducing the band gap to ~1.5 eV. Shirakawa, MacDiarmid, and Heeger won the 2000 Nobel Prize for discovering that doping conjugated polymers makes them conductive like metals!
  </div>
  </div>
@@ -7118,19 +7173,19 @@ function MetalAlloyExplorer() {
 
  return (
  <div style={{ background: T.panel, borderRadius: 10, padding: 14, border: "1.5px solid color-mix(in srgb, var(--ch-accent) 20%, transparent)" }}>
- <div style={{ fontSize: 13, fontWeight: 500, color: T.accent, marginBottom: 10, textAlign: "center" }}>Interactive Metal Alloy Explorer</div>
- <div style={{ fontSize: 12, color: T.muted, marginBottom: 10, lineHeight: 1.6 }}>
+ <div style={{ fontSize: 17, fontWeight: 500, color: T.accent, marginBottom: 10, textAlign: "center" }}>Interactive Metal Alloy Explorer</div>
+ <div style={{ fontSize: 16.5, color: T.muted, marginBottom: 10, lineHeight: 1.8 }}>
  Pick a base metal and alloying element to see how alloys form. Adjust the percentage and watch the crystal lattice change!
  </div>
 
  {/* Controls */}
  <div style={{ display: "flex", gap: 12, flexWrap: "wrap", marginBottom: 12, justifyContent: "center" }}>
  <div>
- <div style={{ fontSize: 12, fontWeight: 500, color: T.ink, marginBottom: 4 }}>Base Metal</div>
+ <div style={{ fontSize: 16.5, fontWeight: 500, color: T.ink, marginBottom: 4 }}>Base Metal</div>
  <div style={{ display: "flex", gap: 4 }}>
  {bases.map(b => (
  <button key={b} onClick={() => setBase(b)} style={{
- padding: "5px 10px", borderRadius: 6, fontSize: 12, fontWeight: 500,
+ padding: "5px 10px", borderRadius: 6, fontSize: 16.5, fontWeight: 500,
  background: b === base ? tint(baseColor, "22") : T.surface,
  border: `1.5px solid ${b === base ? baseColor : T.border}`,
  color: b === base ? baseColor : T.muted, cursor: "pointer"
@@ -7139,11 +7194,11 @@ function MetalAlloyExplorer() {
  </div>
  </div>
  <div>
- <div style={{ fontSize: 12, fontWeight: 500, color: T.ink, marginBottom: 4 }}>Alloying Element</div>
+ <div style={{ fontSize: 16.5, fontWeight: 500, color: T.ink, marginBottom: 4 }}>Alloying Element</div>
  <div style={{ display: "flex", gap: 4 }}>
  {alloys.map(a => (
  <button key={a} onClick={() => setAlloyElement(a)} style={{
- padding: "5px 10px", borderRadius: 6, fontSize: 12, fontWeight: 500,
+ padding: "5px 10px", borderRadius: 6, fontSize: 16.5, fontWeight: 500,
  background: a === alloyElement ? tint(alloyColor, "22") : T.surface,
  border: `1.5px solid ${a === alloyElement ? alloyColor : T.border}`,
  color: a === alloyElement ? alloyColor : T.muted, cursor: "pointer"
@@ -7155,14 +7210,14 @@ function MetalAlloyExplorer() {
 
  {/* Percentage slider */}
  <div style={{ marginBottom: 12, maxWidth: 374, margin: "0 auto 12px auto" }}>
- <div style={{ fontSize: 12, fontWeight: 500, color: T.ink, marginBottom: 4, textAlign: "center" }}>Alloy Percentage: {percentage}%</div>
+ <div style={{ fontSize: 16.5, fontWeight: 500, color: T.ink, marginBottom: 4, textAlign: "center" }}>Alloy Percentage: {percentage}%</div>
  <input type="range" min={0} max={30} value={percentage} onChange={e => setPercentage(Number(e.target.value))}
  style={{ width: "100%", accentColor: T.accent }} />
  </div>
 
  {/* Lattice SVG */}
  <div style={{ display: "flex", justifyContent: "center" }}>
- <svg viewBox="0 0 340 340" style={{ width: "100%", maxWidth: 374, background: T.surface, borderRadius: 8, border: `1px solid ${T.border}`, marginBottom: 12 }}>
+ <svg viewBox="0 0 340 340" style={{ width: "100%", maxWidth: 460, background: T.surface, borderRadius: 8, border: `1px solid ${T.border}`, marginBottom: 12 }}>
  {atoms.map((a, i) => (
  <g key={i}>
  <circle cx={a.x} cy={a.y} r={12} fill={a.isAlloy ? tint(alloyColor, "33") : tint(baseColor, "33")} stroke={a.isAlloy ? alloyColor : baseColor} strokeWidth={1.5} />
@@ -7185,11 +7240,11 @@ function MetalAlloyExplorer() {
  { label: "Corrosion Resistance", value: props.corrosion, color: T.accent },
  ].map(p => (
  <div key={p.label} style={{ flex: 1, minWidth: 90, background: T.surface, borderRadius: 8, padding: 10, border: `1px solid ${T.border}` }}>
- <div style={{ fontSize: 12, color: T.muted, marginBottom: 4 }}>{p.label}</div>
+ <div style={{ fontSize: 14.5, color: T.muted, marginBottom: 4 }}>{p.label}</div>
  <div style={{ height: 8, background: T.border, borderRadius: 4, overflow: "hidden" }}>
  <div style={{ width: `${p.value}%`, height: "100%", background: p.color, borderRadius: 4, transition: "width 0.3s" }} />
  </div>
- <div style={{ fontSize: 12, fontWeight: 500, color: p.color, marginTop: 4 }}>{p.value}%</div>
+ <div style={{ fontSize: 15, fontWeight: 500, color: p.color, marginTop: 4 }}>{p.value}%</div>
  </div>
  ))}
  </div>
@@ -7243,19 +7298,19 @@ function SemiconductorDopingTool() {
 
  return (
  <div style={{ background: T.panel, borderRadius: 10, padding: 14, border: "1.5px solid color-mix(in srgb, var(--ch-accent) 20%, transparent)" }}>
- <div style={{ fontSize: 13, fontWeight: 500, color: T.accent, marginBottom: 10, textAlign: "center" }}>Interactive Semiconductor Doping Simulator</div>
- <div style={{ fontSize: 12, color: T.muted, marginBottom: 10, lineHeight: 1.6, textAlign: "center" }}>
+ <div style={{ fontSize: 17, fontWeight: 500, color: T.accent, marginBottom: 10, textAlign: "center" }}>Interactive Semiconductor Doping Simulator</div>
+ <div style={{ fontSize: 16.5, color: T.muted, marginBottom: 10, lineHeight: 1.8, textAlign: "center" }}>
  Select a host semiconductor and dopant type to see how doping creates free carriers.
  </div>
 
  {/* Controls */}
  <div style={{ display: "flex", gap: 12, flexWrap: "wrap", marginBottom: 12, justifyContent: "center" }}>
  <div style={{ textAlign: "center" }}>
- <div style={{ fontSize: 12, fontWeight: 500, color: T.ink, marginBottom: 4 }}>Host Material</div>
+ <div style={{ fontSize: 16.5, fontWeight: 500, color: T.ink, marginBottom: 4 }}>Host Material</div>
  <div style={{ display: "flex", gap: 4 }}>
  {hosts.map(h => (
  <button key={h} onClick={() => setHost(h)} style={{
- padding: "5px 10px", borderRadius: 6, fontSize: 12, fontWeight: 500,
+ padding: "5px 10px", borderRadius: 6, fontSize: 16.5, fontWeight: 500,
  background: h === host ? tint("var(--ch-accent)", "22") : T.surface,
  border: `1.5px solid ${h === host ? "var(--ch-accent)" : T.border}`,
  color: h === host ? "var(--ch-accent)" : T.muted, cursor: "pointer"
@@ -7264,11 +7319,11 @@ function SemiconductorDopingTool() {
  </div>
  </div>
  <div style={{ textAlign: "center" }}>
- <div style={{ fontSize: 12, fontWeight: 500, color: T.ink, marginBottom: 4 }}>Dopant Type</div>
+ <div style={{ fontSize: 16.5, fontWeight: 500, color: T.ink, marginBottom: 4 }}>Dopant Type</div>
  <div style={{ display: "flex", gap: 4, justifyContent: "center" }}>
  {["n-type", "p-type"].map(d => (
  <button key={d} onClick={() => setDopantType(d)} style={{
- padding: "5px 10px", borderRadius: 6, fontSize: 12, fontWeight: 500,
+ padding: "5px 10px", borderRadius: 6, fontSize: 16.5, fontWeight: 500,
  background: d === dopantType ? tint(carrierColor, "22") : T.surface,
  border: `1.5px solid ${d === dopantType ? carrierColor : T.border}`,
  color: d === dopantType ? carrierColor : T.muted, cursor: "pointer"
@@ -7280,17 +7335,17 @@ function SemiconductorDopingTool() {
 
  {/* Concentration slider */}
  <div style={{ marginBottom: 12, maxWidth: 374, margin: "0 auto 12px auto" }}>
- <div style={{ fontSize: 12, fontWeight: 500, color: T.ink, marginBottom: 4 }}>Dopant Concentration: {concDisplay}</div>
+ <div style={{ fontSize: 16.5, fontWeight: 500, color: T.ink, marginBottom: 4 }}>Dopant Concentration: {concDisplay}</div>
  <input type="range" min={14} max={18} step={0.5} value={concentration} onChange={e => setConcentration(Number(e.target.value))}
  style={{ width: "100%", accentColor: "var(--ch-accent)" }} />
- <div style={{ display: "flex", justifyContent: "space-between", fontSize: 12, color: T.muted }}>
+ <div style={{ display: "flex", justifyContent: "space-between", fontSize: 14.5, color: T.muted }}>
  <span>10<sup>14</sup></span><span>10<sup>18</sup></span>
  </div>
  </div>
 
  {/* Lattice SVG */}
  <div style={{ display: "flex", justifyContent: "center" }}>
- <svg viewBox="0 0 310 310" style={{ width: "100%", maxWidth: 374, background: T.surface, borderRadius: 8, border: `1px solid ${T.border}`, marginBottom: 12 }}>
+ <svg viewBox="0 0 310 310" style={{ width: "100%", maxWidth: 460, background: T.surface, borderRadius: 8, border: `1px solid ${T.border}`, marginBottom: 12 }}>
  {Array.from({ length: gridRows }, (_, row) =>
  Array.from({ length: gridCols }, (_, col) => {
  const x = offset + col * spacing;
@@ -7314,7 +7369,7 @@ function SemiconductorDopingTool() {
  <circle cx={c.x} cy={c.y} r={6} fill={carrierColor} opacity={0.8}>
  <animate attributeName="opacity" values="0.5;1;0.5" dur={`${0.8 + i * 0.2}s`} repeatCount="indefinite" />
  </circle>
- <text x={c.x} y={c.y - 10} textAnchor="middle" fill={carrierColor} fontSize={11} fontWeight="500" fontFamily="monospace">
+ <text x={c.x} y={c.y - 10} textAnchor="middle" fill={carrierColor} fontSize={12} fontWeight="500" fontFamily="monospace">
  {dopantType === "n-type" ? "e⁻" : "h⁺"}
  </text>
  </g>
@@ -7333,8 +7388,8 @@ function SemiconductorDopingTool() {
  { label: "Fermi Level", value: fermiShift, color: T.accent },
  ].map(p => (
  <div key={p.label} style={{ flex: 1, minWidth: 90, background: T.surface, borderRadius: 8, padding: 10, border: `1px solid ${T.border}`, textAlign: "center" }}>
- <div style={{ fontSize: 12, color: T.muted, marginBottom: 4 }}>{p.label}</div>
- <div style={{ fontSize: 12, fontWeight: 500, color: p.color, fontFamily: "monospace" }}>{p.value}</div>
+ <div style={{ fontSize: 14.5, color: T.muted, marginBottom: 4 }}>{p.label}</div>
+ <div style={{ fontSize: 14.5, fontWeight: 500, color: p.color, fontFamily: "monospace" }}>{p.value}</div>
  </div>
  ))}
  </div>
@@ -7366,14 +7421,14 @@ function InsulatorExplorer() {
  const voltageRatio = voltage / mat.breakdownV;
 
  // Band diagram coordinates
- const bandL = 60, bandR = 280;
+ const bandL = 74, bandR = 290;
  const Ev_y = 250, Ec_y = 80;
  const gapMid = (Ev_y + Ec_y) / 2;
 
  return (
  <div style={{ background: T.panel, borderRadius: 10, padding: 14, border: `1.5px solid ${tint(mat.color, "33")}` }}>
- <div style={{ fontSize: 13, fontWeight: 500, color: "var(--ch-accent)", marginBottom: 10 }}>Interactive Insulator Breakdown Simulator</div>
- <div style={{ fontSize: 12, color: T.muted, marginBottom: 10, lineHeight: 1.6 }}>
+ <div style={{ fontSize: 17, fontWeight: 500, color: "var(--ch-accent)", marginBottom: 10 }}>Interactive Insulator Breakdown Simulator</div>
+ <div style={{ fontSize: 16.5, color: T.muted, marginBottom: 10, lineHeight: 1.8 }}>
  Pick an insulator and increase the voltage. Watch what happens when the electric field exceeds the dielectric strength!
  </div>
 
@@ -7381,7 +7436,7 @@ function InsulatorExplorer() {
  <div style={{ display: "flex", gap: 4, marginBottom: 12, flexWrap: "wrap" }}>
  {Object.entries(materials).map(([id, m]) => (
  <button key={id} onClick={() => { setMaterial(id); setVoltage(0); }} style={{
- padding: "5px 10px", borderRadius: 6, fontSize: 12, fontWeight: 500,
+ padding: "5px 10px", borderRadius: 6, fontSize: 16.5, fontWeight: 500,
  background: id === material ? tint(m.color, "22") : T.surface,
  border: `1.5px solid ${id === material ? m.color : T.border}`,
  color: id === material ? m.color : T.muted, cursor: "pointer"
@@ -7391,7 +7446,7 @@ function InsulatorExplorer() {
 
  {/* Voltage slider */}
  <div style={{ marginBottom: 12 }}>
- <div style={{ fontSize: 12, fontWeight: 500, color: isBreakdown ? "var(--ch-accent)" : T.ink, marginBottom: 4 }}>
+ <div style={{ fontSize: 16.5, fontWeight: 500, color: isBreakdown ? "var(--ch-accent)" : T.ink, marginBottom: 4 }}>
  Applied Voltage: {voltage} MV/m {isBreakdown ? " — BREAKDOWN!" : ""}
  </div>
  <input type="range" min={0} max={Math.round(mat.breakdownV * 1.2)} value={voltage} onChange={e => setVoltage(Number(e.target.value))}
@@ -7400,7 +7455,7 @@ function InsulatorExplorer() {
 
  {/* Band diagram SVG */}
  <div style={{ display: "flex", justifyContent: "center" }}>
- <svg viewBox="0 0 340 340" style={{ width: "100%", maxWidth: 374, background: T.surface, borderRadius: 8, border: `1px solid ${isBreakdown ? "var(--ch-accent)" : T.border}`, marginBottom: 12 }}>
+ <svg viewBox="0 0 340 340" style={{ width: "100%", maxWidth: 460, background: T.surface, borderRadius: 8, border: `1px solid ${isBreakdown ? "var(--ch-accent)" : T.border}`, marginBottom: 12 }}>
  {/* Conduction band */}
  <rect x={bandL} y={Ec_y - 10} width={bandR - bandL} height={20} fill={tint(mat.color, "22")} stroke={mat.color} strokeWidth={1.5} rx={4} />
  <text x={bandL - 5} y={Ec_y + 5} textAnchor="end" fill={mat.color} fontSize={12} fontFamily="monospace">CB</text>
@@ -7413,7 +7468,7 @@ function InsulatorExplorer() {
  <line x1={bandL - 10} y1={Ec_y + 10} x2={bandL - 10} y2={Ev_y - 10} stroke={T.muted} strokeWidth={1} strokeDasharray="3,3" />
  <line x1={bandL - 14} y1={Ec_y + 10} x2={bandL - 6} y2={Ec_y + 10} stroke={T.muted} strokeWidth={1} />
  <line x1={bandL - 14} y1={Ev_y - 10} x2={bandL - 6} y2={Ev_y - 10} stroke={T.muted} strokeWidth={1} />
- <text x={bandL - 18} y={gapMid + 4} fill={T.muted} fontSize={11} fontFamily="monospace" textAnchor="end">
+ <text x={bandL - 18} y={gapMid + 4} fill={T.muted} fontSize={12} fontFamily="monospace" textAnchor="end">
  {mat.gap} eV
  </text>
 
@@ -7444,7 +7499,7 @@ function InsulatorExplorer() {
  </text>
  )}
 
- <text x={170} y={20} textAnchor="middle" fill={T.ink} fontSize={12} fontWeight="500" fontFamily="monospace">
+ <text x={170} y={20} textAnchor="middle" fill={T.ink} fontSize={14} fontWeight="500" fontFamily="monospace">
  {mat.label} Band Diagram
  </text>
  </svg>
@@ -7452,14 +7507,14 @@ function InsulatorExplorer() {
 
  {/* Dielectric strength comparison */}
  <div style={{ background: T.surface, borderRadius: 8, padding: 10, border: `1px solid ${T.border}` }}>
- <div style={{ fontSize: 12, fontWeight: 500, color: T.ink, marginBottom: 8 }}>Dielectric Strength Comparison (MV/m)</div>
+ <div style={{ fontSize: 16.5, fontWeight: 500, color: T.ink, marginBottom: 8 }}>Dielectric Strength Comparison (MV/m)</div>
  {Object.entries(materials).map(([id, m]) => (
  <div key={id} style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 4 }}>
- <div style={{ width: 50, fontSize: 12, fontWeight: 500, color: m.color, fontFamily: "monospace" }}>{m.label}</div>
+ <div style={{ width: 62, fontSize: 14, fontWeight: 500, color: m.color, fontFamily: "monospace" }}>{m.label}</div>
  <div style={{ flex: 1, height: 10, background: T.border, borderRadius: 4, overflow: "hidden" }}>
  <div style={{ width: `${(m.dielectric / 35) * 100}%`, height: "100%", background: m.color, borderRadius: 4 }} />
  </div>
- <div style={{ fontSize: 12, fontWeight: 500, color: m.color, width: 30, textAlign: "right" }}>{m.dielectric}</div>
+ <div style={{ fontSize: 14, fontWeight: 500, color: m.color, width: 42, textAlign: "right" }}>{m.dielectric}</div>
  </div>
  ))}
  </div>
@@ -7508,8 +7563,8 @@ function CeramicExplorer() {
 
  return (
  <div style={{ background: T.panel, borderRadius: 10, padding: 14, border: `1.5px solid ${tint(mainColor, "33")}` }}>
- <div style={{ fontSize: 13, fontWeight: 500, color: mainColor, marginBottom: 10, textAlign: "center" }}>Interactive Ceramic Property Explorer</div>
- <div style={{ fontSize: 12, color: T.muted, marginBottom: 10, lineHeight: 1.6, textAlign: "center" }}>
+ <div style={{ fontSize: 17, fontWeight: 500, color: mainColor, marginBottom: 10, textAlign: "center" }}>Interactive Ceramic Property Explorer</div>
+ <div style={{ fontSize: 16.5, color: T.muted, marginBottom: 10, lineHeight: 1.8, textAlign: "center" }}>
  Select a ceramic to compare properties on the radar chart.
  </div>
 
@@ -7517,7 +7572,7 @@ function CeramicExplorer() {
  <div style={{ display: "flex", gap: 4, marginBottom: 12, flexWrap: "wrap", justifyContent: "center" }}>
  {Object.entries(ceramics).map(([id, c]) => (
  <button key={id} onClick={() => setSelected(id)} style={{
- padding: "5px 10px", borderRadius: 6, fontSize: 12, fontWeight: 500,
+ padding: "5px 10px", borderRadius: 6, fontSize: 16.5, fontWeight: 500,
  background: id === selected ? tint(mainColor, "22") : T.surface,
  border: `1.5px solid ${id === selected ? mainColor : T.border}`,
  color: id === selected ? mainColor : T.muted, cursor: "pointer"
@@ -7527,7 +7582,7 @@ function CeramicExplorer() {
 
  {/* Radar chart SVG */}
  <div style={{ display: "flex", justifyContent: "center" }}>
- <svg viewBox="0 0 340 340" style={{ width: "100%", maxWidth: 374, background: T.surface, borderRadius: 8, border: `1px solid ${T.border}`, marginBottom: 12 }}>
+ <svg viewBox="0 0 340 340" style={{ width: "100%", maxWidth: 460, background: T.surface, borderRadius: 8, border: `1px solid ${T.border}`, marginBottom: 12 }}>
  {/* Grid rings */}
  {[20, 40, 60, 80, 100].map(pct => {
  const r = (pct / 100) * maxR;
@@ -7566,12 +7621,12 @@ function CeramicExplorer() {
  {/* Info panels */}
  <div style={{ display: "flex", gap: 10, flexWrap: "wrap", justifyContent: "center", maxWidth: 374, margin: "0 auto" }}>
  <div style={{ flex: 1, minWidth: 140, background: T.surface, borderRadius: 8, padding: 10, border: `1px solid ${T.border}`, textAlign: "center" }}>
- <div style={{ fontSize: 12, color: T.muted, marginBottom: 4 }}>Crystal Structure</div>
- <div style={{ fontSize: 12, fontWeight: 500, color: mainColor, fontFamily: "monospace" }}>{cer.crystal}</div>
+ <div style={{ fontSize: 14.5, color: T.muted, marginBottom: 4 }}>Crystal Structure</div>
+ <div style={{ fontSize: 14.5, fontWeight: 500, color: mainColor, fontFamily: "monospace" }}>{cer.crystal}</div>
  </div>
  <div style={{ flex: 1, minWidth: 140, background: T.surface, borderRadius: 8, padding: 10, border: `1px solid ${T.border}`, textAlign: "center" }}>
- <div style={{ fontSize: 12, color: T.muted, marginBottom: 4 }}>Key Application</div>
- <div style={{ fontSize: 12, fontWeight: 500, color: T.ink }}>{cer.app}</div>
+ <div style={{ fontSize: 14.5, color: T.muted, marginBottom: 4 }}>Key Application</div>
+ <div style={{ fontSize: 15, fontWeight: 500, color: T.ink }}>{cer.app}</div>
  </div>
  </div>
  </div>
@@ -7710,7 +7765,7 @@ function MaterialClassesSection() {
  <div style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>
  {matTypes.map(m => (
  <button key={m.id} onClick={() => setSelected(m.id)} style={{
- flex: "1 1 auto", padding: "8px 12px", borderRadius: 8, fontSize: 12, fontWeight: 500,
+ flex: "1 1 auto", padding: "8px 12px", borderRadius: 8, fontSize: 16.5, fontWeight: 500,
  background: selected === m.id ? tint(m.color, "18") : T.surface,
  border: `1.5px solid ${selected === m.id ? m.color : T.border}`,
  color: selected === m.id ? m.color : T.muted, cursor: "pointer",
@@ -7721,15 +7776,15 @@ function MaterialClassesSection() {
 
  <div style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 10 }}>
  {/* ── ANIMATED VISUALIZATION ── */}
- <div style={{ flexShrink: 0 }}>
- <svg viewBox={`0 0 ${W} ${H}`} style={{ display: "block", width: "100%", maxWidth: 385, margin: "0 auto", background: T.surface, borderRadius: 10, border: `1.5px solid ${tint(sel.color, "33")}` }}>
+ <div style={{ flexShrink: 0, width: "100%" }}>
+ <svg viewBox={`0 0 ${W} ${H}`} style={{ display: "block", width: "100%", maxWidth: 500, margin: "0 auto", background: T.surface, borderRadius: 10, border: `1.5px solid ${tint(sel.color, "33")}` }}>
  {/* Title */}
- <text x={W / 2} y={20} textAnchor="middle" fill={sel.color} fontSize={13} fontWeight="500">{sel.label} Band Structure</text>
+ <text x={W / 2} y={20} textAnchor="middle" fill={sel.color} fontSize={14} fontWeight="500">{sel.label} Band Structure</text>
 
  {/* Conduction band */}
  <rect x={bandL} y={CBbot - bandH} width={bandW} height={bandH} rx={4}
  fill={tint(T.eo_cond, "22")} stroke={T.eo_cond} strokeWidth={1.5} />
- <text x={W / 2} y={CBbot - bandH - 6} textAnchor="middle" fill={T.eo_cond} fontSize={11} fontWeight="500">Conduction Band (CBM)</text>
+ <text x={W / 2} y={CBbot - bandH - 6} textAnchor="middle" fill={T.eo_cond} fontSize={12.5} fontWeight="500">Conduction Band (CBM)</text>
 
  {/* Band gap label */}
  {gapPx > 10 && <>
@@ -7737,7 +7792,7 @@ function MaterialClassesSection() {
  <line x1={bandR + 8} y1={CBbot} x2={bandR + 8} y2={VBtop} stroke={T.accent} strokeWidth={1.5} />
  <line x1={bandR + 4} y1={CBbot} x2={bandR + 12} y2={CBbot} stroke={T.accent} strokeWidth={1} />
  <line x1={bandR + 4} y1={VBtop} x2={bandR + 12} y2={VBtop} stroke={T.accent} strokeWidth={1} />
- <text x={bandR + 16} y={(CBbot + VBtop) / 2 + 4} fill={T.accent} fontSize={11} fontWeight="500" textAnchor="start">
+ <text x={bandR + 16} y={(CBbot + VBtop) / 2 + 4} fill={T.accent} fontSize={12} fontWeight="500" textAnchor="start">
  {sel.bandGap} eV
  </text>
  </>}
@@ -7745,11 +7800,11 @@ function MaterialClassesSection() {
  {/* Valence band */}
  <rect x={bandL} y={VBtop} width={bandW} height={bandH} rx={4}
  fill={tint(T.eo_valence, "22")} stroke={T.eo_valence} strokeWidth={1.5} />
- <text x={W / 2} y={VBtop + bandH + 14} textAnchor="middle" fill={T.eo_valence} fontSize={11} fontWeight="500">Valence Band (VBM)</text>
+ <text x={W / 2} y={VBtop + bandH + 15} textAnchor="middle" fill={T.eo_valence} fontSize={12.5} fontWeight="500">Valence Band (VBM)</text>
 
  {/* Overlap indicator for metals */}
  {selected === "metal" && (
- <text x={W / 2} y={H - 10} textAnchor="middle" fill={T.eo_e} fontSize={11} fontWeight="500">
+ <text x={W / 2} y={H - 10} textAnchor="middle" fill={T.eo_e} fontSize={12.5} fontWeight="500">
  Bands OVERLAP — No Gap
  </text>
  )}
@@ -7792,7 +7847,7 @@ function MaterialClassesSection() {
  <circle key={i} cx={x} cy={y} r={i % 3 === 0 ? 6 : 4}
  fill={i % 3 === 0 ? sel.color : tint(sel.color, "66")} />
  ))}
- <text x={W / 2} y={H - 10} textAnchor="middle" fill={T.muted} fontSize={11}>Wiggling polymer chain (weak inter-chain forces)</text>
+ <text x={W / 2} y={H - 10} textAnchor="middle" fill={T.muted} fontSize={12}>Wiggling polymer chain (weak inter-chain forces)</text>
  </g>
  )}
 
@@ -7807,26 +7862,26 @@ function MaterialClassesSection() {
  })}
  {ceramicAtoms.map((a, i) => (
  <g key={i}>
- <circle cx={a.x} cy={a.y} r={a.isIon ? 10 : 7}
+ <circle cx={a.x} cy={a.y} r={a.isIon ? 10 : 8}
  fill={a.isIon ? tint(sel.color, "33") : tint(T.eo_gap, "33")}
  stroke={a.isIon ? sel.color : T.eo_gap} strokeWidth={1.5} />
- <text x={a.x} y={a.y + 3.5} textAnchor="middle" fill={a.isIon ? sel.color : T.eo_gap}
- fontSize={a.isIon ? 8 : 7} fontWeight="500">{a.isIon ? "+" : "–"}</text>
+ <text x={a.x} y={a.y + 4} textAnchor="middle" fill={a.isIon ? sel.color : T.eo_gap}
+ fontSize={11.5} fontWeight="500">{a.isIon ? "+" : "–"}</text>
  </g>
  ))}
- <text x={W / 2} y={H - 10} textAnchor="middle" fill={T.muted} fontSize={11}>Rigid ionic/covalent lattice (barely vibrating)</text>
+ <text x={W / 2} y={H - 10} textAnchor="middle" fill={T.muted} fontSize={12}>Rigid ionic/covalent lattice (barely vibrating)</text>
  </g>
  )}
 
  </svg>
- <div style={{ textAlign: "center", fontSize: 11, color: T.muted, marginTop: 4 }}>Examples: {sel.example}</div>
+ <div style={{ textAlign: "center", fontSize: 14, color: T.muted, marginTop: 4 }}>Examples: {sel.example}</div>
 
  {/* ── BAND GAP COMPARISON BAR ── */}
  <div style={{ marginTop: 10, maxWidth: 374, margin: "10px auto 0 auto", background: T.surface, borderRadius: 8, padding: 10, border: `1px solid ${T.border}` }}>
- <div style={{ fontSize: 11, color: T.muted, marginBottom: 8, letterSpacing: 1 }}>Band Gap Comparison</div>
+ <div style={{ fontSize: 14, color: T.muted, marginBottom: 8, letterSpacing: 1 }}>Band Gap Comparison</div>
  {matTypes.map(m => (
  <div key={m.id} style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 4 }}>
- <div style={{ width: 85, fontSize: 10, fontWeight: selected === m.id ? 500 : 400, color: selected === m.id ? m.color : T.muted }}>{m.label}</div>
+ <div style={{ width: 116, fontSize: 14, fontWeight: selected === m.id ? 500 : 400, color: selected === m.id ? m.color : T.muted }}>{m.label}</div>
  <div style={{ flex: 1, height: 12, background: T.bg, borderRadius: 6, overflow: "hidden", border: `1px solid ${T.border}` }}>
  <div style={{
  width: `${Math.min(100, m.bandGap * 12)}%`, height: "100%",
@@ -7834,7 +7889,7 @@ function MaterialClassesSection() {
  opacity: selected === m.id ? 1 : 0.4
  }} />
  </div>
- <div style={{ width: 50, fontSize: 10, color: m.color, fontWeight: 500, textAlign: "right" }}>
+ <div style={{ width: 64, fontSize: 14, color: m.color, fontWeight: 500, textAlign: "right" }}>
  {m.bandGap === 0 ? "0 eV" : `${m.bandGap} eV`}
  </div>
  </div>
@@ -7846,46 +7901,46 @@ function MaterialClassesSection() {
  <div style={{ width: "100%", overflow: "hidden" }}>
  {/* Analogy for selected material */}
  <div style={{ background: "color-mix(in srgb, var(--ch-accent) 3%, transparent)", border: "1.5px solid color-mix(in srgb, var(--ch-accent) 20%, transparent)", borderRadius: 10, padding: "12px 16px", marginBottom: 12 }}>
- <div style={{ fontSize: 12, fontWeight: 500, color: "var(--ch-accent)", marginBottom: 4 }}>{sel.label} Analogy</div>
- <div style={{ fontSize: 12, lineHeight: 1.8, color: T.ink }}>{cur.analogy}</div>
+ <div style={{ fontSize: 16.5, fontWeight: 500, color: "var(--ch-accent)", marginBottom: 4 }}>{sel.label} Analogy</div>
+ <div style={{ fontSize: 16.5, lineHeight: 1.8, color: T.ink }}>{cur.analogy}</div>
  </div>
 
  {/* Bonding */}
  <div style={{ padding: "3px 0", marginBottom: 10 }}>
- <div style={{ fontSize: 11, fontWeight: 500, color: sel.color, marginBottom: 4 }}>Bonding Type</div>
- <div style={{ fontSize: 11, lineHeight: 1.7, color: T.ink }}>{cur.bonding}</div>
+ <div style={{ fontSize: 15.5, fontWeight: 500, color: sel.color, marginBottom: 4 }}>Bonding Type</div>
+ <div style={{ fontSize: 16.5, lineHeight: 1.8, color: T.ink }}>{cur.bonding}</div>
  </div>
 
  {/* Band structure explanation */}
  <div style={{ background: T.surface, borderRadius: 8, padding: "10px 14px", border: `1px solid ${T.border}`, marginBottom: 10 }}>
- <div style={{ fontSize: 11, fontWeight: 500, color: T.ink, marginBottom: 4 }}>Band Structure</div>
- <div style={{ fontSize: 11, lineHeight: 1.7, color: T.muted }}>{cur.bandDesc}</div>
+ <div style={{ fontSize: 15.5, fontWeight: 500, color: T.ink, marginBottom: 4 }}>Band Structure</div>
+ <div style={{ fontSize: 16.5, lineHeight: 1.8, color: T.muted }}>{cur.bandDesc}</div>
  <div style={{ display: "flex", gap: 8, marginTop: 8 }}>
  <div style={{ flex: 1, textAlign: "center", padding: "6px 8px", background: tint(sel.color, "11"), borderRadius: 6, border: `1px solid ${tint(sel.color, "33")}` }}>
- <div style={{ fontSize: 10, color: T.muted }}>Band Gap</div>
+ <div style={{ fontSize: 14, color: T.muted }}>Band Gap</div>
  <div style={{ fontSize: 16, fontWeight: 500, color: sel.color, fontFamily: "monospace" }}>{sel.bandGap} eV</div>
  </div>
  <div style={{ flex: 1, textAlign: "center", padding: "6px 8px", background: tint(sel.color, "11"), borderRadius: 6, border: `1px solid ${tint(sel.color, "33")}` }}>
- <div style={{ fontSize: 10, color: T.muted }}>Conductivity</div>
- <div style={{ fontSize: 12, fontWeight: 500, color: sel.color, fontFamily: "monospace" }}>{sel.conductivity}</div>
+ <div style={{ fontSize: 14, color: T.muted }}>Conductivity</div>
+ <div style={{ fontSize: 14.5, fontWeight: 500, color: sel.color, fontFamily: "monospace" }}>{sel.conductivity}</div>
  </div>
  </div>
  </div>
 
  {/* Key properties */}
  <div style={{ background: T.surface, borderRadius: 8, padding: "10px 14px", border: `1px solid ${T.border}`, marginBottom: 10 }}>
- <div style={{ fontSize: 11, fontWeight: 500, color: T.ink, marginBottom: 6 }}>Key Properties</div>
+ <div style={{ fontSize: 15.5, fontWeight: 500, color: T.ink, marginBottom: 6 }}>Key Properties</div>
  {cur.properties.map((p, i) => (
- <div key={i} style={{ fontSize: 11, color: T.ink, lineHeight: 1.8 }}>
- <span style={{ color: sel.color, fontWeight: 500, marginRight: 6 }}>•</span>{p}
+ <div key={i} style={{ fontSize: 16.5, color: T.ink, lineHeight: 1.8 }}>
+ <span style={{ color: sel.color, fontWeight: 500, marginRight: 6 }}>•</span>{fmtMath(p)}
  </div>
  ))}
  </div>
 
  {/* Limitation */}
  <div style={{ padding: "3px 0", marginBottom: 10 }}>
- <div style={{ fontSize: 11, fontWeight: 500, color: T.eo_gap, marginBottom: 4 }}>Limitation</div>
- <div style={{ fontSize: 11, lineHeight: 1.7, color: T.ink }}>{cur.weakness}</div>
+ <div style={{ fontSize: 15.5, fontWeight: 500, color: T.eo_gap, marginBottom: 4 }}>Limitation</div>
+ <div style={{ fontSize: 16.5, lineHeight: 1.8, color: T.ink }}>{cur.weakness}</div>
  </div>
  </div>
  </div>
@@ -7899,13 +7954,13 @@ function MaterialClassesSection() {
 
  {/* ── COMPARISON TABLE ── */}
  <div style={{ background: T.panel, borderRadius: 10, padding: 14, border: `1.5px solid ${T.border}` }}>
- <div style={{ fontSize: 13, fontWeight: 500, color: T.ink, marginBottom: 10 }}>Material Classes — Side by Side</div>
+ <div style={{ fontSize: 17, fontWeight: 500, color: T.ink, marginBottom: 10 }}>Material Classes — Side by Side</div>
  <div style={{ overflowX: "auto" }}>
- <table style={{ width: "100%", borderCollapse: "collapse", tableLayout: "fixed", wordWrap: "break-word", fontSize: 10 }}>
+ <table style={{ width: "100%", borderCollapse: "collapse", tableLayout: "fixed", wordWrap: "break-word", fontSize: 14 }}>
  <thead>
  <tr style={{ borderBottom: `2px solid ${T.border}` }}>
  {["Property", "Metal", "Semiconductor", "Insulator", "Polymer", "Ceramic"].map(h => (
- <th key={h} style={{ padding: "6px 8px", textAlign: "left", color: T.muted, fontWeight: 500, fontSize: 10 }}>{h}</th>
+ <th key={h} style={{ padding: "6px 8px", textAlign: "left", color: T.muted, fontWeight: 500, fontSize: 14 }}>{h}</th>
  ))}
  </tr>
  </thead>
@@ -7922,9 +7977,9 @@ function MaterialClassesSection() {
  { prop: "Example Use", vals: ["Wires, beams", "Chips, solar cells", "Capacitors, glass", "Packaging, fibers", "Furnace tiles, armor"] },
  ].map((row, i) => (
  <tr key={i} style={{ borderBottom: `1px solid ${T.border}`, background: i % 2 === 0 ? T.surface : T.panel }}>
- <td style={{ padding: "5px 8px", fontWeight: 500, color: T.ink, fontSize: 10 }}>{row.prop}</td>
+ <td style={{ padding: "5px 8px", fontWeight: 500, color: T.ink, fontSize: 14 }}>{row.prop}</td>
  {row.vals.map((v, j) => (
- <td key={j} style={{ padding: "5px 8px", color: matTypes[j].color, fontSize: 10 }}>{v}</td>
+ <td key={j} style={{ padding: "6px 8px", color: matTypes[j].color, fontSize: 15.5 }}>{fmtMath(v)}</td>
  ))}
  </tr>
  ))}
@@ -7934,21 +7989,21 @@ function MaterialClassesSection() {
  </div>
 
  <NCard title="Numerical Example: Resistivity Comparison -- Cu vs Si vs SiO₂" color={T.eo_photon} formula={"σ = 1/ρ, I = V/(ρL/A)"}>
- <div style={{ fontSize: 12, color: T.ink, lineHeight: 1.7, marginBottom: 14 }}>
- <strong>The Experiment:</strong> Compare the resistivities of copper (metal, ρ = 1.7×10⁻⁸ Ωm), silicon (semiconductor, ρ = 2.3×10³ Ωm), and SiO₂ (insulator, ρ = 10¹⁶ Ωm). Calculate conductivity for each and the current through a 1 cm cube with 1V applied.
+ <div style={{ fontSize: 16.5, color: T.ink, lineHeight: 1.8, marginBottom: 14 }}>
+ <strong>The Experiment:</strong> Compare the resistivities of copper (metal, ρ <span>=</span> 1.7×10⁻⁸ Ωm), silicon (semiconductor, ρ <span>=</span> 2.3×10³ Ωm), and SiO₂ (insulator, ρ <span>=</span> 10¹⁶ Ωm). Calculate conductivity for each and the current through a 1 cm cube with 1V applied.
  </div>
  <div style={{ padding: "3px 0", marginBottom: 14 }}>
- <div style={{ fontSize: 10, fontWeight: 500, color: T.eo_photon, marginBottom: 6 }}>Think of it this way:</div>
- <div style={{ fontSize: 11, color: T.ink, lineHeight: 1.7 }}>Imagine a water pipe. A metal is a fire hose -- wide open, water gushes through. A semiconductor is a garden hose with a partially closed valve. An insulator is a sealed pipe -- virtually nothing gets through. The 24-order-of-magnitude range in resistivity is the largest span of any physical property in nature.</div>
+ <div style={{ fontSize: 14.5, fontWeight: 500, color: T.eo_photon, marginBottom: 6 }}>Think of it this way:</div>
+ <div style={{ fontSize: 16.5, color: T.ink, lineHeight: 1.8 }}>Imagine a water pipe. A metal is a fire hose -- wide open, water gushes through. A semiconductor is a garden hose with a partially closed valve. An insulator is a sealed pipe -- virtually nothing gets through. The 24-order-of-magnitude range in resistivity is the largest span of any physical property in nature.</div>
  </div>
- <div style={{ fontSize: 11, color: T.muted, marginBottom: 8 }}><strong style={{ color: T.ink }}>Step 1 -- Calculate conductivity σ = 1/ρ:</strong></div>
+ <div style={{ fontSize: 15, color: T.muted, marginBottom: 8 }}><strong style={{ color: T.ink }}>Step 1 -- Calculate conductivity σ = 1/ρ:</strong></div>
  <div style={{ display: "flex", flexDirection: "column", gap: 4, marginBottom: 14 }}>
  <InfoRow label="Cu resistivity" value="ρ = 1.7 × 10⁻⁸ Ωm" />
  <InfoRow label="Si resistivity (intrinsic)" value="ρ = 2.3 × 10³ Ωm" />
  <InfoRow label="SiO₂ resistivity" value="ρ = 10¹⁶ Ωm" />
  <InfoRow label="Cube dimensions" value="L = 1 cm = 0.01 m, A = 1 cm² = 10⁻⁴ m²" />
  </div>
- <div style={{ fontSize: 11, color: T.muted, marginBottom: 8 }}><strong style={{ color: T.ink }}>Step 2 -- Calculate conductivity and current (I = VA/ρL):</strong></div>
+ <div style={{ fontSize: 15, color: T.muted, marginBottom: 8 }}><strong style={{ color: T.ink }}>Step 2 -- Calculate conductivity and current (I = VA/ρL):</strong></div>
  <div style={{ display: "flex", flexDirection: "column", gap: 2, marginBottom: 14 }}>
  <CalcRow eq="Cu: σ = 1/(1.7×10⁻⁸) = 5.9×10⁷ S/m" result="I = 1×10⁻⁴/(1.7×10⁻⁸×0.01) = 588 A" color={T.eo_photon} />
  <CalcRow eq="Si: σ = 1/(2.3×10³) = 4.3×10⁻⁴ S/m" result="I = 10⁻⁴/(2.3×10³×0.01) = 4.3 μA" color={T.eo_photon} />
@@ -7956,25 +8011,25 @@ function MaterialClassesSection() {
  <CalcRow eq="Span: σ_Cu / σ_SiO₂ = 5.9×10⁷ / 10⁻¹⁶" result="≈ 10²⁴ (24 orders of magnitude!)" color={T.eo_photon} />
  </div>
  <div style={{ padding: "3px 0" }}>
- <div style={{ fontSize: 9, letterSpacing: 2, color: T.eo_photon, fontWeight: 500, marginBottom: 4 }}>Interpretation</div>
- <div style={{ fontSize: 11, color: T.ink, lineHeight: 1.7 }}>Copper pushes 588 amperes through a 1 cm cube -- enough to melt the wire instantly. Intrinsic silicon conducts only microamps. SiO₂ conducts less than one electron per second (10⁻¹⁸ A is about 6 electrons/second). This 24-order span arises directly from band structure: Cu has no gap (free electrons everywhere), Si has a small gap (few thermal carriers), and SiO₂ has a huge 9 eV gap (essentially zero carriers).</div>
+ <div style={{ fontSize: 14, letterSpacing: 1.5, color: T.eo_photon, fontWeight: 500, marginBottom: 4 }}>Interpretation</div>
+ <div style={{ fontSize: 16.5, color: T.ink, lineHeight: 1.8 }}>Copper pushes 588 amperes through a 1 cm cube -- enough to melt the wire instantly. Intrinsic silicon conducts only microamps. SiO₂ conducts less than one electron per second (10⁻¹⁸ A is about 6 electrons/second). This 24-order span arises directly from band structure: Cu has no gap (free electrons everywhere), Si has a small gap (few thermal carriers), and SiO₂ has a huge 9 eV gap (essentially zero carriers).</div>
  </div>
  </NCard>
 
- <NCard title="Numerical Example: Temperature Dependence -- Metal vs Semiconductor" color={T.eo_photon} formula={fx("Metal: ρ(T) = ρ₀(1+αT); Semiconductor: σ ∝ exp(-E_g/2kT)")}>
- <div style={{ fontSize: 12, color: T.ink, lineHeight: 1.7, marginBottom: 14 }}>
- <strong>The Experiment:</strong> Heat copper (metal) and silicon (semiconductor) from 300K to 400K. Copper has α = 0.00393/K. Silicon has E_g = 1.12 eV. How does each material{"'"}s conductivity change? Why do they respond in opposite ways?
+ <NCard title="Numerical Example: Temperature Dependence -- Metal vs Semiconductor" color={T.eo_photon} formula={fmtMath("Metal: ρ(T) = ρ₀(1+αT); Semiconductor: σ ∝ exp(-E_g/2kT)")}>
+ <div style={{ fontSize: 16.5, color: T.ink, lineHeight: 1.8, marginBottom: 14 }}>
+ <strong>The Experiment:</strong> Heat copper (metal) and silicon (semiconductor) from 300K to 400K. Copper has α = 0.00393/K. Silicon has E<sub>g</sub> = 1.12 eV. How does each material{"'"}s conductivity change? Why do they respond in opposite ways?
  </div>
  <div style={{ padding: "3px 0", marginBottom: 14 }}>
- <div style={{ fontSize: 10, fontWeight: 500, color: T.eo_photon, marginBottom: 6 }}>Think of it this way:</div>
- <div style={{ fontSize: 11, color: T.ink, lineHeight: 1.7 }}>In a metal, electrons are already free -- heating shakes the lattice more, creating more obstacles (phonons) for electrons to crash into. It is like adding speed bumps to a highway. In a semiconductor, heating promotes more electrons across the band gap -- like opening more lanes on a toll road. More carriers overwhelm the increased scattering, so conductivity rises.</div>
+ <div style={{ fontSize: 14.5, fontWeight: 500, color: T.eo_photon, marginBottom: 6 }}>Think of it this way:</div>
+ <div style={{ fontSize: 16.5, color: T.ink, lineHeight: 1.8 }}>In a metal, electrons are already free -- heating shakes the lattice more, creating more obstacles (phonons) for electrons to crash into. It is like adding speed bumps to a highway. In a semiconductor, heating promotes more electrons across the band gap -- like opening more lanes on a toll road. More carriers overwhelm the increased scattering, so conductivity rises.</div>
  </div>
- <div style={{ fontSize: 11, color: T.muted, marginBottom: 8 }}><strong style={{ color: T.ink }}>Step 1 -- Metal (Cu) -- resistivity increases:</strong></div>
+ <div style={{ fontSize: 15, color: T.muted, marginBottom: 8 }}><strong style={{ color: T.ink }}>Step 1 -- Metal (Cu) -- resistivity increases:</strong></div>
  <div style={{ display: "flex", flexDirection: "column", gap: 4, marginBottom: 14 }}>
  <InfoRow label="Cu resistivity at 300K" value="ρ₀ = 1.7 × 10⁻⁸ Ωm" />
  <InfoRow label="Temperature coefficient" value="α = 0.00393 /K" />
  </div>
- <div style={{ fontSize: 11, color: T.muted, marginBottom: 8 }}><strong style={{ color: T.ink }}>Step 2 -- Calculate changes:</strong></div>
+ <div style={{ fontSize: 15, color: T.muted, marginBottom: 8 }}><strong style={{ color: T.ink }}>Step 2 -- Calculate changes:</strong></div>
  <div style={{ display: "flex", flexDirection: "column", gap: 2, marginBottom: 14 }}>
  <CalcRow eq="Cu at 400K: ρ = 1.7×10⁻⁸(1 + 0.00393×100)" result="= 2.37 × 10⁻⁸ Ωm (+39%)" color={T.eo_photon} />
  <CalcRow eq="Cu conductivity ratio: σ(400K)/σ(300K) = ρ(300)/ρ(400)" result="= 0.72 (28% decrease)" color={T.eo_photon} />
@@ -7983,54 +8038,54 @@ function MaterialClassesSection() {
  <CalcRow eq="Si ratio: σ(400K)/σ(300K) = exp(-16.25+21.66)" result="= exp(5.41) ≈ 224×" color={T.eo_photon} />
  </div>
  <div style={{ padding: "3px 0" }}>
- <div style={{ fontSize: 9, letterSpacing: 2, color: T.eo_photon, fontWeight: 500, marginBottom: 4 }}>Interpretation</div>
- <div style={{ fontSize: 11, color: T.ink, lineHeight: 1.7 }}>Heating from 300K to 400K reduces copper conductivity by 28% (more phonon scattering), while silicon conductivity increases 224-fold (exponentially more carriers). These opposite trends are the defining signatures of metals vs semiconductors. This is why metals are used where stable conductivity matters (wires), while semiconductors are used where temperature sensitivity is exploited (thermistors, sensors).</div>
+ <div style={{ fontSize: 14, letterSpacing: 1.5, color: T.eo_photon, fontWeight: 500, marginBottom: 4 }}>Interpretation</div>
+ <div style={{ fontSize: 16.5, color: T.ink, lineHeight: 1.8 }}>Heating from 300K to 400K reduces copper conductivity by 28% (more phonon scattering), while silicon conductivity increases 224-fold (exponentially more carriers). These opposite trends are the defining signatures of metals vs semiconductors. This is why metals are used where stable conductivity matters (wires), while semiconductors are used where temperature sensitivity is exploited (thermistors, sensors).</div>
  </div>
  </NCard>
 
- <NCard title="Numerical Example 3: Wiedemann-Franz Law -- Thermal Conductivity of Copper" color={T.eo_photon} formula={fx("κ_e = LσT, L = π²k_B²/(3e²)")}>
- <div style={{ fontSize: 12, color: T.ink, lineHeight: 1.7, marginBottom: 14 }}>
- <strong>The Experiment:</strong> Copper has electrical conductivity σ = 5.96 × 10⁷ S/m at 300 K. Using the Wiedemann-Franz law with the Lorenz number L = 2.44 × 10⁻⁸ WΩ/K², predict the electronic thermal conductivity. Compare with the measured total κ = 401 W/(m·K).
+ <NCard title="Numerical Example 3: Wiedemann-Franz Law -- Thermal Conductivity of Copper" color={T.eo_photon} formula={fmtMath("κ_e = LσT, L = π²k_B²/(3e²)")}>
+ <div style={{ fontSize: 16.5, color: T.ink, lineHeight: 1.8, marginBottom: 14 }}>
+ <strong>The Experiment:</strong> Copper has electrical conductivity σ <span>=</span> 5.96 × 10⁷ S/m at 300 K. Using the Wiedemann-Franz law with the Lorenz number L <span>=</span> 2.44 × 10⁻⁸ WΩ/K², predict the electronic thermal conductivity. Compare with the measured total κ <span>=</span> 401 W/(m·K).
  </div>
  <div style={{ padding: "3px 0", marginBottom: 14 }}>
- <div style={{ fontSize: 10, fontWeight: 500, color: T.eo_photon, marginBottom: 6 }}>Think of it this way:</div>
- <div style={{ fontSize: 11, color: T.ink, lineHeight: 1.7 }}>Free electrons carry both charge and heat. Good electrical conductors are also good thermal conductors because the same electrons transport both. The Wiedemann-Franz law says the ratio κ/(σT) is a universal constant (the Lorenz number) -- determined only by fundamental constants. It is like saying that a highway good for cars (charge) is equally good for trucks (heat).</div>
+ <div style={{ fontSize: 14.5, fontWeight: 500, color: T.eo_photon, marginBottom: 6 }}>Think of it this way:</div>
+ <div style={{ fontSize: 16.5, color: T.ink, lineHeight: 1.8 }}>Free electrons carry both charge and heat. Good electrical conductors are also good thermal conductors because the same electrons transport both. The Wiedemann-Franz law says the ratio κ/(σT) is a universal constant (the Lorenz number) -- determined only by fundamental constants. It is like saying that a highway good for cars (charge) is equally good for trucks (heat).</div>
  </div>
- <div style={{ fontSize: 11, color: T.muted, marginBottom: 8 }}><strong style={{ color: T.ink }}>Step 1 -- Given:</strong></div>
+ <div style={{ fontSize: 15, color: T.muted, marginBottom: 8 }}><strong style={{ color: T.ink }}>Step 1 -- Given:</strong></div>
  <div style={{ display: "flex", flexDirection: "column", gap: 4, marginBottom: 14 }}>
  <InfoRow label="Electrical conductivity (Cu)" value="σ = 5.96 × 10⁷ S/m" />
  <InfoRow label="Temperature" value="T = 300 K" />
  <InfoRow label="Lorenz number" value="L = π²k_B²/(3e²) = 2.44 × 10⁻⁸ WΩ/K²" />
  <InfoRow label="Measured κ (Cu)" value="401 W/(m·K)" />
  </div>
- <div style={{ fontSize: 11, color: T.muted, marginBottom: 8 }}><strong style={{ color: T.ink }}>Step 2 -- Calculate:</strong></div>
+ <div style={{ fontSize: 15, color: T.muted, marginBottom: 8 }}><strong style={{ color: T.ink }}>Step 2 -- Calculate:</strong></div>
  <div style={{ display: "flex", flexDirection: "column", gap: 2, marginBottom: 14 }}>
  <CalcRow eq="κ_e = LσT = 2.44×10⁻⁸ × 5.96×10⁷ × 300" result="" color={T.eo_photon} />
  <CalcRow eq="= 2.44×10⁻⁸ × 1.788×10¹⁰" result="κ_e = 436 W/(m·K)" color={T.eo_photon} />
  <CalcRow eq="Ratio: κ_e/κ_measured = 436/401" result="= 1.09 (9% overestimate)" color={T.eo_photon} />
  </div>
  <div style={{ padding: "3px 0" }}>
- <div style={{ fontSize: 9, letterSpacing: 2, color: T.eo_photon, fontWeight: 500, marginBottom: 4 }}>Interpretation</div>
- <div style={{ fontSize: 11, color: T.ink, lineHeight: 1.7 }}>The Wiedemann-Franz prediction of 436 W/(m·K) is within 9% of the measured 401 W/(m·K), confirming that electrons dominate heat transport in copper. The small overestimate occurs because inelastic electron-phonon scattering slightly reduces the Lorenz number below the Sommerfeld value at intermediate temperatures. This law explains why metals feel cold to touch -- they conduct heat away from your skin efficiently.</div>
+ <div style={{ fontSize: 14, letterSpacing: 1.5, color: T.eo_photon, fontWeight: 500, marginBottom: 4 }}>Interpretation</div>
+ <div style={{ fontSize: 16.5, color: T.ink, lineHeight: 1.8 }}>The Wiedemann-Franz prediction of 436 W/(m·K) is within 9% of the measured 401 W/(m·K), confirming that electrons dominate heat transport in copper. The small overestimate occurs because inelastic electron-phonon scattering slightly reduces the Lorenz number below the Sommerfeld value at intermediate temperatures. This law explains why metals feel cold to touch -- they conduct heat away from your skin efficiently.</div>
  </div>
  </NCard>
 
- <NCard title="Numerical Example 4: Drude Relaxation Time in Copper" color={T.eo_photon} formula={fx("τ = m_e/(ne²ρ)")}>
- <div style={{ fontSize: 12, color: T.ink, lineHeight: 1.7, marginBottom: 14 }}>
- <strong>The Experiment:</strong> Copper has resistivity ρ = 1.68 × 10⁻⁸ Ωm and free electron density n = 8.49 × 10²⁸ m⁻³. Calculate the Drude relaxation time τ, the mean free path, and the drift velocity under a field of 1 V/m.
+ <NCard title="Numerical Example 4: Drude Relaxation Time in Copper" color={T.eo_photon} formula={fmtMath("τ = m_e/(ne²ρ)")}>
+ <div style={{ fontSize: 16.5, color: T.ink, lineHeight: 1.8, marginBottom: 14 }}>
+ <strong>The Experiment:</strong> Copper has resistivity ρ <span>=</span> 1.68 × 10⁻⁸ Ωm and free electron density n <span>=</span> 8.49 × 10²⁸ m⁻³. Calculate the Drude relaxation time τ, the mean free path, and the drift velocity under a field of 1 V/m.
  </div>
  <div style={{ padding: "3px 0", marginBottom: 14 }}>
- <div style={{ fontSize: 10, fontWeight: 500, color: T.eo_photon, marginBottom: 6 }}>Think of it this way:</div>
- <div style={{ fontSize: 11, color: T.ink, lineHeight: 1.7 }}>Electrons in a metal move at enormous thermal speeds (~10⁶ m/s) but scatter frequently off phonons and defects. The relaxation time τ is the average time between collisions -- like the time a pinball travels between bumpers. The drift velocity (net motion under a field) is tiny compared to thermal speed, like a gentle breeze superimposed on the random molecular chaos in a room.</div>
+ <div style={{ fontSize: 14.5, fontWeight: 500, color: T.eo_photon, marginBottom: 6 }}>Think of it this way:</div>
+ <div style={{ fontSize: 16.5, color: T.ink, lineHeight: 1.8 }}>Electrons in a metal move at enormous thermal speeds (~10⁶ m/s) but scatter frequently off phonons and defects. The relaxation time τ is the average time between collisions -- like the time a pinball travels between bumpers. The drift velocity (net motion under a field) is tiny compared to thermal speed, like a gentle breeze superimposed on the random molecular chaos in a room.</div>
  </div>
- <div style={{ fontSize: 11, color: T.muted, marginBottom: 8 }}><strong style={{ color: T.ink }}>Step 1 -- Given:</strong></div>
+ <div style={{ fontSize: 15, color: T.muted, marginBottom: 8 }}><strong style={{ color: T.ink }}>Step 1 -- Given:</strong></div>
  <div style={{ display: "flex", flexDirection: "column", gap: 4, marginBottom: 14 }}>
  <InfoRow label="Resistivity (Cu)" value="ρ = 1.68 × 10⁻⁸ Ωm" />
  <InfoRow label="Free electron density" value="n = 8.49 × 10²⁸ m⁻³" />
  <InfoRow label="Electron mass" value="m_e = 9.109 × 10⁻³¹ kg" />
  <InfoRow label="Fermi velocity (Cu)" value="v_F = 1.57 × 10⁶ m/s" />
  </div>
- <div style={{ fontSize: 11, color: T.muted, marginBottom: 8 }}><strong style={{ color: T.ink }}>Step 2 -- Calculate:</strong></div>
+ <div style={{ fontSize: 15, color: T.muted, marginBottom: 8 }}><strong style={{ color: T.ink }}>Step 2 -- Calculate:</strong></div>
  <div style={{ display: "flex", flexDirection: "column", gap: 2, marginBottom: 14 }}>
  <CalcRow eq="τ = m_e/(ne²ρ) = 9.109×10⁻³¹ / (8.49×10²⁸ × (1.602×10⁻¹⁹)² × 1.68×10⁻⁸)" result="" color={T.eo_photon} />
  <CalcRow eq="= 9.109×10⁻³¹ / (8.49×10²⁸ × 2.566×10⁻³⁸ × 1.68×10⁻⁸)" result="" color={T.eo_photon} />
@@ -8039,59 +8094,59 @@ function MaterialClassesSection() {
  <CalcRow eq="Drift velocity: v_d = eEτ/m = 1.602×10⁻¹⁹ × 1 × 2.49×10⁻¹⁴ / 9.109×10⁻³¹" result="v_d = 4.38 × 10⁻³ m/s" color={T.eo_photon} />
  </div>
  <div style={{ padding: "3px 0" }}>
- <div style={{ fontSize: 9, letterSpacing: 2, color: T.eo_photon, fontWeight: 500, marginBottom: 4 }}>Interpretation</div>
- <div style={{ fontSize: 11, color: T.ink, lineHeight: 1.7 }}>Electrons scatter every 25 femtoseconds, traveling ~39 nm between collisions -- about 100 atomic spacings. The drift velocity of 4.4 mm/s under 1 V/m is a million times slower than the thermal velocity. Current flows not because electrons race through the wire, but because a tiny bias is superimposed on their chaotic thermal motion. At the nanoscale (devices smaller than λ), transport becomes ballistic.</div>
+ <div style={{ fontSize: 14, letterSpacing: 1.5, color: T.eo_photon, fontWeight: 500, marginBottom: 4 }}>Interpretation</div>
+ <div style={{ fontSize: 16.5, color: T.ink, lineHeight: 1.8 }}>Electrons scatter every 25 femtoseconds, traveling ~39 nm between collisions -- about 100 atomic spacings. The drift velocity of 4.4 mm/s under 1 V/m is a million times slower than the thermal velocity. Current flows not because electrons race through the wire, but because a tiny bias is superimposed on their chaotic thermal motion. At the nanoscale (devices smaller than λ), transport becomes ballistic.</div>
  </div>
  </NCard>
 
  <NCard title="Numerical Example 5: PZT Piezoelectric Voltage from Mechanical Stress" color={T.eo_photon} formula={"V = g₃₃ × σ × t"}>
- <div style={{ fontSize: 12, color: T.ink, lineHeight: 1.7, marginBottom: 14 }}>
- <strong>The Experiment:</strong> A PZT (lead zirconate titanate, PbZr₀.₅₂Ti₀.₄₈O₃) piezoelectric disc has g₃₃ = 25 × 10⁻³ Vm/N, thickness t = 1 mm. A mechanical stress of σ = 10 MPa is applied. Calculate the open-circuit voltage generated.
+ <div style={{ fontSize: 16.5, color: T.ink, lineHeight: 1.8, marginBottom: 14 }}>
+ <strong>The Experiment:</strong> A PZT (lead zirconate titanate, PbZr₀.₅₂Ti₀.₄₈O₃) piezoelectric disc has g₃₃ <span>=</span> 25 × 10⁻³ Vm/N, thickness t <span>=</span> 1 mm. A mechanical stress of σ <span>=</span> 10 MPa is applied. Calculate the open-circuit voltage generated.
  </div>
  <div style={{ padding: "3px 0", marginBottom: 14 }}>
- <div style={{ fontSize: 10, fontWeight: 500, color: T.eo_photon, marginBottom: 6 }}>Think of it this way:</div>
- <div style={{ fontSize: 11, color: T.ink, lineHeight: 1.7 }}>Piezoelectricity means "pressure electricity." In pzt, the crystal structure lacks a center of symmetry, so squeezing it shifts positive and negative ion sublattices in opposite directions, creating a voltage. It is like squeezing a lemon -- the harder you press, the more juice (voltage) comes out. pzt is the champion piezoelectric because its ions are especially easy to displace.</div>
+ <div style={{ fontSize: 14.5, fontWeight: 500, color: T.eo_photon, marginBottom: 6 }}>Think of it this way:</div>
+ <div style={{ fontSize: 16.5, color: T.ink, lineHeight: 1.8 }}>Piezoelectricity means "pressure electricity." In pzt, the crystal structure lacks a center of symmetry, so squeezing it shifts positive and negative ion sublattices in opposite directions, creating a voltage. It is like squeezing a lemon -- the harder you press, the more juice (voltage) comes out. pzt is the champion piezoelectric because its ions are especially easy to displace.</div>
  </div>
- <div style={{ fontSize: 11, color: T.muted, marginBottom: 8 }}><strong style={{ color: T.ink }}>Step 1 -- Given:</strong></div>
+ <div style={{ fontSize: 15, color: T.muted, marginBottom: 8 }}><strong style={{ color: T.ink }}>Step 1 -- Given:</strong></div>
  <div style={{ display: "flex", flexDirection: "column", gap: 4, marginBottom: 14 }}>
  <InfoRow label="Piezoelectric voltage coefficient" value="g₃₃ = 25 × 10⁻³ Vm/N" />
  <InfoRow label="Applied stress" value="σ = 10 MPa = 10⁷ N/m²" />
  <InfoRow label="Disc thickness" value="t = 1 mm = 10⁻³ m" />
  </div>
- <div style={{ fontSize: 11, color: T.muted, marginBottom: 8 }}><strong style={{ color: T.ink }}>Step 2 -- Calculate:</strong></div>
+ <div style={{ fontSize: 15, color: T.muted, marginBottom: 8 }}><strong style={{ color: T.ink }}>Step 2 -- Calculate:</strong></div>
  <div style={{ display: "flex", flexDirection: "column", gap: 2, marginBottom: 14 }}>
  <CalcRow eq="V = g₃₃ × σ × t = 25×10⁻³ × 10⁷ × 10⁻³" result="" color={T.eo_photon} />
  <CalcRow eq="= 25 × 10" result="V = 250 V" color={T.eo_photon} />
  </div>
  <div style={{ padding: "3px 0" }}>
- <div style={{ fontSize: 9, letterSpacing: 2, color: T.eo_photon, fontWeight: 500, marginBottom: 4 }}>Interpretation</div>
- <div style={{ fontSize: 11, color: T.ink, lineHeight: 1.7 }}>A modest 10 MPa stress on a 1 mm pzt disc generates 250 V -- enough to create a spark. This is exactly how lighters and gas igniters work: a spring-loaded hammer strikes a pzt crystal, generating kilovolts. pzt is also used in ultrasonic transducers (medical imaging), fuel injectors (diesel engines), and energy harvesters (harvesting vibrations from footsteps or machinery).</div>
+ <div style={{ fontSize: 14, letterSpacing: 1.5, color: T.eo_photon, fontWeight: 500, marginBottom: 4 }}>Interpretation</div>
+ <div style={{ fontSize: 16.5, color: T.ink, lineHeight: 1.8 }}>A modest 10 MPa stress on a 1 mm pzt disc generates 250 V -- enough to create a spark. This is exactly how lighters and gas igniters work: a spring-loaded hammer strikes a pzt crystal, generating kilovolts. pzt is also used in ultrasonic transducers (medical imaging), fuel injectors (diesel engines), and energy harvesters (harvesting vibrations from footsteps or machinery).</div>
  </div>
  </NCard>
 
- <NCard title="Numerical Example 6: P3HT Polymer Semiconductor Band Gap and Absorption" color={T.eo_photon} formula={fx("λ_edge = hc/E_g")}>
- <div style={{ fontSize: 12, color: T.ink, lineHeight: 1.7, marginBottom: 14 }}>
- <strong>The Experiment:</strong> Poly(3-hexylthiophene) (P3HT) is a conjugated polymer used in organic solar cells. Its optical band gap is E_g = 1.9 eV. Calculate the absorption edge wavelength and explain why P3HT appears reddish-purple.
+ <NCard title="Numerical Example 6: P3HT Polymer Semiconductor Band Gap and Absorption" color={T.eo_photon} formula={fmtMath("λ_edge = hc/E_g")}>
+ <div style={{ fontSize: 16.5, color: T.ink, lineHeight: 1.8, marginBottom: 14 }}>
+ <strong>The Experiment:</strong> Poly(3-hexylthiophene) (P3HT) is a conjugated polymer used in organic solar cells. Its optical band gap is E<sub>g</sub> = 1.9 eV. Calculate the absorption edge wavelength and explain why P3HT appears reddish-purple.
  </div>
  <div style={{ padding: "3px 0", marginBottom: 14 }}>
- <div style={{ fontSize: 10, fontWeight: 500, color: T.eo_photon, marginBottom: 6 }}>Think of it this way:</div>
- <div style={{ fontSize: 11, color: T.ink, lineHeight: 1.7 }}>Conjugated polymers have alternating single and double bonds along the backbone, creating delocalized electrons that behave like electrons in a 1D quantum box. The "box" length is the conjugation length -- typically 5-20 repeat units. Longer conjugation lowers the gap. P3HT's 1.9 eV gap absorbs blue and green light, transmitting red -- giving it a characteristic wine-purple color in thin films.</div>
+ <div style={{ fontSize: 14.5, fontWeight: 500, color: T.eo_photon, marginBottom: 6 }}>Think of it this way:</div>
+ <div style={{ fontSize: 16.5, color: T.ink, lineHeight: 1.8 }}>Conjugated polymers have alternating single and double bonds along the backbone, creating delocalized electrons that behave like electrons in a 1D quantum box. The "box" length is the conjugation length -- typically 5-20 repeat units. Longer conjugation lowers the gap. P3HT's 1.9 eV gap absorbs blue and green light, transmitting red -- giving it a characteristic wine-purple color in thin films.</div>
  </div>
- <div style={{ fontSize: 11, color: T.muted, marginBottom: 8 }}><strong style={{ color: T.ink }}>Step 1 -- Given:</strong></div>
+ <div style={{ fontSize: 15, color: T.muted, marginBottom: 8 }}><strong style={{ color: T.ink }}>Step 1 -- Given:</strong></div>
  <div style={{ display: "flex", flexDirection: "column", gap: 4, marginBottom: 14 }}>
  <InfoRow label="Band gap (P3HT)" value="Eg = 1.9 eV (HOMO-LUMO gap)" />
  <InfoRow label="hc" value="1240 eV·nm" />
  <InfoRow label="Visible spectrum" value="400 nm (violet) to 700 nm (red)" />
  </div>
- <div style={{ fontSize: 11, color: T.muted, marginBottom: 8 }}><strong style={{ color: T.ink }}>Step 2 -- Calculate:</strong></div>
+ <div style={{ fontSize: 15, color: T.muted, marginBottom: 8 }}><strong style={{ color: T.ink }}>Step 2 -- Calculate:</strong></div>
  <div style={{ display: "flex", flexDirection: "column", gap: 2, marginBottom: 14 }}>
  <CalcRow eq="λ_edge = hc/Eg = 1240/1.9" result="λ_edge = 653 nm (red edge)" color={T.eo_photon} />
  <CalcRow eq="Absorption peak: typically ~520 nm (green)" result="Absorbs violet, blue, green" color={T.eo_photon} />
  <CalcRow eq="Transmitted/reflected light:" result="Red → appears reddish-purple" color={T.eo_photon} />
  </div>
  <div style={{ padding: "3px 0" }}>
- <div style={{ fontSize: 9, letterSpacing: 2, color: T.eo_photon, fontWeight: 500, marginBottom: 4 }}>Interpretation</div>
- <div style={{ fontSize: 11, color: T.ink, lineHeight: 1.7 }}>P3HT absorbs photons with λ less than 653 nm, covering most of the visible spectrum. However, its 1.9 eV gap misses the infrared portion of sunlight (which carries ~50% of solar energy). This is why P3HT:PCBM organic solar cells reach only ~5% efficiency, compared to ~25% for silicon. Newer low-bandgap polymers like PTB7 (E_g ≈ 1.6 eV) capture more of the solar spectrum, pushing organic PV efficiencies above 18%.</div>
+ <div style={{ fontSize: 14, letterSpacing: 1.5, color: T.eo_photon, fontWeight: 500, marginBottom: 4 }}>Interpretation</div>
+ <div style={{ fontSize: 16.5, color: T.ink, lineHeight: 1.8 }}>P3HT absorbs photons with λ less than 653 nm, covering most of the visible spectrum. However, its 1.9 eV gap misses the infrared portion of sunlight (which carries ~50% of solar energy). This is why P3HT:PCBM organic solar cells reach only ~5% efficiency, compared to ~25% for silicon. Newer low-bandgap polymers like PTB7 (E<sub>g</sub> ≈ 1.6 eV) capture more of the solar spectrum, pushing organic PV efficiencies above 18%.</div>
  </div>
  </NCard>
 
@@ -8111,8 +8166,8 @@ function Synthesis3DView({ selected, frame }) {
  blackP: { color: "var(--ch-accent)", temp: "200°C / 1 GPa", sub: "Anvil press", desc: "Red P → Black P layers" }
  }[selected];
 
- const W = 240, H = 200;
- const cx = W / 2, cy = 115;
+ const W = 280, H = 225;
+ const cx = W / 2, cy = 122;
  const hexR = 12; // honeycomb cell size
 
  // Build honeycomb grid positions (axial coords → pixel)
@@ -8143,7 +8198,7 @@ function Synthesis3DView({ selected, frame }) {
  return (
  <div>
  <svg viewBox={`0 0 ${W} ${H}`} style={{ width: "100%", background: `linear-gradient(180deg, #161411 0%, #161411 100%)`, borderRadius: 8, display: "block", border: `1.5px solid ${tint(cfg.color, "33")}` }}>
- <text x={W / 2} y={14} textAnchor="middle" fontSize={9} fill="var(--ch-accent)" fontWeight="500" fontFamily="monospace">{cfg.temp}</text>
+ <text x={W / 2} y={18} textAnchor="middle" fontSize={12} fill="var(--ch-accent)" fontWeight="500" fontFamily="monospace">{cfg.temp}</text>
 
  {/* Gas precursors */}
  {gas.map((g, i) => (
@@ -8154,8 +8209,8 @@ function Synthesis3DView({ selected, frame }) {
  ))}
 
  {/* Substrate base line */}
- <rect x={20} y={cy + 50} width={W - 40} height={18} rx={3} fill="color-mix(in srgb, var(--ch-accent) 7%, transparent)" stroke="color-mix(in srgb, var(--ch-accent) 20%, transparent)" strokeWidth={0.5} />
- <text x={W / 2} y={cy + 63} textAnchor="middle" fontSize={8} fill="var(--ch-accent)" fontFamily="monospace">{cfg.sub}</text>
+ <rect x={24} y={cy + 48} width={W - 48} height={22} rx={3} fill="color-mix(in srgb, var(--ch-accent) 7%, transparent)" stroke="color-mix(in srgb, var(--ch-accent) 20%, transparent)" strokeWidth={0.5} />
+ <text x={W / 2} y={cy + 63} textAnchor="middle" fontSize={12} fill="var(--ch-accent)" fontFamily="monospace">{cfg.sub}</text>
 
  {/* Honeycomb lattice growing outward */}
  {hexAtoms.map((atom, i) => {
@@ -8181,7 +8236,7 @@ function Synthesis3DView({ selected, frame }) {
  <circle cx={cx} cy={cy} r={growRadius} fill="none" stroke={cfg.color} strokeWidth={0.8} opacity={0.2} strokeDasharray="3,3" />
 
  {/* Label */}
- <text x={W / 2} y={H - 6} textAnchor="middle" fontSize={8} fill="var(--muted)" fontFamily="monospace">{cfg.desc}</text>
+ <text x={W / 2} y={H - 8} textAnchor="middle" fontSize={11.5} fill="var(--muted)" fontFamily="monospace">{cfg.desc}</text>
  </svg>
  </div>
  );
@@ -8287,8 +8342,8 @@ function TwoDMaterialsSection() {
  // Hexagonal lattice drawing helper
  // 3D isometric projection
  const iso3d = (x, y, z) => ({
- px: 120 + (x - y) * 0.75,
- py: 100 + (x + y) * 0.43 - z * 0.9
+ px: 136 + (x - y) * 0.75,
+ py: 108 + (x + y) * 0.43 - z * 0.9
  });
 
  const drawHexLattice = () => {
@@ -8360,9 +8415,9 @@ function TwoDMaterialsSection() {
  );
  });
  });
- atoms.push(<text key="lbl-s1" x={225} y={70} fontSize={9} fill={sCol} fontWeight="500">S</text>);
- atoms.push(<text key="lbl-m" x={225} y={95} fontSize={9} fill={mCol} fontWeight="500">{mLabel}</text>);
- atoms.push(<text key="lbl-s2" x={225} y={120} fontSize={9} fill={sCol} fontWeight="500">S</text>);
+ atoms.push(<text key="lbl-s1" x={252} y={76} fontSize={12} fill={sCol} fontWeight="500">S</text>);
+ atoms.push(<text key="lbl-m" x={252} y={104} fontSize={12} fill={mCol} fontWeight="500">{mLabel}</text>);
+ atoms.push(<text key="lbl-s2" x={252} y={132} fontSize={12} fill={sCol} fontWeight="500">S</text>);
  } else if (selected === "hBN") {
  positions.forEach((a, i) => {
  positions.forEach((b, j) => {
@@ -8376,17 +8431,23 @@ function TwoDMaterialsSection() {
  });
  positions.forEach((a, i) => {
  const isB = (a.q + a.r + 100) % 2 === 0;
- const col = isB ? "var(--ch-accent)" : "var(--ch-accent)";
  const { px, py } = iso3d(a.fx, a.fy, 0);
  atoms.push(
  <g key={`a-${i}`}>
  <circle cx={px} cy={py + 1} r={5.5} fill="#00000018" />
- <circle cx={px} cy={py} r={5.5} fill={tint(col, "cc")} stroke={col} strokeWidth={0.8} />
- <circle cx={px - 1} cy={py - 1} r={2} fill="#ffffff33" />
- <text x={px} y={py + 3} textAnchor="middle" fill="#fff" fontSize={6} fontWeight="500">{isB ? "B" : "N"}</text>
+ <circle cx={px} cy={py} r={5.5} fill={isB ? "var(--ch-accent)" : T.panel} stroke="var(--ch-accent)" strokeWidth={isB ? 0.8 : 1.8} />
+ {isB && <circle cx={px - 1} cy={py - 1} r={2} fill="#ffffff33" />}
  </g>
  );
  });
+ atoms.push(
+ <g key="hbn-legend">
+ <circle cx={84} cy={194} r={5} fill="var(--ch-accent)" />
+ <text x={94} y={198} fontSize={12} fill={T.ink} fontWeight="500">B</text>
+ <circle cx={154} cy={194} r={5} fill={T.panel} stroke="var(--ch-accent)" strokeWidth={1.8} />
+ <text x={164} y={198} fontSize={12} fill={T.ink} fontWeight="500">N</text>
+ </g>
+ );
  } else if (selected === "blackP") {
  // Puckered: alternating z-heights
  const pPositions = [];
@@ -8432,7 +8493,7 @@ function TwoDMaterialsSection() {
  <div style={{ display: "flex", gap: 4, marginBottom: 14, flexWrap: "wrap" }}>
  {Object.entries(materials2D).map(([id, m]) => (
  <button key={id} onClick={() => setSelected(id)} style={{
- padding: "6px 12px", borderRadius: 8, fontSize: 12, fontWeight: 500,
+ padding: "6px 12px", borderRadius: 8, fontSize: 16.5, fontWeight: 500,
  background: id === selected ? tint(m.color, "22") : T.surface,
  border: `1.5px solid ${id === selected ? m.color : T.border}`,
  color: id === selected ? m.color : T.muted, cursor: "pointer"
@@ -8443,12 +8504,12 @@ function TwoDMaterialsSection() {
  {/* Main content */}
  <div style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 10, marginBottom: 14 }}>
  {/* Structure / Synthesis toggle */}
- <div style={{ width: "100%", maxWidth: 374 }}>
+ <div style={{ width: "100%", maxWidth: 400 }}>
  {/* Toggle buttons */}
  <div style={{ display: "flex", marginBottom: 6, borderRadius: 6, overflow: "hidden", border: `1.5px solid ${tint(mat.color, "44")}` }}>
  {["structure", "synthesis"].map(mode => (
  <button key={mode} onClick={() => setViewMode(mode)} style={{
- flex: 1, padding: "5px 8px", fontSize: 11, fontWeight: 500, border: "none", cursor: "pointer",
+ flex: 1, padding: "5px 8px", fontSize: 14, fontWeight: 500, border: "none", cursor: "pointer",
  background: viewMode === mode ? tint(mat.color, "22") : T.surface,
  color: viewMode === mode ? mat.color : T.muted,
  borderBottom: `2px solid ${viewMode === mode ? mat.color : "transparent"}`
@@ -8457,9 +8518,9 @@ function TwoDMaterialsSection() {
  </div>
 
  {viewMode === "structure" ? (
- <svg viewBox="0 0 240 210" style={{ width: "100%", background: `radial-gradient(ellipse at center, ${tint(mat.color, "08")} 0%, ${T.surface} 70%)`, borderRadius: 10, border: `1.5px solid ${tint(mat.color, "33")}` }}>
+ <svg viewBox="0 0 280 230" style={{ width: "100%", background: `radial-gradient(ellipse at center, ${tint(mat.color, "08")} 0%, ${T.surface} 70%)`, borderRadius: 10, border: `1.5px solid ${tint(mat.color, "33")}` }}>
  {drawHexLattice()}
- <text x={120} y={200} textAnchor="middle" fill={mat.color} fontSize={10} fontWeight="500" fontFamily="monospace">
+ <text x={140} y={220} textAnchor="middle" fill={mat.color} fontSize={12.5} fontWeight="500" fontFamily="monospace">
  {mat.label} — 3D Structure
  </text>
  </svg>
@@ -8472,17 +8533,17 @@ function TwoDMaterialsSection() {
  <div style={{ width: "100%", display: "flex", flexDirection: "column", gap: 10 }}>
  {/* Basic info */}
  <div style={{ background: T.panel, borderRadius: 10, padding: 12, border: `1.5px solid ${tint(mat.color, "33")}` }}>
- <div style={{ fontSize: 14, fontWeight: 500, color: mat.color, marginBottom: 6 }}>{mat.label}</div>
- <div style={{ fontSize: 12, color: T.muted, marginBottom: 2, fontFamily: "monospace" }}>Formula: {mat.formula}</div>
- <div style={{ fontSize: 12, color: T.muted, marginBottom: 2 }}>Isolated: {mat.year}</div>
- <div style={{ fontSize: 12, color: T.muted, marginBottom: 2 }}>Band Gap: <span style={{ color: mat.color, fontWeight: 500 }}>{mat.bandGap} eV</span> ({mat.gapType})</div>
+ <div style={{ fontSize: 15.5, fontWeight: 500, color: mat.color, marginBottom: 6 }}>{mat.label}</div>
+ <div style={{ fontSize: 14.5, color: T.muted, marginBottom: 2, fontFamily: "monospace" }}>Formula: {mat.formula}</div>
+ <div style={{ fontSize: 14.5, color: T.muted, marginBottom: 2 }}>Isolated: {mat.year}</div>
+ <div style={{ fontSize: 16.5, color: T.muted, marginBottom: 2 }}>Band Gap: <span style={{ color: mat.color, fontWeight: 500 }}>{mat.bandGap} eV</span> ({mat.gapType})</div>
  </div>
 
  {/* Key properties */}
  <div style={{ background: T.surface, borderRadius: 8, padding: "10px 14px", border: `1px solid ${T.border}` }}>
- <div style={{ fontSize: 12, fontWeight: 500, color: T.ink, marginBottom: 6 }}>Key Properties</div>
+ <div style={{ fontSize: 16.5, fontWeight: 500, color: T.ink, marginBottom: 6 }}>Key Properties</div>
  {mat.properties.map((p, i) => (
- <div key={i} style={{ fontSize: 12, color: T.ink, lineHeight: 1.8 }}>
+ <div key={i} style={{ fontSize: 16.5, color: T.ink, lineHeight: 1.8 }}>
  <span style={{ color: mat.color, fontWeight: 500, marginRight: 6 }}>&#8226;</span>{p}
  </div>
  ))}
@@ -8490,13 +8551,13 @@ function TwoDMaterialsSection() {
 
  {/* Applications */}
  <div style={{ background: T.surface, borderRadius: 8, padding: "10px 14px", border: `1px solid ${T.border}` }}>
- <div style={{ fontSize: 12, fontWeight: 500, color: T.ink, marginBottom: 4 }}>Applications</div>
- <div style={{ fontSize: 12, color: T.ink, lineHeight: 1.6 }}>{mat.applications}</div>
+ <div style={{ fontSize: 16.5, fontWeight: 500, color: T.ink, marginBottom: 4 }}>Applications</div>
+ <div style={{ fontSize: 16.5, color: T.ink, lineHeight: 1.8 }}>{mat.applications}</div>
  </div>
 
  {/* Synthesis step-by-step */}
  <div style={{ background: T.surface, borderRadius: 8, padding: "10px 14px", border: `1px solid ${T.border}` }}>
- <div style={{ fontSize: 12, fontWeight: 500, color: mat.color, marginBottom: 6 }}>Synthesis — Step by Step</div>
+ <div style={{ fontSize: 16.5, fontWeight: 500, color: mat.color, marginBottom: 6 }}>Synthesis — Step by Step</div>
  <div style={{ display: "flex", flexDirection: "column", gap: 0 }}>
  {mat.synthSteps.map((s, i, arr) => (
  <div key={i} style={{ display: "flex", gap: 8, alignItems: "stretch" }}>
@@ -8504,9 +8565,9 @@ function TwoDMaterialsSection() {
  <div style={{ width: 10, height: 10, borderRadius: "50%", background: mat.color, border: `2px solid ${T.panel}`, boxShadow: `0 0 0 1.5px ${tint(mat.color, "40")}`, flexShrink: 0, marginTop: 4 }} />
  {i < arr.length - 1 && <div style={{ width: 1.5, flex: 1, background: tint(mat.color, "30") }} />}
  </div>
- <div style={{ paddingBottom: 8 }}>
- <div style={{ fontSize: 11, fontWeight: 500, color: T.ink }}>{s.step}</div>
- <div style={{ fontSize: 10, color: T.muted, lineHeight: 1.5 }}>{s.detail}</div>
+ <div style={{ paddingBottom: 8, flex: 1, minWidth: 0 }}>
+ <div style={{ fontSize: 15, fontWeight: 500, color: T.ink }}>{s.step}</div>
+ <div style={{ fontSize: 15.5, color: T.muted, lineHeight: 1.75, textAlign: "justify" }}>{s.detail}</div>
  </div>
  </div>
  ))}
@@ -8515,14 +8576,14 @@ function TwoDMaterialsSection() {
 
  {/* Thin Film Growth mini-panel */}
  <div style={{ background: T.panel, borderRadius: 10, padding: 12, border: `1.5px solid ${tint(mat.color, "33")}` }}>
- <div style={{ fontSize: 12, fontWeight: 500, color: mat.color, marginBottom: 6 }}>Thin Film Growth — Band Gap vs Thickness</div>
- <div style={{ fontSize: 12, color: T.muted, marginBottom: 6 }}>Layers: {layers}</div>
+ <div style={{ fontSize: 16.5, fontWeight: 500, color: mat.color, marginBottom: 6 }}>Thin Film Growth — Band Gap vs Thickness</div>
+ <div style={{ fontSize: 14.5, color: T.muted, marginBottom: 6 }}>Layers: {layers}</div>
  <input type="range" min={1} max={10} value={layers} onChange={e => setLayers(Number(e.target.value))}
  style={{ width: "100%", accentColor: mat.color, marginBottom: 6 }} />
- <div style={{ display: "flex", justifyContent: "space-between", fontSize: 12, color: T.muted, marginBottom: 6 }}>
+ <div style={{ display: "flex", justifyContent: "space-between", fontSize: 14.5, color: T.muted, marginBottom: 6 }}>
  <span>1 layer</span><span>10 layers (bulk-like)</span>
  </div>
- <div style={{ fontSize: 13, fontWeight: 500, color: mat.color, fontFamily: "monospace" }}>
+ <div style={{ fontSize: 14.5, fontWeight: 500, color: mat.color, fontFamily: "monospace" }}>
  Band Gap at {layers}L: {currentGap.toFixed(2)} eV
  </div>
  {/* Mini bar showing gap */}
@@ -8535,13 +8596,13 @@ function TwoDMaterialsSection() {
 
  {/* Comparison table */}
  <div style={{ background: T.panel, borderRadius: 10, padding: 14, border: `1.5px solid ${T.border}` }}>
- <div style={{ fontSize: 13, fontWeight: 500, color: T.ink, marginBottom: 10 }}>2D Materials — Side by Side</div>
+ <div style={{ fontSize: 17, fontWeight: 500, color: T.ink, marginBottom: 10 }}>2D Materials — Side by Side</div>
  <div style={{ overflowX: "auto" }}>
- <table style={{ width: "100%", borderCollapse: "collapse", tableLayout: "fixed", wordWrap: "break-word", fontSize: 12 }}>
+ <table style={{ width: "100%", borderCollapse: "collapse", tableLayout: "fixed", wordWrap: "break-word", fontSize: 14 }}>
  <thead>
  <tr style={{ borderBottom: `2px solid ${T.border}` }}>
  {["Property", "Graphene", "MoS₂", "hBN", "WS₂", "Black P"].map(h => (
- <th key={h} style={{ padding: "6px 8px", textAlign: "left", color: T.muted, fontWeight: 500, fontSize: 12 }}>{h}</th>
+ <th key={h} style={{ padding: "6px 8px", textAlign: "left", color: T.muted, fontWeight: 500, fontSize: 14 }}>{h}</th>
  ))}
  </tr>
  </thead>
@@ -8556,9 +8617,9 @@ function TwoDMaterialsSection() {
  const colors = ["var(--muted)", "var(--ch-accent)", "var(--ch-accent)", "var(--ch-accent)", "var(--ch-accent)"];
  return (
  <tr key={i} style={{ borderBottom: `1px solid ${T.border}`, background: i % 2 === 0 ? T.surface : T.panel }}>
- <td style={{ padding: "5px 8px", fontWeight: 500, color: T.ink, fontSize: 12 }}>{row.prop}</td>
+ <td style={{ padding: "5px 8px", fontWeight: 500, color: T.ink, fontSize: 14 }}>{row.prop}</td>
  {row.vals.map((v, j) => (
- <td key={j} style={{ padding: "5px 8px", color: colors[j], fontSize: 12 }}>{v}</td>
+ <td key={j} style={{ padding: "5px 8px", color: colors[j], fontSize: 14 }}>{v}</td>
  ))}
  </tr>
  );
@@ -8569,20 +8630,20 @@ function TwoDMaterialsSection() {
  </div>
 
  <NCard title="Numerical Example: Graphene Carrier Mobility and Mean Free Path" color={T.eo_photon} formula={"σ = neμ, l = μ√(2m*kT)/e"}>
- <div style={{ fontSize: 12, color: T.ink, lineHeight: 1.7, marginBottom: 14 }}>
- <strong>The Experiment:</strong> Graphene has an extraordinary electron mobility of μ = 200,000 cm²/Vs at a carrier density n = 10¹² cm⁻². Calculate the sheet conductivity, drift velocity at E = 1 V/cm, and mean free path. Compare with silicon (μ = 1,400 cm²/Vs).
+ <div style={{ fontSize: 16.5, color: T.ink, lineHeight: 1.8, marginBottom: 14 }}>
+ <strong>The Experiment:</strong> Graphene has an extraordinary electron mobility of μ <span>=</span> 200,000 cm²/Vs at a carrier density n <span>=</span> 10¹² cm⁻². Calculate the sheet conductivity, drift velocity at E <span>=</span> 1 V/cm, and mean free path. Compare with silicon (μ <span>=</span> 1,400 cm²/Vs).
  </div>
  <div style={{ padding: "3px 0", marginBottom: 14 }}>
- <div style={{ fontSize: 10, fontWeight: 500, color: T.eo_photon, marginBottom: 6 }}>Think of it this way:</div>
- <div style={{ fontSize: 11, color: T.ink, lineHeight: 1.7 }}>Mobility is like the top speed of a car on a highway. In silicon, electrons are like cars in city traffic -- constantly scattering off impurities and lattice vibrations. In graphene, the honeycomb lattice is so perfect that electrons are like race cars on an empty autobahn -- they travel micrometers before scattering, roughly 1000x farther than in silicon.</div>
+ <div style={{ fontSize: 14.5, fontWeight: 500, color: T.eo_photon, marginBottom: 6 }}>Think of it this way:</div>
+ <div style={{ fontSize: 16.5, color: T.ink, lineHeight: 1.8 }}>Mobility is like the top speed of a car on a highway. In silicon, electrons are like cars in city traffic -- constantly scattering off impurities and lattice vibrations. In graphene, the honeycomb lattice is so perfect that electrons are like race cars on an empty autobahn -- they travel micrometers before scattering, roughly 1000x farther than in silicon.</div>
  </div>
- <div style={{ fontSize: 11, color: T.muted, marginBottom: 8 }}><strong style={{ color: T.ink }}>Step 1 -- Calculate conductivity and drift velocity:</strong></div>
+ <div style={{ fontSize: 15, color: T.muted, marginBottom: 8 }}><strong style={{ color: T.ink }}>Step 1 -- Calculate conductivity and drift velocity:</strong></div>
  <div style={{ display: "flex", flexDirection: "column", gap: 4, marginBottom: 14 }}>
  <InfoRow label="Carrier density" value="n = 10¹² cm⁻² = 10¹⁶ m⁻²" />
  <InfoRow label="Mobility (graphene)" value="μ = 200,000 cm²/Vs = 20 m²/Vs" />
  <InfoRow label="Applied field" value="E = 1 V/cm = 100 V/m" />
  </div>
- <div style={{ fontSize: 11, color: T.muted, marginBottom: 8 }}><strong style={{ color: T.ink }}>Step 2 -- Calculate:</strong></div>
+ <div style={{ fontSize: 15, color: T.muted, marginBottom: 8 }}><strong style={{ color: T.ink }}>Step 2 -- Calculate:</strong></div>
  <div style={{ display: "flex", flexDirection: "column", gap: 2, marginBottom: 14 }}>
  <CalcRow eq="Sheet conductivity: σ = neμ = (10¹⁶)(1.6×10⁻¹⁹)(20)" result="= 3.2 × 10⁻² S/□" color={T.eo_photon} />
  <CalcRow eq="Drift velocity: v_d = μE = 200,000 × 1" result="= 2 × 10⁵ cm/s = 2 km/s" color={T.eo_photon} />
@@ -8590,53 +8651,53 @@ function TwoDMaterialsSection() {
  <CalcRow eq="Si comparison: l_Si ≈ (1400/200000) × 1 μm" result="≈ 7 nm (143× shorter)" color={T.eo_photon} />
  </div>
  <div style={{ padding: "3px 0" }}>
- <div style={{ fontSize: 9, letterSpacing: 2, color: T.eo_photon, fontWeight: 500, marginBottom: 4 }}>Interpretation</div>
- <div style={{ fontSize: 11, color: T.ink, lineHeight: 1.7 }}>Graphene electrons travel roughly 1 micrometer between scattering events -- 100-1000x farther than in conventional semiconductors. This ultra-long mean free path enables ballistic transport in devices shorter than 1 μm. The mobility is 143x higher than silicon, making graphene ideal for high-frequency transistors and ultra-sensitive sensors.</div>
+ <div style={{ fontSize: 14, letterSpacing: 1.5, color: T.eo_photon, fontWeight: 500, marginBottom: 4 }}>Interpretation</div>
+ <div style={{ fontSize: 16.5, color: T.ink, lineHeight: 1.8 }}>Graphene electrons travel roughly 1 micrometer between scattering events -- 100-1000x farther than in conventional semiconductors. This ultra-long mean free path enables ballistic transport in devices shorter than 1 μm. The mobility is 143x higher than silicon, making graphene ideal for high-frequency transistors and ultra-sensitive sensors.</div>
  </div>
  </NCard>
 
- <NCard title="Numerical Example: MoS₂ Monolayer Band Gap and Photoluminescence" color={T.eo_photon} formula={fx("λ = hc/E_g")}>
- <div style={{ fontSize: 12, color: T.ink, lineHeight: 1.7, marginBottom: 14 }}>
+ <NCard title="Numerical Example: MoS₂ Monolayer Band Gap and Photoluminescence" color={T.eo_photon} formula={fmtMath("λ = hc/E_g")}>
+ <div style={{ fontSize: 16.5, color: T.ink, lineHeight: 1.8, marginBottom: 14 }}>
  <strong>The Experiment:</strong> Bulk MoS₂ has an indirect band gap of 1.29 eV, showing negligible photoluminescence. When exfoliated to a single monolayer, the gap becomes direct at 1.89 eV with strong PL. Calculate the emission wavelength and explain the quantum confinement effect.
  </div>
  <div style={{ padding: "3px 0", marginBottom: 14 }}>
- <div style={{ fontSize: 10, fontWeight: 500, color: T.eo_photon, marginBottom: 6 }}>Think of it this way:</div>
- <div style={{ fontSize: 11, color: T.ink, lineHeight: 1.7 }}>In bulk MoS₂, the indirect gap means electrons must change momentum to emit a photon -- like needing to turn a corner before exiting a building. In a monolayer, the band structure reorganizes so the gap becomes direct -- electrons can emit photons straight out, like walking through an open door. The gap also widens because confining electrons to a thin sheet raises their energy (quantum confinement).</div>
+ <div style={{ fontSize: 14.5, fontWeight: 500, color: T.eo_photon, marginBottom: 6 }}>Think of it this way:</div>
+ <div style={{ fontSize: 16.5, color: T.ink, lineHeight: 1.8 }}>In bulk MoS₂, the indirect gap means electrons must change momentum to emit a photon -- like needing to turn a corner before exiting a building. In a monolayer, the band structure reorganizes so the gap becomes direct -- electrons can emit photons straight out, like walking through an open door. The gap also widens because confining electrons to a thin sheet raises their energy (quantum confinement).</div>
  </div>
- <div style={{ fontSize: 11, color: T.muted, marginBottom: 8 }}><strong style={{ color: T.ink }}>Step 1 -- Compare bulk vs monolayer:</strong></div>
+ <div style={{ fontSize: 15, color: T.muted, marginBottom: 8 }}><strong style={{ color: T.ink }}>Step 1 -- Compare bulk vs monolayer:</strong></div>
  <div style={{ display: "flex", flexDirection: "column", gap: 4, marginBottom: 14 }}>
  <InfoRow label="Bulk MoS₂ band gap" value="1.29 eV (indirect)" />
  <InfoRow label="Monolayer MoS₂ band gap" value="1.89 eV (direct)" />
  <InfoRow label="Gap increase" value="ΔE = 1.89 - 1.29 = 0.60 eV (46% increase)" />
  <InfoRow label="Planck constant × c" value="hc = 1240 eV·nm" />
  </div>
- <div style={{ fontSize: 11, color: T.muted, marginBottom: 8 }}><strong style={{ color: T.ink }}>Step 2 -- Calculate PL emission wavelength:</strong></div>
+ <div style={{ fontSize: 15, color: T.muted, marginBottom: 8 }}><strong style={{ color: T.ink }}>Step 2 -- Calculate PL emission wavelength:</strong></div>
  <div style={{ display: "flex", flexDirection: "column", gap: 2, marginBottom: 14 }}>
  <CalcRow eq="λ_bulk = hc/Eg = 1240/1.29" result="= 961 nm (infrared, not visible)" color={T.eo_photon} />
  <CalcRow eq="λ_mono = hc/Eg = 1240/1.89" result="= 656 nm (red light!)" color={T.eo_photon} />
  </div>
  <div style={{ padding: "3px 0" }}>
- <div style={{ fontSize: 9, letterSpacing: 2, color: T.eo_photon, fontWeight: 500, marginBottom: 4 }}>Interpretation</div>
- <div style={{ fontSize: 11, color: T.ink, lineHeight: 1.7 }}>Monolayer MoS₂ emits red light at 656 nm -- visible to the naked eye. The indirect-to-direct transition is key: bulk MoS₂ barely luminesces because photon emission requires a phonon to conserve momentum. In the monolayer, the direct gap allows radiative recombination with near-unity quantum yield. This makes monolayer TMDs ideal for atomically thin LEDs, photodetectors, and valleytronic devices.</div>
+ <div style={{ fontSize: 14, letterSpacing: 1.5, color: T.eo_photon, fontWeight: 500, marginBottom: 4 }}>Interpretation</div>
+ <div style={{ fontSize: 16.5, color: T.ink, lineHeight: 1.8 }}>Monolayer MoS₂ emits red light at 656 nm -- visible to the naked eye. The indirect-to-direct transition is key: bulk MoS₂ barely luminesces because photon emission requires a phonon to conserve momentum. In the monolayer, the direct gap allows radiative recombination with near-unity quantum yield. This makes monolayer TMDs ideal for atomically thin LEDs, photodetectors, and valleytronic devices.</div>
  </div>
  </NCard>
 
- <NCard title="Numerical Example 3: Graphene Dirac Cone -- Electron Energy at Finite k" color={T.eo_photon} formula={fx("E(k) = ±ℏv_F|k|, v_F ≈ 10⁶ m/s")}>
- <div style={{ fontSize: 12, color: T.ink, lineHeight: 1.7, marginBottom: 14 }}>
- <strong>The Experiment:</strong> Graphene has a linear (Dirac cone) dispersion near the K-point with Fermi velocity v_F = 1.0 × 10⁶ m/s. Calculate the energy of an electron at k = 0.1 A⁻¹ from the K-point, and compare with the parabolic dispersion of a free electron at the same k.
+ <NCard title="Numerical Example 3: Graphene Dirac Cone -- Electron Energy at Finite k" color={T.eo_photon} formula={fmtMath("E(k) = ±ℏv_F|k|, v_F ≈ 10⁶ m/s")}>
+ <div style={{ fontSize: 16.5, color: T.ink, lineHeight: 1.8, marginBottom: 14 }}>
+ <strong>The Experiment:</strong> Graphene has a linear (Dirac cone) dispersion near the K-point with Fermi velocity v<sub>F</sub> = 1.0 × 10⁶ m/s. Calculate the energy of an electron at k = 0.1 A⁻¹ from the K-point, and compare with the parabolic dispersion of a free electron at the same k.
  </div>
  <div style={{ padding: "3px 0", marginBottom: 14 }}>
- <div style={{ fontSize: 10, fontWeight: 500, color: T.eo_photon, marginBottom: 6 }}>Think of it this way:</div>
- <div style={{ fontSize: 11, color: T.ink, lineHeight: 1.7 }}>In most materials, electron energy grows as k² (parabolic, like a ball rolling in a bowl). In graphene, energy grows linearly with k (like a cone -- the "Dirac cone"). This means graphene electrons behave like massless relativistic particles (photons!), moving at a constant "speed of light" v_F = c/300. The linear dispersion gives graphene its extraordinary properties: zero band gap, ultra-high mobility, and Klein tunneling.</div>
+ <div style={{ fontSize: 14.5, fontWeight: 500, color: T.eo_photon, marginBottom: 6 }}>Think of it this way:</div>
+ <div style={{ fontSize: 16.5, color: T.ink, lineHeight: 1.8 }}>In most materials, electron energy grows as k² (parabolic, like a ball rolling in a bowl). In graphene, energy grows linearly with k (like a cone -- the "Dirac cone"). This means graphene electrons behave like massless relativistic particles (photons!), moving at a constant "speed of light" v<sub>F</sub> = c/300. The linear dispersion gives graphene its extraordinary properties: zero band gap, ultra-high mobility, and Klein tunneling.</div>
  </div>
- <div style={{ fontSize: 11, color: T.muted, marginBottom: 8 }}><strong style={{ color: T.ink }}>Step 1 -- Given:</strong></div>
+ <div style={{ fontSize: 15, color: T.muted, marginBottom: 8 }}><strong style={{ color: T.ink }}>Step 1 -- Given:</strong></div>
  <div style={{ display: "flex", flexDirection: "column", gap: 4, marginBottom: 14 }}>
  <InfoRow label="Fermi velocity" value="v_F = 1.0 × 10⁶ m/s" />
  <InfoRow label="Wavevector from K-point" value="k = 0.1 A⁻¹ = 10⁹ m⁻¹" />
  <InfoRow label="ℏ" value="1.055 × 10⁻³⁴ J·s = 6.582 × 10⁻¹⁶ eV·s" />
  <InfoRow label="Free electron mass" value="m_e = 9.109 × 10⁻³¹ kg" />
  </div>
- <div style={{ fontSize: 11, color: T.muted, marginBottom: 8 }}><strong style={{ color: T.ink }}>Step 2 -- Calculate:</strong></div>
+ <div style={{ fontSize: 15, color: T.muted, marginBottom: 8 }}><strong style={{ color: T.ink }}>Step 2 -- Calculate:</strong></div>
  <div style={{ display: "flex", flexDirection: "column", gap: 2, marginBottom: 14 }}>
  <CalcRow eq="Egraphene = ℏv_F k = 6.582×10⁻¹⁶ × 10⁶ × 10⁹" result="E = 0.658 eV" color={T.eo_photon} />
  <CalcRow eq="E_free = ℏ²k²/(2m_e) = (1.055×10⁻³⁴)² × (10⁹)²/(2 × 9.109×10⁻³¹)" result="" color={T.eo_photon} />
@@ -8644,27 +8705,27 @@ function TwoDMaterialsSection() {
  <CalcRow eq="Ratio: Egraphene/E_free = 0.658/0.0611" result="= 10.8× higher" color={T.eo_photon} />
  </div>
  <div style={{ padding: "3px 0" }}>
- <div style={{ fontSize: 9, letterSpacing: 2, color: T.eo_photon, fontWeight: 500, marginBottom: 4 }}>Interpretation</div>
- <div style={{ fontSize: 11, color: T.ink, lineHeight: 1.7 }}>At k = 0.1 A⁻¹, a graphene electron has 0.66 eV of energy -- nearly 11× more than a free electron. The linear dispersion means graphene electrons move at v<sub>F</sub> regardless of energy (like photons), while free electrons slow down at low energy. This ultra-fast response makes graphene ideal for photodetectors with bandwidth exceeding 500 GHz and for saturable absorbers in ultrafast lasers.</div>
+ <div style={{ fontSize: 14, letterSpacing: 1.5, color: T.eo_photon, fontWeight: 500, marginBottom: 4 }}>Interpretation</div>
+ <div style={{ fontSize: 16.5, color: T.ink, lineHeight: 1.8 }}>At k <span>=</span> 0.1 A⁻¹, a graphene electron has 0.66 eV of energy -- nearly 11× more than a free electron. The linear dispersion means graphene electrons move at v<sub>F</sub> regardless of energy (like photons), while free electrons slow down at low energy. This ultra-fast response makes graphene ideal for photodetectors with bandwidth exceeding 500 GHz and for saturable absorbers in ultrafast lasers.</div>
  </div>
  </NCard>
 
  <NCard title="Numerical Example 4: hBN Tunnel Barrier -- Tunneling Current Through Few Layers" color={T.eo_photon} formula={"T ≈ exp(−2κd), κ = √(2m*ΔE)/ℏ"}>
- <div style={{ fontSize: 12, color: T.ink, lineHeight: 1.7, marginBottom: 14 }}>
- <strong>The Experiment:</strong> Hexagonal boron nitride (hBN) has a band gap of 6.0 eV. A graphene/hBN/graphene tunnel junction uses 3 layers of hBN (total thickness d = 1.0 nm). With the barrier height ΔE = 1.5 eV (Fermi level to hBN conduction band) and m* = 0.5 m_e, calculate the tunneling transmission coefficient.
+ <div style={{ fontSize: 16.5, color: T.ink, lineHeight: 1.8, marginBottom: 14 }}>
+ <strong>The Experiment:</strong> Hexagonal boron nitride (hBN) has a band gap of 6.0 eV. A graphene/hBN/graphene tunnel junction uses 3 layers of hBN (total thickness d = 1.0 nm). With the barrier height ΔE = 1.5 eV (Fermi level to hBN conduction band) and m* = 0.5 m<sub>e</sub>, calculate the tunneling transmission coefficient.
  </div>
  <div style={{ padding: "3px 0", marginBottom: 14 }}>
- <div style={{ fontSize: 10, fontWeight: 500, color: T.eo_photon, marginBottom: 6 }}>Think of it this way:</div>
- <div style={{ fontSize: 11, color: T.ink, lineHeight: 1.7 }}>hBN is the "duct tape" of 2D materials -- an atomically flat insulator perfect for tunneling barriers. Electrons cannot classically cross the wide 6 eV gap, but quantum mechanically they tunnel through. Each hBN layer (~0.33 nm) exponentially attenuates the wave function. Three layers give measurable tunnel current; ten layers block it almost completely.</div>
+ <div style={{ fontSize: 14.5, fontWeight: 500, color: T.eo_photon, marginBottom: 6 }}>Think of it this way:</div>
+ <div style={{ fontSize: 16.5, color: T.ink, lineHeight: 1.8 }}>hBN is the "duct tape" of 2D materials -- an atomically flat insulator perfect for tunneling barriers. Electrons cannot classically cross the wide 6 eV gap, but quantum mechanically they tunnel through. Each hBN layer (~0.33 nm) exponentially attenuates the wave function. Three layers give measurable tunnel current; ten layers block it almost completely.</div>
  </div>
- <div style={{ fontSize: 11, color: T.muted, marginBottom: 8 }}><strong style={{ color: T.ink }}>Step 1 -- Given:</strong></div>
+ <div style={{ fontSize: 15, color: T.muted, marginBottom: 8 }}><strong style={{ color: T.ink }}>Step 1 -- Given:</strong></div>
  <div style={{ display: "flex", flexDirection: "column", gap: 4, marginBottom: 14 }}>
  <InfoRow label="Barrier thickness" value="d = 1.0 nm = 10⁻⁹ m (3 layers)" />
  <InfoRow label="Barrier height" value="ΔE = 1.5 eV = 2.40 × 10⁻¹⁹ J" />
  <InfoRow label="Effective mass in hBN" value="m* = 0.5 m_e = 4.55 × 10⁻³¹ kg" />
  <InfoRow label="ℏ" value="1.055 × 10⁻³⁴ J·s" />
  </div>
- <div style={{ fontSize: 11, color: T.muted, marginBottom: 8 }}><strong style={{ color: T.ink }}>Step 2 -- Calculate:</strong></div>
+ <div style={{ fontSize: 15, color: T.muted, marginBottom: 8 }}><strong style={{ color: T.ink }}>Step 2 -- Calculate:</strong></div>
  <div style={{ display: "flex", flexDirection: "column", gap: 2, marginBottom: 14 }}>
  <CalcRow eq="κ = √(2m*ΔE)/ℏ = √(2 × 4.55×10⁻³¹ × 2.40×10⁻¹⁹) / 1.055×10⁻³⁴" result="" color={T.eo_photon} />
  <CalcRow eq="= √(2.184×10⁻⁴⁹) / 1.055×10⁻³⁴ = 4.674×10⁻²⁵ / 1.055×10⁻³⁴" result="κ = 4.43 × 10⁹ m⁻¹" color={T.eo_photon} />
@@ -8672,27 +8733,27 @@ function TwoDMaterialsSection() {
  <CalcRow eq="T = exp(−8.86)" result="T = 1.43 × 10⁻⁴" color={T.eo_photon} />
  </div>
  <div style={{ padding: "3px 0" }}>
- <div style={{ fontSize: 9, letterSpacing: 2, color: T.eo_photon, fontWeight: 500, marginBottom: 4 }}>Interpretation</div>
- <div style={{ fontSize: 11, color: T.ink, lineHeight: 1.7 }}>About 1 in 7,000 electrons tunnels through 3-layer hBN -- enough for measurable nanoampere currents in devices. Adding one more layer (d = 1.33 nm) drops T to ~2×10⁻⁵, and six layers (2 nm) gives T ~ 10⁻⁸. This exponential sensitivity makes hBN ideal as a tunnel barrier in magnetic tunnel junctions, single-electron transistors, and as a gate dielectric in 2D transistors with atomically sharp interfaces.</div>
+ <div style={{ fontSize: 14, letterSpacing: 1.5, color: T.eo_photon, fontWeight: 500, marginBottom: 4 }}>Interpretation</div>
+ <div style={{ fontSize: 16.5, color: T.ink, lineHeight: 1.8 }}>About 1 in 7,000 electrons tunnels through 3-layer hBN -- enough for measurable nanoampere currents in devices. Adding one more layer (d = 1.33 nm) drops T to ~2×10⁻⁵, and six layers (2 nm) gives T ~ 10⁻⁸. This exponential sensitivity makes hBN ideal as a tunnel barrier in magnetic tunnel junctions, single-electron transistors, and as a gate dielectric in 2D transistors with atomically sharp interfaces.</div>
  </div>
  </NCard>
 
- <NCard title="Numerical Example 5: Magic Angle Twisted Bilayer Graphene" color={T.eo_photon} formula={fx("θ_magic ≈ 1.1°, flat band width ~ 10 meV")}>
- <div style={{ fontSize: 12, color: T.ink, lineHeight: 1.7, marginBottom: 14 }}>
- <strong>The Experiment:</strong> When two graphene layers are stacked with a twist angle θ = 1.1° (the "magic angle"), the Dirac cones hybridize to form ultra-flat bands. Calculate the moire superlattice period, the number of atoms per moire unit cell, and the bandwidth of the flat bands.
+ <NCard title="Numerical Example 5: Magic Angle Twisted Bilayer Graphene" color={T.eo_photon} formula={fmtMath("θ_magic ≈ 1.1°, flat band width ~ 10 meV")}>
+ <div style={{ fontSize: 16.5, color: T.ink, lineHeight: 1.8, marginBottom: 14 }}>
+ <strong>The Experiment:</strong> When two graphene layers are stacked with a twist angle θ <span>=</span> 1.1° (the "magic angle"), the Dirac cones hybridize to form ultra-flat bands. Calculate the moire superlattice period, the number of atoms per moire unit cell, and the bandwidth of the flat bands.
  </div>
  <div style={{ padding: "3px 0", marginBottom: 14 }}>
- <div style={{ fontSize: 10, fontWeight: 500, color: T.eo_photon, marginBottom: 6 }}>Think of it this way:</div>
- <div style={{ fontSize: 11, color: T.ink, lineHeight: 1.7 }}>Twisting two graphene sheets creates a moire pattern -- like overlapping two window screens at a slight angle. At the magic angle, the interlayer coupling exactly flattens the bands, making electron kinetic energy nearly zero. When kinetic energy vanishes, interactions dominate, and exotic states emerge: superconductivity at 1.7 K and correlated insulators -- all in a two-atom-thick material.</div>
+ <div style={{ fontSize: 14.5, fontWeight: 500, color: T.eo_photon, marginBottom: 6 }}>Think of it this way:</div>
+ <div style={{ fontSize: 16.5, color: T.ink, lineHeight: 1.8 }}>Twisting two graphene sheets creates a moire pattern -- like overlapping two window screens at a slight angle. At the magic angle, the interlayer coupling exactly flattens the bands, making electron kinetic energy nearly zero. When kinetic energy vanishes, interactions dominate, and exotic states emerge: superconductivity at 1.7 K and correlated insulators -- all in a two-atom-thick material.</div>
  </div>
- <div style={{ fontSize: 11, color: T.muted, marginBottom: 8 }}><strong style={{ color: T.ink }}>Step 1 -- Given:</strong></div>
+ <div style={{ fontSize: 15, color: T.muted, marginBottom: 8 }}><strong style={{ color: T.ink }}>Step 1 -- Given:</strong></div>
  <div style={{ display: "flex", flexDirection: "column", gap: 4, marginBottom: 14 }}>
  <InfoRow label="Twist angle" value="θ = 1.1° = 0.0192 rad" />
  <InfoRow label="Graphene lattice constant" value="a = 2.46 A" />
  <InfoRow label="Interlayer coupling" value="w ≈ 110 meV" />
  <InfoRow label="Formula" value="L_moire = a / (2 sin(θ/2))" />
  </div>
- <div style={{ fontSize: 11, color: T.muted, marginBottom: 8 }}><strong style={{ color: T.ink }}>Step 2 -- Calculate:</strong></div>
+ <div style={{ fontSize: 15, color: T.muted, marginBottom: 8 }}><strong style={{ color: T.ink }}>Step 2 -- Calculate:</strong></div>
  <div style={{ display: "flex", flexDirection: "column", gap: 2, marginBottom: 14 }}>
  <CalcRow eq="L_moire = a/(2 sin(θ/2)) = 2.46/(2 × sin(0.55°))" result="" color={T.eo_photon} />
  <CalcRow eq="= 2.46/(2 × 0.00960) = 2.46/0.01920" result="L_moire = 128 A = 12.8 nm" color={T.eo_photon} />
@@ -8700,20 +8761,20 @@ function TwoDMaterialsSection() {
  <CalcRow eq="Flat band width W ≈ ℏv_F(2π/L) − 2w" result="W ≈ 10 meV (measured)" color={T.eo_photon} />
  </div>
  <div style={{ padding: "3px 0" }}>
- <div style={{ fontSize: 9, letterSpacing: 2, color: T.eo_photon, fontWeight: 500, marginBottom: 4 }}>Interpretation</div>
- <div style={{ fontSize: 11, color: T.ink, lineHeight: 1.7 }}>The 12.8 nm moire superlattice contains ~12,500 atoms per unit cell -- enormous by crystallography standards. The flat band width of ~10 meV is 100× narrower than normal graphene bandwidth, meaning electrons are nearly localized. This transforms graphene from a semimetal into a strongly correlated system. Discovered by Pablo Jarillo-Herrero at MIT in 2018, magic-angle twistronics opened an entirely new field of designer quantum materials.</div>
+ <div style={{ fontSize: 14, letterSpacing: 1.5, color: T.eo_photon, fontWeight: 500, marginBottom: 4 }}>Interpretation</div>
+ <div style={{ fontSize: 16.5, color: T.ink, lineHeight: 1.8 }}>The 12.8 nm moire superlattice contains ~12,500 atoms per unit cell -- enormous by crystallography standards. The flat band width of ~10 meV is 100× narrower than normal graphene bandwidth, meaning electrons are nearly localized. This transforms graphene from a semimetal into a strongly correlated system. Discovered by Pablo Jarillo-Herrero at MIT in 2018, magic-angle twistronics opened an entirely new field of designer quantum materials.</div>
  </div>
  </NCard>
 
- <NCard title="Numerical Example 6: MoS₂ Exciton Binding Energy" color={T.eo_photon} formula={fx("E_b = (m_r e⁴)/(2ℏ²ε²) × (1/n²)")}>
- <div style={{ fontSize: 12, color: T.ink, lineHeight: 1.7, marginBottom: 14 }}>
- <strong>The Experiment:</strong> In monolayer MoS₂, the optical gap (absorption onset) is at 1.89 eV, but the electronic (quasiparticle) gap is 2.5 eV. The difference is the exciton binding energy. Compare this with the 2D hydrogen model using reduced mass m_r = 0.25 m_e and in-plane dielectric constant ε_eff ≈ 4.5.
+ <NCard title="Numerical Example 6: MoS₂ Exciton Binding Energy" color={T.eo_photon} formula={fmtMath("E_b = (m_r e⁴)/(2ℏ²ε²) × (1/n²)")}>
+ <div style={{ fontSize: 16.5, color: T.ink, lineHeight: 1.8, marginBottom: 14 }}>
+ <strong>The Experiment:</strong> In monolayer MoS₂, the optical gap (absorption onset) is at 1.89 eV, but the electronic (quasiparticle) gap is 2.5 eV. The difference is the exciton binding energy. Compare this with the 2D hydrogen model using reduced mass m<sub>r</sub> = 0.25 m<sub>e</sub> and in-plane dielectric constant ε<sub>eff</sub> ≈ 4.5.
  </div>
  <div style={{ padding: "3px 0", marginBottom: 14 }}>
- <div style={{ fontSize: 10, fontWeight: 500, color: T.eo_photon, marginBottom: 6 }}>Think of it this way:</div>
- <div style={{ fontSize: 11, color: T.ink, lineHeight: 1.7 }}>An exciton is an electron-hole pair bound by Coulomb attraction -- the solid-state analog of a hydrogen atom. In bulk semiconductors, screening reduces binding to ~10 meV (easily broken by room-temperature kT = 26 meV). In a monolayer, reduced screening and 2D confinement enhance binding to ~500 meV -- 20× room temperature. This means excitons in MoS₂ survive and dominate optical properties even at 300 K.</div>
+ <div style={{ fontSize: 14.5, fontWeight: 500, color: T.eo_photon, marginBottom: 6 }}>Think of it this way:</div>
+ <div style={{ fontSize: 16.5, color: T.ink, lineHeight: 1.8 }}>An exciton is an electron-hole pair bound by Coulomb attraction -- the solid-state analog of a hydrogen atom. In bulk semiconductors, screening reduces binding to ~10 meV (easily broken by room-temperature kT = 26 meV). In a monolayer, reduced screening and 2D confinement enhance binding to ~500 meV -- 20× room temperature. This means excitons in MoS₂ survive and dominate optical properties even at 300 K.</div>
  </div>
- <div style={{ fontSize: 11, color: T.muted, marginBottom: 8 }}><strong style={{ color: T.ink }}>Step 1 -- Given:</strong></div>
+ <div style={{ fontSize: 15, color: T.muted, marginBottom: 8 }}><strong style={{ color: T.ink }}>Step 1 -- Given:</strong></div>
  <div style={{ display: "flex", flexDirection: "column", gap: 4, marginBottom: 14 }}>
  <InfoRow label="Optical gap (exciton)" value="E_opt = 1.89 eV" />
  <InfoRow label="Electronic gap (QP)" value="E_QP = 2.5 eV" />
@@ -8721,7 +8782,7 @@ function TwoDMaterialsSection() {
  <InfoRow label="Reduced mass" value="m_r = 0.25 m_e" />
  <InfoRow label="Effective dielectric constant" value="ε_eff ≈ 4.5" />
  </div>
- <div style={{ fontSize: 11, color: T.muted, marginBottom: 8 }}><strong style={{ color: T.ink }}>Step 2 -- Calculate:</strong></div>
+ <div style={{ fontSize: 15, color: T.muted, marginBottom: 8 }}><strong style={{ color: T.ink }}>Step 2 -- Calculate:</strong></div>
  <div style={{ display: "flex", flexDirection: "column", gap: 2, marginBottom: 14 }}>
  <CalcRow eq="2D hydrogen: E_b = 4 × Ry* (enhanced by 2D confinement)" result="" color={T.eo_photon} />
  <CalcRow eq="Ry* = 13.6 eV × (m_r/m_e) / ε² = 13.6 × 0.25 / (4.5)²" result="" color={T.eo_photon} />
@@ -8730,8 +8791,8 @@ function TwoDMaterialsSection() {
  <CalcRow eq="Experiment: E_b = 0.61 eV" result="Agreement within ~10%" color={T.eo_photon} />
  </div>
  <div style={{ padding: "3px 0" }}>
- <div style={{ fontSize: 9, letterSpacing: 2, color: T.eo_photon, fontWeight: 500, marginBottom: 4 }}>Interpretation</div>
- <div style={{ fontSize: 11, color: T.ink, lineHeight: 1.7 }}>The 2D hydrogen model predicts E_b = 0.67 eV, close to the measured 0.61 eV. This 600 meV binding energy is 23× larger than kT at 300 K, meaning excitons dominate the optical response at room temperature. Bulk MoS₂ has E_b ≈ 50 meV. The 12× enhancement in the monolayer comes from both reduced dimensionality (4× factor in 2D hydrogen) and weakened dielectric screening (no surrounding bulk material). These robust excitons make TMD monolayers ideal for excitonic devices, light-emitting diodes, and valley-polarized optoelectronics.</div>
+ <div style={{ fontSize: 14, letterSpacing: 1.5, color: T.eo_photon, fontWeight: 500, marginBottom: 4 }}>Interpretation</div>
+ <div style={{ fontSize: 16.5, color: T.ink, lineHeight: 1.8 }}>The 2D hydrogen model predicts E<sub>b</sub> <span>=</span> 0.67 eV, close to the measured 0.61 eV. This 600 meV binding energy is 23× larger than kT at 300 K, meaning excitons dominate the optical response at room temperature. Bulk MoS₂ has E<sub>b</sub> ≈ 50 meV. The 12× enhancement in the monolayer comes from both reduced dimensionality (4× factor in 2D hydrogen) and weakened dielectric screening (no surrounding bulk material). These robust excitons make TMD monolayers ideal for excitonic devices, light-emitting diodes, and valley-polarized optoelectronics.</div>
  </div>
  </NCard>
 
@@ -8795,14 +8856,14 @@ function SemiconductorDopingSection() {
  Doping means adding a tiny amount of different atoms into a semiconductor. If the added atom has one extra electron (n-type), there is now a free electron that can carry current. If the added atom has one fewer electron (p-type), it leaves an empty spot (hole) that also carries current. Even a tiny amount of doping changes how well the material conducts.
  </AnalogyBox>
  <div style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 10 }}>
- <div style={{ background: T.panel, border: `1px solid ${T.border}`, borderRadius: 8, padding: 10 }}>
- <svg viewBox={`0 0 ${W} ${H}`} style={{ background: T.surface, borderRadius: 6, width: "100%", maxWidth: W }}>
+ <div style={{ background: T.panel, border: `1px solid ${T.border}`, borderRadius: 8, padding: 10, width: "100%", maxWidth: 480, boxSizing: "border-box" }}>
+ <svg viewBox={`0 0 ${W} ${H}`} style={{ background: T.surface, borderRadius: 6, width: "100%", maxWidth: Math.round(W * 1.25) }}>
  <rect x={bandL} y={Ev_y} width={bandR - bandL} height={50}
  fill={T.eo_valence} opacity={0.25} />
  <line x1={bandL} y1={Ev_y} x2={bandR} y2={Ev_y}
  stroke={T.eo_valence} strokeWidth={2.5} />
  <text x={bandR + 4} y={Ev_y + 4} fontSize={12} fill={T.eo_valence}
- fontFamily="monospace">E_v</text>
+ fontFamily="monospace">E<tspan baselineShift="sub" fontSize="0.72em">v</tspan></text>
  <text x={bandL + 5} y={Ev_y + 18} fontSize={13} fill={T.eo_valence}
  fontFamily="monospace" opacity={0.7}>Valence Band</text>
 
@@ -8811,7 +8872,7 @@ function SemiconductorDopingSection() {
  <line x1={bandL} y1={Ec_y} x2={bandR} y2={Ec_y}
  stroke={T.eo_cond} strokeWidth={2.5} />
  <text x={bandR + 4} y={Ec_y + 4} fontSize={12} fill={T.eo_cond}
- fontFamily="monospace">E_c</text>
+ fontFamily="monospace">E<tspan baselineShift="sub" fontSize="0.72em">c</tspan></text>
  <text x={bandL + 5} y={Ec_y - 10} fontSize={13} fill={T.eo_cond}
  fontFamily="monospace" opacity={0.7}>Conduction Band</text>
 
@@ -8820,7 +8881,7 @@ function SemiconductorDopingSection() {
  <text x={(bandL + bandR) / 2} y={(Ec_y + Ev_y) / 2 + 4}
  textAnchor="middle" fontSize={12} fill={T.eo_gap}
  fontFamily="monospace" opacity={0.6}>
- E_g = {Eg} eV
+ E<tspan baselineShift="sub" fontSize="0.72em">g</tspan> = {Eg} eV
  </text>
 
  {dopingType === "n-type" && (
@@ -8828,7 +8889,7 @@ function SemiconductorDopingSection() {
  <line x1={bandL + 40} y1={donorY} x2={bandR - 40} y2={donorY}
  stroke={T.eo_e} strokeWidth={1.5} strokeDasharray="5,3" />
  <text x={bandR - 38} y={donorY + 4} fontSize={13} fill={T.eo_e}
- fontFamily="monospace">E_d</text>
+ fontFamily="monospace">E<tspan baselineShift="sub" fontSize="0.72em">d</tspan></text>
  {[0, 1, 2].map(i => {
  const px = bandL + 70 + i * 60;
  const jumping = Math.sin(t * 0.8 + i * 2) > 0.3;
@@ -8851,7 +8912,7 @@ function SemiconductorDopingSection() {
  <line x1={bandL + 40} y1={acceptorY} x2={bandR - 40} y2={acceptorY}
  stroke={T.eo_hole} strokeWidth={1.5} strokeDasharray="5,3" />
  <text x={bandR - 38} y={acceptorY + 4} fontSize={13} fill={T.eo_hole}
- fontFamily="monospace">E_a</text>
+ fontFamily="monospace">E<tspan baselineShift="sub" fontSize="0.72em">a</tspan></text>
  {[0, 1, 2].map(i => {
  const px = bandL + 70 + i * 60;
  const jumping = Math.sin(t * 0.8 + i * 2) > 0.3;
@@ -8867,7 +8928,7 @@ function SemiconductorDopingSection() {
  <line x1={bandL} y1={fermiY} x2={bandR} y2={fermiY}
  stroke={T.eo_hole} strokeWidth={2} strokeDasharray="8,5" />
  <text x={bandR + 4} y={fermiY + 4} fontSize={12} fill={T.eo_hole}
- fontFamily="monospace" fontWeight={500}>E_F</text>
+ fontFamily="monospace" fontWeight={500}>E<tspan baselineShift="sub" fontSize="0.72em">F</tspan></text>
 
  {electrons.map((el, i) => (
  <circle key={"e" + i} cx={el.x} cy={el.y} r={4}
@@ -8887,14 +8948,14 @@ function SemiconductorDopingSection() {
 
  <div style={{ width: "100%", display: "flex", flexDirection: "column", gap: 10 }}>
  <div style={{ background: T.panel, border: `1px solid ${T.border}`, borderRadius: 8, padding: 14 }}>
- <div style={{ fontSize: 15, fontWeight: 500, marginBottom: 8, color: T.eo_core }}>
+ <div style={{ fontSize: 17, fontWeight: 500, marginBottom: 8, color: T.eo_core }}>
  Semiconductor Doping
  </div>
  <div style={{ display: "flex", gap: 6, marginBottom: 10 }}>
  {["intrinsic", "n-type", "p-type"].map(dt => (
  <button key={dt} onClick={() => setDopingType(dt)}
  style={{
- padding: "5px 10px", borderRadius: 5, fontSize: 11, fontFamily: "monospace",
+ padding: "5px 10px", borderRadius: 5, fontSize: 14, fontFamily: "monospace",
  cursor: "pointer", border: `1px solid ${dopingType === dt ? T.eo_core : T.border}`,
  background: dopingType === dt ? T.eo_core : T.panel,
  color: dopingType === dt ? "var(--ch-on-accent)" : T.ink
@@ -8903,42 +8964,42 @@ function SemiconductorDopingSection() {
  </button>
  ))}
  </div>
- <div style={{ fontSize: 11, color: T.muted, lineHeight: 1.6 }}>
- {dopingType === "intrinsic" && "Pure semiconductor. E_F sits at mid-gap. Very few carriers at room temperature."}
- {dopingType === "n-type" && "Donor impurity (e.g., P in Si, Cd_Zn in ZnTe). Donates electrons to CB. E_F shifts up toward E_c."}
- {dopingType === "p-type" && "Acceptor impurity (e.g., B in Si, V_Zn in ZnTe). Creates holes in VB. E_F shifts down toward E_v."}
+ <div style={{ fontSize: 16.5, color: T.muted, lineHeight: 1.8 }}>
+ {dopingType === "intrinsic" && <>Pure semiconductor. E<sub>F</sub> sits at mid-gap. Very few carriers at room temperature.</>}
+ {dopingType === "n-type" && <>Donor impurity (e.g., P in Si, Cd<sub>Zn</sub> in ZnTe). Donates electrons to CB. E<sub>F</sub> shifts up toward E<sub>c</sub>.</>}
+ {dopingType === "p-type" && <>Acceptor impurity (e.g., B in Si, V<sub>Zn</sub> in ZnTe). Creates holes in VB. E<sub>F</sub> shifts down toward E<sub>v</sub>.</>}
  </div>
  </div>
 
  <div style={{ background: T.panel, border: `1px solid ${T.border}`, borderRadius: 8, padding: 14 }}>
- <div style={{ fontSize: 12, fontWeight: 500, marginBottom: 8 }}>Carrier Concentration</div>
- <div style={{ fontSize: 11, color: T.muted, lineHeight: 1.8 }}>
- n_e = N_c exp(-(E_c - E_F)/kT)<br />
+ <div style={{ fontSize: 16.5, fontWeight: 500, marginBottom: 8 }}>Carrier Concentration</div>
+ <div style={{ fontSize: 14.5, color: T.muted, lineHeight: 1.8, fontFamily: "monospace", textAlign: "left" }}>
+ n<sub>e</sub> = N<sub>c</sub> exp(−(E<sub>c</sub> − E<sub>F</sub>) / k<sub>B</sub>T)<br />
  <b>n<sub>e</sub></b> = <span style={{ color: T.eo_e }}>{ncVal.toExponential(1)} cm⁻³</span><br />
  <b>p<sub>h</sub></b> = <span style={{ color: T.eo_hole }}>{pvVal.toExponential(1)} cm⁻³</span><br />
- <span style={{ fontSize: 10, color: T.muted }}>n * p = n<sub>i</sub>² (mass-action law)</span>
+ <span style={{ fontSize: 14, color: T.muted }}>n * p = n<sub>i</sub>² (mass-action law)</span>
  </div>
  </div>
 
  <div style={{ background: T.panel, border: `1px solid ${T.border}`, borderRadius: 8, padding: 14 }}>
- <div style={{ fontSize: 11, color: T.muted, lineHeight: 1.5 }}>
- Doping shifts the Fermi level. <b>n-type</b>: E_F moves toward CB.
- <b> p-type</b>: E_F moves toward VB.
+ <div style={{ fontSize: 16.5, color: T.muted, lineHeight: 1.8 }}>
+ Doping shifts the Fermi level. <b>n-type</b>: E<sub>F</sub> moves toward CB.
+ <b> p-type</b>: E<sub>F</sub> moves toward VB.
  </div>
  </div>
 
  <div style={{ background: T.surface, borderRadius: 6, padding: 10, marginBottom: 10, border: `1px solid ${T.border}` }}>
- <div style={{ fontSize: 11, fontWeight: 500, marginBottom: 4, color: T.eo_photon }}>The Story</div>
- <div style={{ fontSize: 11, color: T.muted, lineHeight: 1.6 }}>
+ <div style={{ fontSize: 15.5, fontWeight: 500, marginBottom: 4, color: T.eo_photon }}>The Story</div>
+ <div style={{ fontSize: 16.5, color: T.muted, lineHeight: 1.8 }}>
  In 1942, Karl Lark-Horovitz at Purdue discovered that adding minute impurities to germanium dramatically changed its electrical conductivity. This insight -- that parts per million of the right element could switch a material from insulating to conducting -- enabled Bardeen, Brattain, and Shockley to invent the transistor in 1947, launching the semiconductor revolution.
  </div>
  </div>
 
  <div style={{ background: T.surface, border: `1px solid ${T.border}`, borderRadius: 8, padding: 12 }}>
- <div style={{ fontSize: 11, fontWeight: 500, color: T.eo_gap, marginBottom: 4 }}>
+ <div style={{ fontSize: 15.5, fontWeight: 500, color: T.eo_gap, marginBottom: 4 }}>
  Key Insight
  </div>
- <div style={{ fontSize: 11, color: T.muted, lineHeight: 1.5 }}>
+ <div style={{ fontSize: 16.5, color: T.muted, lineHeight: 1.8 }}>
  In ZnTe, Zn vacancies act as acceptors - p-type. This is
  intrinsic doping from defects! Native point defects control
  carrier type without external dopants.
@@ -8947,9 +9008,9 @@ function SemiconductorDopingSection() {
 
  <div style={{
  background: `${tint(T.eo_photon, "11")}`, border: `1px solid ${tint(T.eo_photon, "44")}`,
- borderRadius: 8, padding: 14, fontSize: 12, lineHeight: 1.6
+ borderRadius: 8, padding: 14, fontSize: 16.5, lineHeight: 1.8
  }}>
- <div style={{ fontWeight: "500", color: T.eo_photon, marginBottom: 4 }}>Coming Next: Carrier Transport {"→"}</div>
+ <div style={{ fontWeight: "500", color: T.eo_photon, marginBottom: 4 , textAlign: "left" }}>Coming Next: Carrier Transport {"→"}</div>
  <div style={{ color: T.ink }}>
  Now that we have free carriers from doping, how do they move? Carrier transport — drift in electric fields and diffusion down concentration gradients — determines the current a device can carry.
  </div>
@@ -9023,8 +9084,8 @@ function CarrierTransportSection() {
  Electrons move through a material in two main ways. In drift, an electric field pushes them in one direction, like a slope makes a ball roll. In diffusion, electrons spread out from crowded areas to empty areas, like a drop of ink spreading in water. How fast they move depends on how many obstacles are in the way.
  </AnalogyBox>
  <div style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 10 }}>
- <div style={{ background: T.panel, border: `1px solid ${T.border}`, borderRadius: 8, padding: 10 }}>
- <svg viewBox={`0 0 ${W} ${H}`} style={{ background: T.surface, borderRadius: 6, width: "100%", maxWidth: W }}>
+ <div style={{ background: T.panel, border: `1px solid ${T.border}`, borderRadius: 8, padding: 10, width: "100%", maxWidth: 480, boxSizing: "border-box" }}>
+ <svg viewBox={`0 0 ${W} ${H}`} style={{ background: T.surface, borderRadius: 6, width: "100%", maxWidth: Math.round(W * 1.25) }}>
  {Array.from({ length: nAtoms }, (_, i) => {
  const cx = 35 + i * atomSpacing;
  return (
@@ -9082,7 +9143,7 @@ function CarrierTransportSection() {
  {mode !== "none" && (
  <text x={170} y={H - 10} textAnchor="middle" fontSize={12} fill={T.muted}
  fontFamily="monospace">
- J = {J.toExponential(1)} A/m² | v_d = {vDrift.toFixed(0)} cm/s
+ J = {J.toExponential(1)} A/m² | v<tspan baselineShift="sub" fontSize="0.72em">d</tspan> = {vDrift.toFixed(0)} cm/s
  </text>
  )}
  {mode === "none" && (
@@ -9094,14 +9155,14 @@ function CarrierTransportSection() {
 
  <div style={{ width: "100%", display: "flex", flexDirection: "column", gap: 10 }}>
  <div style={{ background: T.panel, border: `1px solid ${T.border}`, borderRadius: 8, padding: 14 }}>
- <div style={{ fontSize: 15, fontWeight: 500, marginBottom: 8, color: T.eo_e }}>
+ <div style={{ fontSize: 17, fontWeight: 500, marginBottom: 8, color: T.eo_e }}>
  Carrier Transport
  </div>
  <div style={{ display: "flex", gap: 6, marginBottom: 10, flexWrap: "wrap" }}>
  {[["none", "No Field"], ["field", "E-Field"], ["scatter", "Scattering"]].map(([m, label]) => (
  <button key={m} onClick={() => setMode(m)}
  style={{
- padding: "5px 10px", borderRadius: 5, fontSize: 11, fontFamily: "monospace",
+ padding: "5px 10px", borderRadius: 5, fontSize: 14, fontFamily: "monospace",
  cursor: "pointer", border: `1px solid ${mode === m ? T.eo_e : T.border}`,
  background: mode === m ? T.eo_e : T.panel,
  color: mode === m ? "var(--ch-on-accent)" : T.ink
@@ -9110,48 +9171,50 @@ function CarrierTransportSection() {
  </button>
  ))}
  </div>
- <div style={{ fontSize: 11, color: T.muted, lineHeight: 1.5 }}>
+ <div style={{ fontSize: 16.5, color: T.muted, lineHeight: 1.8 }}>
  {mode === "none" && "Electrons undergo random thermal motion. No net current flows."}
- {mode === "field" && "Electric field accelerates electrons. A net drift velocity arises: v_d = muE."}
+ {mode === "field" && <>Electric field accelerates electrons. A net drift velocity arises: v<sub>d</sub> = μE.</>}
  {mode === "scatter" && "Phonons and impurities scatter carriers, reducing mobility. Wavy circles = scatterers."}
  </div>
  </div>
 
  <div style={{ background: T.panel, border: `1px solid ${T.border}`, borderRadius: 8, padding: 14 }}>
- <div style={{ fontSize: 11, marginBottom: 6 }}>
+ <div style={{ fontSize: 14, marginBottom: 6 }}>
  <b>Electric Field:</b>{" "}
  <span style={{ color: T.eo_gap }}>{eField.toFixed(2)} V/cm</span>
  </div>
  <input type="range" min={0} max={1} step={0.01} value={eField}
  onChange={e => setEField(+e.target.value)}
  style={{ width: "100%" }} />
- <div style={{ fontSize: 11, marginTop: 10, lineHeight: 1.8, color: T.muted }}>
- Mobility mu = <span style={{ color: T.eo_e }}>{mu} cm²/Vs</span><br />
- Conductivity sigma = nq*mu<br />
- J = sigma * E = nq*mu*E
+ <div style={{ fontSize: 14.5, marginTop: 10, lineHeight: 1.8, color: T.muted, fontFamily: "monospace", textAlign: "left" }}>
+ Mobility μ = <span style={{ color: T.eo_e }}>{mu} cm²/Vs</span><br />
+ Conductivity σ = nqμ<br />
+ J = σE = nqμE
  </div>
  </div>
 
  <div style={{ background: T.panel, border: `1px solid ${T.border}`, borderRadius: 8, padding: 14 }}>
- <div style={{ fontSize: 11, color: T.muted, lineHeight: 1.5 }}>
- <b>Matthiessen's rule:</b><br />
- 1/mu = 1/mu_lattice + 1/mu_impurity<br />
- <b>Drift</b> = field-driven motion. <b>Diffusion</b> = concentration-gradient driven.
+ <div style={{ fontSize: 15.5, fontWeight: 500, color: T.ink, marginBottom: 4 }}>Matthiessen{"'"}s rule</div>
+ <div style={{ fontSize: 15, color: T.muted, fontFamily: "monospace", textAlign: "left", marginBottom: 6 }}>
+ 1/μ = 1/μ<sub>lattice</sub> + 1/μ<sub>impurity</sub>
+ </div>
+ <div style={{ fontSize: 16.5, color: T.muted, lineHeight: 1.8 }}>
+ <b>Drift</b> is field-driven carrier motion. <b>Diffusion</b> is motion driven by a concentration gradient.
  </div>
  </div>
 
  <div style={{ background: T.surface, borderRadius: 6, padding: 10, marginBottom: 10, border: `1px solid ${T.border}` }}>
- <div style={{ fontSize: 11, fontWeight: 500, marginBottom: 4, color: T.eo_photon }}>The Story</div>
- <div style={{ fontSize: 11, color: T.muted, lineHeight: 1.6 }}>
+ <div style={{ fontSize: 15.5, fontWeight: 500, marginBottom: 4, color: T.eo_photon }}>The Story</div>
+ <div style={{ fontSize: 16.5, color: T.muted, lineHeight: 1.8 }}>
  Paul Drude (1900) first explained electrical conductivity by treating electrons as a classical gas bouncing off atoms. Arnold Sommerfeld then applied Fermi-Dirac statistics (1928), and Felix Bloch added quantum scattering theory. Together they showed that transport depends only on electrons near the Fermi level -- a profound insight that classical physics could never explain.
  </div>
  </div>
 
  <div style={{ background: T.surface, border: `1px solid ${T.border}`, borderRadius: 8, padding: 12 }}>
- <div style={{ fontSize: 11, fontWeight: 500, color: T.eo_gap, marginBottom: 4 }}>
+ <div style={{ fontSize: 15.5, fontWeight: 500, color: T.eo_gap, marginBottom: 4 }}>
  Key Insight
  </div>
- <div style={{ fontSize: 11, color: T.muted, lineHeight: 1.5 }}>
+ <div style={{ fontSize: 16.5, color: T.muted, lineHeight: 1.8 }}>
  Mobility determines device speed. Defects scatter carriers
  - lower mobility - worse device performance.
  </div>
@@ -9159,9 +9222,9 @@ function CarrierTransportSection() {
 
  <div style={{
  background: `${tint(T.eo_photon, "11")}`, border: `1px solid ${tint(T.eo_photon, "44")}`,
- borderRadius: 8, padding: 14, fontSize: 12, lineHeight: 1.6
+ borderRadius: 8, padding: 14, fontSize: 16.5, lineHeight: 1.8
  }}>
- <div style={{ fontWeight: "500", color: T.eo_photon, marginBottom: 4 }}>Coming Next: Thermodynamics {"→"}</div>
+ <div style={{ fontWeight: "500", color: T.eo_photon, marginBottom: 4 , textAlign: "left" }}>Coming Next: Thermodynamics {"→"}</div>
  <div style={{ color: T.ink }}>
  Device performance depends on the material existing stably. Thermodynamics tells us which phases are stable, whether a compound will form or decompose, and the energy cost of defects.
  </div>
@@ -9249,31 +9312,31 @@ function ThermodynamicsSection() {
 
  {/* ── REACTION COORDINATE (full width, top of section) ── */}
  <div style={{ background: T.panel, border: `1px solid ${T.border}`, borderRadius: 8, padding: 10 }}>
- <svg viewBox={`0 0 ${W} ${H}`} style={{ background: T.surface, borderRadius: 6, width: "100%", maxWidth: W, display: "block", margin: "0 auto" }}>
+ <svg viewBox={`0 0 ${W} ${H}`} style={{ background: T.surface, borderRadius: 6, width: "100%", maxWidth: Math.round(W * 1.25), display: "block", margin: "0 auto" }}>
  <path d={curvePath} fill="none" stroke={T.eo_core} strokeWidth={2.5} />
 
  <line x1={xToSvg(0.25)} y1={yToSvg(Gval)} x2={xToSvg(0.75)} y2={yToSvg(Gval)}
  stroke={T.dim} strokeWidth={1} strokeDasharray="4,3" />
  <line x1={xToSvg(0.75)} y1={yToSvg(Gval)} x2={xToSvg(0.75)} y2={yToSvg(Gprod)}
  stroke={dgColor} strokeWidth={2} />
- <text x={xToSvg(0.78)} y={(yToSvg(Gval) + yToSvg(Gprod)) / 2 + 4}
+ <text x={xToSvg(0.79)} y={(yToSvg(Gval) + yToSvg(Gprod)) / 2 + 4}
  fontSize={12} fill={dgColor} fontFamily="monospace" fontWeight={500}>
- dG
+ ΔG
  </text>
 
  <line x1={xToSvg(0.25)} y1={yToSvg(Gval)} x2={xToSvg(0.25)} y2={yToSvg(landscape(0.5))}
  stroke={T.eo_photon} strokeWidth={1.5} strokeDasharray="3,2" />
- <text x={xToSvg(0.18)} y={(yToSvg(Gval) + yToSvg(landscape(0.5))) / 2}
- fontSize={13} fill={T.eo_photon} fontFamily="monospace">E_a</text>
+ <text x={xToSvg(0.27)} y={(yToSvg(Gval) + yToSvg(landscape(0.5))) / 2 - 4}
+ fontSize={13} fill={T.eo_photon} fontFamily="monospace">E<tspan baselineShift="sub" fontSize="0.72em">a</tspan></text>
 
- <rect x={xToSvg(0.1)} y={yToSvg(Gval) - 22} width={60} height={16}
+ <rect x={xToSvg(0.11)} y={yToSvg(Gval) + 12} width={84} height={20}
  rx={3} fill={T.eo_cond} opacity={0.15} />
- <text x={xToSvg(0.1) + 30} y={yToSvg(Gval) - 10} textAnchor="middle"
+ <text x={xToSvg(0.11) + 42} y={yToSvg(Gval) + 26} textAnchor="middle"
  fontSize={13} fill={T.eo_cond} fontFamily="monospace">Reactants</text>
 
- <rect x={xToSvg(0.6)} y={yToSvg(Gprod) - 22} width={60} height={16}
+ <rect x={xToSvg(0.54)} y={yToSvg(Gprod) - 30} width={76} height={20}
  rx={3} fill={T.eo_valence} opacity={0.15} />
- <text x={xToSvg(0.6) + 30} y={yToSvg(Gprod) - 10} textAnchor="middle"
+ <text x={xToSvg(0.54) + 38} y={yToSvg(Gprod) - 16} textAnchor="middle"
  fontSize={13} fill={T.eo_valence} fontFamily="monospace">Products</text>
 
  <circle cx={ballSvgX} cy={ballSvgY} r={6}
@@ -9291,24 +9354,24 @@ function ThermodynamicsSection() {
 
  <text x={marginL + plotW / 2} y={marginT - 12} textAnchor="middle" fontSize={13}
  fill={dgColor} fontFamily="monospace" fontWeight={500}>
- dG = {dG.toFixed(3)} eV {dG < 0 ? "(favorable)" : "(unfavorable)"}
+ ΔG = {dG.toFixed(3)} eV {dG < 0 ? "(favorable)" : "(unfavorable)"}
  </text>
  </svg>
  </div>
 
  <div style={{ display: "flex", flexDirection: "column", gap: 6 }}>
  <div style={{ background: T.panel, border: `1px solid ${T.border}`, borderRadius: 8, padding: 14 }}>
- <div style={{ fontSize: 15, fontWeight: 500, marginBottom: 8, color: T.eo_core }}>
+ <div style={{ fontSize: 17, fontWeight: 500, marginBottom: 8, color: T.eo_core }}>
  Thermodynamics
  </div>
- <div style={{ fontSize: 12, color: T.muted, lineHeight: 1.5 }}>
+ <div style={{ fontSize: 16.5, color: T.muted, lineHeight: 1.8 }}>
  Free energy determines stability: <b>G = H - TS</b>.
- Reactions proceed when dG &lt; 0.
+ Reactions proceed when ΔG &lt; 0.
  </div>
  </div>
 
  <div style={{ background: T.panel, border: `1px solid ${T.border}`, borderRadius: 8, padding: 14 }}>
- <div style={{ fontSize: 11, marginBottom: 6 }}>
+ <div style={{ fontSize: 14, marginBottom: 6 }}>
  <b>Temperature:</b>{" "}
  <span style={{ color: T.eo_hole }}>{tempK} K</span>
  </div>
@@ -9316,79 +9379,79 @@ function ThermodynamicsSection() {
  onChange={e => setTempK(+e.target.value)}
  style={{ width: "100%" }} />
 
- <div style={{ fontSize: 11, marginTop: 12, lineHeight: 1.8, color: T.muted, fontFamily: "monospace", textAlign: "left" }}>
- dH = <span style={{ color: T.eo_e }}>{dH.toFixed(3)} eV</span><br />
- dS = <span style={{ color: T.eo_valence }}>{dS.toFixed(4)} eV/K</span><br />
- TdS = <span style={{ color: T.eo_photon }}>{(tempK * dS).toFixed(3)} eV</span><br />
- <b>dG = dH - TdS = <span style={{ color: dgColor }}>{dG.toFixed(3)} eV</span></b><br />
- E_activation = <span style={{ color: T.eo_photon }}>{Eact.toFixed(2)} eV</span>
+ <div style={{ fontSize: 14.5, marginTop: 12, lineHeight: 1.8, color: T.muted, fontFamily: "monospace", textAlign: "left" }}>
+ ΔH = <span style={{ color: T.eo_e }}>{dH.toFixed(3)} eV</span><br />
+ ΔS = <span style={{ color: T.eo_valence }}>{dS.toFixed(4)} eV/K</span><br />
+ TΔS = <span style={{ color: T.eo_photon }}>{(tempK * dS).toFixed(3)} eV</span><br />
+ <b>ΔG = ΔH − TΔS = <span style={{ color: dgColor }}>{dG.toFixed(3)} eV</span></b><br />
+ E<sub>activation</sub> = <span style={{ color: T.eo_photon }}>{Eact.toFixed(2)} eV</span>
  </div>
  </div>
 
  <div style={{ background: T.panel, border: `1px solid ${T.border}`, borderRadius: 8, padding: 14 }}>
- <div style={{ fontSize: 11, color: T.muted, lineHeight: 1.5 }}>
+ <div style={{ fontSize: 16.5, color: T.muted, lineHeight: 1.8 }}>
  Negative formation energy only means the compound is lower in energy than the
  separated elements. True stability requires it to also beat all competing phases.
  </div>
  </div>
 
  <div style={{ background: T.surface, borderRadius: 6, padding: 10, marginBottom: 10, border: `1px solid ${T.border}` }}>
- <div style={{ fontSize: 11, fontWeight: 500, marginBottom: 4, color: T.eo_e }}>The Story</div>
- <div style={{ fontSize: 11, color: T.muted, lineHeight: 1.6 }}>
+ <div style={{ fontSize: 15.5, fontWeight: 500, marginBottom: 4, color: T.eo_e }}>The Story</div>
+ <div style={{ fontSize: 16.5, color: T.muted, lineHeight: 1.8 }}>
  J. Willard Gibbs, working in relative obscurity at Yale in the 1870s, developed the concept of free energy -- the quantity that determines whether a reaction occurs spontaneously. His insight that G = H - TS captures the competition between energy minimization and entropy maximization. Today, DFT calculations of Gibbs free energy predict which semiconductor compounds are thermodynamically stable before anyone steps into the lab.
  </div>
  </div>
 
  <div style={{ background: T.surface, border: `1px solid ${T.border}`, borderRadius: 8, padding: 12 }}>
- <div style={{ fontSize: 11, fontWeight: 500, color: T.eo_gap, marginBottom: 4 }}>
+ <div style={{ fontSize: 15.5, fontWeight: 500, color: T.eo_gap, marginBottom: 4 }}>
  Key Insight
  </div>
- <div style={{ fontSize: 11, color: T.muted, lineHeight: 1.5 }}>
+ <div style={{ fontSize: 16.5, color: T.muted, lineHeight: 1.8 }}>
  Thermodynamics decides which phase is lowest in free energy.
  Kinetics decides whether you can actually make it on lab timescales.
  </div>
  </div>
 
  <NCard title="Numerical Example: Gibbs Free Energy of ZnTe Formation" color={T.eo_e} formula={"ΔG = ΔH - TΔS"}>
- <div style={{ fontSize: 12, color: T.ink, lineHeight: 1.7, marginBottom: 14 }}>
- <strong>The Experiment:</strong> ZnTe is a II-VI semiconductor used in solar cell back contacts. Its formation reaction is Zn(s) + Te(s) → ZnTe(s). With ΔH_f = -119 kJ/mol and ΔS ≈ -45 J/(mol·K), at what temperature does the reaction become thermodynamically unfavorable?
+ <div style={{ fontSize: 16.5, color: T.ink, lineHeight: 1.8, marginBottom: 14 }}>
+ <strong>The Experiment:</strong> ZnTe is a II-VI semiconductor used in solar cell back contacts. Its formation reaction is Zn(s) + Te(s) → ZnTe(s). With ΔH<sub>f</sub> = -119 kJ/mol and ΔS ≈ -45 J/(mol·K), at what temperature does the reaction become thermodynamically unfavorable?
  </div>
  <div style={{ padding: "3px 0", marginBottom: 14 }}>
- <div style={{ fontSize: 10, fontWeight: 500, color: T.eo_e, marginBottom: 6 }}>Think of it this way:</div>
- <div style={{ fontSize: 11, color: T.ink, lineHeight: 1.7 }}>Gibbs free energy is a tug-of-war between enthalpy (the energy released by forming bonds) and entropy (disorder). At low T, the enthalpy term wins -- bond formation is favorable. But the -TΔS term grows with temperature. Since forming an ordered compound decreases entropy (ΔS is negative), -TΔS becomes positive and large, eventually overwhelming the favorable ΔH.</div>
+ <div style={{ fontSize: 14.5, fontWeight: 500, color: T.eo_e, marginBottom: 6 }}>Think of it this way:</div>
+ <div style={{ fontSize: 16.5, color: T.ink, lineHeight: 1.8 }}>Gibbs free energy is a tug-of-war between enthalpy (the energy released by forming bonds) and entropy (disorder). At low T, the enthalpy term wins -- bond formation is favorable. But the -TΔS term grows with temperature. Since forming an ordered compound decreases entropy (ΔS is negative), -TΔS becomes positive and large, eventually overwhelming the favorable ΔH.</div>
  </div>
- <div style={{ fontSize: 11, color: T.muted, marginBottom: 8 }}><strong style={{ color: T.ink }}>Step 1 -- Calculate ΔG at two temperatures:</strong></div>
+ <div style={{ fontSize: 15, color: T.muted, marginBottom: 8 }}><strong style={{ color: T.ink }}>Step 1 -- Calculate ΔG at two temperatures:</strong></div>
  <div style={{ display: "flex", flexDirection: "column", gap: 4, marginBottom: 14 }}>
  <InfoRow label="Enthalpy of formation" value="ΔH_f = -119 kJ/mol" />
  <InfoRow label="Entropy change" value="ΔS = -45 J/(mol·K) = -0.045 kJ/(mol·K)" />
  </div>
- <div style={{ fontSize: 11, color: T.muted, marginBottom: 8 }}><strong style={{ color: T.ink }}>Step 2 -- Compute ΔG at 300K and 1000K:</strong></div>
+ <div style={{ fontSize: 15, color: T.muted, marginBottom: 8 }}><strong style={{ color: T.ink }}>Step 2 -- Compute ΔG at 300K and 1000K:</strong></div>
  <div style={{ display: "flex", flexDirection: "column", gap: 2, marginBottom: 14 }}>
  <CalcRow eq="At 300K: ΔG = -119 - 300(-0.045) = -119 + 13.5" result="= -105.5 kJ/mol (favorable)" color={T.eo_e} />
  <CalcRow eq="At 1000K: ΔG = -119 - 1000(-0.045) = -119 + 45" result="= -74 kJ/mol (still favorable)" color={T.eo_e} />
  <CalcRow eq="ΔG = 0 when T = ΔH/ΔS = 119/0.045" result="T* = 2644 K" color={T.eo_e} />
  </div>
  <div style={{ padding: "3px 0" }}>
- <div style={{ fontSize: 9, letterSpacing: 2, color: T.eo_e, fontWeight: 500, marginBottom: 4 }}>Interpretation</div>
- <div style={{ fontSize: 11, color: T.ink, lineHeight: 1.7 }}>ZnTe formation is strongly favorable at room temperature (ΔG = -105.5 kJ/mol) and remains so even at 1000K. The crossover temperature of 2644K is above the melting point of ZnTe (1295°C = 1568K), so in practice ZnTe is always thermodynamically stable as a solid compound. This is why ZnTe can be grown over a wide temperature range.</div>
+ <div style={{ fontSize: 14, letterSpacing: 1.5, color: T.eo_e, fontWeight: 500, marginBottom: 4 }}>Interpretation</div>
+ <div style={{ fontSize: 16.5, color: T.ink, lineHeight: 1.8 }}>ZnTe formation is strongly favorable at room temperature (ΔG <span>=</span> -105.5 kJ/mol) and remains so even at 1000K. The crossover temperature of 2644K is above the melting point of ZnTe (1295°C <span>=</span> 1568K), so in practice ZnTe is always thermodynamically stable as a solid compound. This is why ZnTe can be grown over a wide temperature range.</div>
  </div>
  </NCard>
 
- <NCard title="Numerical Example: Entropy of Mixing in a Binary Alloy" color={T.eo_e} formula={fx("ΔS_mix = -nR[x ln(x) + (1-x) ln(1-x)]")}>
- <div style={{ fontSize: 12, color: T.ink, lineHeight: 1.7, marginBottom: 14 }}>
- <strong>The Experiment:</strong> Brass is a Cu-Zn alloy. For 1 mol of Cu₀.₇Zn₀.₃ (x_Zn = 0.3), calculate the entropy of mixing and the resulting Gibbs free energy of mixing at 800K. Why do alloys form spontaneously?
+ <NCard title="Numerical Example: Entropy of Mixing in a Binary Alloy" color={T.eo_e} formula={fmtMath("ΔS_mix = -nR[x ln(x) + (1-x) ln(1-x)]")}>
+ <div style={{ fontSize: 16.5, color: T.ink, lineHeight: 1.8, marginBottom: 14 }}>
+ <strong>The Experiment:</strong> Brass is a Cu-Zn alloy. For 1 mol of Cu₀.₇Zn₀.₃ (x<sub>Zn</sub> <span>=</span> 0.3), calculate the entropy of mixing and the resulting Gibbs free energy of mixing at 800K. Why do alloys form spontaneously?
  </div>
  <div style={{ padding: "3px 0", marginBottom: 14 }}>
- <div style={{ fontSize: 10, fontWeight: 500, color: T.eo_e, marginBottom: 6 }}>Think of it this way:</div>
- <div style={{ fontSize: 11, color: T.ink, lineHeight: 1.7 }}>Mixing is like shuffling a deck of cards. A perfectly sorted deck (pure Cu on one side, pure Zn on the other) is highly ordered. Shuffling increases entropy because there are astronomically more ways to arrange a mixed deck. Nature prefers the mixed state because it has higher entropy -- and at finite temperature, the -TΔS term lowers the free energy.</div>
+ <div style={{ fontSize: 14.5, fontWeight: 500, color: T.eo_e, marginBottom: 6 }}>Think of it this way:</div>
+ <div style={{ fontSize: 16.5, color: T.ink, lineHeight: 1.8 }}>Mixing is like shuffling a deck of cards. A perfectly sorted deck (pure Cu on one side, pure Zn on the other) is highly ordered. Shuffling increases entropy because there are astronomically more ways to arrange a mixed deck. Nature prefers the mixed state because it has higher entropy -- and at finite temperature, the -TΔS term lowers the free energy.</div>
  </div>
- <div style={{ fontSize: 11, color: T.muted, marginBottom: 8 }}><strong style={{ color: T.ink }}>Step 1 -- Calculate entropy of mixing:</strong></div>
+ <div style={{ fontSize: 15, color: T.muted, marginBottom: 8 }}><strong style={{ color: T.ink }}>Step 1 -- Calculate entropy of mixing:</strong></div>
  <div style={{ display: "flex", flexDirection: "column", gap: 4, marginBottom: 14 }}>
  <InfoRow label="Mole fraction Zn" value="x = 0.3" />
  <InfoRow label="Mole fraction Cu" value="1 - x = 0.7" />
  <InfoRow label="Gas constant R" value="8.314 J/(mol·K)" />
  </div>
- <div style={{ fontSize: 11, color: T.muted, marginBottom: 8 }}><strong style={{ color: T.ink }}>Step 2 -- Calculate ΔS<sub>mix</sub> and ΔG<sub>mix</sub>:</strong></div>
+ <div style={{ fontSize: 15, color: T.muted, marginBottom: 8 }}><strong style={{ color: T.ink }}>Step 2 -- Calculate ΔS<sub>mix</sub> and ΔG<sub>mix</sub>:</strong></div>
  <div style={{ display: "flex", flexDirection: "column", gap: 2, marginBottom: 14 }}>
  <CalcRow eq="ΔS_mix = -R[0.3 ln(0.3) + 0.7 ln(0.7)]" result="" color={T.eo_e} />
  <CalcRow eq="= -8.314 × [0.3(-1.204) + 0.7(-0.357)]" result="" color={T.eo_e} />
@@ -9397,27 +9460,27 @@ function ThermodynamicsSection() {
  <CalcRow eq="ΔG_mix = -TΔS_mix = -800 × 5.08" result="= -4065 J/mol = -4.07 kJ/mol" color={T.eo_e} />
  </div>
  <div style={{ padding: "3px 0" }}>
- <div style={{ fontSize: 9, letterSpacing: 2, color: T.eo_e, fontWeight: 500, marginBottom: 4 }}>Interpretation</div>
- <div style={{ fontSize: 11, color: T.ink, lineHeight: 1.7 }}>The entropy of mixing is always positive (5.08 J/(mol·K)) -- mixing always increases disorder. At 800K, this gives ΔG<sub>mix</sub> = -4.07 kJ/mol, meaning mixing is spontaneous. The maximum entropy of mixing occurs at x = 0.5 (equal amounts), where ΔS<sub>mix</sub> = R ln(2) = 5.76 J/(mol·K). This is why ideal solid solutions are thermodynamically stable -- entropy always favors mixing.</div>
+ <div style={{ fontSize: 14, letterSpacing: 1.5, color: T.eo_e, fontWeight: 500, marginBottom: 4 }}>Interpretation</div>
+ <div style={{ fontSize: 16.5, color: T.ink, lineHeight: 1.8 }}>The entropy of mixing is always positive (5.08 J/(mol·K)) -- mixing always increases disorder. At 800K, this gives ΔG<sub>mix</sub> = -4.07 kJ/mol, meaning mixing is spontaneous. The maximum entropy of mixing occurs at x = 0.5 (equal amounts), where ΔS<sub>mix</sub> = R ln(2) = 5.76 J/(mol·K). This is why ideal solid solutions are thermodynamically stable -- entropy always favors mixing.</div>
  </div>
  </NCard>
 
- <NCard title="Numerical Example 3: Clausius-Clapeyron -- CdTe Vapor Pressure vs Temperature" color={T.eo_e} formula={fx("dP/dT = ΔH_vap / (TΔV) ≈ ΔH_vap P / (RT²)")}>
- <div style={{ fontSize: 12, color: T.ink, lineHeight: 1.7, marginBottom: 14 }}>
- <strong>The Experiment:</strong> CdTe sublimes with ΔH_sub = 200 kJ/mol. Its vapor pressure is P₁ = 1.0 Pa at T₁ = 900 K. Calculate the vapor pressure at T₂ = 1000 K during close-space sublimation (CSS) growth.
+ <NCard title="Numerical Example 3: Clausius-Clapeyron -- CdTe Vapor Pressure vs Temperature" color={T.eo_e} formula={fmtMath("dP/dT = ΔH_vap / (TΔV) ≈ ΔH_vap P / (RT²)")}>
+ <div style={{ fontSize: 16.5, color: T.ink, lineHeight: 1.8, marginBottom: 14 }}>
+ <strong>The Experiment:</strong> CdTe sublimes with <span>ΔH</span><sub>sub</sub> <span>=</span> 200 kJ/mol. Its vapor pressure is P₁ <span>=</span> 1.0 Pa at T₁ <span>=</span> 900 K. Calculate the vapor pressure at T₂ <span>=</span> 1000 K during close-space sublimation (CSS) growth.
  </div>
  <div style={{ padding: "3px 0", marginBottom: 14 }}>
- <div style={{ fontSize: 10, fontWeight: 500, color: T.eo_e, marginBottom: 6 }}>Think of it this way:</div>
- <div style={{ fontSize: 11, color: T.ink, lineHeight: 1.7 }}>Vapor pressure is like the "eagerness" of atoms to escape a solid surface. At low temperature, atoms are tightly bound and few escape. As temperature rises, the exponential Boltzmann tail extends further, and vapor pressure rises steeply. The Clausius-Clapeyron equation captures this: each 100 K increase can multiply the vapor pressure by 10× or more, depending on the enthalpy of sublimation.</div>
+ <div style={{ fontSize: 14.5, fontWeight: 500, color: T.eo_e, marginBottom: 6 }}>Think of it this way:</div>
+ <div style={{ fontSize: 16.5, color: T.ink, lineHeight: 1.8 }}>Vapor pressure is like the "eagerness" of atoms to escape a solid surface. At low temperature, atoms are tightly bound and few escape. As temperature rises, the exponential Boltzmann tail extends further, and vapor pressure rises steeply. The Clausius-Clapeyron equation captures this: each 100 K increase can multiply the vapor pressure by 10× or more, depending on the enthalpy of sublimation.</div>
  </div>
- <div style={{ fontSize: 11, color: T.muted, marginBottom: 8 }}><strong style={{ color: T.ink }}>Step 1 -- Given:</strong></div>
+ <div style={{ fontSize: 15, color: T.muted, marginBottom: 8 }}><strong style={{ color: T.ink }}>Step 1 -- Given:</strong></div>
  <div style={{ display: "flex", flexDirection: "column", gap: 4, marginBottom: 14 }}>
  <InfoRow label="Sublimation enthalpy" value="ΔH_sub = 200 kJ/mol" />
  <InfoRow label="Reference pressure" value="P₁ = 1.0 Pa at T₁ = 900 K" />
  <InfoRow label="Target temperature" value="T₂ = 1000 K" />
  <InfoRow label="R" value="8.314 J/(mol·K)" />
  </div>
- <div style={{ fontSize: 11, color: T.muted, marginBottom: 8 }}><strong style={{ color: T.ink }}>Step 2 -- Calculate:</strong></div>
+ <div style={{ fontSize: 15, color: T.muted, marginBottom: 8 }}><strong style={{ color: T.ink }}>Step 2 -- Calculate:</strong></div>
  <div style={{ display: "flex", flexDirection: "column", gap: 2, marginBottom: 14 }}>
  <CalcRow eq="ln(P₂/P₁) = −ΔH/R × (1/T₂ − 1/T₁)" result="" color={T.eo_e} />
  <CalcRow eq="= −200000/8.314 × (1/1000 − 1/900)" result="" color={T.eo_e} />
@@ -9426,53 +9489,53 @@ function ThermodynamicsSection() {
  <CalcRow eq="P₂ = P₁ × exp(2.673) = 1.0 × 14.49" result="P₂ = 14.5 Pa" color={T.eo_e} />
  </div>
  <div style={{ padding: "3px 0" }}>
- <div style={{ fontSize: 9, letterSpacing: 2, color: T.eo_e, fontWeight: 500, marginBottom: 4 }}>Interpretation</div>
- <div style={{ fontSize: 11, color: T.ink, lineHeight: 1.7 }}>A 100 K increase from 900 K to 1000 K raises CdTe vapor pressure by 14.5×. This steep dependence is why CSS source temperature must be controlled to ±1°C during solar cell deposition -- a 10 K drift changes the growth rate by ~30%. In CdTe photovoltaics (First Solar panels), the source is held at ~600°C and the substrate at ~500°C, creating a ~10 Pa pressure difference that drives vapor transport across a 2 mm gap.</div>
+ <div style={{ fontSize: 14, letterSpacing: 1.5, color: T.eo_e, fontWeight: 500, marginBottom: 4 }}>Interpretation</div>
+ <div style={{ fontSize: 16.5, color: T.ink, lineHeight: 1.8 }}>A 100 K increase from 900 K to 1000 K raises CdTe vapor pressure by 14.5×. This steep dependence is why CSS source temperature must be controlled to ±1°C during solar cell deposition -- a 10 K drift changes the growth rate by ~30%. In CdTe photovoltaics (First Solar panels), the source is held at ~600°C and the substrate at ~500°C, creating a ~10 Pa pressure difference that drives vapor transport across a 2 mm gap.</div>
  </div>
  </NCard>
 
  <NCard title="Numerical Example 4: Ellingham Diagram -- Can Al Reduce TiO₂?" color={T.eo_e} formula={"ΔG°_rxn = ΔG°_f(products) − ΔG°_f(reactants)"}>
- <div style={{ fontSize: 12, color: T.ink, lineHeight: 1.7, marginBottom: 14 }}>
- <strong>The Experiment:</strong> At 1000 K, ΔG°_f(Al₂O₃) = -1480 kJ/mol and ΔG°_f(TiO₂) = -760 kJ/mol. Can aluminum reduce titanium dioxide? Calculate ΔG for the reaction 4Al + 3TiO₂ → 2Al₂O₃ + 3Ti.
+ <div style={{ fontSize: 16.5, color: T.ink, lineHeight: 1.8, marginBottom: 14 }}>
+ <strong>The Experiment:</strong> At 1000 K, ΔG°<sub>f</sub>(Al₂O₃) <span>=</span> -1480 kJ/mol and ΔG°<sub>f</sub>(TiO₂) <span>=</span> -760 kJ/mol. Can aluminum reduce titanium dioxide? Calculate ΔG for the reaction 4Al + 3TiO₂ <span>→</span> 2Al₂O₃ + 3Ti.
  </div>
  <div style={{ padding: "3px 0", marginBottom: 14 }}>
- <div style={{ fontSize: 10, fontWeight: 500, color: T.eo_e, marginBottom: 6 }}>Think of it this way:</div>
- <div style={{ fontSize: 11, color: T.ink, lineHeight: 1.7 }}>The Ellingham diagram is a "league table" of oxide stabilities. Metals lower on the diagram (more negative ΔG<sub>f</sub>) have a stronger grip on oxygen and can steal it from metals higher up. Aluminum sits very low (ΔG<sub>f</sub>(Al₂O₃) is very negative), so it can reduce most metal oxides. This is the basis of the thermite reaction used to weld railroad tracks.</div>
+ <div style={{ fontSize: 14.5, fontWeight: 500, color: T.eo_e, marginBottom: 6 }}>Think of it this way:</div>
+ <div style={{ fontSize: 16.5, color: T.ink, lineHeight: 1.8 }}>The Ellingham diagram is a "league table" of oxide stabilities. Metals lower on the diagram (more negative ΔG<sub>f</sub>) have a stronger grip on oxygen and can steal it from metals higher up. Aluminum sits very low (ΔG<sub>f</sub>(Al₂O₃) is very negative), so it can reduce most metal oxides. This is the basis of the thermite reaction used to weld railroad tracks.</div>
  </div>
- <div style={{ fontSize: 11, color: T.muted, marginBottom: 8 }}><strong style={{ color: T.ink }}>Step 1 -- Given:</strong></div>
+ <div style={{ fontSize: 15, color: T.muted, marginBottom: 8 }}><strong style={{ color: T.ink }}>Step 1 -- Given:</strong></div>
  <div style={{ display: "flex", flexDirection: "column", gap: 4, marginBottom: 14 }}>
  <InfoRow label="ΔG°_f(Al₂O₃) at 1000 K" value="−1480 kJ/mol (per mol Al₂O₃)" />
  <InfoRow label="ΔG°_f(TiO₂) at 1000 K" value="−760 kJ/mol (per mol TiO₂)" />
  <InfoRow label="Reaction" value="4Al + 3TiO₂ → 2Al₂O₃ + 3Ti" />
  </div>
- <div style={{ fontSize: 11, color: T.muted, marginBottom: 8 }}><strong style={{ color: T.ink }}>Step 2 -- Calculate:</strong></div>
+ <div style={{ fontSize: 15, color: T.muted, marginBottom: 8 }}><strong style={{ color: T.ink }}>Step 2 -- Calculate:</strong></div>
  <div style={{ display: "flex", flexDirection: "column", gap: 2, marginBottom: 14 }}>
  <CalcRow eq="ΔG°_rxn = 2×ΔG°_f(Al₂O₃) + 3×ΔG°_f(Ti) − [4×ΔG°_f(Al) + 3×ΔG°_f(TiO₂)]" result="" color={T.eo_e} />
  <CalcRow eq="= 2(−1480) + 3(0) − [4(0) + 3(−760)]" result="" color={T.eo_e} />
  <CalcRow eq="= −2960 + 2280" result="ΔG°_rxn = −680 kJ/mol" color={T.eo_e} />
  </div>
  <div style={{ padding: "3px 0" }}>
- <div style={{ fontSize: 9, letterSpacing: 2, color: T.eo_e, fontWeight: 500, marginBottom: 4 }}>Interpretation</div>
- <div style={{ fontSize: 11, color: T.ink, lineHeight: 1.7 }}>ΔG = −680 kJ/mol -- strongly negative, so yes, aluminum can reduce TiO₂. This is the aluminothermic (thermite) reaction, which reaches temperatures exceeding 2500°C. In materials science, Ellingham analysis tells us which crucible materials are safe for melting metals (Al₂O₃ crucibles must not contact molten Ti!), and which gettering metals can remove oxygen from vacuum systems.</div>
+ <div style={{ fontSize: 14, letterSpacing: 1.5, color: T.eo_e, fontWeight: 500, marginBottom: 4 }}>Interpretation</div>
+ <div style={{ fontSize: 16.5, color: T.ink, lineHeight: 1.8 }}>ΔG <span>=</span> −680 kJ/mol -- strongly negative, so yes, aluminum can reduce TiO₂. This is the aluminothermic (thermite) reaction, which reaches temperatures exceeding 2500°C. In materials science, Ellingham analysis tells us which crucible materials are safe for melting metals (Al₂O₃ crucibles must not contact molten Ti!), and which gettering metals can remove oxygen from vacuum systems.</div>
  </div>
  </NCard>
 
- <NCard title="Numerical Example 5: DFT Formation Energy of CdTe" color={T.eo_e} formula={fx("ΔH_f = E(CdTe) − E(Cd) − E(Te)")}>
- <div style={{ fontSize: 12, color: T.ink, lineHeight: 1.7, marginBottom: 14 }}>
+ <NCard title="Numerical Example 5: DFT Formation Energy of CdTe" color={T.eo_e} formula={fmtMath("ΔH_f = E(CdTe) − E(Cd) − E(Te)")}>
+ <div style={{ fontSize: 16.5, color: T.ink, lineHeight: 1.8, marginBottom: 14 }}>
  <strong>The Experiment:</strong> A DFT calculation (GGA-PBE functional) gives total energies: E(CdTe, zincblende) = -5.841 eV/atom, E(Cd, hcp) = -0.906 eV/atom, E(Te, trigonal) = -3.142 eV/atom. Calculate the formation enthalpy per formula unit and compare with experiment (-1.01 eV).
  </div>
  <div style={{ padding: "3px 0", marginBottom: 14 }}>
- <div style={{ fontSize: 10, fontWeight: 500, color: T.eo_e, marginBottom: 6 }}>Think of it this way:</div>
- <div style={{ fontSize: 11, color: T.ink, lineHeight: 1.7 }}>DFT is like a computational "balance sheet" for atoms. You calculate the total energy of the compound and subtract the energies of the pure elements. If the compound has lower energy, it is thermodynamically stable (ΔH<sub>f</sub> is negative). The more negative, the more stable. This is the first-principles analog of the Born-Haber cycle, but without any experimental input.</div>
+ <div style={{ fontSize: 14.5, fontWeight: 500, color: T.eo_e, marginBottom: 6 }}>Think of it this way:</div>
+ <div style={{ fontSize: 16.5, color: T.ink, lineHeight: 1.8 }}>DFT is like a computational "balance sheet" for atoms. You calculate the total energy of the compound and subtract the energies of the pure elements. If the compound has lower energy, it is thermodynamically stable (ΔH<sub>f</sub> is negative). The more negative, the more stable. This is the first-principles analog of the Born-Haber cycle, but without any experimental input.</div>
  </div>
- <div style={{ fontSize: 11, color: T.muted, marginBottom: 8 }}><strong style={{ color: T.ink }}>Step 1 -- Given:</strong></div>
+ <div style={{ fontSize: 15, color: T.muted, marginBottom: 8 }}><strong style={{ color: T.ink }}>Step 1 -- Given:</strong></div>
  <div style={{ display: "flex", flexDirection: "column", gap: 4, marginBottom: 14 }}>
  <InfoRow label="E(CdTe) per atom" value="−5.841 eV/atom (2 atoms per f.u.)" />
  <InfoRow label="E(Cd) per atom" value="−0.906 eV/atom" />
  <InfoRow label="E(Te) per atom" value="−3.142 eV/atom" />
  <InfoRow label="Experimental ΔH_f" value="−1.01 eV/f.u. (−97.4 kJ/mol)" />
  </div>
- <div style={{ fontSize: 11, color: T.muted, marginBottom: 8 }}><strong style={{ color: T.ink }}>Step 2 -- Calculate:</strong></div>
+ <div style={{ fontSize: 15, color: T.muted, marginBottom: 8 }}><strong style={{ color: T.ink }}>Step 2 -- Calculate:</strong></div>
  <div style={{ display: "flex", flexDirection: "column", gap: 2, marginBottom: 14 }}>
  <CalcRow eq="E(CdTe) per f.u. = 2 × (−5.841) = −11.682 eV" result="" color={T.eo_e} />
  <CalcRow eq="E(Cd) + E(Te) = −0.906 + (−3.142) = −4.048 eV" result="" color={T.eo_e} />
@@ -9481,27 +9544,27 @@ function ThermodynamicsSection() {
  <CalcRow eq="Error vs experiment: |−0.89 − (−1.01)|/1.01 × 100" result="= 12% underestimate" color={T.eo_e} />
  </div>
  <div style={{ padding: "3px 0" }}>
- <div style={{ fontSize: 9, letterSpacing: 2, color: T.eo_e, fontWeight: 500, marginBottom: 4 }}>Interpretation</div>
- <div style={{ fontSize: 11, color: T.ink, lineHeight: 1.7 }}>DFT-GGA gives ΔH_f = −0.89 eV, about 12% less negative than the experimental −1.01 eV. GGA systematically underbinds (underestimates bond strength) because it approximates exchange-correlation. More advanced methods (HSE06 hybrid functional) typically give −0.95 to −1.05 eV, closer to experiment. Despite the ~10% error, DFT correctly predicts CdTe stability and is used to screen thousands of candidate solar absorbers in the Materials Project database.</div>
+ <div style={{ fontSize: 14, letterSpacing: 1.5, color: T.eo_e, fontWeight: 500, marginBottom: 4 }}>Interpretation</div>
+ <div style={{ fontSize: 16.5, color: T.ink, lineHeight: 1.8 }}>DFT-GGA gives <span>ΔH</span><sub>f</sub> <span>=</span> −0.89 eV, about 12% less negative than the experimental −1.01 eV. GGA systematically underbinds (underestimates bond strength) because it approximates exchange-correlation. More advanced methods (HSE06 hybrid functional) typically give −0.95 to −1.05 eV, closer to experiment. Despite the ~10% error, DFT correctly predicts CdTe stability and is used to screen thousands of candidate solar absorbers in the Materials Project database.</div>
  </div>
  </NCard>
 
- <NCard title="Numerical Example 6: Configurational Entropy of Defects in CdTe" color={T.eo_e} formula={fx("S_config = k_B ln(W), W = N!/(n!(N−n)!)")}>
- <div style={{ fontSize: 12, color: T.ink, lineHeight: 1.7, marginBottom: 14 }}>
- <strong>The Experiment:</strong> In CdTe at growth temperature T = 600°C = 873 K, Cd vacancies have formation energy E_f = 1.5 eV (under Te-rich conditions). Calculate the equilibrium vacancy concentration and the configurational entropy contribution to free energy.
+ <NCard title="Numerical Example 6: Configurational Entropy of Defects in CdTe" color={T.eo_e} formula={fmtMath("S_config = k_B ln(W), W = N!/(n!(N−n)!)")}>
+ <div style={{ fontSize: 16.5, color: T.ink, lineHeight: 1.8, marginBottom: 14 }}>
+ <strong>The Experiment:</strong> In CdTe at growth temperature T <span>=</span> 600°C <span>=</span> 873 K, Cd vacancies have formation energy E<sub>f</sub> <span>=</span> 1.5 eV (under Te-rich conditions). Calculate the equilibrium vacancy concentration and the configurational entropy contribution to free energy.
  </div>
  <div style={{ padding: "3px 0", marginBottom: 14 }}>
- <div style={{ fontSize: 10, fontWeight: 500, color: T.eo_e, marginBottom: 6 }}>Think of it this way:</div>
- <div style={{ fontSize: 11, color: T.ink, lineHeight: 1.7 }}>Creating a vacancy costs energy (E<sub>f</sub>), but it also creates disorder (entropy). Nature balances these: at T = 0, entropy does not matter and no vacancies form. At finite T, the TS<sub>config</sub> term rewards disorder, and a nonzero vacancy concentration minimizes ΔG = nE<sub>f</sub> − TS<sub>config</sub>. The result is always some vacancies at equilibrium -- you cannot make a perfect crystal at finite temperature.</div>
+ <div style={{ fontSize: 14.5, fontWeight: 500, color: T.eo_e, marginBottom: 6 }}>Think of it this way:</div>
+ <div style={{ fontSize: 16.5, color: T.ink, lineHeight: 1.8 }}>Creating a vacancy costs energy (E<sub>f</sub>), but it also creates disorder (entropy). Nature balances these: at T = 0, entropy does not matter and no vacancies form. At finite T, the TS<sub>config</sub> term rewards disorder, and a nonzero vacancy concentration minimizes ΔG = nE<sub>f</sub> − TS<sub>config</sub>. The result is always some vacancies at equilibrium -- you cannot make a perfect crystal at finite temperature.</div>
  </div>
- <div style={{ fontSize: 11, color: T.muted, marginBottom: 8 }}><strong style={{ color: T.ink }}>Step 1 -- Given:</strong></div>
+ <div style={{ fontSize: 15, color: T.muted, marginBottom: 8 }}><strong style={{ color: T.ink }}>Step 1 -- Given:</strong></div>
  <div style={{ display: "flex", flexDirection: "column", gap: 4, marginBottom: 14 }}>
  <InfoRow label="Vacancy formation energy" value="E_f = 1.5 eV" />
  <InfoRow label="Temperature" value="T = 873 K" />
  <InfoRow label="kT" value="0.0752 eV" />
  <InfoRow label="Cd sites in CdTe" value="N = 1.48 × 10²² cm⁻³" />
  </div>
- <div style={{ fontSize: 11, color: T.muted, marginBottom: 8 }}><strong style={{ color: T.ink }}>Step 2 -- Calculate:</strong></div>
+ <div style={{ fontSize: 15, color: T.muted, marginBottom: 8 }}><strong style={{ color: T.ink }}>Step 2 -- Calculate:</strong></div>
  <div style={{ display: "flex", flexDirection: "column", gap: 2, marginBottom: 14 }}>
  <CalcRow eq="[V_Cd] / N = exp(−E_f/kT) = exp(−1.5/0.0752)" result="" color={T.eo_e} />
  <CalcRow eq="= exp(−19.95)" result="= 2.17 × 10⁻⁹" color={T.eo_e} />
@@ -9510,16 +9573,16 @@ function ThermodynamicsSection() {
  <CalcRow eq="TS_config = 873 × 1.73 meV/K" result="= 1.51 eV/vacancy" color={T.eo_e} />
  </div>
  <div style={{ padding: "3px 0" }}>
- <div style={{ fontSize: 9, letterSpacing: 2, color: T.eo_e, fontWeight: 500, marginBottom: 4 }}>Interpretation</div>
- <div style={{ fontSize: 11, color: T.ink, lineHeight: 1.7 }}>At 600°C, CdTe contains ~3 × 10¹³ Cd vacancies/cm³ -- enough to make it p-type with hole concentration on the order of 10¹³ cm⁻³. The entropy contribution (TS = 1.51 eV) nearly cancels the formation energy (1.5 eV), showing that at growth temperature the free energy cost of a vacancy is nearly zero. Rapid quenching freezes in this high-temperature concentration. Slow cooling allows vacancies to anneal out, reducing p-type doping. This is why CdTe solar cell annealing protocols are so critical.</div>
+ <div style={{ fontSize: 14, letterSpacing: 1.5, color: T.eo_e, fontWeight: 500, marginBottom: 4 }}>Interpretation</div>
+ <div style={{ fontSize: 16.5, color: T.ink, lineHeight: 1.8 }}>At 600°C, CdTe contains ~3 × 10¹³ Cd vacancies/cm³ -- enough to make it p-type with hole concentration on the order of 10¹³ cm⁻³. The entropy contribution (TS = 1.51 eV) nearly cancels the formation energy (1.5 eV), showing that at growth temperature the free energy cost of a vacancy is nearly zero. Rapid quenching freezes in this high-temperature concentration. Slow cooling allows vacancies to anneal out, reducing p-type doping. This is why CdTe solar cell annealing protocols are so critical.</div>
  </div>
  </NCard>
 
  <div style={{
  background: `${tint(T.eo_e, "11")}`, border: `1px solid ${tint(T.eo_e, "44")}`,
- borderRadius: 8, padding: 14, fontSize: 12, lineHeight: 1.6
+ borderRadius: 8, padding: 14, fontSize: 16.5, lineHeight: 1.8
  }}>
- <div style={{ fontWeight: "500", color: T.eo_e, marginBottom: 4 }}>Coming Next: Kinetics {"→"}</div>
+ <div style={{ fontWeight: "500", color: T.eo_e, marginBottom: 4 , textAlign: "left" }}>Coming Next: Kinetics {"→"}</div>
  <div style={{ color: T.ink }}>
  Thermodynamics tells us what's stable — but kinetics tells us how fast we get there. Next we explore activation barriers, reaction rates, and the Arrhenius equation that governs every diffusion, nucleation, and phase transformation in materials science.
  </div>
@@ -9560,15 +9623,15 @@ function KineticsSection() {
  const t50 = Math.pow(Math.log(2) / avK, 1 / avN);
 
  // SVG energy barrier
- const W = 280, H = 160;
- const barrierY = 30, reactY = 110, prodY = 130;
+ const W = 320, H = 185;
+ const barrierY = 32, reactY = 112, prodY = 132;
  const barrierScale = Math.min(1, ea / 2.5);
  const adjBarrierY = reactY - (reactY - barrierY) * barrierScale;
- const ballX = 40 + ((frame * 0.8) % 200);
- const onBarrier = ballX > 90 && ballX < 190;
+ const ballX = 45 + ((frame * 0.8) % 240);
+ const onBarrier = ballX > 105 && ballX < 215;
  const ballY = onBarrier
- ? adjBarrierY + (reactY - adjBarrierY) * Math.pow(Math.abs(ballX - 140) / 50, 2)
- : (ballX <= 90 ? reactY : prodY);
+ ? adjBarrierY + (reactY - adjBarrierY) * Math.pow(Math.abs(ballX - 160) / 55, 2)
+ : (ballX <= 105 ? reactY : prodY);
 
  return (
  <div style={{ display: "flex", flexDirection: "column", gap: 16 }}>
@@ -9580,37 +9643,37 @@ function KineticsSection() {
  </AnalogyBox>
 
  {/* ── ARRHENIUS EQUATION ── */}
- <div style={{ fontSize: 14, fontWeight: 500, color: T.eo_e, marginBottom: 10 }}>The Arrhenius Equation</div>
+ <div style={{ fontSize: 15.5, fontWeight: 500, color: T.eo_e, marginBottom: 10 }}>The Arrhenius Equation</div>
 
  <div style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 10, marginBottom: 14 }}>
  {/* Energy barrier SVG — centered */}
  <div style={{ display: "flex", justifyContent: "center", width: "100%" }}>
- <svg viewBox={`0 0 ${W} ${H}`} style={{ width: "100%", maxWidth: 300, background: T.surface, borderRadius: 8, border: `1px solid ${T.border}` }}>
+ <svg viewBox={`0 0 ${W} ${H}`} style={{ width: "100%", maxWidth: 460, background: T.surface, borderRadius: 8, border: `1px solid ${T.border}` }}>
  {/* Y-axis: Energy */}
- <line x1={25} y1={15} x2={25} y2={H - 20} stroke={T.dim} strokeWidth={1} />
- <line x1={25} y1={15} x2={21} y2={23} stroke={T.dim} strokeWidth={1} />
- <line x1={25} y1={15} x2={29} y2={23} stroke={T.dim} strokeWidth={1} />
- <text x={12} y={H / 2} fontSize={10} fill={T.muted} textAnchor="middle" transform={`rotate(-90, 12, ${H / 2})`}>Energy</text>
+ <line x1={28} y1={15} x2={28} y2={H - 24} stroke={T.dim} strokeWidth={1} />
+ <line x1={28} y1={15} x2={24} y2={23} stroke={T.dim} strokeWidth={1} />
+ <line x1={28} y1={15} x2={32} y2={23} stroke={T.dim} strokeWidth={1} />
+ <text x={14} y={H / 2 - 4} fontSize={12} fill={T.muted} textAnchor="middle" transform={`rotate(-90, 14, ${H / 2 - 4})`}>Energy</text>
 
  {/* X-axis: Reaction coordinate */}
- <line x1={25} y1={H - 20} x2={W - 10} y2={H - 20} stroke={T.dim} strokeWidth={1} />
- <line x1={W - 10} y1={H - 20} x2={W - 18} y2={H - 24} stroke={T.dim} strokeWidth={1} />
- <line x1={W - 10} y1={H - 20} x2={W - 18} y2={H - 16} stroke={T.dim} strokeWidth={1} />
- <text x={W / 2 + 10} y={H - 4} fontSize={10} fill={T.muted} textAnchor="middle">Reaction coordinate</text>
+ <line x1={28} y1={H - 24} x2={W - 10} y2={H - 24} stroke={T.dim} strokeWidth={1} />
+ <line x1={W - 10} y1={H - 24} x2={W - 18} y2={H - 28} stroke={T.dim} strokeWidth={1} />
+ <line x1={W - 10} y1={H - 24} x2={W - 18} y2={H - 20} stroke={T.dim} strokeWidth={1} />
+ <text x={W / 2 + 12} y={H - 6} fontSize={12} fill={T.muted} textAnchor="middle">Reaction coordinate</text>
 
  {/* Energy path */}
- <path d={`M 35,${reactY} C 70,${reactY} 100,${adjBarrierY} 140,${adjBarrierY} C 180,${adjBarrierY} 210,${prodY} 260,${prodY}`}
+ <path d={`M 40,${reactY} C 80,${reactY} 115,${adjBarrierY} 160,${adjBarrierY} C 205,${adjBarrierY} 235,${prodY} 290,${prodY}`}
  fill="none" stroke={T.accent} strokeWidth={2.5} opacity={0.7} />
 
  {/* Labels */}
- <text x={45} y={reactY + 14} fontSize={9} fill={T.ink} fontWeight={500}>Reactants</text>
- <text x={220} y={prodY + 14} fontSize={9} fill={T.ink} fontWeight={500}>Products</text>
- <text x={140} y={adjBarrierY - 8} fontSize={9} fill={T.accent} fontWeight={500} textAnchor="middle">E<tspan dy={3} fontSize={7}>a</tspan><tspan dy={-3}> = {ea.toFixed(2)} eV</tspan></text>
+ <text x={42} y={reactY + 18} fontSize={12} fill={T.ink} fontWeight={500}>Reactants</text>
+ <text x={242} y={prodY + 18} fontSize={12} fill={T.ink} fontWeight={500}>Products</text>
+ <text x={160} y={adjBarrierY - 10} fontSize={12} fill={T.accent} fontWeight={500} textAnchor="middle">Eₐ = {ea.toFixed(2)} eV</text>
 
  {/* Ea arrow */}
- <line x1={120} y1={reactY} x2={120} y2={adjBarrierY + 4} stroke={T.accent} strokeWidth={1.5} strokeDasharray="4,2" />
- <line x1={117} y1={adjBarrierY + 10} x2={120} y2={adjBarrierY + 4} stroke={T.accent} strokeWidth={1.5} />
- <line x1={123} y1={adjBarrierY + 10} x2={120} y2={adjBarrierY + 4} stroke={T.accent} strokeWidth={1.5} />
+ <line x1={135} y1={reactY} x2={135} y2={adjBarrierY + 4} stroke={T.accent} strokeWidth={1.5} strokeDasharray="4,2" />
+ <line x1={132} y1={adjBarrierY + 10} x2={135} y2={adjBarrierY + 4} stroke={T.accent} strokeWidth={1.5} />
+ <line x1={138} y1={adjBarrierY + 10} x2={135} y2={adjBarrierY + 4} stroke={T.accent} strokeWidth={1.5} />
 
  {/* Animated ball */}
  <circle cx={ballX} cy={ballY - 6} r={6} fill={T.accent} opacity={0.8} />
@@ -9620,7 +9683,7 @@ function KineticsSection() {
  {/* Sliders — stacked below the figure */}
  <div style={{ width: "100%", maxWidth: 300 }}>
  <div style={{ marginBottom: 8 }}>
- <div style={{ display: "flex", justifyContent: "space-between", fontSize: 11, color: T.muted, marginBottom: 2 }}>
+ <div style={{ display: "flex", justifyContent: "space-between", fontSize: 14, color: T.muted, marginBottom: 2 }}>
  <span>Activation energy E<sub>a</sub></span>
  <span style={{ color: T.accent, fontWeight: 500 }}>{ea.toFixed(2)} eV</span>
  </div>
@@ -9628,7 +9691,7 @@ function KineticsSection() {
  style={{ width: "100%", accentColor: T.accent }} />
  </div>
  <div>
- <div style={{ display: "flex", justifyContent: "space-between", fontSize: 11, color: T.muted, marginBottom: 2 }}>
+ <div style={{ display: "flex", justifyContent: "space-between", fontSize: 14, color: T.muted, marginBottom: 2 }}>
  <span>Temperature</span>
  <span style={{ color: T.accent, fontWeight: 500 }}>{temp} K</span>
  </div>
@@ -9640,7 +9703,7 @@ function KineticsSection() {
  {/* Live results */}
  <div style={{ width: "100%" }}>
  <div style={{ padding: 14, marginBottom: 10 }}>
- <div style={{ fontSize: 15, fontWeight: 500, color: T.eo_e, marginBottom: 6, fontFamily: "'IBM Plex Mono', ui-monospace, monospace" }}>
+ <div style={{ fontSize: 17, fontWeight: 500, color: T.eo_e, marginBottom: 6, fontFamily: "'IBM Plex Mono', ui-monospace, monospace" }}>
  k = A · exp(−Eₐ / k<sub>B</sub>T)
  </div>
  <div style={{ display: "flex", flexDirection: "column", gap: 4 }}>
@@ -9654,8 +9717,8 @@ function KineticsSection() {
  </div>
  </div>
 
- <div style={{ fontSize: 11, color: T.ink, lineHeight: 1.7, marginBottom: 10 }}>
- <strong>Physical meaning:</strong> At {temp} K with Eₐ = {ea.toFixed(2)} eV,
+ <div style={{ fontSize: 16.5, color: T.ink, lineHeight: 1.8, marginBottom: 10 }}>
+ <strong>Physical meaning:</strong> At {temp} K with Eₐ <span>=</span> {ea.toFixed(2)} eV,
  {ea / (kB * temp) > 40 ? " the barrier is insurmountable — the process is frozen." :
  ea / (kB * temp) > 20 ? " the process is extremely slow — geological timescales." :
  ea / (kB * temp) > 10 ? " the process occurs slowly — hours to days at lab scale." :
@@ -9663,12 +9726,12 @@ function KineticsSection() {
  " the process is very fast — nearly every attempt succeeds."}
  </div>
 
- <div style={{ fontSize: 10, fontWeight: 500, color: T.muted, marginBottom: 6, letterSpacing: 1 }}>Materials examples</div>
+ <div style={{ fontSize: 15, fontWeight: 500, color: T.muted, marginBottom: 6, letterSpacing: 1 }}>Materials examples</div>
  <div style={{ display: "flex", flexDirection: "column", gap: 3 }}>
  {arrheniusExamples.map((ex, i) => {
  const r = 1e13 * Math.exp(-ex.ea / (kB * temp));
  return (
- <div key={i} style={{ display: "flex", justifyContent: "space-between", fontSize: 10, padding: "2px 0", borderBottom: `1px solid ${tint(T.border, "44")}` }}>
+ <div key={i} style={{ display: "flex", justifyContent: "space-between", fontSize: 14, padding: "2px 0", borderBottom: `1px solid ${tint(T.border, "44")}` }}>
  <span style={{ color: ex.color, fontWeight: 500 }}>{ex.name}</span>
  <span style={{ color: T.ink, fontFamily: "monospace" }}>Eₐ={ex.ea} eV → k={r.toExponential(1)} s⁻¹</span>
  </div>
@@ -9679,22 +9742,22 @@ function KineticsSection() {
  </div>
 
  {/* ── TRANSITION STATE THEORY ── */}
- <div style={{ fontSize: 14, fontWeight: 500, color: T.eo_e, marginBottom: 8, marginTop: 8 }}>Transition State Theory</div>
- <div style={{ display: "flex", gap: 10, flexWrap: "wrap", marginBottom: 14 }}>
- <div style={{ flex: 1, minWidth: 260, background: T.surface, borderRadius: 8, padding: 12, border: `1px solid ${T.border}` }}>
- <div style={{ fontSize: 11, fontWeight: 500, color: T.eo_e, marginBottom: 6 }}>Eyring Equation</div>
- <div style={{ fontSize: 12, color: T.ink, lineHeight: 1.7, marginBottom: 8 }}>
+ <div style={{ fontSize: 17, fontWeight: 500, color: T.eo_e, marginBottom: 8, marginTop: 8 }}>Transition State Theory</div>
+ <div style={{ display: "flex", flexDirection: "column", gap: 10, marginBottom: 14 }}>
+ <div style={{ background: T.surface, borderRadius: 8, padding: 14, border: `1px solid ${T.border}` }}>
+ <div style={{ fontSize: 15.5, fontWeight: 500, color: T.eo_e, marginBottom: 6 }}>Eyring Equation</div>
+ <div style={{ fontSize: 15.5, color: T.ink, fontFamily: "'IBM Plex Mono', ui-monospace, monospace", textAlign: "left", marginBottom: 8 }}>
  k = (k<sub>B</sub>T / h) × exp(−ΔG‡ / k<sub>B</sub>T)
  </div>
- <div style={{ fontSize: 11, color: T.muted, lineHeight: 1.7 }}>
- Unlike Arrhenius, Eyring separates the barrier into enthalpy (ΔH‡) and entropy (ΔS‡) contributions:
- ΔG‡ = ΔH‡ − TΔS‡. This explains why some reactions speed up more than Arrhenius predicts —
+ <div style={{ fontSize: 16.5, color: T.muted, lineHeight: 1.8 }}>
+ Unlike Arrhenius, Eyring separates the barrier into enthalpy (<span>ΔH</span>‡) and entropy (ΔS‡) contributions:
+ ΔG‡ <span>=</span> <span>ΔH</span>‡ − TΔS‡. This explains why some reactions speed up more than Arrhenius predicts —
  the entropy of the transition state matters. In diffusion, a loose transition state (high ΔS‡) gives a larger pre-exponential factor.
  </div>
  </div>
- <div style={{ flex: 1, minWidth: 260, background: T.surface, borderRadius: 8, padding: 12, border: `1px solid ${T.border}` }}>
- <div style={{ fontSize: 11, fontWeight: 500, color: T.eo_valence, marginBottom: 6 }}>How Catalysts Work</div>
- <div style={{ fontSize: 11, color: T.muted, lineHeight: 1.7 }}>
+ <div style={{ background: T.surface, borderRadius: 8, padding: 14, border: `1px solid ${T.border}` }}>
+ <div style={{ fontSize: 15.5, fontWeight: 500, color: T.eo_valence, marginBottom: 6 }}>How Catalysts Work</div>
+ <div style={{ fontSize: 16.5, color: T.muted, lineHeight: 1.8 }}>
  A catalyst provides an <strong style={{ color: T.ink }}>alternative reaction pathway</strong> with a lower activation energy.
  It does NOT change ΔG of the reaction — only how fast equilibrium is reached.
  In materials science: Pt surfaces catalyze H₂ dissociation (Eₐ drops from 4.5 eV in gas phase to ~0.7 eV on Pt).
@@ -9704,10 +9767,10 @@ function KineticsSection() {
  </div>
 
  {/* ── LE CHATELIER'S PRINCIPLE ── */}
- <div style={{ fontSize: 14, fontWeight: 500, color: T.eo_e, marginBottom: 8 }}>Le Chatelier{"'"}s Principle</div>
+ <div style={{ fontSize: 15.5, fontWeight: 500, color: T.eo_e, marginBottom: 8 }}>Le Chatelier{"'"}s Principle</div>
  <div style={{ background: "color-mix(in srgb, var(--ch-accent) 3%, transparent)", border: "1.5px solid color-mix(in srgb, var(--ch-accent) 20%, transparent)", borderRadius: 10, padding: "12px 16px", marginBottom: 12 }}>
- <div style={{ fontSize: 12, fontWeight: 500, color: "var(--ch-accent)", marginBottom: 4 }}>The Principle</div>
- <div style={{ fontSize: 12, lineHeight: 1.8, color: T.ink }}>
+ <div style={{ fontSize: 16.5, fontWeight: 500, color: "var(--ch-accent)", marginBottom: 4 }}>The Principle</div>
+ <div style={{ fontSize: 16.5, lineHeight: 1.8, color: T.ink }}>
  When a system at equilibrium is subjected to a change in concentration, temperature, or pressure,
  the system shifts to partially counteract the imposed change and establish a new equilibrium.
  </div>
@@ -9718,34 +9781,34 @@ function KineticsSection() {
  { title: "Pressure", color: T.eo_cond, text: "Increasing P favors the denser (smaller volume) phase. Graphite → diamond requires ~5 GPa because diamond is 50% denser. In sputtering, Ar pressure controls whether films grow dense (low P, high energy) or columnar (high P, thermalized atoms)." },
  { title: "Concentration", color: T.eo_valence, text: "Adding more reactant shifts equilibrium toward products. In semiconductor growth, increasing Te overpressure during ZnTe MBE suppresses Te vacancies (V_Te) because the system shifts to consume excess Te. This is why II-VI growth uses VI/II ratio > 1." },
  ].map((item, i) => (
- <div key={i} style={{ flex: 1, minWidth: 200, padding: 12 }}>
- <div style={{ fontSize: 11, fontWeight: 500, color: item.color, marginBottom: 4 }}>{item.icon} {item.title}</div>
- <div style={{ fontSize: 11, color: T.ink, lineHeight: 1.7 }}>{item.text}</div>
+ <div key={i} style={{ flex: 1, minWidth: 200, padding: 12, textAlign: "left" }}>
+ <div style={{ fontSize: 15.5, fontWeight: 500, color: item.color, marginBottom: 4 }}>{item.icon} {item.title}</div>
+ <div style={{ fontSize: 16.5, color: T.ink, lineHeight: 1.7, textAlign: "left" }}>{fmtMath(item.text)}</div>
  </div>
  ))}
  </div>
 
  {/* ── REACTION ORDER & AVRAMI ── */}
- <div style={{ fontSize: 14, fontWeight: 500, color: T.eo_e, marginBottom: 8 }}>Reaction Kinetics in Materials</div>
- <div style={{ display: "flex", gap: 10, flexWrap: "wrap", marginBottom: 12 }}>
- <div style={{ flex: 1, minWidth: 260, background: T.surface, borderRadius: 8, padding: 12, border: `1px solid ${T.border}` }}>
- <div style={{ fontSize: 11, fontWeight: 500, color: T.eo_e, marginBottom: 6 }}>Reaction Orders</div>
+ <div style={{ fontSize: 17, fontWeight: 500, color: T.eo_e, marginBottom: 8 }}>Reaction Kinetics in Materials</div>
+ <div style={{ display: "flex", flexDirection: "column", gap: 10, marginBottom: 12 }}>
+ <div style={{ background: T.surface, borderRadius: 8, padding: 14, border: `1px solid ${T.border}` }}>
+ <div style={{ fontSize: 15.5, fontWeight: 500, color: T.eo_e, marginBottom: 6 }}>Reaction Orders</div>
  <div style={{ display: "flex", flexDirection: "column", gap: 3 }}>
  <InfoRow label="Zero-order" value="d[A]/dt = −k → [A] = [A]₀ − kt" />
  <InfoRow label="First-order" value="d[A]/dt = −k[A] → [A] = [A]₀ e⁻ᵏᵗ" />
  <InfoRow label="Second-order" value="d[A]/dt = −k[A]² → 1/[A] = 1/[A]₀ + kt" />
  <InfoRow label="Half-life (1st order)" value="t₁/₂ = ln(2)/k = 0.693/k" />
  </div>
- <div style={{ fontSize: 11, color: T.muted, lineHeight: 1.7, marginTop: 8 }}>
+ <div style={{ fontSize: 16.5, color: T.muted, lineHeight: 1.8, marginTop: 8 }}>
  <strong style={{ color: T.ink }}>Materials example:</strong> Radioactive decay (first-order), oxide layer growth on Si (parabolic/second-order at long times via Deal-Grove model), and corrosion of metals (often zero-order when limited by O₂ transport).
  </div>
  </div>
- <div style={{ flex: 1, minWidth: 260, background: T.surface, borderRadius: 8, padding: 12, border: `1px solid ${T.border}` }}>
- <div style={{ fontSize: 11, fontWeight: 500, color: T.eo_valence, marginBottom: 6 }}>Jma / Avrami Equation</div>
- <div style={{ fontSize: 13, fontWeight: 500, color: T.ink, marginBottom: 6, fontFamily: "'IBM Plex Mono', ui-monospace, monospace" }}>
+ <div style={{ background: T.surface, borderRadius: 8, padding: 14, border: `1px solid ${T.border}` }}>
+ <div style={{ fontSize: 15.5, fontWeight: 500, color: T.eo_valence, marginBottom: 6 }}>Jma / Avrami Equation</div>
+ <div style={{ fontSize: 15.5, fontWeight: 500, color: T.ink, marginBottom: 6, fontFamily: "'IBM Plex Mono', ui-monospace, monospace", textAlign: "left" }}>
  f(t) = 1 − exp(−kt<sup>n</sup>)
  </div>
- <div style={{ fontSize: 11, color: T.muted, lineHeight: 1.7, marginBottom: 8 }}>
+ <div style={{ fontSize: 16.5, color: T.muted, lineHeight: 1.8, marginBottom: 8 }}>
  Describes phase transformations via nucleation + growth.
  The Avrami exponent <strong style={{ color: T.ink }}>n</strong> encodes the transformation mechanism:
  </div>
@@ -9757,13 +9820,13 @@ function KineticsSection() {
  <InfoRow label="n ≈ 4" value="Constant nucleation, 3D growth" />
  </div>
  <div style={{ marginTop: 8 }}>
- <div style={{ display: "flex", justifyContent: "space-between", fontSize: 11, color: T.muted, marginBottom: 2 }}>
+ <div style={{ display: "flex", justifyContent: "space-between", fontSize: 14, color: T.muted, marginBottom: 2 }}>
  <span>Time</span>
  <span style={{ color: T.eo_valence, fontWeight: 500 }}>{avramiT} s → f = {(avramiF * 100).toFixed(1)}%</span>
  </div>
  <input type="range" min={10} max={1000} step={10} value={avramiT} onChange={e => setAvramiT(+e.target.value)}
  style={{ width: "100%", accentColor: T.eo_valence }} />
- <div style={{ fontSize: 10, color: T.muted, marginTop: 4 }}>
+ <div style={{ fontSize: 14, color: T.muted, marginTop: 4 }}>
  n = {avN}, k = {avK} s⁻ⁿ (recrystallization of cold-worked Cu at 250°C) · t₅₀ = {t50.toFixed(0)} s
  </div>
  </div>
@@ -9771,12 +9834,12 @@ function KineticsSection() {
  </div>
 
  {/* ── DFT AND KINETICS ── */}
- <div style={{ fontSize: 14, fontWeight: 500, color: T.eo_e, marginBottom: 8, marginTop: 8 }}>How Accurately Can DFT Model Kinetics?</div>
+ <div style={{ fontSize: 17, fontWeight: 500, color: T.eo_e, marginBottom: 8, marginTop: 8 }}>How Accurately Can DFT Model Kinetics?</div>
 
- <div style={{ display: "flex", gap: 10, flexWrap: "wrap", marginBottom: 12 }}>
- <div style={{ flex: 1, minWidth: 260, padding: 12 }}>
- <div style={{ fontSize: 11, fontWeight: 500, color: T.eo_valence, marginBottom: 6 }}> What DFT Does Well</div>
- <div style={{ fontSize: 11, color: T.ink, lineHeight: 1.8 }}>
+ <div style={{ display: "flex", flexDirection: "column", gap: 10, marginBottom: 12 }}>
+ <div style={{ padding: 12 }}>
+ <div style={{ fontSize: 15.5, fontWeight: 500, color: T.eo_valence, marginBottom: 6 }}>What DFT Does Well</div>
+ <div style={{ fontSize: 16.5, color: T.ink, lineHeight: 1.8 }}>
  • <strong>Migration barriers via NEB</strong> — Nudged Elastic Band method maps minimum-energy paths between states, typically accurate to 0.1–0.3 eV<br />
  • <strong>Diffusion pathways</strong> — Identifies which path (vacancy, interstitial, kick-out) has the lowest barrier<br />
  • <strong>Transition state geometry</strong> — Finds saddle points on the potential energy surface<br />
@@ -9784,9 +9847,9 @@ function KineticsSection() {
  • <strong>Defect migration</strong> — Vacancy/interstitial hops in Si, metals, and oxides are well-described
  </div>
  </div>
- <div style={{ flex: 1, minWidth: 260, padding: 12 }}>
- <div style={{ fontSize: 11, fontWeight: 500, color: T.eo_gap, marginBottom: 6 }}> Where DFT Struggles</div>
- <div style={{ fontSize: 11, color: T.ink, lineHeight: 1.8 }}>
+ <div style={{ padding: 12 }}>
+ <div style={{ fontSize: 15.5, fontWeight: 500, color: T.eo_gap, marginBottom: 6 }}>Where DFT Struggles</div>
+ <div style={{ fontSize: 16.5, color: T.ink, lineHeight: 1.8 }}>
  • <strong>Pre-exponential factor</strong> — Requires phonon calculations (expensive) + harmonic approximation breaks down at high T<br />
  • <strong>Entropic contributions</strong> — GGA-DFT gives 0 K energies; finite-T entropy needs aimd or quasi-harmonic approx<br />
  • <strong>Long timescales</strong> — aimd limited to ~ps-ns; real diffusion/nucleation occurs on µs-s timescales<br />
@@ -9799,9 +9862,9 @@ function KineticsSection() {
 
  {/* DFT accuracy table */}
  <div style={{ background: T.panel, borderRadius: 8, padding: 12, border: `1.5px solid ${T.border}`, marginBottom: 14 }}>
- <div style={{ fontSize: 11, fontWeight: 500, color: T.eo_e, marginBottom: 8 }}>DFT vs Experiment: Activation Barriers</div>
+ <div style={{ fontSize: 15.5, fontWeight: 500, color: T.eo_e, marginBottom: 8 }}>DFT vs Experiment: Activation Barriers</div>
  <div style={{ overflowX: "auto" }}>
- <table style={{ width: "100%", borderCollapse: "collapse", fontSize: 10 }}>
+ <table style={{ width: "100%", borderCollapse: "collapse", fontSize: 14 }}>
  <thead>
  <tr style={{ borderBottom: `2px solid ${T.border}` }}>
  {["Process", "DFT (eV)", "Expt (eV)", "Error", "Method"].map(h => (
@@ -9831,7 +9894,7 @@ function KineticsSection() {
  </tbody>
  </table>
  </div>
- <div style={{ fontSize: 10, color: T.muted, marginTop: 8, lineHeight: 1.6 }}>
+ <div style={{ fontSize: 16.5, color: T.muted, marginTop: 8, lineHeight: 1.8 }}>
  <strong style={{ color: T.ink }}>Rule of thumb:</strong> DFT-PBE gives migration barriers within ±0.1–0.3 eV for simple defects in covalent/metallic systems.
  Charged defects, surface reactions, and strongly correlated materials may need HSE06 or beyond.
  Since k ∝ exp(−Eₐ/k<sub>B</sub>T), a 0.2 eV error at 300 K changes the rate by ~2500×.
@@ -9841,8 +9904,8 @@ function KineticsSection() {
 
  {/* Machine-learned force fields bridge */}
  <div style={{ padding: 12, marginBottom: 14 }}>
- <div style={{ fontSize: 11, fontWeight: 500, color: T.eo_cond, marginBottom: 4 }}>Bridging the Gap: ML Force Fields</div>
- <div style={{ fontSize: 11, color: T.ink, lineHeight: 1.7 }}>
+ <div style={{ fontSize: 15.5, fontWeight: 500, color: T.eo_cond, marginBottom: 4 }}>Bridging the Gap: ML Force Fields</div>
+ <div style={{ fontSize: 16.5, color: T.ink, lineHeight: 1.8 }}>
  Universal machine-learned force fields (M3GNet, CHGNet, MACE-MP) trained on millions of DFT calculations can
  run molecular dynamics 10,000× faster than AIMD while retaining near-DFT accuracy. This allows simulation of
  diffusion, phase transformations, and nucleation at realistic timescales (nanoseconds) and system sizes (thousands of atoms) —
@@ -9852,28 +9915,28 @@ function KineticsSection() {
 
  {/* ── NUMERICAL EXAMPLES ── */}
  <NCard title="Numerical Example: Vacancy Diffusion in Silicon" color={T.eo_e} formula={"D = D₀ exp(−Eₐ/kBT)"}>
- <div style={{ fontSize: 12, color: T.ink, lineHeight: 1.7, marginBottom: 14 }}>
+ <div style={{ fontSize: 16.5, color: T.ink, lineHeight: 1.8, marginBottom: 14 }}>
  <strong>The Experiment:</strong> You are modeling dopant activation in a silicon wafer. Dopants move via a vacancy mechanism — they swap positions with neighboring vacancies. The vacancy migration barrier is Eₐ = 0.43 eV (experiment) or 0.45 eV (DFT-PBE), with D₀ = 0.015 cm²/s. Calculate the diffusion coefficient at room temperature (300 K) and at processing temperature (1000°C = 1273 K).
  </div>
  <div style={{ padding: "3px 0", marginBottom: 14 }}>
- <div style={{ fontSize: 10, fontWeight: 500, color: T.eo_e, marginBottom: 6 }}>Think of it this way:</div>
- <div style={{ fontSize: 11, color: T.ink, lineHeight: 1.7 }}>Imagine a crowded parking lot where cars can only move when there{"'"}s an empty space next to them. At low temperature (slow day), empty spaces are rare and cars barely move. At high temperature (busy day), spaces open up constantly and cars shuffle rapidly. The activation energy is the effort needed for a car to squeeze into the empty spot.</div>
+ <div style={{ fontSize: 14.5, fontWeight: 500, color: T.eo_e, marginBottom: 6 }}>Think of it this way:</div>
+ <div style={{ fontSize: 16.5, color: T.ink, lineHeight: 1.8 }}>Imagine a crowded parking lot where cars can only move when there{"'"}s an empty space next to them. At low temperature (slow day), empty spaces are rare and cars barely move. At high temperature (busy day), spaces open up constantly and cars shuffle rapidly. The activation energy is the effort needed for a car to squeeze into the empty spot.</div>
  </div>
- <div style={{ fontSize: 11, color: T.muted, marginBottom: 8 }}><strong style={{ color: T.ink }}>Step 1 — Given values:</strong></div>
+ <div style={{ fontSize: 15, color: T.muted, marginBottom: 8 }}><strong style={{ color: T.ink }}>Step 1 — Given values:</strong></div>
  <div style={{ display: "flex", flexDirection: "column", gap: 4, marginBottom: 14 }}>
  <InfoRow label="Eₐ (experiment)" value="0.43 eV" />
  <InfoRow label="Eₐ (DFT-PBE)" value="0.45 eV" />
  <InfoRow label="D₀" value="0.015 cm²/s" />
  <InfoRow label="kB" value="8.617 × 10⁻⁵ eV/K" />
  </div>
- <div style={{ fontSize: 11, color: T.muted, marginBottom: 8 }}><strong style={{ color: T.ink }}>Step 2 — Calculate D at 300 K:</strong></div>
+ <div style={{ fontSize: 15, color: T.muted, marginBottom: 8 }}><strong style={{ color: T.ink }}>Step 2 — Calculate D at 300 K:</strong></div>
  <div style={{ display: "flex", flexDirection: "column", gap: 2, marginBottom: 14 }}>
  <CalcRow eq="kBT = 8.617×10⁻⁵ × 300 = 0.02585 eV" result="" color={T.eo_e} />
  <CalcRow eq="Eₐ/kBT = 0.43 / 0.02585 = 16.63" result="" color={T.eo_e} />
  <CalcRow eq="D = 0.015 × exp(−16.63)" result="" color={T.eo_e} />
  <CalcRow eq="D(300 K)" result="8.9 × 10⁻¹⁰ cm²/s" color={T.eo_e} />
  </div>
- <div style={{ fontSize: 11, color: T.muted, marginBottom: 8 }}><strong style={{ color: T.ink }}>Step 3 — Calculate D at 1273 K:</strong></div>
+ <div style={{ fontSize: 15, color: T.muted, marginBottom: 8 }}><strong style={{ color: T.ink }}>Step 3 — Calculate D at 1273 K:</strong></div>
  <div style={{ display: "flex", flexDirection: "column", gap: 2, marginBottom: 14 }}>
  <CalcRow eq="kBT = 8.617×10⁻⁵ × 1273 = 0.1097 eV" result="" color={T.eo_e} />
  <CalcRow eq="Eₐ/kBT = 0.43 / 0.1097 = 3.92" result="" color={T.eo_e} />
@@ -9885,7 +9948,7 @@ function KineticsSection() {
  <ResultBox label="D at 1273 K" value="2.96×10⁻⁴" color={T.eo_e} sub="cm²/s (fast)" />
  <ResultBox label="Ratio" value="3.3×10⁵" color={T.eo_hole} sub="× faster at 1273 K" />
  </div>
- <div style={{ fontSize: 11, color: T.muted, marginBottom: 8 }}><strong style={{ color: T.ink }}>Step 4 — DFT accuracy check:</strong></div>
+ <div style={{ fontSize: 15, color: T.muted, marginBottom: 8 }}><strong style={{ color: T.ink }}>Step 4 — DFT accuracy check:</strong></div>
  <div style={{ display: "flex", flexDirection: "column", gap: 2, marginBottom: 14 }}>
  <CalcRow eq="Using DFT Eₐ = 0.45 eV instead of 0.43:" result="" color={T.eo_hole} />
  <CalcRow eq="D_DFT(300 K) = 0.015 × exp(−0.45/0.02585)" result="3.9 × 10⁻¹⁰ cm²/s" color={T.eo_hole} />
@@ -9894,35 +9957,35 @@ function KineticsSection() {
  <CalcRow eq="Error factor at 1273 K: 2.96/2.44" result="~1.2× (much smaller!)" color={T.eo_valence} />
  </div>
  <div style={{ padding: "3px 0" }}>
- <div style={{ fontSize: 9, letterSpacing: 2, color: T.eo_e, fontWeight: 500, marginBottom: 4 }}>Interpretation</div>
- <div style={{ fontSize: 11, color: T.ink, lineHeight: 1.7 }}>
+ <div style={{ fontSize: 14, letterSpacing: 1.5, color: T.eo_e, fontWeight: 500, marginBottom: 4 }}>Interpretation</div>
+ <div style={{ fontSize: 16.5, color: T.ink, lineHeight: 1.8 }}>
  Vacancy diffusion is essentially frozen at room temperature (D ~ 10⁻¹⁰ cm²/s) but rapid at 1000°C (D ~ 10⁻⁴ cm²/s) — a 300,000× increase. This is why dopant activation requires annealing at high temperatures. DFT{"'"}s 0.02 eV overestimate of the barrier causes a 2.3× error at 300 K but only 1.2× at 1273 K — high-T predictions are much more forgiving because the exponential sensitivity decreases as kBT grows.
  </div>
  </div>
  </NCard>
 
- <NCard title="Numerical Example: Avrami Kinetics — Recrystallization of Cold-Worked Copper" color={T.eo_e} formula={fx("f(t) = 1 − exp(−kt^n)")}>
- <div style={{ fontSize: 12, color: T.ink, lineHeight: 1.7, marginBottom: 14 }}>
+ <NCard title="Numerical Example: Avrami Kinetics — Recrystallization of Cold-Worked Copper" color={T.eo_e} formula={fmtMath("f(t) = 1 − exp(−kt^n)")}>
+ <div style={{ fontSize: 16.5, color: T.ink, lineHeight: 1.8, marginBottom: 14 }}>
  <strong>The Experiment:</strong> You cold-rolled a copper sheet to 50% reduction, introducing a high dislocation density (~10¹⁵ m⁻²). You anneal at 250°C and monitor the fraction recrystallized over time using hardness measurements. The Avrami parameters are n = 2.5 and k = 1.2 × 10⁻⁴ s⁻ⁿ. Calculate the recrystallized fraction at 60, 120, 300, and 600 seconds, and find the half-recrystallization time t₅₀.
  </div>
  <div style={{ padding: "3px 0", marginBottom: 14 }}>
- <div style={{ fontSize: 10, fontWeight: 500, color: T.eo_e, marginBottom: 6 }}>Think of it this way:</div>
- <div style={{ fontSize: 11, color: T.ink, lineHeight: 1.7 }}>Imagine popcorn kernels in a microwave. At first, nothing happens (nucleation lag). Then a few pop, then many pop rapidly (growth phase), then the rate slows as few un-popped kernels remain. The S-shaped curve of popping fraction vs time is exactly the Avrami equation. The exponent n tells you whether kernels pop independently (like 3D nucleation) or in chains (like 1D growth).</div>
+ <div style={{ fontSize: 14.5, fontWeight: 500, color: T.eo_e, marginBottom: 6 }}>Think of it this way:</div>
+ <div style={{ fontSize: 16.5, color: T.ink, lineHeight: 1.8 }}>Imagine popcorn kernels in a microwave. At first, nothing happens (nucleation lag). Then a few pop, then many pop rapidly (growth phase), then the rate slows as few un-popped kernels remain. The S-shaped curve of popping fraction vs time is exactly the Avrami equation. The exponent n tells you whether kernels pop independently (like 3D nucleation) or in chains (like 1D growth).</div>
  </div>
- <div style={{ fontSize: 11, color: T.muted, marginBottom: 8 }}><strong style={{ color: T.ink }}>Step 1 — Given values:</strong></div>
+ <div style={{ fontSize: 15, color: T.muted, marginBottom: 8 }}><strong style={{ color: T.ink }}>Step 1 — Given values:</strong></div>
  <div style={{ display: "flex", flexDirection: "column", gap: 4, marginBottom: 14 }}>
  <InfoRow label="Avrami exponent n" value="2.5 (nucleation + 2D growth)" />
  <InfoRow label="Rate constant k" value="1.2 × 10⁻⁴ s⁻ⁿ" />
  <InfoRow label="Temperature" value="250°C (523 K)" />
  </div>
- <div style={{ fontSize: 11, color: T.muted, marginBottom: 8 }}><strong style={{ color: T.ink }}>Step 2 — Calculate f(t) at each time:</strong></div>
+ <div style={{ fontSize: 15, color: T.muted, marginBottom: 8 }}><strong style={{ color: T.ink }}>Step 2 — Calculate f(t) at each time:</strong></div>
  <div style={{ display: "flex", flexDirection: "column", gap: 2, marginBottom: 14 }}>
  <CalcRow eq="t = 60 s: kt^n = 1.2×10⁻⁴ × 60^2.5 = 1.2×10⁻⁴ × 27,885" result="kt^n = 3.35" color={T.eo_e} />
  <CalcRow eq="f(60) = 1 − exp(−3.35)" result="f = 96.5%" color={T.eo_e} />
  <CalcRow eq="t = 120 s: kt^n = 1.2×10⁻⁴ × 120^2.5 = 1.2×10⁻⁴ × 157,744" result="kt^n = 18.9" color={T.eo_e} />
  <CalcRow eq="f(120) = 1 − exp(−18.9)" result="f ≈ 100%" color={T.eo_e} />
  </div>
- <div style={{ fontSize: 11, color: T.muted, marginBottom: 8 }}><strong style={{ color: T.ink }}>Step 3 — Find t₅₀ (half-recrystallization time):</strong></div>
+ <div style={{ fontSize: 15, color: T.muted, marginBottom: 8 }}><strong style={{ color: T.ink }}>Step 3 — Find t₅₀ (half-recrystallization time):</strong></div>
  <div style={{ display: "flex", flexDirection: "column", gap: 2, marginBottom: 14 }}>
  <CalcRow eq="Set f = 0.5: 0.5 = 1 − exp(−kt₅₀^n)" result="" color={T.eo_e} />
  <CalcRow eq="exp(−kt₅₀^n) = 0.5 → kt₅₀^n = ln(2) = 0.693" result="" color={T.eo_e} />
@@ -9934,29 +9997,29 @@ function KineticsSection() {
  <ResultBox label="t₅₀" value="38.1 s" color={T.eo_e} sub="half-recrystallized" />
  </div>
  <div style={{ padding: "3px 0" }}>
- <div style={{ fontSize: 9, letterSpacing: 2, color: T.eo_e, fontWeight: 500, marginBottom: 4 }}>Interpretation</div>
- <div style={{ fontSize: 11, color: T.ink, lineHeight: 1.7 }}>
+ <div style={{ fontSize: 14, letterSpacing: 1.5, color: T.eo_e, fontWeight: 500, marginBottom: 4 }}>Interpretation</div>
+ <div style={{ fontSize: 16.5, color: T.ink, lineHeight: 1.8 }}>
  Recrystallization at 250°C is remarkably fast — 50% complete in just 38 seconds and essentially done by 60 seconds. The sigmoidal shape is characteristic: slow nucleation → rapid growth → saturation. The Avrami exponent n = 2.5 suggests a combination of continuous nucleation with two-dimensional growth of new grains consuming the deformed matrix. At lower temperatures, k decreases exponentially (it follows Arrhenius!), making the same transformation take hours or days. This is why annealing temperature must be carefully controlled in metallurgical processing.
  </div>
  </div>
  </NCard>
 
  <NCard title="Numerical Example 3: Nucleation Critical Radius for CdTe from Vapor" color={T.eo_e} formula={"r* = 2γV_m / (kT ln(S))"}>
- <div style={{ fontSize: 12, color: T.ink, lineHeight: 1.7, marginBottom: 14 }}>
- <strong>The Experiment:</strong> During CdTe vapor deposition, the surface energy is γ = 0.5 J/m², the molar volume V_m = 3.24 × 10⁻⁵ m³/mol, and the supersaturation ratio is S = P/P_eq = 5 at T = 873 K. Calculate the critical nucleus radius and the number of atoms in the critical nucleus.
+ <div style={{ fontSize: 16.5, color: T.ink, lineHeight: 1.8, marginBottom: 14 }}>
+ <strong>The Experiment:</strong> During CdTe vapor deposition, the surface energy is γ <span>=</span> 0.5 J/m², the molar volume V<sub>m</sub> <span>=</span> 3.24 × 10⁻⁵ m³/mol, and the supersaturation ratio is S <span>=</span> P/P<sub>eq</sub> <span>=</span> 5 at T <span>=</span> 873 K. Calculate the critical nucleus radius and the number of atoms in the critical nucleus.
  </div>
  <div style={{ padding: "3px 0", marginBottom: 14 }}>
- <div style={{ fontSize: 10, fontWeight: 500, color: T.eo_e, marginBottom: 6 }}>Think of it this way:</div>
- <div style={{ fontSize: 11, color: T.ink, lineHeight: 1.7 }}>A nucleus must reach a critical size before it can grow spontaneously. Too small, and the surface energy penalty (proportional to r²) outweighs the volume free energy gain (proportional to r³). It is like inflating a balloon -- you must blow hard to get past the initial resistance (surface tension dominates), but once the balloon is big enough, it inflates easily (volume wins).</div>
+ <div style={{ fontSize: 14.5, fontWeight: 500, color: T.eo_e, marginBottom: 6 }}>Think of it this way:</div>
+ <div style={{ fontSize: 16.5, color: T.ink, lineHeight: 1.8 }}>A nucleus must reach a critical size before it can grow spontaneously. Too small, and the surface energy penalty (proportional to r²) outweighs the volume free energy gain (proportional to r³). It is like inflating a balloon -- you must blow hard to get past the initial resistance (surface tension dominates), but once the balloon is big enough, it inflates easily (volume wins).</div>
  </div>
- <div style={{ fontSize: 11, color: T.muted, marginBottom: 8 }}><strong style={{ color: T.ink }}>Step 1 -- Given:</strong></div>
+ <div style={{ fontSize: 15, color: T.muted, marginBottom: 8 }}><strong style={{ color: T.ink }}>Step 1 -- Given:</strong></div>
  <div style={{ display: "flex", flexDirection: "column", gap: 4, marginBottom: 14 }}>
  <InfoRow label="Surface energy" value="γ = 0.5 J/m²" />
  <InfoRow label="Atomic volume" value="Ω = V_m/N_A = 3.24×10⁻⁵/6.022×10²³ = 5.38 × 10⁻²⁹ m³" />
  <InfoRow label="Supersaturation" value="S = 5 → kT ln(S) = 0.0752 × 1.609 = 0.121 eV = 1.94 × 10⁻²⁰ J" />
  <InfoRow label="Temperature" value="T = 873 K" />
  </div>
- <div style={{ fontSize: 11, color: T.muted, marginBottom: 8 }}><strong style={{ color: T.ink }}>Step 2 -- Calculate:</strong></div>
+ <div style={{ fontSize: 15, color: T.muted, marginBottom: 8 }}><strong style={{ color: T.ink }}>Step 2 -- Calculate:</strong></div>
  <div style={{ display: "flex", flexDirection: "column", gap: 2, marginBottom: 14 }}>
  <CalcRow eq="r* = 2γΩ/(kT ln S) = 2 × 0.5 × 5.38×10⁻²⁹ / 1.94×10⁻²⁰" result="" color={T.eo_e} />
  <CalcRow eq="= 5.38×10⁻²⁹ / 1.94×10⁻²⁰" result="r* = 2.77 × 10⁻⁹ m = 2.77 nm" color={T.eo_e} />
@@ -9964,27 +10027,27 @@ function KineticsSection() {
  <CalcRow eq="= 8.89×10⁻²⁶ / 5.38×10⁻²⁹" result="n* ≈ 1650 atoms" color={T.eo_e} />
  </div>
  <div style={{ padding: "3px 0" }}>
- <div style={{ fontSize: 9, letterSpacing: 2, color: T.eo_e, fontWeight: 500, marginBottom: 4 }}>Interpretation</div>
- <div style={{ fontSize: 11, color: T.ink, lineHeight: 1.7 }}>The critical nucleus is ~2.8 nm and contains ~1650 atoms. Clusters smaller than this dissolve back; larger ones grow irreversibly. Higher supersaturation (S) shrinks r*, promoting more nuclei (fine-grained film). Lower S gives fewer, larger nuclei (columnar growth). CdTe solar cells need large grains to minimize recombination at grain boundaries, so moderate supersaturation is preferred during CSS deposition.</div>
+ <div style={{ fontSize: 14, letterSpacing: 1.5, color: T.eo_e, fontWeight: 500, marginBottom: 4 }}>Interpretation</div>
+ <div style={{ fontSize: 16.5, color: T.ink, lineHeight: 1.8 }}>The critical nucleus is ~2.8 nm and contains ~1650 atoms. Clusters smaller than this dissolve back; larger ones grow irreversibly. Higher supersaturation (S) shrinks r*, promoting more nuclei (fine-grained film). Lower S gives fewer, larger nuclei (columnar growth). CdTe solar cells need large grains to minimize recombination at grain boundaries, so moderate supersaturation is preferred during CSS deposition.</div>
  </div>
  </NCard>
 
  <NCard title="Numerical Example 4: Deal-Grove Model -- Silicon Oxidation Thickness" color={T.eo_e} formula={"x² + Ax = B(t + τ)"}>
- <div style={{ fontSize: 12, color: T.ink, lineHeight: 1.7, marginBottom: 14 }}>
- <strong>The Experiment:</strong> Dry oxidation of Si at 1000°C follows Deal-Grove kinetics with A = 0.165 μm, B = 0.0117 μm²/hr, and τ = 0.37 hr (for an initial oxide). Calculate the oxide thickness after 1 hour of oxidation. Is growth linear-limited or parabolic-limited?
+ <div style={{ fontSize: 16.5, color: T.ink, lineHeight: 1.8, marginBottom: 14 }}>
+ <strong>The Experiment:</strong> Dry oxidation of Si at 1000°C follows Deal-Grove kinetics with A <span>=</span> 0.165 μm, B <span>=</span> 0.0117 μm²/hr, and τ <span>=</span> 0.37 hr (for an initial oxide). Calculate the oxide thickness after 1 hour of oxidation. Is growth linear-limited or parabolic-limited?
  </div>
  <div style={{ padding: "3px 0", marginBottom: 14 }}>
- <div style={{ fontSize: 10, fontWeight: 500, color: T.eo_e, marginBottom: 6 }}>Think of it this way:</div>
- <div style={{ fontSize: 11, color: T.ink, lineHeight: 1.7 }}>Silicon oxidation is like painting a wall -- the first coat goes on fast (limited by surface reaction rate, linear regime). But each new coat means oxygen must diffuse through all previous coats to reach fresh silicon (parabolic regime, x² ∝ t). Thin oxides grow linearly; thick oxides grow as √t. The Deal-Grove model captures both regimes in one equation.</div>
+ <div style={{ fontSize: 14.5, fontWeight: 500, color: T.eo_e, marginBottom: 6 }}>Think of it this way:</div>
+ <div style={{ fontSize: 16.5, color: T.ink, lineHeight: 1.8 }}>Silicon oxidation is like painting a wall -- the first coat goes on fast (limited by surface reaction rate, linear regime). But each new coat means oxygen must diffuse through all previous coats to reach fresh silicon (parabolic regime, x² ∝ t). Thin oxides grow linearly; thick oxides grow as √t. The Deal-Grove model captures both regimes in one equation.</div>
  </div>
- <div style={{ fontSize: 11, color: T.muted, marginBottom: 8 }}><strong style={{ color: T.ink }}>Step 1 -- Given:</strong></div>
+ <div style={{ fontSize: 15, color: T.muted, marginBottom: 8 }}><strong style={{ color: T.ink }}>Step 1 -- Given:</strong></div>
  <div style={{ display: "flex", flexDirection: "column", gap: 4, marginBottom: 14 }}>
  <InfoRow label="Linear rate constant" value="B/A = 0.0117/0.165 = 0.0709 μm/hr" />
  <InfoRow label="Parabolic rate constant" value="B = 0.0117 μm²/hr" />
  <InfoRow label="Time offset" value="τ = 0.37 hr" />
  <InfoRow label="Oxidation time" value="t = 1 hr" />
  </div>
- <div style={{ fontSize: 11, color: T.muted, marginBottom: 8 }}><strong style={{ color: T.ink }}>Step 2 -- Calculate:</strong></div>
+ <div style={{ fontSize: 15, color: T.muted, marginBottom: 8 }}><strong style={{ color: T.ink }}>Step 2 -- Calculate:</strong></div>
  <div style={{ display: "flex", flexDirection: "column", gap: 2, marginBottom: 14 }}>
  <CalcRow eq="x² + 0.165x = 0.0117 × (1 + 0.37) = 0.01603 μm²" result="" color={T.eo_e} />
  <CalcRow eq="Solve quadratic: x = [−0.165 + √(0.165² + 4×0.01603)] / 2" result="" color={T.eo_e} />
@@ -9993,27 +10056,27 @@ function KineticsSection() {
  <CalcRow eq="Check: x/A = 0.0686/0.165 = 0.42 (comparable to 1)" result="→ transitional regime" color={T.eo_e} />
  </div>
  <div style={{ padding: "3px 0" }}>
- <div style={{ fontSize: 9, letterSpacing: 2, color: T.eo_e, fontWeight: 500, marginBottom: 4 }}>Interpretation</div>
- <div style={{ fontSize: 11, color: T.ink, lineHeight: 1.7 }}>After 1 hour of dry oxidation at 1000°C, the SiO₂ thickness is 68.6 nm. Since x/A ≈ 0.42 (between 0 and 1), growth is in the transition between linear and parabolic regimes. For thinner oxides (gate dielectrics, ~2 nm), growth is purely linear. For thick field oxides (~500 nm), it is purely parabolic (x ∝ √t). The Deal-Grove model has guided CMOS fabrication since 1965 and remains the textbook standard for thermal oxidation.</div>
+ <div style={{ fontSize: 14, letterSpacing: 1.5, color: T.eo_e, fontWeight: 500, marginBottom: 4 }}>Interpretation</div>
+ <div style={{ fontSize: 16.5, color: T.ink, lineHeight: 1.8 }}>After 1 hour of dry oxidation at 1000°C, the SiO₂ thickness is 68.6 nm. Since x/A ≈ 0.42 (between 0 and 1), growth is in the transition between linear and parabolic regimes. For thinner oxides (gate dielectrics, ~2 nm), growth is purely linear. For thick field oxides (~500 nm), it is purely parabolic (x ∝ √t). The Deal-Grove model has guided CMOS fabrication since 1965 and remains the textbook standard for thermal oxidation.</div>
  </div>
  </NCard>
 
  <NCard title="Numerical Example 5: Grain Growth Kinetics in CdTe" color={T.eo_e} formula={"d² − d₀² = kt, k = k₀ exp(−Q/RT)"}>
- <div style={{ fontSize: 12, color: T.ink, lineHeight: 1.7, marginBottom: 14 }}>
- <strong>The Experiment:</strong> CdTe thin films deposited by CSS have initial grain size d₀ = 0.5 μm. After CdCl₂ treatment at 400°C for 20 minutes, grains grow to d = 2.0 μm. Calculate the rate constant k and predict the grain size after 60 minutes.
+ <div style={{ fontSize: 16.5, color: T.ink, lineHeight: 1.8, marginBottom: 14 }}>
+ <strong>The Experiment:</strong> CdTe thin films deposited by CSS have initial grain size d₀ <span>=</span> 0.5 μm. After CdCl₂ treatment at 400°C for 20 minutes, grains grow to d <span>=</span> 2.0 μm. Calculate the rate constant k and predict the grain size after 60 minutes.
  </div>
  <div style={{ padding: "3px 0", marginBottom: 14 }}>
- <div style={{ fontSize: 10, fontWeight: 500, color: T.eo_e, marginBottom: 6 }}>Think of it this way:</div>
- <div style={{ fontSize: 11, color: T.ink, lineHeight: 1.7 }}>Grain growth is like soap bubbles merging -- large bubbles consume small ones because the curved boundary has higher energy. The driving force is proportional to 1/d (smaller grains → more curvature → faster shrinkage). This gives parabolic kinetics: d² ∝ t. CdCl₂ treatment accelerates this by forming a liquid flux at grain boundaries, dramatically increasing boundary mobility.</div>
+ <div style={{ fontSize: 14.5, fontWeight: 500, color: T.eo_e, marginBottom: 6 }}>Think of it this way:</div>
+ <div style={{ fontSize: 16.5, color: T.ink, lineHeight: 1.8 }}>Grain growth is like soap bubbles merging -- large bubbles consume small ones because the curved boundary has higher energy. The driving force is proportional to 1/d (smaller grains → more curvature → faster shrinkage). This gives parabolic kinetics: d² ∝ t. CdCl₂ treatment accelerates this by forming a liquid flux at grain boundaries, dramatically increasing boundary mobility.</div>
  </div>
- <div style={{ fontSize: 11, color: T.muted, marginBottom: 8 }}><strong style={{ color: T.ink }}>Step 1 -- Given:</strong></div>
+ <div style={{ fontSize: 15, color: T.muted, marginBottom: 8 }}><strong style={{ color: T.ink }}>Step 1 -- Given:</strong></div>
  <div style={{ display: "flex", flexDirection: "column", gap: 4, marginBottom: 14 }}>
  <InfoRow label="Initial grain size" value="d₀ = 0.5 μm" />
  <InfoRow label="Final grain size at 20 min" value="d = 2.0 μm" />
  <InfoRow label="Treatment temperature" value="400°C = 673 K" />
  <InfoRow label="Treatment time" value="t = 20 min = 1200 s" />
  </div>
- <div style={{ fontSize: 11, color: T.muted, marginBottom: 8 }}><strong style={{ color: T.ink }}>Step 2 -- Calculate:</strong></div>
+ <div style={{ fontSize: 15, color: T.muted, marginBottom: 8 }}><strong style={{ color: T.ink }}>Step 2 -- Calculate:</strong></div>
  <div style={{ display: "flex", flexDirection: "column", gap: 2, marginBottom: 14 }}>
  <CalcRow eq="k = (d² − d₀²)/t = ((2.0)² − (0.5)²)/1200 = (4.0 − 0.25)/1200" result="" color={T.eo_e} />
  <CalcRow eq="= 3.75/1200" result="k = 3.125 × 10⁻³ μm²/s" color={T.eo_e} />
@@ -10021,27 +10084,27 @@ function KineticsSection() {
  <CalcRow eq="d² = 0.25 + 11.25 = 11.50 μm²" result="d = 3.39 μm" color={T.eo_e} />
  </div>
  <div style={{ padding: "3px 0" }}>
- <div style={{ fontSize: 9, letterSpacing: 2, color: T.eo_e, fontWeight: 500, marginBottom: 4 }}>Interpretation</div>
- <div style={{ fontSize: 11, color: T.ink, lineHeight: 1.7 }}>After CdCl₂ treatment, grains grow from 0.5 μm to 2.0 μm in 20 minutes and would reach 3.4 μm in 60 minutes (parabolic: doubling grain size requires 4× more time). Larger grains mean fewer grain boundaries and less recombination, directly improving solar cell voltage. However, excessively long treatments (more than 30 min) cause CdCl₂ to penetrate the entire film and degrade the back contact. Optimal CdTe solar cells target grain sizes of 2-5 μm.</div>
+ <div style={{ fontSize: 14, letterSpacing: 1.5, color: T.eo_e, fontWeight: 500, marginBottom: 4 }}>Interpretation</div>
+ <div style={{ fontSize: 16.5, color: T.ink, lineHeight: 1.8 }}>After CdCl₂ treatment, grains grow from 0.5 μm to 2.0 μm in 20 minutes and would reach 3.4 μm in 60 minutes (parabolic: doubling grain size requires 4× more time). Larger grains mean fewer grain boundaries and less recombination, directly improving solar cell voltage. However, excessively long treatments (more than 30 min) cause CdCl₂ to penetrate the entire film and degrade the back contact. Optimal CdTe solar cells target grain sizes of 2-5 μm.</div>
  </div>
  </NCard>
 
  <NCard title="Numerical Example 6: Minority Carrier Diffusion Length in CdTe" color={T.eo_e} formula={"L = √(Dτ), D = μkT/e"}>
- <div style={{ fontSize: 12, color: T.ink, lineHeight: 1.7, marginBottom: 14 }}>
- <strong>The Experiment:</strong> In CdTe solar cells, the electron (minority carrier) mobility is μ_e = 320 cm²/(V·s) and the recombination lifetime is τ = 2 ns. Calculate the diffusion coefficient, diffusion length, and whether a 5 μm CdTe absorber is thick enough.
+ <div style={{ fontSize: 16.5, color: T.ink, lineHeight: 1.8, marginBottom: 14 }}>
+ <strong>The Experiment:</strong> In CdTe solar cells, the electron (minority carrier) mobility is μ<sub>e</sub> <span>=</span> 320 cm²/(V·s) and the recombination lifetime is τ <span>=</span> 2 ns. Calculate the diffusion coefficient, diffusion length, and whether a 5 μm CdTe absorber is thick enough.
  </div>
  <div style={{ padding: "3px 0", marginBottom: 14 }}>
- <div style={{ fontSize: 10, fontWeight: 500, color: T.eo_e, marginBottom: 6 }}>Think of it this way:</div>
- <div style={{ fontSize: 11, color: T.ink, lineHeight: 1.7 }}>A photogenerated minority carrier (electron in p-type CdTe) random-walks through the crystal until it either reaches the junction (collected -- current!) or recombines (lost -- heat). The diffusion length L is the average distance it travels before recombining. For a solar cell to work well, L must exceed the absorber thickness -- otherwise carriers generated deep in the film are lost.</div>
+ <div style={{ fontSize: 14.5, fontWeight: 500, color: T.eo_e, marginBottom: 6 }}>Think of it this way:</div>
+ <div style={{ fontSize: 16.5, color: T.ink, lineHeight: 1.8 }}>A photogenerated minority carrier (electron in p-type CdTe) random-walks through the crystal until it either reaches the junction (collected -- current!) or recombines (lost -- heat). The diffusion length L is the average distance it travels before recombining. For a solar cell to work well, L must exceed the absorber thickness -- otherwise carriers generated deep in the film are lost.</div>
  </div>
- <div style={{ fontSize: 11, color: T.muted, marginBottom: 8 }}><strong style={{ color: T.ink }}>Step 1 -- Given:</strong></div>
+ <div style={{ fontSize: 15, color: T.muted, marginBottom: 8 }}><strong style={{ color: T.ink }}>Step 1 -- Given:</strong></div>
  <div style={{ display: "flex", flexDirection: "column", gap: 4, marginBottom: 14 }}>
  <InfoRow label="Electron mobility" value="μ_e = 320 cm²/(V·s) = 3.2 × 10⁻² m²/(V·s)" />
  <InfoRow label="Recombination lifetime" value="τ = 2 ns = 2 × 10⁻⁹ s" />
  <InfoRow label="kT/e at 300 K" value="0.02585 V" />
  <InfoRow label="CdTe absorber thickness" value="~5 μm" />
  </div>
- <div style={{ fontSize: 11, color: T.muted, marginBottom: 8 }}><strong style={{ color: T.ink }}>Step 2 -- Calculate:</strong></div>
+ <div style={{ fontSize: 15, color: T.muted, marginBottom: 8 }}><strong style={{ color: T.ink }}>Step 2 -- Calculate:</strong></div>
  <div style={{ display: "flex", flexDirection: "column", gap: 2, marginBottom: 14 }}>
  <CalcRow eq="D = μkT/e = 320 × 0.02585 = 8.27 cm²/s" result="" color={T.eo_e} />
  <CalcRow eq="L = √(Dτ) = √(8.27 × 2×10⁻⁹)" result="" color={T.eo_e} />
@@ -10049,17 +10112,17 @@ function KineticsSection() {
  <CalcRow eq="Ratio: L/thickness = 1.29/5" result="= 0.26 (L < thickness!)" color={T.eo_e} />
  </div>
  <div style={{ padding: "3px 0" }}>
- <div style={{ fontSize: 9, letterSpacing: 2, color: T.eo_e, fontWeight: 500, marginBottom: 4 }}>Interpretation</div>
- <div style={{ fontSize: 11, color: T.ink, lineHeight: 1.7 }}>With L = 1.3 μm and a 5 μm absorber, only carriers generated within ~1.3 μm of the junction are collected. Photons absorbed deeper than L are wasted. This is why CdTe solar cells use a short-circuit collection mechanism aided by the built-in electric field (drift collection). Improving τ from 2 ns to 20 ns (via Cu doping and CdCl₂ treatment) extends L to 4.1 μm, dramatically boosting efficiency from ~15% to ~22%. Lifetime engineering is the key bottleneck in CdTe PV.</div>
+ <div style={{ fontSize: 14, letterSpacing: 1.5, color: T.eo_e, fontWeight: 500, marginBottom: 4 }}>Interpretation</div>
+ <div style={{ fontSize: 16.5, color: T.ink, lineHeight: 1.8 }}>With L <span>=</span> 1.3 μm and a 5 μm absorber, only carriers generated within ~1.3 μm of the junction are collected. Photons absorbed deeper than L are wasted. This is why CdTe solar cells use a short-circuit collection mechanism aided by the built-in electric field (drift collection). Improving τ from 2 ns to 20 ns (via Cu doping and CdCl₂ treatment) extends L to 4.1 μm, dramatically boosting efficiency from ~15% to ~22%. Lifetime engineering is the key bottleneck in CdTe PV.</div>
  </div>
  </NCard>
 
  {/* Coming Next */}
  <div style={{
  background: `${tint(T.eo_e, "11")}`, border: `1px solid ${tint(T.eo_e, "44")}`,
- borderRadius: 8, padding: 14, fontSize: 12, lineHeight: 1.6
+ borderRadius: 8, padding: 14, fontSize: 16.5, lineHeight: 1.8
  }}>
- <div style={{ fontWeight: "500", color: T.eo_e, marginBottom: 4 }}>Coming Next: Phase Diagrams {"→"}</div>
+ <div style={{ fontWeight: "500", color: T.eo_e, marginBottom: 4 , textAlign: "left" }}>Coming Next: Phase Diagrams {"→"}</div>
  <div style={{ color: T.ink }}>
  Kinetics tells us how fast — phase diagrams tell us where we end up. Next we map out which phases are stable under every combination of temperature and composition — the recipe book for crystal growth.
  </div>
@@ -10082,7 +10145,7 @@ function PhaseDiagramSection() {
  }, []);
 
  const W = 400, H = 340;
- const mL = 55, mR = 25, mT = 25, mB = 50;
+ const mL = 64, mR = 22, mT = 25, mB = 50;
  const pW = W - mL - mR;
  const pH_ = H - mT - mB;
 
@@ -10154,8 +10217,8 @@ function PhaseDiagramSection() {
  A phase diagram is like a map that shows which form of a material is stable at different temperatures and mixtures. Cross a boundary on the map and the material changes form (like ice melting to water). Engineers use these maps to know the right conditions for making materials.
  </AnalogyBox>
  <div style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 10 }}>
- <div style={{ background: T.panel, border: `1px solid ${T.border}`, borderRadius: 8, padding: 10 }}>
- <svg viewBox={`0 0 ${W} ${H}`} style={{ background: T.surface, borderRadius: 6, width: "100%", maxWidth: W }}>
+ <div style={{ background: T.panel, border: `1px solid ${T.border}`, borderRadius: 8, padding: 10, width: "100%", maxWidth: 548, boxSizing: "border-box" }}>
+ <svg viewBox={`0 0 ${W} ${H}`} style={{ background: T.surface, borderRadius: 6, width: "100%", maxWidth: Math.round(W * 1.25) }}>
  {/* Liquid region */}
  <rect x={mL} y={mT} width={pW} height={pH_}
  fill={T.accent} opacity={0.03} />
@@ -10180,9 +10243,9 @@ function PhaseDiagramSection() {
 
  {/* Legend */}
  <line x1={mL + 10} y1={mT + 30} x2={mL + 35} y2={mT + 30} stroke={T.accent} strokeWidth={2.5} />
- <text x={mL + 40} y={mT + 34} fontSize={10} fill={T.muted}>Liquidus</text>
- <line x1={mL + 100} y1={mT + 30} x2={mL + 125} y2={mT + 30} stroke={T.accent} strokeWidth={2} strokeDasharray="6,3" />
- <text x={mL + 130} y={mT + 34} fontSize={10} fill={T.muted}>Solidus</text>
+ <text x={mL + 40} y={mT + 34} fontSize={12} fill={T.muted}>Liquidus</text>
+ <line x1={mL + 115} y1={mT + 30} x2={mL + 140} y2={mT + 30} stroke={T.accent} strokeWidth={2} strokeDasharray="6,3" />
+ <text x={mL + 145} y={mT + 34} fontSize={12} fill={T.muted}>Solidus</text>
 
  {/* Crosshair cursor */}
  <line x1={cx} y1={mT} x2={cx} y2={H - mB}
@@ -10196,18 +10259,18 @@ function PhaseDiagramSection() {
  <line x1={mL} y1={mT} x2={mL} y2={H - mB} stroke={T.border} strokeWidth={1} />
  <line x1={mL} y1={H - mB} x2={W - mR} y2={H - mB} stroke={T.border} strokeWidth={1} />
 
- <text x={W / 2} y={H - 8} textAnchor="middle" fontSize={12} fill={T.muted}
+ <text x={W / 2} y={H - 8} textAnchor="middle" fontSize={12.5} fill={T.muted}
  fontFamily="monospace">Composition (wt% Ni)</text>
- <text x={mL - 5} y={H - mB + 16} textAnchor="end" fontSize={11} fill={T.dim}
+ <text x={mL} y={H - mB + 16} textAnchor="start" fontSize={12} fill={T.dim}
  fontFamily="monospace">0%</text>
- <text x={mL + pW + 2} y={H - mB + 16} fontSize={11} fill={T.dim}
+ <text x={mL + pW} y={H - mB + 16} textAnchor="end" fontSize={12} fill={T.dim}
  fontFamily="monospace">100%</text>
 
- <text x={14} y={H / 2} textAnchor="middle" fontSize={12} fill={T.muted}
+ <text x={14} y={H / 2} textAnchor="middle" fontSize={12.5} fill={T.muted}
  fontFamily="monospace" transform={`rotate(-90,14,${H / 2})`}>Temperature (°C)</text>
  {[Tmin, 1100, 1300, Tmax].map((tv, i) => (
- <text key={i} x={mL - 6} y={toSY(tv) + 3} textAnchor="end"
- fontSize={10} fill={T.dim} fontFamily="monospace">{tv}</text>
+ <text key={i} x={mL - 6} y={toSY(tv) + 4} textAnchor="end"
+ fontSize={12} fill={T.dim} fontFamily="monospace">{tv}</text>
  ))}
 
  <text x={mL + 4} y={H - mB - 4} fontSize={12} fill={T.dim} fontFamily="monospace">Cu</text>
@@ -10215,8 +10278,8 @@ function PhaseDiagramSection() {
  </svg>
 
  {/* Synthesis Reaction Animation — below phase diagram */}
- <div style={{ marginTop: 8, fontSize: 13, fontWeight: 500, color: T.accent, marginBottom: 4, textAlign: "center" }}>Cu-Ni Alloy — Solidification Process</div>
- <svg viewBox="0 0 400 180" style={{ width: "100%", maxWidth: W, background: T.surface, borderRadius: 6, border: `1px solid ${T.border}` }}>
+ <div style={{ marginTop: 8, fontSize: 17, fontWeight: 500, color: T.accent, marginBottom: 4, textAlign: "center" }}>Cu-Ni Alloy — Solidification Process</div>
+ <svg viewBox="0 0 400 180" style={{ width: "100%", maxWidth: Math.round(W * 1.25), background: T.surface, borderRadius: 6, border: `1px solid ${T.border}` }}>
  {(() => {
  const t = frame * 0.04;
  const cycle = t % 12;
@@ -10303,17 +10366,17 @@ function PhaseDiagramSection() {
 
  <div style={{ flex: 1, display: "flex", flexDirection: "column", gap: 6 }}>
  <div style={{ background: T.panel, border: `1px solid ${T.border}`, borderRadius: 8, padding: 14 }}>
- <div style={{ fontSize: 15, fontWeight: 500, marginBottom: 8, color: T.eo_e }}>
+ <div style={{ fontSize: 17, fontWeight: 500, marginBottom: 8, color: T.eo_e }}>
  Phase Diagram
  </div>
- <div style={{ fontSize: 12, color: T.muted, lineHeight: 1.5 }}>
+ <div style={{ fontSize: 16.5, color: T.muted, lineHeight: 1.8 }}>
  Binary eutectic phase diagram for the Zn-Te system.
  Drag crosshair to explore phase stability.
  </div>
  </div>
 
  <div style={{ background: T.panel, border: `1px solid ${T.border}`, borderRadius: 8, padding: 14 }}>
- <div style={{ fontSize: 11, marginBottom: 6 }}>
+ <div style={{ fontSize: 14, marginBottom: 6 }}>
  <b>Composition:</b>{" "}
  <span style={{ color: T.eo_e }}>{(compX * 100).toFixed(0)}% B (Te)</span>
  </div>
@@ -10321,7 +10384,7 @@ function PhaseDiagramSection() {
  onChange={e => setCompX(+e.target.value)}
  style={{ width: "100%" }} />
 
- <div style={{ fontSize: 11, marginTop: 10, marginBottom: 6 }}>
+ <div style={{ fontSize: 14, marginTop: 10, marginBottom: 6 }}>
  <b>Temperature:</b>{" "}
  <span style={{ color: T.eo_hole }}>{tempK.toFixed(0)} K</span>
  </div>
@@ -10331,12 +10394,12 @@ function PhaseDiagramSection() {
  </div>
 
  <div style={{ background: T.panel, border: `1px solid ${T.border}`, borderRadius: 8, padding: 14 }}>
- <div style={{ fontSize: 12, fontWeight: 500, marginBottom: 6 }}>Phase at Crosshair</div>
- <div style={{ fontSize: 12, color: T.eo_core, fontWeight: 500, marginBottom: 6 }}>
+ <div style={{ fontSize: 16.5, fontWeight: 500, marginBottom: 6 }}>Phase at Crosshair</div>
+ <div style={{ fontSize: 16.5, color: T.eo_core, fontWeight: 500, marginBottom: 6 }}>
  {phase}
  </div>
  {inTwoPhase && (
- <div style={{ fontSize: 11, color: T.muted, lineHeight: 1.6 }}>
+ <div style={{ fontSize: 14.5, color: T.muted, lineHeight: 1.7, fontFamily: "monospace", textAlign: "left" }}>
  <b>Lever rule:</b><br />
  Liquid fraction: {(leverFracLiq * 100).toFixed(1)}%<br />
  Solid fraction: {((1 - leverFracLiq) * 100).toFixed(1)}%
@@ -10345,70 +10408,70 @@ function PhaseDiagramSection() {
  </div>
 
  <div style={{ background: T.panel, border: `1px solid ${T.border}`, borderRadius: 8, padding: 14 }}>
- <div style={{ fontSize: 11, color: T.muted, lineHeight: 1.5 }}>
+ <div style={{ fontSize: 16.5, color: T.muted, lineHeight: 1.8 }}>
  Cu-Ni is a classic isomorphous system: Cu and Ni are fully miscible in both liquid and solid (FCC) phases at all compositions. The liquidus and solidus curves define the two-phase region.
  </div>
  </div>
 
  <div style={{ background: T.surface, borderRadius: 6, padding: 10, marginBottom: 10, border: `1px solid ${T.border}` }}>
- <div style={{ fontSize: 11, fontWeight: 500, marginBottom: 4, color: T.eo_e }}>The Story</div>
- <div style={{ fontSize: 11, color: T.muted, lineHeight: 1.6 }}>
- Gibbs phase rule F = C - P + 2 tells how many variables you can change without changing the number of phases. For Cu-Ni (C=2), in the two-phase region (P=2), F=2: you can independently vary temperature and composition. At the melting point of pure Cu or Ni (P=2, C=1), F=0: the temperature is fixed.
+ <div style={{ fontSize: 15.5, fontWeight: 500, marginBottom: 4, color: T.eo_e }}>The Story</div>
+ <div style={{ fontSize: 16.5, color: T.muted, lineHeight: 1.8 }}>
+ Gibbs phase rule F <span>=</span> C - P + 2 tells how many variables you can change without changing the number of phases. For Cu-Ni (C<span>=</span>2), in the two-phase region (P<span>=</span>2), F<span>=</span>2: you can independently vary temperature and composition. At the melting point of pure Cu or Ni (P<span>=</span>2, C<span>=</span>1), F<span>=</span>0: the temperature is fixed.
  </div>
  </div>
 
  <div style={{ background: T.surface, border: `1px solid ${T.border}`, borderRadius: 8, padding: 12 }}>
- <div style={{ fontSize: 11, fontWeight: 500, color: T.eo_gap, marginBottom: 4 }}>
+ <div style={{ fontSize: 15.5, fontWeight: 500, color: T.eo_gap, marginBottom: 4 }}>
  Key Insight
  </div>
- <div style={{ fontSize: 11, color: T.muted, lineHeight: 1.5 }}>
+ <div style={{ fontSize: 16.5, color: T.muted, lineHeight: 1.8 }}>
  Cu-Ni alloys are used in coins, marine hardware, and heat exchangers because the complete solid solution gives tunable strength and corrosion resistance across all compositions.
  </div>
  </div>
 
- <NCard title="Numerical Example: Lever Rule in Cu-Ni Phase Diagram" color={T.eo_e} formula={fx("f_L = (C₀ - C_S) / (C_L - C_S)")}>
- <div style={{ fontSize: 12, color: T.ink, lineHeight: 1.7, marginBottom: 14 }}>
- <strong>The Experiment:</strong> A Cu-Ni alloy with overall composition C₀ = 40 wt% Ni is held at 1300°C, where it sits in the two-phase (liquid + solid) region. The liquidus intersects at C_L = 50 wt% Ni and the solidus at C_S = 35 wt% Ni. What fraction is liquid and what fraction is solid?
+ <NCard title="Numerical Example: Lever Rule in Cu-Ni Phase Diagram" color={T.eo_e} formula={fmtMath("f_L = (C₀ - C_S) / (C_L - C_S)")}>
+ <div style={{ fontSize: 16.5, color: T.ink, lineHeight: 1.8, marginBottom: 14 }}>
+ <strong>The Experiment:</strong> A Cu-Ni alloy with overall composition C₀ <span>=</span> 40 wt% Ni is held at 1300°C, where it sits in the two-phase (liquid + solid) region. The liquidus intersects at C<sub>L</sub> <span>=</span> 50 wt% Ni and the solidus at C<sub>S</sub> <span>=</span> 35 wt% Ni. What fraction is liquid and what fraction is solid?
  </div>
  <div style={{ padding: "3px 0", marginBottom: 14 }}>
- <div style={{ fontSize: 10, fontWeight: 500, color: T.eo_e, marginBottom: 6 }}>Think of it this way:</div>
- <div style={{ fontSize: 11, color: T.ink, lineHeight: 1.7 }}>The lever rule works like a seesaw. The overall composition is the fulcrum. The liquid and solid compositions are at opposite ends. The fraction of each phase is proportional to the distance from the fulcrum to the other end -- just like balancing a seesaw where a heavier kid sits closer to the pivot.</div>
+ <div style={{ fontSize: 14.5, fontWeight: 500, color: T.eo_e, marginBottom: 6 }}>Think of it this way:</div>
+ <div style={{ fontSize: 16.5, color: T.ink, lineHeight: 1.8 }}>The lever rule works like a seesaw. The overall composition is the fulcrum. The liquid and solid compositions are at opposite ends. The fraction of each phase is proportional to the distance from the fulcrum to the other end -- just like balancing a seesaw where a heavier kid sits closer to the pivot.</div>
  </div>
- <div style={{ fontSize: 11, color: T.muted, marginBottom: 8 }}><strong style={{ color: T.ink }}>Step 1 -- Identify phase diagram data at T = 1300°C:</strong></div>
+ <div style={{ fontSize: 15, color: T.muted, marginBottom: 8 }}><strong style={{ color: T.ink }}>Step 1 -- Identify phase diagram data at T = 1300°C:</strong></div>
  <div style={{ display: "flex", flexDirection: "column", gap: 4, marginBottom: 14 }}>
  <InfoRow label="Overall composition (C₀)" value="40 wt% Ni" />
  <InfoRow label="Liquidus composition (C_L)" value="50 wt% Ni" />
  <InfoRow label="Solidus composition (C_S)" value="35 wt% Ni" />
  <InfoRow label="Tie-line length" value="C_L - C_S = 50 - 35 = 15 wt%" />
  </div>
- <div style={{ fontSize: 11, color: T.muted, marginBottom: 8 }}><strong style={{ color: T.ink }}>Step 2 -- Apply the lever rule:</strong></div>
+ <div style={{ fontSize: 15, color: T.muted, marginBottom: 8 }}><strong style={{ color: T.ink }}>Step 2 -- Apply the lever rule:</strong></div>
  <div style={{ display: "flex", flexDirection: "column", gap: 2, marginBottom: 14 }}>
  <CalcRow eq="f_L = (C₀ - C_S) / (C_L - C_S) = (40 - 35) / (50 - 35)" result="" color={T.eo_e} />
  <CalcRow eq="f_L = 5 / 15" result="= 0.333 (33.3% liquid)" color={T.eo_e} />
  <CalcRow eq="f_S = 1 - f_L = 1 - 0.333" result="= 0.667 (66.7% solid)" color={T.eo_e} />
  </div>
  <div style={{ padding: "3px 0" }}>
- <div style={{ fontSize: 9, letterSpacing: 2, color: T.eo_e, fontWeight: 500, marginBottom: 4 }}>Interpretation</div>
- <div style={{ fontSize: 11, color: T.ink, lineHeight: 1.7 }}>At 1300°C, the alloy is 1/3 liquid (enriched in Ni at 50%) and 2/3 solid (depleted in Ni at 35%). As cooling continues, the liquidus and solidus compositions shift, and the solid fraction increases. This is the basis of solidification in all alloys -- the solid that forms first has a different composition than the liquid.</div>
+ <div style={{ fontSize: 14, letterSpacing: 1.5, color: T.eo_e, fontWeight: 500, marginBottom: 4 }}>Interpretation</div>
+ <div style={{ fontSize: 16.5, color: T.ink, lineHeight: 1.8 }}>At 1300°C, the alloy is 1/3 liquid (enriched in Ni at 50%) and 2/3 solid (depleted in Ni at 35%). As cooling continues, the liquidus and solidus compositions shift, and the solid fraction increases. This is the basis of solidification in all alloys -- the solid that forms first has a different composition than the liquid.</div>
  </div>
  </NCard>
 
- <NCard title="Numerical Example: Eutectic Solidification in Pb-Sn Solder" color={T.eo_e} formula={fx("Eutectic: L → α + β at T_E")}>
- <div style={{ fontSize: 12, color: T.ink, lineHeight: 1.7, marginBottom: 14 }}>
+ <NCard title="Numerical Example: Eutectic Solidification in Pb-Sn Solder" color={T.eo_e} formula={fmtMath("Eutectic: L → α + β at T_E")}>
+ <div style={{ fontSize: 16.5, color: T.ink, lineHeight: 1.8, marginBottom: 14 }}>
  <strong>The Experiment:</strong> A Pb-Sn solder with 50 wt% Sn is cooled from 250°C. The eutectic point is at 183°C and 61.9 wt% Sn. The maximum solubility of Sn in Pb (α phase) is 19.2 wt% at the eutectic temperature. What phases are present at 200°C and at 150°C?
  </div>
  <div style={{ padding: "3px 0", marginBottom: 14 }}>
- <div style={{ fontSize: 10, fontWeight: 500, color: T.eo_e, marginBottom: 6 }}>Think of it this way:</div>
- <div style={{ fontSize: 11, color: T.ink, lineHeight: 1.7 }}>Eutectic solidification is like a traffic split. Above 183°C, you have liquid + some solid (α). At exactly 183°C, the remaining liquid simultaneously crystallizes into a fine lamellar mixture of α + β -- this is the eutectic reaction. The eutectic composition (61.9% Sn) melts at the lowest temperature of any Pb-Sn mixture.</div>
+ <div style={{ fontSize: 14.5, fontWeight: 500, color: T.eo_e, marginBottom: 6 }}>Think of it this way:</div>
+ <div style={{ fontSize: 16.5, color: T.ink, lineHeight: 1.8 }}>Eutectic solidification is like a traffic split. Above 183°C, you have liquid + some solid (α). At exactly 183°C, the remaining liquid simultaneously crystallizes into a fine lamellar mixture of α + β -- this is the eutectic reaction. The eutectic composition (61.9% Sn) melts at the lowest temperature of any Pb-Sn mixture.</div>
  </div>
- <div style={{ fontSize: 11, color: T.muted, marginBottom: 8 }}><strong style={{ color: T.ink }}>Step 1 -- Analyze phases at 200°C (above eutectic):</strong></div>
+ <div style={{ fontSize: 15, color: T.muted, marginBottom: 8 }}><strong style={{ color: T.ink }}>Step 1 -- Analyze phases at 200°C (above eutectic):</strong></div>
  <div style={{ display: "flex", flexDirection: "column", gap: 4, marginBottom: 14 }}>
  <InfoRow label="Temperature" value="200°C (above T_E = 183°C)" />
  <InfoRow label="Phases present" value="Liquid + α (Pb-rich solid)" />
  <InfoRow label="Liquidus at 50% Sn" value="Liquid composition ≈ 58 wt% Sn" />
  <InfoRow label="Solidus at 200°C" value="α composition ≈ 18 wt% Sn" />
  </div>
- <div style={{ fontSize: 11, color: T.muted, marginBottom: 8 }}><strong style={{ color: T.ink }}>Step 2 -- Analyze phases at 150°C (below eutectic):</strong></div>
+ <div style={{ fontSize: 15, color: T.muted, marginBottom: 8 }}><strong style={{ color: T.ink }}>Step 2 -- Analyze phases at 150°C (below eutectic):</strong></div>
  <div style={{ display: "flex", flexDirection: "column", gap: 2, marginBottom: 14 }}>
  <CalcRow eq="At 150°C: all liquid has solidified" result="" color={T.eo_e} />
  <CalcRow eq="Phases: α (Pb-rich, ~15 wt% Sn) + β (Sn-rich, ~98 wt% Sn)" result="" color={T.eo_e} />
@@ -10416,20 +10479,20 @@ function PhaseDiagramSection() {
  <CalcRow eq="f_β = (50 - 15)/(98 - 15) = 35/83" result="= 0.422 (42.2% β phase)" color={T.eo_e} />
  </div>
  <div style={{ padding: "3px 0" }}>
- <div style={{ fontSize: 9, letterSpacing: 2, color: T.eo_e, fontWeight: 500, marginBottom: 4 }}>Interpretation</div>
- <div style={{ fontSize: 11, color: T.ink, lineHeight: 1.7 }}>At 200°C the alloy is a mushy mix of liquid and α solid. At 183°C, the remaining liquid undergoes the eutectic reaction, solidifying into fine α+β lamellae. By 150°C, the microstructure contains primary α grains surrounded by eutectic α+β. The eutectic composition (61.9% Sn) is used in traditional solder because it has the lowest melting point (183°C) -- ideal for electronics assembly.</div>
+ <div style={{ fontSize: 14, letterSpacing: 1.5, color: T.eo_e, fontWeight: 500, marginBottom: 4 }}>Interpretation</div>
+ <div style={{ fontSize: 16.5, color: T.ink, lineHeight: 1.8 }}>At 200°C the alloy is a mushy mix of liquid and α solid. At 183°C, the remaining liquid undergoes the eutectic reaction, solidifying into fine α+β lamellae. By 150°C, the microstructure contains primary α grains surrounded by eutectic α+β. The eutectic composition (61.9% Sn) is used in traditional solder because it has the lowest melting point (183°C) -- ideal for electronics assembly.</div>
  </div>
  </NCard>
 
  <NCard title="Numerical Example 3: Gibbs Phase Rule -- Degrees of Freedom" color={T.eo_e} formula={"F = C − P + 2"}>
- <div style={{ fontSize: 12, color: T.ink, lineHeight: 1.7, marginBottom: 14 }}>
+ <div style={{ fontSize: 16.5, color: T.ink, lineHeight: 1.8, marginBottom: 14 }}>
  <strong>The Experiment:</strong> Apply the Gibbs phase rule to three scenarios in the Cu-Ni system: (a) single-phase liquid at 1500°C, (b) two-phase liquid+solid at 1300°C, and (c) the melting point of pure Ni. How many variables can you independently control in each case?
  </div>
  <div style={{ padding: "3px 0", marginBottom: 14 }}>
- <div style={{ fontSize: 10, fontWeight: 500, color: T.eo_e, marginBottom: 6 }}>Think of it this way:</div>
- <div style={{ fontSize: 11, color: T.ink, lineHeight: 1.7 }}>The phase rule is like counting "knobs" on a control panel. Each component (C) adds a composition knob. Each phase (P) imposes an equilibrium constraint that removes a knob. The +2 accounts for temperature and pressure knobs. At a eutectic point (C=2, P=3), F=1, meaning if you set pressure, temperature and compositions are all fixed -- a unique point on the phase diagram.</div>
+ <div style={{ fontSize: 14.5, fontWeight: 500, color: T.eo_e, marginBottom: 6 }}>Think of it this way:</div>
+ <div style={{ fontSize: 16.5, color: T.ink, lineHeight: 1.8 }}>The phase rule is like counting "knobs" on a control panel. Each component (C) adds a composition knob. Each phase (P) imposes an equilibrium constraint that removes a knob. The +2 accounts for temperature and pressure knobs. At a eutectic point (C=2, P=3), F=1, meaning if you set pressure, temperature and compositions are all fixed -- a unique point on the phase diagram.</div>
  </div>
- <div style={{ fontSize: 11, color: T.muted, marginBottom: 8 }}><strong style={{ color: T.ink }}>Step 1 -- Given:</strong></div>
+ <div style={{ fontSize: 15, color: T.muted, marginBottom: 8 }}><strong style={{ color: T.ink }}>Step 1 -- Given:</strong></div>
  <div style={{ display: "flex", flexDirection: "column", gap: 4, marginBottom: 14 }}>
  <InfoRow label="System" value="Cu-Ni binary (C = 2 components)" />
  <InfoRow label="Assume" value="Constant pressure (isobaric, so use F = C − P + 1)" />
@@ -10437,34 +10500,34 @@ function PhaseDiagramSection() {
  <InfoRow label="Case (b)" value="Liquid + solid, P = 2" />
  <InfoRow label="Case (c)" value="Pure Ni melting: C = 1, P = 2 (liquid + solid)" />
  </div>
- <div style={{ fontSize: 11, color: T.muted, marginBottom: 8 }}><strong style={{ color: T.ink }}>Step 2 -- Calculate:</strong></div>
+ <div style={{ fontSize: 15, color: T.muted, marginBottom: 8 }}><strong style={{ color: T.ink }}>Step 2 -- Calculate:</strong></div>
  <div style={{ display: "flex", flexDirection: "column", gap: 2, marginBottom: 14 }}>
  <CalcRow eq="(a) F = 2 − 1 + 1 = 2" result="→ Can vary T and x independently" color={T.eo_e} />
  <CalcRow eq="(b) F = 2 − 2 + 1 = 1" result="→ Fix T, compositions are determined" color={T.eo_e} />
  <CalcRow eq="(c) F = 1 − 2 + 1 = 0" result="→ Invariant point: T = 1455°C (fixed)" color={T.eo_e} />
  </div>
  <div style={{ padding: "3px 0" }}>
- <div style={{ fontSize: 9, letterSpacing: 2, color: T.eo_e, fontWeight: 500, marginBottom: 4 }}>Interpretation</div>
- <div style={{ fontSize: 11, color: T.ink, lineHeight: 1.7 }}>In the single-phase region, you have 2 degrees of freedom -- a 2D area on the phase diagram. In the two-phase region (F=1), choosing T fixes both liquid and solid compositions via the tie line -- a 1D line. For pure Ni melting (F=0), the melting point is a unique invariant point. The phase rule is the deepest constraint in thermodynamics: it tells you the dimensionality of every region on any phase diagram, no matter how complex.</div>
+ <div style={{ fontSize: 14, letterSpacing: 1.5, color: T.eo_e, fontWeight: 500, marginBottom: 4 }}>Interpretation</div>
+ <div style={{ fontSize: 16.5, color: T.ink, lineHeight: 1.8 }}>In the single-phase region, you have 2 degrees of freedom -- a 2D area on the phase diagram. In the two-phase region (F=1), choosing T fixes both liquid and solid compositions via the tie line -- a 1D line. For pure Ni melting (F=0), the melting point is a unique invariant point. The phase rule is the deepest constraint in thermodynamics: it tells you the dimensionality of every region on any phase diagram, no matter how complex.</div>
  </div>
  </NCard>
 
  <NCard title="Numerical Example 4: Fe-C Steel Cooling -- Eutectoid Pearlite Formation" color={T.eo_e} formula={"γ → α + Fe₃C at 727°C, 0.76 wt% C"}>
- <div style={{ fontSize: 12, color: T.ink, lineHeight: 1.7, marginBottom: 14 }}>
+ <div style={{ fontSize: 16.5, color: T.ink, lineHeight: 1.8, marginBottom: 14 }}>
  <strong>The Experiment:</strong> A plain carbon steel with 0.40 wt% C is slowly cooled from 900°C. Using the Fe-C phase diagram, determine the phases and their fractions at 726°C (just below the eutectoid temperature). The eutectoid composition is 0.76% C, and the maximum solubility of C in ferrite (α) is 0.022% at 727°C.
  </div>
  <div style={{ padding: "3px 0", marginBottom: 14 }}>
- <div style={{ fontSize: 10, fontWeight: 500, color: T.eo_e, marginBottom: 6 }}>Think of it this way:</div>
- <div style={{ fontSize: 11, color: T.ink, lineHeight: 1.7 }}>The eutectoid reaction is the solid-state analog of a eutectic. Austenite (γ, FCC) transforms into a lamellar mixture of ferrite (α, BCC, soft) and cementite (Fe₃C, hard). A hypoeutectoid steel (less than 0.76% C) first precipitates proeutectoid ferrite at grain boundaries as it cools through the two-phase region, then the remaining austenite transforms to pearlite at 727°C.</div>
+ <div style={{ fontSize: 14.5, fontWeight: 500, color: T.eo_e, marginBottom: 6 }}>Think of it this way:</div>
+ <div style={{ fontSize: 16.5, color: T.ink, lineHeight: 1.8 }}>The eutectoid reaction is the solid-state analog of a eutectic. Austenite (γ, FCC) transforms into a lamellar mixture of ferrite (α, BCC, soft) and cementite (Fe₃C, hard). A hypoeutectoid steel (less than 0.76% C) first precipitates proeutectoid ferrite at grain boundaries as it cools through the two-phase region, then the remaining austenite transforms to pearlite at 727°C.</div>
  </div>
- <div style={{ fontSize: 11, color: T.muted, marginBottom: 8 }}><strong style={{ color: T.ink }}>Step 1 -- Given:</strong></div>
+ <div style={{ fontSize: 15, color: T.muted, marginBottom: 8 }}><strong style={{ color: T.ink }}>Step 1 -- Given:</strong></div>
  <div style={{ display: "flex", flexDirection: "column", gap: 4, marginBottom: 14 }}>
  <InfoRow label="Overall composition" value="C₀ = 0.40 wt% C" />
  <InfoRow label="Eutectoid composition" value="C_eut = 0.76 wt% C" />
  <InfoRow label="Max C in α" value="C_α = 0.022 wt% C at 727°C" />
  <InfoRow label="C in Fe₃C" value="C_cem = 6.67 wt% C" />
  </div>
- <div style={{ fontSize: 11, color: T.muted, marginBottom: 8 }}><strong style={{ color: T.ink }}>Step 2 -- Calculate:</strong></div>
+ <div style={{ fontSize: 15, color: T.muted, marginBottom: 8 }}><strong style={{ color: T.ink }}>Step 2 -- Calculate:</strong></div>
  <div style={{ display: "flex", flexDirection: "column", gap: 2, marginBottom: 14 }}>
  <CalcRow eq="Fraction proeutectoid α = (C_eut − C₀)/(C_eut − C_α)" result="" color={T.eo_e} />
  <CalcRow eq="= (0.76 − 0.40)/(0.76 − 0.022) = 0.36/0.738" result="f_proα = 0.488 (48.8%)" color={T.eo_e} />
@@ -10473,27 +10536,27 @@ function PhaseDiagramSection() {
  <CalcRow eq="f_α(total) = (6.67 − 0.40)/(6.67 − 0.022)" result="= 94.3% ferrite" color={T.eo_e} />
  </div>
  <div style={{ padding: "3px 0" }}>
- <div style={{ fontSize: 9, letterSpacing: 2, color: T.eo_e, fontWeight: 500, marginBottom: 4 }}>Interpretation</div>
- <div style={{ fontSize: 11, color: T.ink, lineHeight: 1.7 }}>A 0.40% C steel is about half proeutectoid ferrite (soft, ductile) and half pearlite (hard, strong lamellar α+Fe₃C). This gives a good balance of strength and ductility, which is why medium-carbon steels (0.3-0.5% C) are used for axles, gears, and rails. Rapid cooling (quenching) bypasses the eutectoid and forms martensite instead -- much harder but brittle. The entire art of heat-treating steel is controlling these transformations.</div>
+ <div style={{ fontSize: 14, letterSpacing: 1.5, color: T.eo_e, fontWeight: 500, marginBottom: 4 }}>Interpretation</div>
+ <div style={{ fontSize: 16.5, color: T.ink, lineHeight: 1.8 }}>A 0.40% C steel is about half proeutectoid ferrite (soft, ductile) and half pearlite (hard, strong lamellar α+Fe₃C). This gives a good balance of strength and ductility, which is why medium-carbon steels (0.3-0.5% C) are used for axles, gears, and rails. Rapid cooling (quenching) bypasses the eutectoid and forms martensite instead -- much harder but brittle. The entire art of heat-treating steel is controlling these transformations.</div>
  </div>
  </NCard>
 
- <NCard title="Numerical Example 5: Binary Solidus Temperature from Thermodynamics" color={T.eo_e} formula={fx("T_solidus from ΔG_mix(solid) = ΔG_mix(liquid)")}>
- <div style={{ fontSize: 12, color: T.ink, lineHeight: 1.7, marginBottom: 14 }}>
- <strong>The Experiment:</strong> For the ideal Cu-Ni system, estimate the solidus temperature at x_Ni = 0.4 using the melting points T_Cu = 1358 K, T_Ni = 1728 K, and the approximation that ΔS_fus ≈ R (Richards' rule) for both elements.
+ <NCard title="Numerical Example 5: Binary Solidus Temperature from Thermodynamics" color={T.eo_e} formula={fmtMath("T_solidus from ΔG_mix(solid) = ΔG_mix(liquid)")}>
+ <div style={{ fontSize: 16.5, color: T.ink, lineHeight: 1.8, marginBottom: 14 }}>
+ <strong>The Experiment:</strong> For the ideal Cu-Ni system, estimate the solidus temperature at x<sub>Ni</sub> <span>=</span> 0.4 using the melting points T<sub>Cu</sub> <span>=</span> 1358 K, T<sub>Ni</sub> <span>=</span> 1728 K, and the approximation that ΔS<sub>fus</sub> ≈ R (Richards' rule) for both elements.
  </div>
  <div style={{ padding: "3px 0", marginBottom: 14 }}>
- <div style={{ fontSize: 10, fontWeight: 500, color: T.eo_e, marginBottom: 6 }}>Think of it this way:</div>
- <div style={{ fontSize: 11, color: T.ink, lineHeight: 1.7 }}>The solidus and liquidus curves arise from the competition between liquid and solid free energies. Richards' rule says ΔS<sub>fus</sub> ≈ R for most metals (about 8.3 J/(mol·K)), which gives ΔH<sub>fus</sub> ≈ RT<sub>m</sub>. The solidus temperature can be estimated by finding where the solid free energy curve first touches the liquid free energy curve as you cool an alloy.</div>
+ <div style={{ fontSize: 14.5, fontWeight: 500, color: T.eo_e, marginBottom: 6 }}>Think of it this way:</div>
+ <div style={{ fontSize: 16.5, color: T.ink, lineHeight: 1.8 }}>The solidus and liquidus curves arise from the competition between liquid and solid free energies. Richards' rule says ΔS<sub>fus</sub> ≈ R for most metals (about 8.3 J/(mol·K)), which gives ΔH<sub>fus</sub> ≈ RT<sub>m</sub>. The solidus temperature can be estimated by finding where the solid free energy curve first touches the liquid free energy curve as you cool an alloy.</div>
  </div>
- <div style={{ fontSize: 11, color: T.muted, marginBottom: 8 }}><strong style={{ color: T.ink }}>Step 1 -- Given:</strong></div>
+ <div style={{ fontSize: 15, color: T.muted, marginBottom: 8 }}><strong style={{ color: T.ink }}>Step 1 -- Given:</strong></div>
  <div style={{ display: "flex", flexDirection: "column", gap: 4, marginBottom: 14 }}>
  <InfoRow label="T_m(Cu)" value="1358 K" />
  <InfoRow label="T_m(Ni)" value="1728 K" />
  <InfoRow label="ΔS_fus" value="≈ R = 8.314 J/(mol·K) for both" />
  <InfoRow label="Composition" value="x_Ni = 0.4, x_Cu = 0.6" />
  </div>
- <div style={{ fontSize: 11, color: T.muted, marginBottom: 8 }}><strong style={{ color: T.ink }}>Step 2 -- Calculate:</strong></div>
+ <div style={{ fontSize: 15, color: T.muted, marginBottom: 8 }}><strong style={{ color: T.ink }}>Step 2 -- Calculate:</strong></div>
  <div style={{ display: "flex", flexDirection: "column", gap: 2, marginBottom: 14 }}>
  <CalcRow eq="Ideal solidus: 1/T_sol = x_Cu/T_m(Cu) + x_Ni/T_m(Ni)" result="" color={T.eo_e} />
  <CalcRow eq="= 0.6/1358 + 0.4/1728" result="" color={T.eo_e} />
@@ -10502,27 +10565,27 @@ function PhaseDiagramSection() {
  <CalcRow eq="Experimental solidus at x_Ni=0.4:" result="≈ 1480 K -- excellent agreement" color={T.eo_e} />
  </div>
  <div style={{ padding: "3px 0" }}>
- <div style={{ fontSize: 9, letterSpacing: 2, color: T.eo_e, fontWeight: 500, marginBottom: 4 }}>Interpretation</div>
- <div style={{ fontSize: 11, color: T.ink, lineHeight: 1.7 }}>The ideal solution model predicts T_sol ≈ 1485 K for Cu-60Ni-40, very close to the experimental ~1480 K. This works well for Cu-Ni because the two metals have similar atomic radii (128 vs 125 pm) and form a complete solid solution (isomorphous system). The harmonic-mean formula gives a solidus that curves below the straight line connecting the two melting points -- the "lens-shaped" two-phase region characteristic of ideal isomorphous systems.</div>
+ <div style={{ fontSize: 14, letterSpacing: 1.5, color: T.eo_e, fontWeight: 500, marginBottom: 4 }}>Interpretation</div>
+ <div style={{ fontSize: 16.5, color: T.ink, lineHeight: 1.8 }}>The ideal solution model predicts T<sub>sol</sub> ≈ 1485 K for Cu-60Ni-40, very close to the experimental ~1480 K. This works well for Cu-Ni because the two metals have similar atomic radii (128 vs 125 pm) and form a complete solid solution (isomorphous system). The harmonic-mean formula gives a solidus that curves below the straight line connecting the two melting points -- the "lens-shaped" two-phase region characteristic of ideal isomorphous systems.</div>
  </div>
  </NCard>
 
- <NCard title="Numerical Example 6: Cu-Sn Peritectic -- Bronze Formation" color={T.eo_e} formula={fx("Peritectic: L + α → β at T_p")}>
- <div style={{ fontSize: 12, color: T.ink, lineHeight: 1.7, marginBottom: 14 }}>
+ <NCard title="Numerical Example 6: Cu-Sn Peritectic -- Bronze Formation" color={T.eo_e} formula={fmtMath("Peritectic: L + α → β at T_p")}>
+ <div style={{ fontSize: 16.5, color: T.ink, lineHeight: 1.8, marginBottom: 14 }}>
  <strong>The Experiment:</strong> In the Cu-Sn system, a peritectic reaction occurs at 798°C: liquid (13.5 wt% Sn) + α (15.8 wt% Sn) → β (22.0 wt% Sn). An alloy with 20 wt% Sn (tin bronze) is cooled slowly through 798°C. What happens?
  </div>
  <div style={{ padding: "3px 0", marginBottom: 14 }}>
- <div style={{ fontSize: 10, fontWeight: 500, color: T.eo_e, marginBottom: 6 }}>Think of it this way:</div>
- <div style={{ fontSize: 11, color: T.ink, lineHeight: 1.7 }}>A peritectic is the opposite of a eutectic. In a eutectic, one phase (liquid) splits into two solids. In a peritectic, two phases (liquid + solid α) combine to form a new solid (β). It is like mixing two ingredients to bake a cake -- both reactants are consumed to make something new. The peritectic reaction is notoriously slow because it requires diffusion through the newly formed β shell surrounding the α grains.</div>
+ <div style={{ fontSize: 14.5, fontWeight: 500, color: T.eo_e, marginBottom: 6 }}>Think of it this way:</div>
+ <div style={{ fontSize: 16.5, color: T.ink, lineHeight: 1.8 }}>A peritectic is the opposite of a eutectic. In a eutectic, one phase (liquid) splits into two solids. In a peritectic, two phases (liquid + solid α) combine to form a new solid (β). It is like mixing two ingredients to bake a cake -- both reactants are consumed to make something new. The peritectic reaction is notoriously slow because it requires diffusion through the newly formed β shell surrounding the α grains.</div>
  </div>
- <div style={{ fontSize: 11, color: T.muted, marginBottom: 8 }}><strong style={{ color: T.ink }}>Step 1 -- Given:</strong></div>
+ <div style={{ fontSize: 15, color: T.muted, marginBottom: 8 }}><strong style={{ color: T.ink }}>Step 1 -- Given:</strong></div>
  <div style={{ display: "flex", flexDirection: "column", gap: 4, marginBottom: 14 }}>
  <InfoRow label="Overall composition" value="C₀ = 20 wt% Sn" />
  <InfoRow label="Liquid at peritectic" value="C_L = 13.5 wt% Sn" />
  <InfoRow label="α at peritectic" value="C_α = 15.8 wt% Sn" />
  <InfoRow label="β phase" value="C_β = 22.0 wt% Sn" />
  </div>
- <div style={{ fontSize: 11, color: T.muted, marginBottom: 8 }}><strong style={{ color: T.ink }}>Step 2 -- Calculate:</strong></div>
+ <div style={{ fontSize: 15, color: T.muted, marginBottom: 8 }}><strong style={{ color: T.ink }}>Step 2 -- Calculate:</strong></div>
  <div style={{ display: "flex", flexDirection: "column", gap: 2, marginBottom: 14 }}>
  <CalcRow eq="Just above 798°C: phases are L + α" result="" color={T.eo_e} />
  <CalcRow eq="f_α = (C₀ − C_L)/(C_α − C_L) = (20 − 13.5)/(15.8 − 13.5)" result="" color={T.eo_e} />
@@ -10532,14 +10595,14 @@ function PhaseDiagramSection() {
  <CalcRow eq="Just below 798°C: α + β (since 15.8 < 20 < 22)" result="f_β = (20−15.8)/(22−15.8) = 67.7%" color={T.eo_e} />
  </div>
  <div style={{ padding: "3px 0" }}>
- <div style={{ fontSize: 9, letterSpacing: 2, color: T.eo_e, fontWeight: 500, marginBottom: 4 }}>Interpretation</div>
- <div style={{ fontSize: 11, color: T.ink, lineHeight: 1.7 }}>At the peritectic, α grains react with surrounding liquid to form β. With 20 wt% Sn, the alloy ends up as 68% β + 32% α just below 798°C. In practice, β forms a shell around α cores, blocking further reaction (coring). This makes Cu-Sn bronzes heterogeneous unless annealed for long times. Ancient bronze-smiths unknowingly dealt with peritectic kinetics -- their prolonged annealing at ~700°C homogenized the microstructure, producing the strong, corrosion-resistant bronze that defined an era.</div>
+ <div style={{ fontSize: 14, letterSpacing: 1.5, color: T.eo_e, fontWeight: 500, marginBottom: 4 }}>Interpretation</div>
+ <div style={{ fontSize: 16.5, color: T.ink, lineHeight: 1.8 }}>At the peritectic, α grains react with surrounding liquid to form β. With 20 wt% Sn, the alloy ends up as 68% β + 32% α just below 798°C. In practice, β forms a shell around α cores, blocking further reaction (coring). This makes Cu-Sn bronzes heterogeneous unless annealed for long times. Ancient bronze-smiths unknowingly dealt with peritectic kinetics -- their prolonged annealing at ~700°C homogenized the microstructure, producing the strong, corrosion-resistant bronze that defined an era.</div>
  </div>
  </NCard>
 
  {/* ── CZTS QUATERNARY PHASE DIAGRAM ── */}
  <NCard title="Real-World Example: Cu₂ZnSnS₄ (CZTS) Quaternary Phase Diagram" color={T.accent} formula={"Cu₂ZnSnS₄ — 4-component system"}>
- <div style={{ fontSize: 12, color: T.ink, lineHeight: 1.7, marginBottom: 14 }}>
+ <div style={{ fontSize: 16.5, color: T.ink, lineHeight: 1.8, marginBottom: 14 }}>
  CZTS is a promising solar cell absorber made from earth-abundant elements: Cu, Zn, Sn, and S.
  Unlike binary Cu-Ni, CZTS has <strong>4 components</strong>, making its phase diagram a 3D tetrahedron
  with Cu, Zn, Sn, and S at the four corners. The challenge is that CZTS competes with many
@@ -10548,7 +10611,7 @@ function PhaseDiagramSection() {
 
  {/* Tetrahedron SVG */}
  <div style={{ display: "flex", justifyContent: "center", marginBottom: 14 }}>
- <svg viewBox="0 0 440 420" style={{ width: "100%", maxWidth: 440, background: T.surface, borderRadius: 8, border: `1px solid ${T.border}` }}>
+ <svg viewBox="0 0 440 420" style={{ width: "100%", maxWidth: 540, background: T.surface, borderRadius: 8, border: `1px solid ${T.border}` }}>
  {/* Tetrahedron edges */}
  <polygon points="220,30 40,360 400,360" fill={tint(T.accent, "06")} stroke={T.accent} strokeWidth={2} />
  <line x1={220} y1={30} x2={290} y2={210} stroke={T.accent} strokeWidth={1.5} strokeDasharray="5,4" />
@@ -10562,8 +10625,8 @@ function PhaseDiagramSection() {
  <text x={308} y={205} fontSize={16} fontWeight={500} fill={T.ink}>Zn</text>
 
  {/* CZTS point — inside tetrahedron */}
- <circle cx={200} cy={230} r={12} fill={T.accent} opacity={0.85} />
- <text x={200} y={234} textAnchor="middle" fill="#fff" fontSize={9} fontWeight={500}>CZTS</text>
+ <circle cx={200} cy={230} r={20} fill={T.accent} opacity={0.85} />
+ <text x={200} y={234} textAnchor="middle" fill="#fff" fontSize={12} fontWeight={500}>CZTS</text>
 
  {/* Secondary phases as smaller dots */}
  {[
@@ -10575,7 +10638,7 @@ function PhaseDiagramSection() {
  ].map((p, i) => (
  <g key={i}>
  <circle cx={p.x} cy={p.y} r={6} fill={T.muted} opacity={0.5} />
- <text x={p.x + 10} y={p.y + 5} fontSize={11} fill={T.muted} fontWeight={500}>{p.label}</text>
+ <text x={p.x + 10} y={p.y + 5} fontSize={12.5} fill={T.muted} fontWeight={500}>{p.label}</text>
  </g>
  ))}
 
@@ -10590,8 +10653,8 @@ function PhaseDiagramSection() {
  </svg>
  </div>
 
- <div style={{ fontSize: 12, fontWeight: 500, color: T.accent, marginBottom: 8 }}>Why CZTS is hard to make</div>
- <div style={{ fontSize: 11, color: T.ink, lineHeight: 1.8, marginBottom: 12 }}>
+ <div style={{ fontSize: 16.5, fontWeight: 500, color: T.accent, marginBottom: 8 }}>Why CZTS is hard to make</div>
+ <div style={{ fontSize: 16.5, color: T.ink, lineHeight: 1.8, marginBottom: 12 }}>
  CZTS sits inside this 4-component tetrahedron, surrounded by competing phases on all sides.
  The formation energy of CZTS is only about −0.05 eV/atom — barely stable.
  Any small shift in composition pushes you into a secondary phase:
@@ -10605,12 +10668,12 @@ function PhaseDiagramSection() {
  </NCard>
 
  {/* ── NUMERICAL EXAMPLE: CZTS Formation Energy ── */}
- <NCard title="Numerical Example: Is CZTS stable? DFT formation energy calculation" color={T.accent} formula={fx("ΔH_f = E(CZTS) − 2E(Cu) − E(Zn) − E(Sn) − 4E(S)")}>
- <div style={{ fontSize: 12, color: T.ink, lineHeight: 1.7, marginBottom: 14 }}>
+ <NCard title="Numerical Example: Is CZTS stable? DFT formation energy calculation" color={T.accent} formula={fmtMath("ΔH_f = E(CZTS) − 2E(Cu) − E(Zn) − E(Sn) − 4E(S)")}>
+ <div style={{ fontSize: 16.5, color: T.ink, lineHeight: 1.8, marginBottom: 14 }}>
  <strong>The question:</strong> We ran DFT calculations (using VASP with PBE functional) on Cu₂ZnSnS₄ and all competing phases. Is CZTS thermodynamically stable, or will it decompose into simpler compounds?
  </div>
 
- <div style={{ fontSize: 11, color: T.muted, marginBottom: 8 }}><strong style={{ color: T.ink }}>Step 1 — Get DFT total energies (per formula unit):</strong></div>
+ <div style={{ fontSize: 15, color: T.muted, marginBottom: 8 }}><strong style={{ color: T.ink }}>Step 1 — Get DFT total energies (per formula unit):</strong></div>
  <div style={{ display: "flex", flexDirection: "column", gap: 4, marginBottom: 14 }}>
  <InfoRow label="E(Cu₂ZnSnS₄)" value="−36.884 eV (8 atoms → −4.611 eV/atom)" />
  <InfoRow label="E(Cu, FCC)" value="−3.726 eV/atom" />
@@ -10619,7 +10682,7 @@ function PhaseDiagramSection() {
  <InfoRow label="E(S, orthorhombic)" value="−4.124 eV/atom" />
  </div>
 
- <div style={{ fontSize: 11, color: T.muted, marginBottom: 8 }}><strong style={{ color: T.ink }}>Step 2 — Calculate formation energy:</strong></div>
+ <div style={{ fontSize: 15, color: T.muted, marginBottom: 8 }}><strong style={{ color: T.ink }}>Step 2 — Calculate formation energy:</strong></div>
  <div style={{ display: "flex", flexDirection: "column", gap: 2, marginBottom: 14 }}>
  <CalcRow eq="ΔH_f = E(CZTS) − [2×E(Cu) + 1×E(Zn) + 1×E(Sn) + 4×E(S)]" result="" color={T.accent} />
  <CalcRow eq="Reference sum = 2(−3.726) + (−1.266) + (−3.783) + 4(−4.124)" result="" color={T.accent} />
@@ -10629,8 +10692,8 @@ function PhaseDiagramSection() {
  <CalcRow eq="Per atom: −7.887 / 8" result="= −0.986 eV/atom" color={T.accent} />
  </div>
 
- <div style={{ fontSize: 11, color: T.muted, marginBottom: 8 }}><strong style={{ color: T.ink }}>Step 3 — But is it stable against decomposition? Check competing reactions:</strong></div>
- <div style={{ fontSize: 11, color: T.ink, lineHeight: 1.8, marginBottom: 8 }}>
+ <div style={{ fontSize: 15, color: T.muted, marginBottom: 8 }}><strong style={{ color: T.ink }}>Step 3 — But is it stable against decomposition? Check competing reactions:</strong></div>
+ <div style={{ fontSize: 16.5, color: T.ink, lineHeight: 1.8, marginBottom: 8 }}>
  Having a negative formation energy from elements is not enough. We must check if CZTS is lower in energy than every possible combination of binary and ternary phases at the same composition:
  </div>
  <div style={{ display: "flex", flexDirection: "column", gap: 2, marginBottom: 14 }}>
@@ -10643,16 +10706,16 @@ function PhaseDiagramSection() {
  </div>
 
  <div style={{ padding: "3px 0", marginBottom: 14 }}>
- <div style={{ fontSize: 9, letterSpacing: 2, color: T.accent, fontWeight: 500, marginBottom: 4 }}>Result</div>
- <div style={{ fontSize: 11, color: T.ink, lineHeight: 1.7 }}>
+ <div style={{ fontSize: 14, letterSpacing: 1.5, color: T.accent, fontWeight: 500, marginBottom: 4 }}>Result</div>
+ <div style={{ fontSize: 16.5, color: T.ink, lineHeight: 1.8 }}>
  All decomposition reactions have positive ΔE, so CZTS sits on the convex hull and is thermodynamically stable.
  But reaction 2 has only +0.04 eV — CZTS is barely stable against Cu₂SnS₃ + ZnS.
  This tiny margin is why growing pure CZTS without secondary phases is so difficult in practice.
  </div>
  </div>
 
- <div style={{ fontSize: 11, color: T.muted, marginBottom: 8 }}><strong style={{ color: T.ink }}>Step 4 — 3D phase diagram (rotating tetrahedron):</strong></div>
- <div style={{ fontSize: 11, color: T.ink, lineHeight: 1.7, marginBottom: 8 }}>
+ <div style={{ fontSize: 15, color: T.muted, marginBottom: 8 }}><strong style={{ color: T.ink }}>Step 4 — 3D phase diagram (rotating tetrahedron):</strong></div>
+ <div style={{ fontSize: 16.5, color: T.ink, lineHeight: 1.8, marginBottom: 8 }}>
  The quaternary Cu-Zn-Sn-S system lives in a 3D tetrahedron. Each corner is a pure element. CZTS and all competing phases sit inside. The convex hull wraps around the lowest-energy phases — anything above it will decompose.
  </div>
 
@@ -10662,7 +10725,7 @@ function PhaseDiagramSection() {
  const cosA = Math.cos(t), sinA = Math.sin(t);
  const tiltB = 0.45;
  const cosB = Math.cos(tiltB), sinB = Math.sin(tiltB);
- const cx3 = 220, cy3 = 210, sc = 140;
+ const cx3 = 240, cy3 = 220, sc = 148;
 
  const proj = (x, y, z) => {
  const rx = x * cosA - z * sinA;
@@ -10674,21 +10737,21 @@ function PhaseDiagramSection() {
 
  // Tetrahedron corners (unit tetrahedron)
  const corners = [
- { pos: [0, 1.1, 0], label: "S", color: T.ink },
- { pos: [-1, -0.4, -0.6], label: "Cu", color: T.ink },
- { pos: [1, -0.4, -0.6], label: "Sn", color: T.ink },
- { pos: [0, -0.4, 1], label: "Zn", color: T.ink },
+ { pos: [0, 1.05, 0], label: "S", color: T.ink },
+ { pos: [-1, -0.42, -0.6], label: "Cu", color: T.ink },
+ { pos: [1, -0.42, -0.6], label: "Sn", color: T.ink },
+ { pos: [0, -0.42, 1], label: "Zn", color: T.ink },
  ];
 
  // Phases inside tetrahedron (barycentric-ish coordinates)
  const phases = [
- { pos: [-0.28, 0.14, 0.1], label: "CZTS", eV: "−0.986", stable: true, r: 9, align: "left" },
- { pos: [-0.58, 0.42, -0.3], label: "CuS", eV: "−0.63", stable: true, r: 6, align: "left" },
- { pos: [0.16, 0.48, 0.55], label: "ZnS", eV: "−0.91", stable: true, r: 6, align: "right" },
- { pos: [0.58, 0.34, -0.1], label: "SnS₂", eV: "−0.72", stable: true, r: 6, align: "right" },
- { pos: [-0.46, -0.10, -0.05], label: "Cu₂S", eV: "−0.41", stable: true, r: 6, align: "right" },
- { pos: [0.12, -0.12, -0.32], label: "Cu₂SnS₃", eV: "−0.52", stable: false, r: 5, align: "right" },
- { pos: [0.46, -0.22, 0.22], label: "SnS", eV: "−0.38", stable: true, r: 5, align: "right" },
+ { pos: [-0.28, 0.16, 0.1], label: "CZTS", eV: "−0.99", stable: true, r: 9, align: "left", dy: -8 },
+ { pos: [-0.58, 0.48, -0.3], label: "CuS", eV: "−0.63", stable: true, r: 6, align: "left", dy: -8 },
+ { pos: [0.14, 0.62, 0.50], label: "ZnS", eV: "−0.91", stable: true, r: 6, align: "right", dy: -12 },
+ { pos: [0.62, 0.28, -0.1], label: "SnS₂", eV: "−0.72", stable: true, r: 6, align: "right", dy: 6 },
+ { pos: [-0.46, -0.22, -0.05], label: "Cu₂S", eV: "−0.41", stable: true, r: 6, align: "right", dy: 14 },
+ { pos: [0.08, -0.12, -0.32], label: "Cu₂SnS₃*", eV: "−0.52", stable: false, r: 5, align: "right", dy: 4 },
+ { pos: [0.48, -0.26, 0.22], label: "SnS", eV: "−0.38", stable: true, r: 5, align: "right", dy: 18 },
  ];
 
  const projCorners = corners.map(c => ({ ...c, ...proj(...c.pos) }));
@@ -10705,12 +10768,12 @@ function PhaseDiagramSection() {
 
  return (
  <div style={{ display: "flex", justifyContent: "center", marginBottom: 14 }}>
- <svg viewBox="0 0 440 420" style={{ width: "100%", maxWidth: 440, background: T.surface, borderRadius: 8, border: `1px solid ${T.border}` }}>
- <text x={220} y={20} textAnchor="middle" fontSize={13} fontWeight={500} fill={T.ink}>
+ <svg viewBox="0 0 480 440" style={{ width: "100%", maxWidth: 580, background: T.surface, borderRadius: 8, border: `1px solid ${T.border}` }}>
+ <text x={240} y={20} textAnchor="middle" fontSize={14} fontWeight={500} fill={T.ink}>
  3D Quaternary Phase Diagram (Cu-Zn-Sn-S)
  </text>
- <text x={220} y={36} textAnchor="middle" fontSize={10} fill={T.muted}>
- Auto-rotating — phases shown with formation energies
+ <text x={240} y={38} textAnchor="middle" fontSize={12} fill={T.muted}>
+ Auto-rotating — phases shown with formation energies (eV/at)
  </text>
 
  {/* Tetrahedron edges */}
@@ -10740,38 +10803,34 @@ function PhaseDiagramSection() {
  if (p.type === "corner") {
  return (
  <g key={`c${i}`}>
- <circle cx={p.px} cy={p.py} r={8} fill={T.accent} opacity={0.9} />
- <text x={p.px} y={p.py + 4} textAnchor="middle" fill="#fff" fontSize={10} fontWeight={500}>{p.label}</text>
- <text x={p.px} y={p.py + 22} textAnchor="middle" fill={T.ink} fontSize={12} fontWeight={500}>{p.label}</text>
+ <circle cx={p.px} cy={p.py} r={12} fill={T.accent} opacity={0.92} />
+ <text x={p.px} y={p.py + 4} textAnchor="middle" fill="#fff" fontSize={12} fontWeight={500}>{p.label}</text>
  </g>
  );
  }
- const opacity = p.stable ? 0.85 : 0.4;
- const lx = p.align === "left" ? p.px - p.r - 5 : p.px + p.r + 5;
+ const opacity = p.stable ? 0.85 : 0.45;
+ const lx = p.align === "left" ? p.px - p.r - 6 : p.px + p.r + 6;
  const anc = p.align === "left" ? "end" : "start";
  return (
  <g key={`p${i}`}>
  <circle cx={p.px} cy={p.py} r={p.r} fill={p.stable ? T.accent : T.muted} opacity={opacity}
  stroke={p.label === "CZTS" ? T.accent : "none"} strokeWidth={p.label === "CZTS" ? 2 : 0} />
  {p.label === "CZTS" && <circle cx={p.px} cy={p.py} r={p.r + 4} fill="none" stroke={T.accent} strokeWidth={1.5} opacity={0.3 + 0.2 * Math.sin(frame * 0.1)} />}
- <text x={lx} y={p.py - 3} textAnchor={anc} fontSize={10.5} fontWeight={500}
- fill={p.stable ? T.accent : T.muted}>{p.label}</text>
- <text x={lx} y={p.py + 8} textAnchor={anc} fontSize={8.5}
- fill={T.muted}>{p.eV} eV/at</text>
- {!p.stable && <text x={lx} y={p.py + 18} textAnchor={anc} fontSize={8} fill={T.muted}>(unstable)</text>}
+ <text x={lx} y={p.py + p.dy} textAnchor={anc} fontSize={12} fontWeight={500}
+ fill={p.stable ? T.accent : T.muted}>{p.label} ({p.eV})</text>
  </g>
  );
  })}
 
  {/* Legend */}
- <circle cx={30} cy={385} r={6} fill={T.accent} opacity={0.85} />
- <text x={42} y={389} fontSize={10} fill={T.muted}>Stable (on hull)</text>
- <circle cx={160} cy={385} r={5} fill={T.muted} opacity={0.4} />
- <text x={172} y={389} fontSize={10} fill={T.muted}>Unstable (above hull)</text>
- <circle cx={310} cy={385} r={8} fill={T.accent} opacity={0.9} />
- <text x={324} y={389} fontSize={10} fill={T.muted}>CZTS target</text>
+ <circle cx={26} cy={400} r={6} fill={T.accent} opacity={0.85} />
+ <text x={37} y={404} fontSize={12} fill={T.muted}>Stable (on hull)</text>
+ <circle cx={162} cy={400} r={5} fill={T.muted} opacity={0.45} />
+ <text x={172} y={404} fontSize={12} fill={T.muted}>Unstable (* above hull)</text>
+ <circle cx={350} cy={400} r={7} fill={T.accent} opacity={0.9} />
+ <text x={362} y={404} fontSize={12} fill={T.muted}>CZTS target</text>
 
- <text x={220} y={410} textAnchor="middle" fontSize={10} fill={T.muted}>
+ <text x={240} y={428} textAnchor="middle" fontSize={12} fill={T.muted}>
  Formation energies from DFT (PBE functional)
  </text>
  </svg>
@@ -10779,8 +10838,8 @@ function PhaseDiagramSection() {
  );
  })()}
 
- <div style={{ fontSize: 11, color: T.muted, marginBottom: 8 }}><strong style={{ color: T.ink }}>Step 5 — Map the stability polygon (chemical potential space):</strong></div>
- <div style={{ fontSize: 11, color: T.ink, lineHeight: 1.8, marginBottom: 8 }}>
+ <div style={{ fontSize: 15, color: T.muted, marginBottom: 8 }}><strong style={{ color: T.ink }}>Step 5 — Map the stability polygon (chemical potential space):</strong></div>
+ <div style={{ fontSize: 16.5, color: T.ink, lineHeight: 1.8, marginBottom: 8 }}>
  The stability polygon shows the allowed range of chemical potentials (μ<sub>Cu</sub>, μ<sub>Zn</sub>) where CZTS is the ground state.
  Each boundary of the polygon is where a competing phase becomes equally stable:
  </div>
@@ -10792,7 +10851,7 @@ function PhaseDiagramSection() {
  <InfoRow label="Best devices" value="Cu-poor corner (low μ_Cu, high μ_Zn)" />
  </div>
 
- <div style={{ fontSize: 11, color: T.muted, marginBottom: 8 }}><strong style={{ color: T.ink }}>Step 6 — Connect to lab conditions:</strong></div>
+ <div style={{ fontSize: 15, color: T.muted, marginBottom: 8 }}><strong style={{ color: T.ink }}>Step 6 — Connect to lab conditions:</strong></div>
  <div style={{ display: "flex", flexDirection: "column", gap: 4, marginBottom: 14 }}>
  <InfoRow label="Cu-poor" value="Lower Cu source temperature in MBE/PVD" />
  <InfoRow label="Zn-rich" value="Excess Zn flux (Zn is volatile, excess evaporates)" />
@@ -10802,8 +10861,8 @@ function PhaseDiagramSection() {
  </div>
 
  <div style={{ padding: "3px 0" }}>
- <div style={{ fontSize: 9, letterSpacing: 2, color: T.accent, fontWeight: 500, marginBottom: 4 }}>Key takeaway</div>
- <div style={{ fontSize: 11, color: T.ink, lineHeight: 1.7 }}>
+ <div style={{ fontSize: 14, letterSpacing: 1.5, color: T.accent, fontWeight: 500, marginBottom: 4 }}>Key takeaway</div>
+ <div style={{ fontSize: 16.5, color: T.ink, lineHeight: 1.8 }}>
  Building a phase diagram for a real quaternary material requires:
  (1) DFT formation energies for all competing phases,
  (2) convex hull construction to find which phases are stable,
@@ -10816,7 +10875,7 @@ function PhaseDiagramSection() {
 
  <div style={{
  background: `${tint(T.accent, "11")}`, border: `1px solid ${tint(T.accent, "44")}`,
- borderRadius: 8, padding: 14, fontSize: 12, lineHeight: 1.6
+ borderRadius: 8, padding: 14, fontSize: 16.5, lineHeight: 1.8
  }}>
  <div style={{ fontWeight: "500", color: T.accent, marginBottom: 4 }}>Coming Next: Chemical Potential</div>
  <div style={{ color: T.ink }}>
@@ -10903,8 +10962,8 @@ function ChemicalPotentialSection() {
  Chemical potential tells you how much the energy changes when you add one more atom. Think of pouring water into connected cups {"—"} water flows until all cups reach the same level. Similarly, atoms move between phases until the chemical potential is equal everywhere. This decides which crystal structures are stable.
  </AnalogyBox>
  <div style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 10 }}>
- <div style={{ background: T.panel, border: `1px solid ${T.border}`, borderRadius: 8, padding: 10 }}>
- <svg viewBox={`0 0 ${W} ${H}`} style={{ background: T.surface, borderRadius: 6, width: "100%", maxWidth: W }}>
+ <div style={{ background: T.panel, border: `1px solid ${T.border}`, borderRadius: 8, padding: 10, width: "100%", maxWidth: 548, boxSizing: "border-box" }}>
+ <svg viewBox={`0 0 ${W} ${H}`} style={{ background: T.surface, borderRadius: 6, width: "100%", maxWidth: Math.round(W * 1.25) }}>
  <rect x={mL} y={mT} width={toSX(-0.5) - mL} height={pH_}
  fill={T.eo_cond} opacity={0.06} />
  <rect x={mL} y={mT} width={pW} height={toSY(-0.5) - mT}
@@ -10915,9 +10974,9 @@ function ChemicalPotentialSection() {
 
  <line x1={toSX(0)} y1={toSY(dHf)} x2={toSX(dHf)} y2={toSY(0)}
  stroke={T.eo_core} strokeWidth={1.5} strokeDasharray="6,4" />
- <text x={toSX(dHf / 2) + 8} y={toSY(dHf / 2) - 8}
+ <text x={toSX(dHf / 2) - 4} y={toSY(dHf / 2) - 8}
  fontSize={13} fill={T.eo_core} fontFamily="monospace">
- mu_A + mu_B = dH_f
+ μ<tspan baselineShift="sub" fontSize="0.72em">A</tspan> + μ<tspan baselineShift="sub" fontSize="0.72em">B</tspan> = ΔH<tspan baselineShift="sub" fontSize="0.72em">f</tspan>
  </text>
 
  {stablePoly.map((p, i) => {
@@ -10943,9 +11002,9 @@ function ChemicalPotentialSection() {
  <line x1={mL} y1={H - mB} x2={W - mR} y2={H - mB} stroke={T.border} strokeWidth={1} />
 
  <text x={W / 2} y={H - 8} textAnchor="middle" fontSize={13} fill={T.muted}
- fontFamily="monospace">mu_A (eV)</text>
+ fontFamily="monospace">μ<tspan baselineShift="sub" fontSize="0.72em">A</tspan> (eV)</text>
  <text x={14} y={H / 2} textAnchor="middle" fontSize={13} fill={T.muted}
- fontFamily="monospace" transform={`rotate(-90,14,${H / 2})`}>mu_B (eV)</text>
+ fontFamily="monospace" transform={`rotate(-90,14,${H / 2})`}>μ<tspan baselineShift="sub" fontSize="0.72em">B</tspan> (eV)</text>
 
  {[-3, -2, -1, 0].map((v, i) => (
  <g key={i}>
@@ -10958,9 +11017,9 @@ function ChemicalPotentialSection() {
  </svg>
 
  {/* MBE Growth Animation — below stability polygon */}
- <div style={{ marginTop: 8, fontSize: 13, fontWeight: 500, color: T.accent, marginBottom: 4, textAlign: "center" }}>MBE Thin Film Growth</div>
+ <div style={{ marginTop: 8, fontSize: 17, fontWeight: 500, color: T.accent, marginBottom: 4, textAlign: "center" }}>MBE Thin Film Growth</div>
  <div style={{ display: "flex", justifyContent: "center" }}>
- <svg viewBox="0 0 400 170" style={{ width: "100%", maxWidth: 374, background: T.surface, borderRadius: 6, border: `1px solid ${T.border}` }}>
+ <svg viewBox="0 0 400 170" style={{ width: "100%", maxWidth: 500, background: T.surface, borderRadius: 6, border: `1px solid ${T.border}` }}>
  {(() => {
  const t = frame * 0.05;
  const chX = 20, chY = 15, chW = 170, chH = 110;
@@ -11011,14 +11070,14 @@ function ChemicalPotentialSection() {
  <rect x={280} y={38} width={Math.max(4, aFrac * 100)} height={12} rx={2} fill={T.eo_cond} opacity={0.7} />
  <text x={220} y={68} fontSize={12} fill={T.eo_photon} fontFamily="monospace">Zn flux:</text>
  <rect x={280} y={58} width={Math.max(4, bFrac * 100)} height={12} rx={2} fill={T.eo_photon} opacity={0.7} />
- <text x={220} y={90} fontSize={12} fill={T.muted} fontFamily="monospace">T_sub: 600 K</text>
+ <text x={220} y={90} fontSize={12} fill={T.muted} fontFamily="monospace">T<tspan baselineShift="sub" fontSize="0.72em">sub</tspan>: 600 K</text>
  <rect x={215} y={100} width={170} height={22} rx={5}
  fill={isBalanced ? tint(T.eo_valence, "18") : isARich ? tint(T.eo_cond, "18") : tint(T.eo_photon, "18")}
  stroke={isBalanced ? T.eo_valence : isARich ? T.eo_cond : T.eo_photon} strokeWidth={1} />
  <text x={300} y={115} textAnchor="middle" fontSize={12}
  fill={isBalanced ? T.eo_valence : isARich ? T.eo_cond : T.eo_photon}
  fontWeight={500} fontFamily="monospace">
- {isARich ? "Cu-rich → V_Zn" : isBRich ? "Zn-rich → V_Cu (p)" : "Balanced → CuZn"}
+ {isARich ? <>Cu-rich → V<tspan baselineShift="sub" fontSize="0.72em">Zn</tspan></> : isBRich ? <>Zn-rich → V<tspan baselineShift="sub" fontSize="0.72em">Cu</tspan> (p)</> : "Balanced → CuZn"}
  </text>
  <text x={300} y={135} textAnchor="middle" fontSize={12} fill={T.muted} fontFamily="monospace">
  {isBalanced ? "Best quality!" : isARich ? "Secondary phases" : "p-type doping"}
@@ -11036,30 +11095,30 @@ function ChemicalPotentialSection() {
 
  <div style={{ width: "100%", display: "flex", flexDirection: "column", gap: 6 }}>
  <div style={{ background: T.panel, border: `1px solid ${T.border}`, borderRadius: 8, padding: 14 }}>
- <div style={{ fontSize: 15, fontWeight: 500, marginBottom: 8, color: T.accent }}>
+ <div style={{ fontSize: 17, fontWeight: 500, marginBottom: 8, color: T.accent }}>
  Chemical Potentials
  </div>
- <div style={{ fontSize: 12, color: T.muted, lineHeight: 1.5 }}>
- Chemical potential mu_i represents how much of element i is
+ <div style={{ fontSize: 16.5, color: T.muted, lineHeight: 1.8 }}>
+ Chemical potential μ<sub>i</sub> represents how much of element i is
  available during growth. The stability polygon shows where
  compound AB is thermodynamically stable.
  </div>
  </div>
 
  <div style={{ background: T.panel, border: `1px solid ${T.border}`, borderRadius: 8, padding: 14 }}>
- <div style={{ fontSize: 11, marginBottom: 6 }}>
- <b>mu<sub>A</sub> (Cu):</b>{" "}
+ <div style={{ fontSize: 14, marginBottom: 6 }}>
+ <b>μ<sub>A</sub> (Cu):</b>{" "}
  <span style={{ color: T.eo_cond }}>{muA.toFixed(2)} eV</span>
- <span style={{ fontSize: 10, color: T.muted }}>{muA > -0.5 ? " (Cu-rich)" : muA < -2 ? " (Cu-poor)" : ""}</span>
+ <span style={{ fontSize: 14, color: T.muted }}>{muA > -0.5 ? " (Cu-rich)" : muA < -2 ? " (Cu-poor)" : ""}</span>
  </div>
  <input type="range" min={muMin} max={muMax} step={0.02} value={muA}
  onChange={e => setMuA(+e.target.value)}
  style={{ width: "100%" }} />
 
- <div style={{ fontSize: 11, marginTop: 10, marginBottom: 6 }}>
- <b>mu<sub>B</sub> (Zn):</b>{" "}
+ <div style={{ fontSize: 14, marginTop: 10, marginBottom: 6 }}>
+ <b>μ<sub>B</sub> (Zn):</b>{" "}
  <span style={{ color: T.eo_gap }}>{muB.toFixed(2)} eV</span>
- <span style={{ fontSize: 10, color: T.muted }}>{muB > -0.5 ? " (Zn-rich)" : muB < -2 ? " (Zn-poor)" : ""}</span>
+ <span style={{ fontSize: 14, color: T.muted }}>{muB > -0.5 ? " (Zn-rich)" : muB < -2 ? " (Zn-poor)" : ""}</span>
  </div>
  <input type="range" min={muMin} max={muMax} step={0.02} value={muB}
  onChange={e => setMuB(+e.target.value)}
@@ -11067,139 +11126,139 @@ function ChemicalPotentialSection() {
  </div>
 
  <div style={{ background: T.panel, border: `1px solid ${T.border}`, borderRadius: 8, padding: 14 }}>
- <div style={{ fontSize: 12, fontWeight: 500, marginBottom: 6 }}>Current Region</div>
- <div style={{ fontSize: 12, color: regionColor, fontWeight: 500, marginBottom: 6 }}>
+ <div style={{ fontSize: 16.5, fontWeight: 500, marginBottom: 6 }}>Current Region</div>
+ <div style={{ fontSize: 16.5, color: regionColor, fontWeight: 500, marginBottom: 6 }}>
  {regionLabel}
  </div>
- <div style={{ fontSize: 11, color: T.muted, lineHeight: 1.6 }}>
- mu_A + mu_B = <span style={{ color: T.eo_core }}>{sumAB.toFixed(2)} eV</span><br />
- dH_f(AB) = {dHf.toFixed(1)} eV<br />
+ <div style={{ fontSize: 14.5, color: T.muted, lineHeight: 1.7, fontFamily: "monospace", textAlign: "left" }}>
+ μ<sub>A</sub> + μ<sub>B</sub> = <span style={{ color: T.eo_core }}>{sumAB.toFixed(2)} eV</span><br />
+ ΔH<sub>f</sub>(AB) = {dHf.toFixed(1)} eV<br />
  Deviation: {deviation.toFixed(2)} eV
  </div>
  </div>
 
  <div style={{ background: T.panel, border: `1px solid ${T.border}`, borderRadius: 8, padding: 14 }}>
- <div style={{ fontSize: 11, color: T.muted, lineHeight: 1.5 }}>
- Defect formation energy depends on chemical potentials:<br />
- <b>E<sub>f</sub> = E<sub>defect</sub> - E<sub>perfec</sub>t + Sum(n<sub>i</sub> * mu<sub>i</sub>) + q * E<sub>F</sub></b>
+ <div style={{ fontSize: 15.5, color: T.muted, marginBottom: 4 }}>Defect formation energy depends on chemical potentials:</div>
+ <div style={{ fontSize: 15, color: T.ink, fontFamily: "monospace", textAlign: "left" }}>
+ <b>E<sub>f</sub> = E<sub>defect</sub> − E<sub>perfect</sub> + Σ(n<sub>i</sub> · μ<sub>i</sub>) + q · E<sub>F</sub></b>
  </div>
  </div>
 
  <div style={{ background: T.surface, borderRadius: 6, padding: 10, marginBottom: 10, border: `1px solid ${T.border}` }}>
- <div style={{ fontSize: 11, fontWeight: 500, marginBottom: 4, color: T.eo_e }}>The Story</div>
- <div style={{ fontSize: 11, color: T.muted, lineHeight: 1.6 }}>
+ <div style={{ fontSize: 15.5, fontWeight: 500, marginBottom: 4, color: T.eo_e }}>The Story</div>
+ <div style={{ fontSize: 16.5, color: T.muted, lineHeight: 1.8 }}>
  Computational materials scientists use chemical potential diagrams (stability polygons) to predict growth conditions for defect-free semiconductors. By mapping which phases are stable at each combination of elemental chemical potentials, researchers can identify the narrow window of conditions where the desired compound forms without harmful secondary phases or excessive point defects.
  </div>
  </div>
 
  <div style={{ background: T.surface, border: `1px solid ${T.border}`, borderRadius: 8, padding: 12 }}>
- <div style={{ fontSize: 11, fontWeight: 500, color: T.eo_gap, marginBottom: 4 }}>
+ <div style={{ fontSize: 15.5, fontWeight: 500, color: T.eo_gap, marginBottom: 4 }}>
  Key Insight
  </div>
- <div style={{ fontSize: 11, color: T.muted, lineHeight: 1.5 }}>
+ <div style={{ fontSize: 16.5, color: T.muted, lineHeight: 1.8 }}>
  Growth conditions (Cu-rich vs Cu-poor) determine which
  defects form. This is how experimentalists control doping!
  </div>
  </div>
 
- <NCard title="Numerical Example: Chemical Potential of Zn and Te in ZnTe Growth" color={T.eo_e} formula={fx("μ_Zn + μ_Te = μ_ZnTe = ΔH_f(ZnTe)")}>
- <div style={{ fontSize: 12, color: T.ink, lineHeight: 1.7, marginBottom: 14 }}>
+ <NCard title="Numerical Example: Chemical Potential of Zn and Te in ZnTe Growth" color={T.eo_e} formula={fmtMath("μ_Zn + μ_Te = μ_ZnTe = ΔH_f(ZnTe)")}>
+ <div style={{ fontSize: 16.5, color: T.ink, lineHeight: 1.8, marginBottom: 14 }}>
  <strong>The Experiment:</strong> You are growing ZnTe thin films by MBE. The chemical potentials of Zn and Te must be controlled to avoid forming competing phases (pure Zn metal or pure Te). What is the allowed range of chemical potentials?
  </div>
  <div style={{ padding: "3px 0", marginBottom: 14 }}>
- <div style={{ fontSize: 10, fontWeight: 500, color: T.eo_e, marginBottom: 6 }}>Think of it this way:</div>
- <div style={{ fontSize: 11, color: T.ink, lineHeight: 1.7 }}>Chemical potential is like the "willingness" of an atom to leave its source. Too much Zn pressure (Zn-rich) and you get Zn droplets. Too much Te (Te-rich) and Te precipitates form. The stability window is the narrow "Goldilocks zone" where only ZnTe is thermodynamically favored.</div>
+ <div style={{ fontSize: 14.5, fontWeight: 500, color: T.eo_e, marginBottom: 6 }}>Think of it this way:</div>
+ <div style={{ fontSize: 16.5, color: T.ink, lineHeight: 1.8 }}>Chemical potential is like the "willingness" of an atom to leave its source. Too much Zn pressure (Zn-rich) and you get Zn droplets. Too much Te (Te-rich) and Te precipitates form. The stability window is the narrow "Goldilocks zone" where only ZnTe is thermodynamically favored.</div>
  </div>
- <div style={{ fontSize: 11, color: T.muted, marginBottom: 8 }}><strong style={{ color: T.ink }}>Step 1 -- Define the thermodynamic constraint:</strong></div>
+ <div style={{ fontSize: 15, color: T.muted, marginBottom: 8 }}><strong style={{ color: T.ink }}>Step 1 -- Define the thermodynamic constraint:</strong></div>
  <div style={{ display: "flex", flexDirection: "column", gap: 4, marginBottom: 14 }}>
  <InfoRow label="Formation enthalpy of ZnTe" value="ΔH_f = -1.23 eV/formula unit" />
  <InfoRow label="Equilibrium condition" value="μ_Zn + μ_Te = ΔH_f(ZnTe) = -1.23 eV" />
  <InfoRow label="Zn-rich limit" value="μ_Zn = 0 (bulk Zn reference)" />
  <InfoRow label="Te-rich limit" value="μ_Te = 0 (bulk Te reference)" />
  </div>
- <div style={{ fontSize: 11, color: T.muted, marginBottom: 8 }}><strong style={{ color: T.ink }}>Step 2 -- Calculate allowed ranges:</strong></div>
+ <div style={{ fontSize: 15, color: T.muted, marginBottom: 8 }}><strong style={{ color: T.ink }}>Step 2 -- Calculate allowed ranges:</strong></div>
  <div style={{ display: "flex", flexDirection: "column", gap: 2, marginBottom: 14 }}>
  <CalcRow eq="Zn-rich: μ_Zn = 0 → μ_Te = -1.23 - 0 = -1.23 eV" result="" color={T.eo_e} />
  <CalcRow eq="Te-rich: μ_Te = 0 → μ_Zn = -1.23 - 0 = -1.23 eV" result="" color={T.eo_e} />
  <CalcRow eq="Allowed range: -1.23 eV ≤ μ_Zn ≤ 0 eV" result="Window = 1.23 eV" color={T.eo_e} />
  </div>
  <div style={{ padding: "3px 0" }}>
- <div style={{ fontSize: 9, letterSpacing: 2, color: T.eo_e, fontWeight: 500, marginBottom: 4 }}>Interpretation</div>
- <div style={{ fontSize: 11, color: T.ink, lineHeight: 1.7 }}>The allowed chemical potential window is only 1.23 eV wide. Under Zn-rich conditions (μ<sub>Zn</sub> near 0), Te is starved (μ<sub>Te</sub> = -1.23 eV), favoring Te vacancies (V<sub>Te</sub>) which act as n-type donors. Under Te-rich conditions, Zn vacancies (V<sub>Zn</sub>) dominate, giving p-type behavior. This is why MBE flux ratios directly control doping in ZnTe.</div>
+ <div style={{ fontSize: 14, letterSpacing: 1.5, color: T.eo_e, fontWeight: 500, marginBottom: 4 }}>Interpretation</div>
+ <div style={{ fontSize: 16.5, color: T.ink, lineHeight: 1.8 }}>The allowed chemical potential window is only 1.23 eV wide. Under Zn-rich conditions (μ<sub>Zn</sub> near 0), Te is starved (μ<sub>Te</sub> = -1.23 eV), favoring Te vacancies (V<sub>Te</sub>) which act as n-type donors. Under Te-rich conditions, Zn vacancies (V<sub>Zn</sub>) dominate, giving p-type behavior. This is why MBE flux ratios directly control doping in ZnTe.</div>
  </div>
  </NCard>
 
- <NCard title="Numerical Example: Equilibrium Vacancy Concentration" color={T.eo_e} formula={fx("n_v/N = exp(-E_v / k_BT)")}>
- <div style={{ fontSize: 12, color: T.ink, lineHeight: 1.7, marginBottom: 14 }}>
- <strong>The Experiment:</strong> Copper has a vacancy formation energy E_v = 1.0 eV. How many vacancies exist per atom at room temperature (300K) versus at 1000K near the melting point?
+ <NCard title="Numerical Example: Equilibrium Vacancy Concentration" color={T.eo_e} formula={fmtMath("n_v/N = exp(-E_v / k_BT)")}>
+ <div style={{ fontSize: 16.5, color: T.ink, lineHeight: 1.8, marginBottom: 14 }}>
+ <strong>The Experiment:</strong> Copper has a vacancy formation energy E<sub>v</sub> <span>=</span> 1.0 eV. How many vacancies exist per atom at room temperature (300K) versus at 1000K near the melting point?
  </div>
  <div style={{ padding: "3px 0", marginBottom: 14 }}>
- <div style={{ fontSize: 10, fontWeight: 500, color: T.eo_e, marginBottom: 6 }}>Think of it this way:</div>
- <div style={{ fontSize: 11, color: T.ink, lineHeight: 1.7 }}>A vacancy is a missing atom in the crystal lattice -- like an empty seat in a stadium. At low temperature, the energy cost is too high and almost no seats are empty. But as temperature rises, entropy favors disorder, and exponentially more vacancies appear. The Boltzmann factor exp(-E<sub>v</sub>/kT) controls this exponential.</div>
+ <div style={{ fontSize: 14.5, fontWeight: 500, color: T.eo_e, marginBottom: 6 }}>Think of it this way:</div>
+ <div style={{ fontSize: 16.5, color: T.ink, lineHeight: 1.8 }}>A vacancy is a missing atom in the crystal lattice -- like an empty seat in a stadium. At low temperature, the energy cost is too high and almost no seats are empty. But as temperature rises, entropy favors disorder, and exponentially more vacancies appear. The Boltzmann factor exp(-E<sub>v</sub>/kT) controls this exponential.</div>
  </div>
- <div style={{ fontSize: 11, color: T.muted, marginBottom: 8 }}><strong style={{ color: T.ink }}>Step 1 -- Gather constants:</strong></div>
+ <div style={{ fontSize: 15, color: T.muted, marginBottom: 8 }}><strong style={{ color: T.ink }}>Step 1 -- Gather constants:</strong></div>
  <div style={{ display: "flex", flexDirection: "column", gap: 4, marginBottom: 14 }}>
  <InfoRow label="Vacancy formation energy (Cu)" value="E_v = 1.0 eV" />
  <InfoRow label="Boltzmann constant" value="k_B = 8.617 × 10⁻⁵ eV/K" />
  <InfoRow label="kT at 300K" value="0.02585 eV" />
  <InfoRow label="kT at 1000K" value="0.08617 eV" />
  </div>
- <div style={{ fontSize: 11, color: T.muted, marginBottom: 8 }}><strong style={{ color: T.ink }}>Step 2 -- Calculate vacancy fraction:</strong></div>
+ <div style={{ fontSize: 15, color: T.muted, marginBottom: 8 }}><strong style={{ color: T.ink }}>Step 2 -- Calculate vacancy fraction:</strong></div>
  <div style={{ display: "flex", flexDirection: "column", gap: 2, marginBottom: 14 }}>
  <CalcRow eq="At 300K: n_v/N = exp(-1.0 / 0.02585) = exp(-38.7)" result="≈ 1.6 × 10⁻¹⁷" color={T.eo_e} />
  <CalcRow eq="At 1000K: n_v/N = exp(-1.0 / 0.08617) = exp(-11.6)" result="≈ 9.1 × 10⁻⁶" color={T.eo_e} />
  </div>
  <div style={{ padding: "3px 0" }}>
- <div style={{ fontSize: 9, letterSpacing: 2, color: T.eo_e, fontWeight: 500, marginBottom: 4 }}>Interpretation</div>
- <div style={{ fontSize: 11, color: T.ink, lineHeight: 1.7 }}>At room temperature, only about 1 in 10<sup>17</sup> sites is vacant -- essentially zero. At 1000K, about 1 in 100,000 sites is empty. This 12-orders-of-magnitude increase shows the dramatic effect of temperature on defect concentration. High-temperature annealing equilibrates defects, and quenching "freezes in" the high-temperature vacancy population.</div>
+ <div style={{ fontSize: 14, letterSpacing: 1.5, color: T.eo_e, fontWeight: 500, marginBottom: 4 }}>Interpretation</div>
+ <div style={{ fontSize: 16.5, color: T.ink, lineHeight: 1.8 }}>At room temperature, only about 1 in 10<sup>17</sup> sites is vacant -- essentially zero. At 1000K, about 1 in 100,000 sites is empty. This 12-orders-of-magnitude increase shows the dramatic effect of temperature on defect concentration. High-temperature annealing equilibrates defects, and quenching "freezes in" the high-temperature vacancy population.</div>
  </div>
  </NCard>
 
- <NCard title="Numerical Example 3: Cd Vacancy Formation Energy from DFT" color={T.eo_e} formula={fx("E_f(V_Cd) = E(defect) − E(perfect) + μ_Cd")}>
- <div style={{ fontSize: 12, color: T.ink, lineHeight: 1.7, marginBottom: 14 }}>
- <strong>The Experiment:</strong> A DFT supercell calculation for CdTe gives: E(perfect 64-atom cell) = -372.68 eV, E(cell with V_Cd) = -367.21 eV. Under Te-rich conditions, μ_Cd = -1.23 eV (referenced to bulk Cd). Calculate the Cd vacancy formation energy and the equilibrium concentration at 600°C.
+ <NCard title="Numerical Example 3: Cd Vacancy Formation Energy from DFT" color={T.eo_e} formula={fmtMath("E_f(V_Cd) = E(defect) − E(perfect) + μ_Cd")}>
+ <div style={{ fontSize: 16.5, color: T.ink, lineHeight: 1.8, marginBottom: 14 }}>
+ <strong>The Experiment:</strong> A DFT supercell calculation for CdTe gives: E(perfect 64-atom cell) <span>=</span> -372.68 eV, E(cell with V<sub>Cd</sub>) <span>=</span> -367.21 eV. Under Te-rich conditions, μ<sub>Cd</sub> <span>=</span> -1.23 eV (referenced to bulk Cd). Calculate the Cd vacancy formation energy and the equilibrium concentration at 600°C.
  </div>
  <div style={{ padding: "3px 0", marginBottom: 14 }}>
- <div style={{ fontSize: 10, fontWeight: 500, color: T.eo_e, marginBottom: 6 }}>Think of it this way:</div>
- <div style={{ fontSize: 11, color: T.ink, lineHeight: 1.7 }}>To form a Cd vacancy, you remove a Cd atom and place it in a "reservoir" at chemical potential μ<sub>Cd</sub>. The energy cost is the total energy difference, offset by the energy gained by putting the atom in the reservoir. Under Te-rich conditions, μ<sub>Cd</sub> is low (Cd is scarce), making vacancies cheaper to form. This is why Te-rich growth produces more Cd vacancies and stronger p-type doping.</div>
+ <div style={{ fontSize: 14.5, fontWeight: 500, color: T.eo_e, marginBottom: 6 }}>Think of it this way:</div>
+ <div style={{ fontSize: 16.5, color: T.ink, lineHeight: 1.8 }}>To form a Cd vacancy, you remove a Cd atom and place it in a "reservoir" at chemical potential μ<sub>Cd</sub>. The energy cost is the total energy difference, offset by the energy gained by putting the atom in the reservoir. Under Te-rich conditions, μ<sub>Cd</sub> is low (Cd is scarce), making vacancies cheaper to form. This is why Te-rich growth produces more Cd vacancies and stronger p-type doping.</div>
  </div>
- <div style={{ fontSize: 11, color: T.muted, marginBottom: 8 }}><strong style={{ color: T.ink }}>Step 1 -- Given:</strong></div>
+ <div style={{ fontSize: 15, color: T.muted, marginBottom: 8 }}><strong style={{ color: T.ink }}>Step 1 -- Given:</strong></div>
  <div style={{ display: "flex", flexDirection: "column", gap: 4, marginBottom: 14 }}>
  <InfoRow label="E(perfect 64-atom cell)" value="−372.68 eV" />
  <InfoRow label="E(63-atom cell with V_Cd)" value="−367.21 eV" />
  <InfoRow label="μ_Cd (Te-rich)" value="−1.23 eV (relative to bulk Cd)" />
  <InfoRow label="E(bulk Cd) per atom" value="−0.906 eV/atom (from DFT)" />
  </div>
- <div style={{ fontSize: 11, color: T.muted, marginBottom: 8 }}><strong style={{ color: T.ink }}>Step 2 -- Calculate:</strong></div>
+ <div style={{ fontSize: 15, color: T.muted, marginBottom: 8 }}><strong style={{ color: T.ink }}>Step 2 -- Calculate:</strong></div>
  <div style={{ display: "flex", flexDirection: "column", gap: 2, marginBottom: 14 }}>
- <CalcRow eq="E_f = E(V_Cd cell) − E(perfect) + (E_Cd_bulk + μ_Cd)" result="" color={T.eo_e} />
+ <CalcRow eq="E_f = E(V_Cd cell) − E(perfect) + (E_{Cd,bulk} + μ_Cd)" result="" color={T.eo_e} />
  <CalcRow eq="= (−367.21) − (−372.68) + (−0.906 + (−1.23))" result="" color={T.eo_e} />
  <CalcRow eq="= 5.47 + (−2.136) = 5.47 − 2.14" result="E_f(V_Cd) = 3.33 eV (Te-rich, neutral)" color={T.eo_e} />
  <CalcRow eq="With charge q=−2: E_f reduces by ~2×(E_F − E_VBM)" result="E_f(V_Cd²⁻) ≈ 1.5 eV at midgap" color={T.eo_e} />
  <CalcRow eq="[V_Cd] at 873K = N exp(−1.5/0.0752)" result="≈ 3.2 × 10¹³ cm⁻³" color={T.eo_e} />
  </div>
  <div style={{ padding: "3px 0" }}>
- <div style={{ fontSize: 9, letterSpacing: 2, color: T.eo_e, fontWeight: 500, marginBottom: 4 }}>Interpretation</div>
- <div style={{ fontSize: 11, color: T.ink, lineHeight: 1.7 }}>The neutral V_Cd has E_f = 3.33 eV -- too high for significant concentrations. But in p-type CdTe, V_Cd accepts two electrons (charge −2), lowering E_f to ~1.5 eV. This gives ~3 × 10¹³ cm⁻³ vacancies at growth temperature -- enough for measurable p-type conductivity. The strong dependence on chemical potential means that switching from Te-rich to Cd-rich conditions increases E_f by 1.23 eV, reducing [V_Cd] by 10⁷×. This is why growth stoichiometry is the primary knob for controlling doping.</div>
+ <div style={{ fontSize: 14, letterSpacing: 1.5, color: T.eo_e, fontWeight: 500, marginBottom: 4 }}>Interpretation</div>
+ <div style={{ fontSize: 16.5, color: T.ink, lineHeight: 1.8 }}>The neutral V<sub>Cd</sub> has E<sub>f</sub> <span>=</span> 3.33 eV -- too high for significant concentrations. But in p-type CdTe, V<sub>Cd</sub> accepts two electrons (charge −2), lowering E<sub>f</sub> to ~1.5 eV. This gives ~3 × 10¹³ cm⁻³ vacancies at growth temperature -- enough for measurable p-type conductivity. The strong dependence on chemical potential means that switching from Te-rich to Cd-rich conditions increases E<sub>f</sub> by 1.23 eV, reducing [V<sub>Cd</sub>] by 10⁷×. This is why growth stoichiometry is the primary knob for controlling doping.</div>
  </div>
  </NCard>
 
- <NCard title="Numerical Example 4: Te₂ Partial Pressure over CdTe" color={T.eo_e} formula={fx("P(Te₂) = P₀ exp(−ΔH_sub/(RT))")}>
- <div style={{ fontSize: 12, color: T.ink, lineHeight: 1.7, marginBottom: 14 }}>
+ <NCard title="Numerical Example 4: Te₂ Partial Pressure over CdTe" color={T.eo_e} formula={fmtMath("P(Te₂) = P₀ exp(−ΔH_sub/(RT))")}>
+ <div style={{ fontSize: 16.5, color: T.ink, lineHeight: 1.8, marginBottom: 14 }}>
  <strong>The Experiment:</strong> During CdTe sublimation, the dominant Te-containing species is Te₂ (diatomic tellurium). The sublimation enthalpy for CdTe → Cd(g) + ½Te₂(g) gives ΔH ≈ 170 kJ/mol for the Te₂ component. If P(Te₂) = 0.5 Pa at 900 K, calculate P(Te₂) at 1000 K and determine the Cd/Te flux ratio.
  </div>
  <div style={{ padding: "3px 0", marginBottom: 14 }}>
- <div style={{ fontSize: 10, fontWeight: 500, color: T.eo_e, marginBottom: 6 }}>Think of it this way:</div>
- <div style={{ fontSize: 11, color: T.ink, lineHeight: 1.7 }}>CdTe does not evaporate as CdTe molecules. It dissociates into atomic Cd and molecular Te₂. The ratio of Cd to Te₂ pressures determines whether the growth surface is Cd-rich or Te-rich. Because Cd is more volatile than Te₂, Cd pressure rises faster with temperature, and at very high T, excess Cd escapes, leaving the film Te-rich. This is why high-temperature CdTe growth tends toward intrinsic p-type.</div>
+ <div style={{ fontSize: 14.5, fontWeight: 500, color: T.eo_e, marginBottom: 6 }}>Think of it this way:</div>
+ <div style={{ fontSize: 16.5, color: T.ink, lineHeight: 1.8 }}>CdTe does not evaporate as CdTe molecules. It dissociates into atomic Cd and molecular Te₂. The ratio of Cd to Te₂ pressures determines whether the growth surface is Cd-rich or Te-rich. Because Cd is more volatile than Te₂, Cd pressure rises faster with temperature, and at very high T, excess Cd escapes, leaving the film Te-rich. This is why high-temperature CdTe growth tends toward intrinsic p-type.</div>
  </div>
- <div style={{ fontSize: 11, color: T.muted, marginBottom: 8 }}><strong style={{ color: T.ink }}>Step 1 -- Given:</strong></div>
+ <div style={{ fontSize: 15, color: T.muted, marginBottom: 8 }}><strong style={{ color: T.ink }}>Step 1 -- Given:</strong></div>
  <div style={{ display: "flex", flexDirection: "column", gap: 4, marginBottom: 14 }}>
  <InfoRow label="ΔH(Te₂ component)" value="170 kJ/mol" />
  <InfoRow label="P(Te₂) at 900 K" value="0.5 Pa" />
  <InfoRow label="Target temperature" value="T₂ = 1000 K" />
  <InfoRow label="R" value="8.314 J/(mol·K)" />
  </div>
- <div style={{ fontSize: 11, color: T.muted, marginBottom: 8 }}><strong style={{ color: T.ink }}>Step 2 -- Calculate:</strong></div>
+ <div style={{ fontSize: 15, color: T.muted, marginBottom: 8 }}><strong style={{ color: T.ink }}>Step 2 -- Calculate:</strong></div>
  <div style={{ display: "flex", flexDirection: "column", gap: 2, marginBottom: 14 }}>
  <CalcRow eq="ln(P₂/P₁) = −ΔH/R × (1/T₂ − 1/T₁)" result="" color={T.eo_e} />
  <CalcRow eq="= −170000/8.314 × (1/1000 − 1/900)" result="" color={T.eo_e} />
@@ -11208,27 +11267,27 @@ function ChemicalPotentialSection() {
  <CalcRow eq="CdTe stoichiometry: P(Cd) ≈ 2×P(Te₂)" result="Cd/Te₂ flux ratio ≈ 2:1" color={T.eo_e} />
  </div>
  <div style={{ padding: "3px 0" }}>
- <div style={{ fontSize: 9, letterSpacing: 2, color: T.eo_e, fontWeight: 500, marginBottom: 4 }}>Interpretation</div>
- <div style={{ fontSize: 11, color: T.ink, lineHeight: 1.7 }}>Te₂ pressure increases ~10× from 900 K to 1000 K. For stoichiometric sublimation, P(Cd) = 2P(Te₂) because each CdTe unit produces one Cd atom but only half a Te₂ molecule. If the substrate is cooler than the source, excess Cd re-evaporates preferentially (lower sticking coefficient), making the film slightly Te-rich. Precise control of source temperature (±2°C) is critical for reproducible CdTe solar cell fabrication.</div>
+ <div style={{ fontSize: 14, letterSpacing: 1.5, color: T.eo_e, fontWeight: 500, marginBottom: 4 }}>Interpretation</div>
+ <div style={{ fontSize: 16.5, color: T.ink, lineHeight: 1.8 }}>Te₂ pressure increases ~10× from 900 K to 1000 K. For stoichiometric sublimation, P(Cd) = 2P(Te₂) because each CdTe unit produces one Cd atom but only half a Te₂ molecule. If the substrate is cooler than the source, excess Cd re-evaporates preferentially (lower sticking coefficient), making the film slightly Te-rich. Precise control of source temperature (±2°C) is critical for reproducible CdTe solar cell fabrication.</div>
  </div>
  </NCard>
 
- <NCard title="Numerical Example 5: Schottky vs Frenkel Defects in CdTe" color={T.eo_e} formula={fx("Schottky: V_Cd + V_Te; Frenkel: V_Cd + Cd_i")}>
- <div style={{ fontSize: 12, color: T.ink, lineHeight: 1.7, marginBottom: 14 }}>
- <strong>The Experiment:</strong> In CdTe, the Schottky pair (V_Cd + V_Te) has combined formation energy E_S = 3.0 eV, while the Cd Frenkel pair (V_Cd + Cd_i) has E_F = 4.5 eV. Which defect type dominates at 600°C? Calculate the concentration ratio.
+ <NCard title="Numerical Example 5: Schottky vs Frenkel Defects in CdTe" color={T.eo_e} formula={fmtMath("Schottky: V_Cd + V_Te; Frenkel: V_Cd + Cd_i")}>
+ <div style={{ fontSize: 16.5, color: T.ink, lineHeight: 1.8, marginBottom: 14 }}>
+ <strong>The Experiment:</strong> In CdTe, the Schottky pair (V<sub>Cd</sub> + V<sub>Te</sub>) has combined formation energy E<sub>S</sub> <span>=</span> 3.0 eV, while the Cd Frenkel pair (V<sub>Cd</sub> + Cd<sub>i</sub>) has E<sub>F</sub> <span>=</span> 4.5 eV. Which defect type dominates at 600°C? Calculate the concentration ratio.
  </div>
  <div style={{ padding: "3px 0", marginBottom: 14 }}>
- <div style={{ fontSize: 10, fontWeight: 500, color: T.eo_e, marginBottom: 6 }}>Think of it this way:</div>
- <div style={{ fontSize: 11, color: T.ink, lineHeight: 1.7 }}>Schottky defects are like removing a brick from a wall -- an atom leaves its site and goes to the surface, creating a vacancy. Frenkel defects are like displacing a brick to squeeze between other bricks -- the atom goes to an interstitial site. In CdTe, Schottky pairs are cheaper because the large Te atoms make interstitial sites energetically expensive. The exponential Boltzmann factor amplifies even small energy differences into huge concentration ratios.</div>
+ <div style={{ fontSize: 14.5, fontWeight: 500, color: T.eo_e, marginBottom: 6 }}>Think of it this way:</div>
+ <div style={{ fontSize: 16.5, color: T.ink, lineHeight: 1.8 }}>Schottky defects are like removing a brick from a wall -- an atom leaves its site and goes to the surface, creating a vacancy. Frenkel defects are like displacing a brick to squeeze between other bricks -- the atom goes to an interstitial site. In CdTe, Schottky pairs are cheaper because the large Te atoms make interstitial sites energetically expensive. The exponential Boltzmann factor amplifies even small energy differences into huge concentration ratios.</div>
  </div>
- <div style={{ fontSize: 11, color: T.muted, marginBottom: 8 }}><strong style={{ color: T.ink }}>Step 1 -- Given:</strong></div>
+ <div style={{ fontSize: 15, color: T.muted, marginBottom: 8 }}><strong style={{ color: T.ink }}>Step 1 -- Given:</strong></div>
  <div style={{ display: "flex", flexDirection: "column", gap: 4, marginBottom: 14 }}>
  <InfoRow label="Schottky pair energy" value="E_S = 3.0 eV" />
  <InfoRow label="Frenkel pair energy" value="E_F = 4.5 eV" />
  <InfoRow label="Temperature" value="T = 873 K" />
  <InfoRow label="kT" value="0.0752 eV" />
  </div>
- <div style={{ fontSize: 11, color: T.muted, marginBottom: 8 }}><strong style={{ color: T.ink }}>Step 2 -- Calculate:</strong></div>
+ <div style={{ fontSize: 15, color: T.muted, marginBottom: 8 }}><strong style={{ color: T.ink }}>Step 2 -- Calculate:</strong></div>
  <div style={{ display: "flex", flexDirection: "column", gap: 2, marginBottom: 14 }}>
  <CalcRow eq="[Schottky] ∝ exp(−E_S/(2kT)) = exp(−3.0/(2×0.0752))" result="" color={T.eo_e} />
  <CalcRow eq="= exp(−19.95)" result="= 2.17 × 10⁻⁹" color={T.eo_e} />
@@ -11237,20 +11296,20 @@ function ChemicalPotentialSection() {
  <CalcRow eq="Ratio: [Schottky]/[Frenkel] = 2.17×10⁻⁹ / 1.11×10⁻¹³" result="≈ 19,500×" color={T.eo_e} />
  </div>
  <div style={{ padding: "3px 0" }}>
- <div style={{ fontSize: 9, letterSpacing: 2, color: T.eo_e, fontWeight: 500, marginBottom: 4 }}>Interpretation</div>
- <div style={{ fontSize: 11, color: T.ink, lineHeight: 1.7 }}>Schottky defects outnumber Frenkel defects by nearly 20,000× at 600°C. The 1.5 eV energy difference translates to an enormous concentration ratio because of the exponential dependence. This means CdTe is dominated by vacancy pairs, not interstitials. The V_Cd acts as a double acceptor (p-type) and V_Te as a double donor (n-type). Under Te-rich conditions, V_Cd dominates and CdTe is p-type; under Cd-rich conditions, V_Te dominates and CdTe tends n-type.</div>
+ <div style={{ fontSize: 14, letterSpacing: 1.5, color: T.eo_e, fontWeight: 500, marginBottom: 4 }}>Interpretation</div>
+ <div style={{ fontSize: 16.5, color: T.ink, lineHeight: 1.8 }}>Schottky defects outnumber Frenkel defects by nearly 20,000× at 600°C. The 1.5 eV energy difference translates to an enormous concentration ratio because of the exponential dependence. This means CdTe is dominated by vacancy pairs, not interstitials. The V<sub>Cd</sub> acts as a double acceptor (p-type) and V<sub>Te</sub> as a double donor (n-type). Under Te-rich conditions, V<sub>Cd</sub> dominates and CdTe is p-type; under Cd-rich conditions, V<sub>Te</sub> dominates and CdTe tends n-type.</div>
  </div>
  </NCard>
 
- <NCard title="Numerical Example 6: Cu Doping of CdTe -- Substitutional vs Interstitial" color={T.eo_e} formula={fx("Cu_Cd (acceptor) vs Cu_i (donor)")}>
- <div style={{ fontSize: 12, color: T.ink, lineHeight: 1.7, marginBottom: 14 }}>
- <strong>The Experiment:</strong> Copper doping of CdTe creates two competing defects: Cu_Cd (Cu on Cd site, acceptor, E_f = 0.8 eV under Te-rich) and Cu_i (interstitial Cu, donor, E_f = 1.2 eV). Calculate the concentrations at 200°C (back-contact annealing temperature) for a Cu chemical potential μ_Cu = 0 (Cu-rich).
+ <NCard title="Numerical Example 6: Cu Doping of CdTe -- Substitutional vs Interstitial" color={T.eo_e} formula={fmtMath("Cu_Cd (acceptor) vs Cu_i (donor)")}>
+ <div style={{ fontSize: 16.5, color: T.ink, lineHeight: 1.8, marginBottom: 14 }}>
+ <strong>The Experiment:</strong> Copper doping of CdTe creates two competing defects: Cu<sub>Cd</sub> (Cu on Cd site, acceptor, E<sub>f</sub> = 0.8 eV under Te-rich) and Cu<sub>i</sub> (interstitial Cu, donor, E<sub>f</sub> = 1.2 eV). Calculate the concentrations at 200°C (back-contact annealing temperature) for a Cu chemical potential μ<sub>Cu</sub> = 0 (Cu-rich).
  </div>
  <div style={{ padding: "3px 0", marginBottom: 14 }}>
- <div style={{ fontSize: 10, fontWeight: 500, color: T.eo_e, marginBottom: 6 }}>Think of it this way:</div>
- <div style={{ fontSize: 11, color: T.ink, lineHeight: 1.7 }}>Cu is the essential back-contact dopant in CdTe solar cells -- it must substitute on Cd sites (acceptor, p-type) to improve the contact. But Cu is a fast interstitial diffuser, and interstitial Cu is a donor (compensates the desired p-type doping). The competition between Cu_Cd and Cu_i determines whether Cu helps or hurts the device. Too much Cu → interstitials dominate → device degradation over time.</div>
+ <div style={{ fontSize: 14.5, fontWeight: 500, color: T.eo_e, marginBottom: 6 }}>Think of it this way:</div>
+ <div style={{ fontSize: 16.5, color: T.ink, lineHeight: 1.8 }}>Cu is the essential back-contact dopant in CdTe solar cells -- it must substitute on Cd sites (acceptor, p-type) to improve the contact. But Cu is a fast interstitial diffuser, and interstitial Cu is a donor (compensates the desired p-type doping). The competition between Cu<sub>Cd</sub> and Cu<sub>i</sub> determines whether Cu helps or hurts the device. Too much Cu → interstitials dominate → device degradation over time.</div>
  </div>
- <div style={{ fontSize: 11, color: T.muted, marginBottom: 8 }}><strong style={{ color: T.ink }}>Step 1 -- Given:</strong></div>
+ <div style={{ fontSize: 15, color: T.muted, marginBottom: 8 }}><strong style={{ color: T.ink }}>Step 1 -- Given:</strong></div>
  <div style={{ display: "flex", flexDirection: "column", gap: 4, marginBottom: 14 }}>
  <InfoRow label="E_f(Cu_Cd) Te-rich" value="0.8 eV (acceptor)" />
  <InfoRow label="E_f(Cu_i) Te-rich" value="1.2 eV (donor)" />
@@ -11258,7 +11317,7 @@ function ChemicalPotentialSection() {
  <InfoRow label="kT" value="0.0408 eV" />
  <InfoRow label="Cd site density" value="N_Cd = 1.48 × 10²² cm⁻³" />
  </div>
- <div style={{ fontSize: 11, color: T.muted, marginBottom: 8 }}><strong style={{ color: T.ink }}>Step 2 -- Calculate:</strong></div>
+ <div style={{ fontSize: 15, color: T.muted, marginBottom: 8 }}><strong style={{ color: T.ink }}>Step 2 -- Calculate:</strong></div>
  <div style={{ display: "flex", flexDirection: "column", gap: 2, marginBottom: 14 }}>
  <CalcRow eq="[Cu_Cd] = N exp(−0.8/0.0408) = 1.48×10²² × exp(−19.61)" result="" color={T.eo_e} />
  <CalcRow eq="= 1.48×10²² × 3.01×10⁻⁹" result="[Cu_Cd] = 4.45 × 10¹³ cm⁻³" color={T.eo_e} />
@@ -11267,16 +11326,16 @@ function ChemicalPotentialSection() {
  <CalcRow eq="Ratio: [Cu_Cd]/[Cu_i] = 4.45×10¹³ / 2.47×10⁹" result="≈ 18,000× more substitutional" color={T.eo_e} />
  </div>
  <div style={{ padding: "3px 0" }}>
- <div style={{ fontSize: 9, letterSpacing: 2, color: T.eo_e, fontWeight: 500, marginBottom: 4 }}>Interpretation</div>
- <div style={{ fontSize: 11, color: T.ink, lineHeight: 1.7 }}>At 200°C, substitutional Cu_Cd outnumbers interstitial Cu_i by 18,000×, meaning Cu predominantly acts as an acceptor -- good for the back contact. However, Cu_i is a fast diffuser (D ~ 10⁻⁸ cm²/s at 200°C). Over years of solar panel operation, interstitial Cu migrates toward the junction, gradually compensating p-type doping and reducing efficiency. This Cu instability is the primary long-term degradation mechanism in CdTe solar cells, motivating research into Cu-free back contacts.</div>
+ <div style={{ fontSize: 14, letterSpacing: 1.5, color: T.eo_e, fontWeight: 500, marginBottom: 4 }}>Interpretation</div>
+ <div style={{ fontSize: 16.5, color: T.ink, lineHeight: 1.8 }}>At 200°C, substitutional Cu<sub>Cd</sub> outnumbers interstitial Cu<sub>i</sub> by 18,000×, meaning Cu predominantly acts as an acceptor -- good for the back contact. However, Cu<sub>i</sub> is a fast diffuser (D ~ 10⁻⁸ cm²/s at 200°C). Over years of solar panel operation, interstitial Cu migrates toward the junction, gradually compensating p-type doping and reducing efficiency. This Cu instability is the primary long-term degradation mechanism in CdTe solar cells, motivating research into Cu-free back contacts.</div>
  </div>
  </NCard>
 
  <div style={{
  background: `${tint(T.eo_e, "11")}`, border: `1px solid ${tint(T.eo_e, "44")}`,
- borderRadius: 8, padding: 14, fontSize: 12, lineHeight: 1.6
+ borderRadius: 8, padding: 14, fontSize: 16.5, lineHeight: 1.8
  }}>
- <div style={{ fontWeight: "500", color: T.eo_e, marginBottom: 4 }}>Coming Next: From Atom to Device {"→"}</div>
+ <div style={{ fontWeight: "500", color: T.eo_e, marginBottom: 4 , textAlign: "left" }}>Coming Next: From Atom to Device {"→"}</div>
  <div style={{ color: T.ink }}>
  We{"'"}ve traced electrons from atomic orbitals through crystal bands to doped semiconductors. Now we connect all the pieces {"—"} from a single atom{"'"}s quantum states to a working solar cell or LED.
  </div>
@@ -11354,8 +11413,8 @@ function DefectSection() {
  </AnalogyBox>
  <div style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 10 }}>
  {/* Diagram */}
- <div style={{ flexShrink: 0 }}>
- <svg viewBox="0 0 320 320" style={{ display: "block", width: "100%", maxWidth: 352 }}>
+ <div style={{ flexShrink: 0, width: "100%" }}>
+ <svg viewBox="0 0 320 320" style={{ display: "block", width: "100%", maxWidth: 440, margin: "0 auto" }}>
  <rect width={320} height={320} fill={T.bg} rx={10} />
 
  {/* Valence band */}
@@ -11416,7 +11475,7 @@ function DefectSection() {
  <rect x={60} y={260} width={160} height={50} rx={8}
  fill={tint(cs.color, "11")} stroke={cs.color} strokeWidth={1.5} strokeDasharray="4 3" />
  <text x={140} y={281} textAnchor="middle" fill={cs.color} fontSize={13} fontWeight="500">
- V_Zn vacancy
+ V<tspan baselineShift="sub" fontSize="0.72em">Zn</tspan> vacancy
  </text>
  <text x={140} y={297} textAnchor="middle" fill={T.muted} fontSize={12}>
  Te-vacancy: {cs.te_dist}
@@ -11432,7 +11491,7 @@ function DefectSection() {
  <div style={{ display: "flex", gap: 4, marginTop: 10 }}>
  {chargeStates.map((c, i) => (
  <button key={i} onClick={() => setCharge(c.q)} style={{
- flex: 1, padding: "7px 2px", fontSize: 11, borderRadius: 7,
+ flex: 1, padding: "7px 2px", fontSize: 14, borderRadius: 7,
  background: charge === c.q ? tint(c.color, "22") : T.surface,
  border: `1px solid ${charge === c.q ? c.color : T.border}`,
  color: charge === c.q ? c.color : T.muted,
@@ -11448,19 +11507,19 @@ function DefectSection() {
  <div style={{ fontSize: 18, fontWeight: 500, color: cs.color, marginBottom: 8 }}>
  {cs.label} — {cs.nelect}
  </div>
- <p style={{ fontSize: 13, color: T.ink, lineHeight: 1.8, margin: 0 }}>
+ <p style={{ fontSize: 16.5, color: T.ink, lineHeight: 1.8, margin: 0 }}>
  {cs.desc}
  </p>
  </div>
 
  {/* Dangling bond explanation */}
  <div style={{ background: T.surface, borderRadius: 10, padding: 14, border: `1px solid ${T.border}` }}>
- <div style={{ fontSize: 11, color: T.muted, marginBottom: 10, letterSpacing: 0.5 }}>Why dangling bonds?</div>
- <p style={{ fontSize: 12, color: T.ink, lineHeight: 1.8, margin: "0 0 10px" }}>
+ <div style={{ fontSize: 14, color: T.muted, marginBottom: 10, letterSpacing: 0.5 }}>Why dangling bonds?</div>
+ <p style={{ fontSize: 16.5, color: T.ink, lineHeight: 1.8, margin: "0 0 10px" }}>
  Zn normally bonds to 4 Te atoms, sharing its 2 electrons across 4 bonds (0.5e per bond from Zn side).
  Remove Zn → 4 Te atoms each have a half-bond pointing into empty space.
  </p>
- <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(280px, 1fr))", gap: 8 }}>
+ <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(280px, 1fr))", gap: 8, textAlign: "left" }}>
  {[
  { label: "Normal Te-Zn bond", state: "Te ── Zn (shared electrons)", color: T.eo_valence },
  { label: "Dangling bond (V_Zn)", state: "Te ── [empty space]", color: T.eo_gap },
@@ -11469,8 +11528,8 @@ function DefectSection() {
  padding: "8px 10px", borderRadius: 8,
  background: tint(color, "11"), border: `1px solid ${tint(color, "33")}`
  }}>
- <div style={{ fontSize: 10, color: T.muted, marginBottom: 4 }}>{label}</div>
- <div style={{ fontSize: 12, color, fontFamily: "monospace" }}>{state}</div>
+ <div style={{ fontSize: 15, color: T.muted, marginBottom: 4 }}>{fmtMath(label)}</div>
+ <div style={{ fontSize: 15.5, color, fontFamily: "monospace" }}>{state}</div>
  </div>
  ))}
  </div>
@@ -11478,7 +11537,7 @@ function DefectSection() {
 
  {/* Bader charges */}
  <div style={{ background: T.surface, borderRadius: 10, padding: 14, border: `1px solid ${T.border}` }}>
- <div style={{ fontSize: 11, color: T.muted, marginBottom: 10, letterSpacing: 0.5 }}>Bader charge on Te atoms near vacancy</div>
+ <div style={{ fontSize: 14, color: T.muted, marginBottom: 10, letterSpacing: 0.5 }}>Bader charge on Te atoms near vacancy</div>
  {[
  { q: 0, te: "6.00", delta: "0.00", color: T.eo_valence },
  { q: -1, te: "6.25", delta: "+0.25", color: T.eo_e },
@@ -11490,12 +11549,12 @@ function DefectSection() {
  background: charge === bq ? tint(color, "15") : "transparent",
  border: `1px solid ${charge === bq ? tint(color, "44") : "transparent"}`
  }}>
- <div style={{ fontSize: 11, color, minWidth: 55, fontFamily: "monospace" }}>q={bq > 0 ? "+" : ""}{bq}</div>
- <div style={{ fontSize: 12, color: T.ink, fontFamily: "monospace" }}>{te}e per Te atom</div>
- <div style={{ fontSize: 12, color, fontFamily: "monospace", fontWeight: 500 }}>Δ={delta}e</div>
+ <div style={{ fontSize: 14, color, minWidth: 64, fontFamily: "monospace", textAlign: "left" }}>q={bq > 0 ? "+" : ""}{bq}</div>
+ <div style={{ fontSize: 14.5, color: T.ink, fontFamily: "monospace" }}>{te}e per Te atom</div>
+ <div style={{ fontSize: 14.5, color, fontFamily: "monospace", fontWeight: 500 }}>Δ={delta}e</div>
  </div>
  ))}
- <p style={{ fontSize: 11, color: T.muted, lineHeight: 1.6, margin: "8px 0 0" }}>
+ <p style={{ fontSize: 16.5, color: T.muted, lineHeight: 1.8, margin: "8px 0 0" }}>
  The extra/missing electron distributes equally across the 4 Te atoms
  surrounding the vacancy — each gets ±0.25e.
  No single atom owns it entirely.
@@ -11561,7 +11620,7 @@ function DefectThermodynamicsSection() {
  if (!dragging) return;
  const svg = e.currentTarget;
  const rect = svg.getBoundingClientRect();
- const x = e.clientX - rect.left;
+ const x = (e.clientX - rect.left) * (340 / rect.width);
  const ef = Math.max(0, Math.min(bandGap, ((x - margin.l) / plotW) * bandGap));
  setFermiLevel(ef);
  };
@@ -11575,8 +11634,8 @@ function DefectThermodynamicsSection() {
  </AnalogyBox>
  <div style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 10 }}>
  <svg
- width={340} height={320}
- style={{ background: T.panel, borderRadius: 8, border: `1px solid ${T.border}`, flexShrink: 0, cursor: dragging ? "grabbing" : "default" }}
+ viewBox="0 0 340 320"
+ style={{ background: T.panel, borderRadius: 8, border: `1px solid ${T.border}`, flexShrink: 0, width: "100%", maxWidth: 460, cursor: dragging ? "grabbing" : "default" }}
  onMouseMove={handleSvgMouse}
  onMouseUp={() => setDragging(false)}
  onMouseLeave={() => setDragging(false)}
@@ -11635,7 +11694,7 @@ function DefectThermodynamicsSection() {
  onMouseDown={() => setDragging(true)}
  />
  <text x={toX(fermiLevel)} y={margin.t - 5} textAnchor="middle" fontSize={13} fill={T.eo_e}>
- E_F={fermiLevel.toFixed(2)} eV
+ E<tspan baselineShift="sub" fontSize="0.72em">F</tspan> = {fermiLevel.toFixed(2)} eV
  </text>
 
  <text x={margin.l + plotW / 2} y={margin.t + plotH + 35} textAnchor="middle" fontSize={13} fill={T.ink}>
@@ -11647,49 +11706,49 @@ function DefectThermodynamicsSection() {
  </text>
 
  <text x={margin.l + plotW / 2} y={16} textAnchor="middle" fontSize={12} fontWeight="500" fill={T.ink}>
- V_Zn Defect in ZnTe
+ V<tspan baselineShift="sub" fontSize="0.72em">Zn</tspan> Defect in ZnTe
  </text>
  </svg>
 
  <div style={{ width: "100%", display: "flex", flexDirection: "column", gap: 10 }}>
  <div style={{ background: T.panel, padding: 14, borderRadius: 8, border: `1px solid ${T.border}` }}>
- <div style={{ fontWeight: "500", fontSize: 13, marginBottom: 8 }}>Formation Energy Formula</div>
- <div style={{ fontSize: 11, background: T.surface, padding: 8, borderRadius: 4, lineHeight: 1.6 }}>
+ <div style={{ fontWeight: "500", fontSize: 17, marginBottom: 8 }}>Formation Energy Formula</div>
+ <div style={{ fontSize: 15, background: T.surface, padding: "8px 10px", borderRadius: 4, lineHeight: 1.6, fontFamily: "monospace", textAlign: "left" }}>
  E<sub>f</sub> = E<sub>defect</sub> − E<sub>perfect</sub> + Σ n<sub>i</sub>μ<sub>i</sub> + q(E<sub>VBM</sub> + E<sub>F</sub>) + corrections
  </div>
- <div style={{ fontSize: 10, color: T.muted, marginTop: 8, lineHeight: 1.6 }}>
- <div>• E<sub>defect</sub>: total energy of supercell with defect</div>
- <div>• E<sub>perfect</sub>: total energy of pristine supercell</div>
- <div>• n<sub>i</sub>μ<sub>i</sub>: chemical potential correction for added/removed atoms</div>
- <div>• q(E<sub>VBM</sub>+E<sub>F</sub>): charge state × Fermi level</div>
- <div>• corrections: image charge, potential alignment</div>
+ <ul style={{ fontSize: 15.5, color: T.muted, marginTop: 8, lineHeight: 1.75 }}>
+ <li>E<sub>defect</sub>: total energy of supercell with defect</li>
+ <li>E<sub>perfect</sub>: total energy of pristine supercell</li>
+ <li>n<sub>i</sub>μ<sub>i</sub>: chemical potential correction for added/removed atoms</li>
+ <li>q(E<sub>VBM</sub>+E<sub>F</sub>): charge state × Fermi level</li>
+ <li>corrections: image charge, potential alignment</li>
+ </ul>
+ </div>
+
+ <div style={{ background: T.panel, padding: 14, borderRadius: 8, border: `1px solid ${T.border}` }}>
+ <div style={{ fontWeight: "500", fontSize: 17, marginBottom: 6 }}>Charge Transition Level (ctl)</div>
+ <div style={{ fontSize: 16.5, color: T.muted, lineHeight: 1.8 }}>
+ ε(q/q') <span>=</span> Fermi level where charge state changes from q to q'. Lines cross <span>→</span> lower energy state becomes stable.
+ </div>
+ <div style={{ fontSize: 16.5, marginTop: 6, lineHeight: 1.8 }}>
+ <span style={{ color: T.eo_gap, fontWeight: "500" }}>Deep levels</span> (mid-gap): trap carriers <span>→</span> recombination centers <span>→</span> bad for solar cells.
+ </div>
+ <div style={{ fontSize: 16.5, marginTop: 4, lineHeight: 1.8 }}>
+ <span style={{ color: T.eo_valence, fontWeight: "500" }}>Shallow levels</span> (near band edges): release carriers easily <span>→</span> good dopants.
  </div>
  </div>
 
  <div style={{ background: T.panel, padding: 14, borderRadius: 8, border: `1px solid ${T.border}` }}>
- <div style={{ fontWeight: "500", fontSize: 13, marginBottom: 6 }}>Charge Transition Level (ctl)</div>
- <div style={{ fontSize: 11, color: T.muted, lineHeight: 1.5 }}>
- ε(q/q') = Fermi level where charge state changes from q to q'. Lines cross → lower energy state becomes stable.
- </div>
- <div style={{ fontSize: 11, marginTop: 6, lineHeight: 1.5 }}>
- <span style={{ color: T.eo_gap, fontWeight: "500" }}>Deep levels</span> (mid-gap): trap carriers → recombination centers → bad for solar cells.
- </div>
- <div style={{ fontSize: 11, marginTop: 4, lineHeight: 1.5 }}>
- <span style={{ color: T.eo_valence, fontWeight: "500" }}>Shallow levels</span> (near band edges): release carriers easily → good dopants.
- </div>
- </div>
-
- <div style={{ background: T.panel, padding: 14, borderRadius: 8, border: `1px solid ${T.border}` }}>
- <div style={{ fontWeight: "500", fontSize: 12, marginBottom: 4 }}>Current State</div>
- <div style={{ fontSize: 11 }}>
+ <div style={{ fontWeight: "500", fontSize: 16.5, marginBottom: 4 }}>Current State</div>
+ <div style={{ fontSize: 14.5, textAlign: "left" }}>
  E<sub>F</sub> = {fermiLevel.toFixed(2)} eV → Stable: <span style={{ color: stableQ.color, fontWeight: "500" }}>{stableQ.label}</span>,
  E<sub>f</sub> = {currentE.toFixed(2)} eV
  </div>
- <div style={{ fontSize: 10, color: T.muted, marginTop: 4 }}>Drag the dot on the diagram to change Fermi level.</div>
+ <div style={{ fontSize: 15, lineHeight: 1.65, color: T.muted, marginTop: 4 }}>Drag the dot on the diagram to change Fermi level.</div>
  </div>
 
- <div style={{ background: "color-mix(in srgb, var(--ch-accent) 3%, transparent)", padding: 10, borderRadius: 6, border: "1px solid var(--ch-accent)", fontSize: 11, lineHeight: 1.5 }}>
- <strong>Key insight:</strong> Low formation energy → defect forms easily. Deep transition levels → defect traps carriers → bad for solar cells. Shallow levels → good dopant.
+ <div style={{ background: "color-mix(in srgb, var(--ch-accent) 3%, transparent)", padding: 10, borderRadius: 6, border: "1px solid var(--ch-accent)", fontSize: 16.5, lineHeight: 1.8 }}>
+ <strong>Key insight:</strong> Low formation energy <span>→</span> defect forms easily. Deep transition levels <span>→</span> defect traps carriers <span>→</span> bad for solar cells. Shallow levels <span>→</span> good dopant.
  </div>
  </div>
  </div>
@@ -11770,7 +11829,7 @@ function PhononsSection() {
  </AnalogyBox>
  <div style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 10 }}>
  <svg viewBox={`0 0 ${svgW} ${svgH}`}
- style={{ background: T.panel, borderRadius: 8, border: `1px solid ${T.border}`, flexShrink: 0, width: "100%", maxWidth: 374 }}>
+ style={{ background: T.panel, borderRadius: 8, border: `1px solid ${T.border}`, flexShrink: 0, width: "100%", maxWidth: 460 }}>
 
  <text x={svgW / 2} y={16} textAnchor="middle" fontSize={12} fontWeight="500" fill={T.ink}>
  {mode === "acoustic" ? "Acoustic Mode" : "Optical Mode"}
@@ -11835,47 +11894,47 @@ function PhononsSection() {
 
  <div style={{ width: "100%", display: "flex", flexDirection: "column", gap: 10 }}>
  <div style={{ background: T.panel, padding: 14, borderRadius: 8, border: `1px solid ${T.border}` }}>
- <div style={{ fontWeight: "500", fontSize: 13, marginBottom: 8 }}>Mode Selection</div>
+ <div style={{ fontWeight: "500", fontSize: 17, marginBottom: 8 }}>Mode Selection</div>
  <div style={{ display: "flex", gap: 8 }}>
  {["acoustic", "optical"].map(m => (
  <button key={m} onClick={() => setMode(m)}
  style={{
  flex: 1, padding: "6px 0", borderRadius: 4, border: `1px solid ${mode === m ? T.eo_e : T.border}`,
  background: mode === m ? T.eo_e : T.panel, color: mode === m ? "var(--ch-on-accent)" : T.ink,
- cursor: "pointer", fontFamily: "monospace", fontSize: 11, fontWeight: "500"
+ cursor: "pointer", fontFamily: "monospace", fontSize: 14, fontWeight: "500"
  }}>
  {m === "acoustic" ? "Acoustic (LA/TA)" : "Optical (LO/TO)"}
  </button>
  ))}
  </div>
  <div style={{ marginTop: 10 }}>
- <div style={{ fontSize: 11, marginBottom: 4 }}>k-vector: {(kFrac * Math.PI).toFixed(2)} (= {kFrac.toFixed(2)}π/a)</div>
+ <div style={{ fontSize: 14, marginBottom: 4 }}>k-vector: {(kFrac * Math.PI).toFixed(2)} (= {kFrac.toFixed(2)}π/a)</div>
  <input type="range" min={0.05} max={1} step={0.01} value={kFrac}
  onChange={e => setKFrac(+e.target.value)}
  style={{ width: "100%" }} />
  </div>
- <div style={{ fontSize: 11, marginTop: 6, color: T.eo_e }}>
+ <div style={{ fontSize: 14, marginTop: 6, color: T.eo_e }}>
  ω = {freqVal.toFixed(3)} (normalized)
  </div>
  </div>
 
  <div style={{ background: T.panel, padding: 14, borderRadius: 8, border: `1px solid ${T.border}` }}>
- <div style={{ fontWeight: "500", fontSize: 13, marginBottom: 6 }}>
+ <div style={{ fontWeight: "500", fontSize: 17, marginBottom: 6 }}>
  {mode === "acoustic" ? "Acoustic Phonons" : "Optical Phonons"}
  </div>
- <div style={{ fontSize: 11, color: T.muted, lineHeight: 1.6 }}>
+ <div style={{ fontSize: 16.5, color: T.muted, lineHeight: 1.8 }}>
  {mode === "acoustic" ? (
  <>
  <div>• Adjacent atoms move <strong>in phase</strong></div>
  <div>• Carries sound waves through the crystal</div>
- <div>• ω → 0 as k → 0 (long wavelength limit)</div>
+ <div>• ω <span>→</span> 0 as k <span>→</span> 0 (long wavelength limit)</div>
  <div>• Dominates <strong>thermal conductivity</strong></div>
  </>
  ) : (
  <>
  <div>• Adjacent atoms move <strong>out of phase</strong></div>
- <div>• Creates oscillating dipole → <strong>IR active</strong></div>
- <div>• Finite frequency at k=0 (zone center)</div>
+ <div>• Creates oscillating dipole <span>→</span> <strong>IR active</strong></div>
+ <div>• Finite frequency at k<span>=</span>0 (zone center)</div>
  <div>• Probed by <strong>Raman spectroscopy</strong></div>
  </>
  )}
@@ -11883,15 +11942,15 @@ function PhononsSection() {
  </div>
 
  <div style={{ background: T.panel, padding: 14, borderRadius: 8, border: `1px solid ${T.border}` }}>
- <div style={{ fontWeight: "500", fontSize: 13, marginBottom: 6 }}>Properties</div>
- <div style={{ fontSize: 10, color: T.muted, lineHeight: 1.6 }}>
- <div>• Thermal conductivity: governed by acoustic phonon scattering</div>
- <div>• IR absorption: optical phonons couple to EM radiation</div>
- <div>• Soft modes: imaginary frequency → structural instability</div>
- </div>
+ <div style={{ fontWeight: "500", fontSize: 17, marginBottom: 6 }}>Properties</div>
+ <ul style={{ fontSize: 15.5, color: T.muted, lineHeight: 1.75 }}>
+ <li>Thermal conductivity: governed by acoustic phonon scattering</li>
+ <li>IR absorption: optical phonons couple to EM radiation</li>
+ <li>Soft modes: imaginary frequency <span>→</span> structural instability</li>
+ </ul>
  </div>
 
- <div style={{ background: "color-mix(in srgb, var(--ch-accent) 3%, transparent)", padding: 10, borderRadius: 6, border: "1px solid var(--ch-accent)", fontSize: 11, lineHeight: 1.5 }}>
+ <div style={{ background: "color-mix(in srgb, var(--ch-accent) 3%, transparent)", padding: 10, borderRadius: 6, border: "1px solid var(--ch-accent)", fontSize: 16.5, lineHeight: 1.8 }}>
  <strong>Key insight:</strong> Phonons determine thermal stability and thermal conductivity. Soft phonon modes can indicate structural instability.
  </div>
  </div>
@@ -11915,7 +11974,7 @@ function OpticalPropertiesSection() {
 
  const bandGap = 1.5;
  const absorbed = photonE >= bandGap;
- const svgW = 340, svgH = 320;
+ const svgW = 340, svgH = 332;
 
  const eToColor = (e) => {
  if (e < 1.65) return "var(--ch-accent)";
@@ -11957,7 +12016,7 @@ function OpticalPropertiesSection() {
  const electronY = showAbsorption ? lerp(vbTop, cbBottom - 15, Math.min(1, (frame % 30) / 15)) : vbTop;
  const flashOpacity = showAbsorption ? Math.max(0, 1 - ((frame % 30) / 20)) : 0;
 
- const specLeft = 50, specRight = 300, specTop = 240, specBot = 310;
+ const specLeft = 50, specRight = 300, specTop = 240, specBot = 308;
  const specW = specRight - specLeft;
 
  const alpha = (e) => {
@@ -11985,7 +12044,7 @@ function OpticalPropertiesSection() {
  </AnalogyBox>
  <div style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 10 }}>
  <svg viewBox={`0 0 ${svgW} ${svgH}`}
- style={{ background: T.panel, borderRadius: 8, border: `1px solid ${T.border}`, flexShrink: 0, width: "100%", maxWidth: 374 }}>
+ style={{ background: T.panel, borderRadius: 8, border: `1px solid ${T.border}`, flexShrink: 0, width: "100%", maxWidth: 460 }}>
 
  <text x={svgW / 2} y={16} textAnchor="middle" fontSize={12} fontWeight="500" fill={T.ink}>
  Photon Absorption ({gapType} gap)
@@ -11998,7 +12057,7 @@ function OpticalPropertiesSection() {
  <text x={(bandLeft + bandRight) / 2} y={vbTop + 22} textAnchor="middle" fontSize={12} fill={T.eo_valence}>Valence Band</text>
 
  <text x={(bandLeft + bandRight) / 2} y={(cbBottom + vbTop) / 2 + 4} textAnchor="middle" fontSize={12} fill={T.eo_gap}>
- E_g = {bandGap} eV
+ E<tspan baselineShift="sub" fontSize="0.72em">g</tspan> = {bandGap} eV
  </text>
  <line x1={bandRight - 10} y1={cbBottom} x2={bandRight - 10} y2={vbTop} stroke={T.eo_gap} strokeWidth={1} strokeDasharray="3,2" />
 
@@ -12031,63 +12090,63 @@ function OpticalPropertiesSection() {
 
  <line x1={specLeft + ((bandGap - 0.5) / 3.5) * specW} y1={specTop} x2={specLeft + ((bandGap - 0.5) / 3.5) * specW} y2={specBot}
  stroke={T.eo_gap} strokeWidth={1} strokeDasharray="3,2" />
- <text x={specLeft + ((bandGap - 0.5) / 3.5) * specW} y={specBot + 10} textAnchor="middle" fontSize={13} fill={T.eo_gap}>E_g</text>
+ <text x={specLeft + ((bandGap - 0.5) / 3.5) * specW} y={specBot + 14} textAnchor="middle" fontSize={13} fill={T.eo_gap}>E<tspan baselineShift="sub" fontSize="0.72em">g</tspan></text>
 
  {indicatorX >= specLeft && indicatorX <= specRight && (
  <circle cx={indicatorX} cy={specBot - Math.min(1, currentAlpha) * (specBot - specTop - 15)} r={4} fill={photonColor} stroke={T.ink} strokeWidth={1} />
  )}
 
- <text x={specLeft} y={specBot + 10} fontSize={13} fill={T.muted}>0.5</text>
- <text x={specRight} y={specBot + 10} textAnchor="end" fontSize={13} fill={T.muted}>4.0 eV</text>
+ <text x={specLeft} y={specBot + 14} fontSize={13} fill={T.muted}>0.5</text>
+ <text x={specRight} y={specBot + 14} textAnchor="end" fontSize={13} fill={T.muted}>4.0 eV</text>
  </svg>
 
  <div style={{ width: "100%", display: "flex", flexDirection: "column", gap: 10 }}>
  <div style={{ background: T.panel, padding: 14, borderRadius: 8, border: `1px solid ${T.border}` }}>
- <div style={{ fontWeight: "500", fontSize: 13, marginBottom: 8 }}>Photon Energy</div>
+ <div style={{ fontWeight: "500", fontSize: 17, marginBottom: 8 }}>Photon Energy</div>
  <input type="range" min={0.5} max={4.0} step={0.05} value={photonE}
  onChange={e => setPhotonE(+e.target.value)} style={{ width: "100%" }} />
- <div style={{ display: "flex", justifyContent: "space-between", marginTop: 6, fontSize: 11 }}>
+ <div style={{ display: "flex", justifyContent: "space-between", marginTop: 6, fontSize: 14 }}>
  <span>E = {photonE.toFixed(2)} eV</span>
  <span>λ = {eToWavelength(photonE)} nm</span>
  <span style={{ display: "inline-block", width: 14, height: 14, borderRadius: 3, background: photonColor, verticalAlign: "middle", border: `1px solid ${T.border}` }} />
  </div>
- <div style={{ fontSize: 11, marginTop: 6, color: absorbed ? T.eo_valence : T.muted, fontWeight: "500" }}>
+ <div style={{ fontSize: 15.5, marginTop: 6, color: absorbed ? T.eo_valence : T.muted, fontWeight: "500" }}>
  {absorbed ? "ABSORBED — electron excited to CB" : "TRANSMITTED — photon passes through"}
  </div>
- <div style={{ fontSize: 10, color: T.muted, marginTop: 2 }}>
+ <div style={{ fontSize: 14, color: T.muted, marginTop: 2 }}>
  α = {currentAlpha.toFixed(3)} (normalized)
  </div>
  </div>
 
  <div style={{ background: T.panel, padding: 14, borderRadius: 8, border: `1px solid ${T.border}` }}>
- <div style={{ fontWeight: "500", fontSize: 13, marginBottom: 8 }}>Gap Type</div>
+ <div style={{ fontWeight: "500", fontSize: 17, marginBottom: 8 }}>Gap Type</div>
  <div style={{ display: "flex", gap: 8 }}>
  {["direct", "indirect"].map(g => (
  <button key={g} onClick={() => setGapType(g)}
  style={{
  flex: 1, padding: "6px 0", borderRadius: 4, border: `1px solid ${gapType === g ? T.eo_e : T.border}`,
  background: gapType === g ? T.eo_e : T.panel, color: gapType === g ? "var(--ch-on-accent)" : T.ink,
- cursor: "pointer", fontFamily: "monospace", fontSize: 11, fontWeight: "500"
+ cursor: "pointer", fontFamily: "monospace", fontSize: 14, fontWeight: "500"
  }}>
  {g}
  </button>
  ))}
  </div>
- <div style={{ fontSize: 10, color: T.muted, marginTop: 8, lineHeight: 1.6 }}>
+ <div style={{ fontSize: 16.5, color: T.muted, marginTop: 8, lineHeight: 1.8 }}>
  {gapType === "direct"
- ? "Direct gap: α ~ √(E−E_g). Photon alone excites electron. Sharp absorption edge."
- : "Indirect gap: α ~ (E−E_g)². Needs phonon assistance → weaker absorption, gradual edge."}
+ ? <>Direct gap: α ~ √(E − E<sub>g</sub>). Photon alone excites electron. Sharp absorption edge.</>
+ : <>Indirect gap: α ~ (E − E<sub>g</sub>)². Needs phonon assistance → weaker absorption, gradual edge.</>}
  </div>
  </div>
 
  <div style={{ background: T.panel, padding: 14, borderRadius: 8, border: `1px solid ${T.border}` }}>
- <div style={{ fontWeight: "500", fontSize: 12, marginBottom: 4 }}>Slme Connection</div>
- <div style={{ fontSize: 10, color: T.muted, lineHeight: 1.6 }}>
+ <div style={{ fontWeight: "500", fontSize: 16.5, marginBottom: 4 }}>Slme Connection</div>
+ <div style={{ fontSize: 16.5, color: T.muted, lineHeight: 1.8 }}>
  Spectroscopic Limited Maximum Efficiency uses α(E) to predict solar cell efficiency. Better absorption → higher SLME.
  </div>
  </div>
 
- <div style={{ background: "color-mix(in srgb, var(--ch-accent) 3%, transparent)", padding: 10, borderRadius: 6, border: "1px solid var(--ch-accent)", fontSize: 11, lineHeight: 1.5 }}>
+ <div style={{ background: "color-mix(in srgb, var(--ch-accent) 3%, transparent)", padding: 10, borderRadius: 6, border: "1px solid var(--ch-accent)", fontSize: 16.5, lineHeight: 1.8 }}>
  <strong>Key insight:</strong> This is why some materials are better solar absorbers than others. CdTe (direct, 1.5eV) absorbs sunlight in 1μm. Si (indirect, 1.1eV) needs 100μm.
  </div>
  </div>
@@ -12178,7 +12237,7 @@ function DielectricResponseSection() {
  </AnalogyBox>
  <div style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 10 }}>
  <svg viewBox={`0 0 ${svgW} ${svgH}`}
- style={{ background: T.panel, borderRadius: 8, border: `1px solid ${T.border}`, flexShrink: 0, width: "100%", maxWidth: 374 }}>
+ style={{ background: T.panel, borderRadius: 8, border: `1px solid ${T.border}`, flexShrink: 0, width: "100%", maxWidth: 460 }}>
 
  <text x={svgW / 2} y={16} textAnchor="middle" fontSize={12} fontWeight="500" fill={T.ink}>
  Dielectric Response
@@ -12242,43 +12301,43 @@ function DielectricResponseSection() {
 
  <div style={{ width: "100%", display: "flex", flexDirection: "column", gap: 10 }}>
  <div style={{ background: T.panel, padding: 14, borderRadius: 8, border: `1px solid ${T.border}` }}>
- <div style={{ fontWeight: "500", fontSize: 13, marginBottom: 8 }}>Electric Field</div>
+ <div style={{ fontWeight: "500", fontSize: 17, marginBottom: 8 }}>Electric Field</div>
  <button onClick={() => setFieldOn(!fieldOn)}
  style={{
  width: "100%", padding: "8px 0", borderRadius: 4,
  border: `1px solid ${fieldOn ? T.eo_gap : T.border}`,
  background: fieldOn ? T.eo_gap : T.panel, color: fieldOn ? "var(--ch-on-accent)" : T.ink,
- cursor: "pointer", fontFamily: "monospace", fontSize: 12, fontWeight: "500"
+ cursor: "pointer", fontFamily: "monospace", fontSize: 14.5, fontWeight: "500"
  }}>
  {fieldOn ? "E-Field ON" : "No Field"}
  </button>
- <div style={{ fontSize: 11, marginTop: 8, background: T.surface, padding: 8, borderRadius: 4 }}>
+ <div style={{ fontSize: 15, marginTop: 8, background: T.surface, padding: "8px 10px", borderRadius: 4, fontFamily: "monospace", textAlign: "left" }}>
  ε = 1 + χ = 1 + P/(ε₀E)
  </div>
  </div>
 
  <div style={{ background: T.panel, padding: 14, borderRadius: 8, border: `1px solid ${T.border}` }}>
- <div style={{ fontWeight: "500", fontSize: 13, marginBottom: 6 }}>Dielectric Constant</div>
- <div style={{ fontSize: 11, lineHeight: 1.8 }}>
+ <div style={{ fontWeight: "500", fontSize: 17, marginBottom: 6 }}>Dielectric Constant</div>
+ <div style={{ fontSize: 14.5, lineHeight: 1.8, fontFamily: "monospace", textAlign: "left" }}>
  <div>ε<sub>electronic</sub> = <strong>{epsElectronic.toFixed(1)}</strong> (electron cloud response)</div>
  <div>ε<sub>ionic</sub> = <strong>{epsIonic.toFixed(1)}</strong> (ion displacement)</div>
- <div style={{ borderTop: `1px solid ${T.border}`, paddingTop: 4, marginTop: 4 }}>
+ <div style={{ borderTop: `1px solid ${T.border}`, padding: "6px 6px 0", marginTop: 6, textAlign: "left" }}>
  ε<sub>total</sub> = ε<sub>∞</sub> + ε<sub>ionic</sub> = <strong style={{ color: T.eo_core }}>{epsTotal.toFixed(1)}</strong>
  </div>
  </div>
- <div style={{ fontSize: 10, color: T.muted, marginTop: 8, lineHeight: 1.5 }}>
- Dielectric constant = how much a material screens electric fields. High ε → charges are screened → weaker Coulomb interactions.
+ <div style={{ fontSize: 16.5, color: T.muted, marginTop: 8, lineHeight: 1.8 }}>
+ Dielectric constant <span>=</span> how much a material screens electric fields. High ε <span>→</span> charges are screened <span>→</span> weaker Coulomb interactions.
  </div>
  </div>
 
  <div style={{ background: T.panel, padding: 14, borderRadius: 8, border: `1px solid ${T.border}` }}>
- <div style={{ fontWeight: "500", fontSize: 12, marginBottom: 4 }}>Defect Connection</div>
- <div style={{ fontSize: 10, color: T.muted, lineHeight: 1.6 }}>
- High ε → better screening of charged defects → shallower defect levels → better solar cell performance.
+ <div style={{ fontWeight: "500", fontSize: 16.5, marginBottom: 4 }}>Defect Connection</div>
+ <div style={{ fontSize: 16.5, color: T.muted, lineHeight: 1.8 }}>
+ High ε <span>→</span> better screening of charged defects <span>→</span> shallower defect levels <span>→</span> better solar cell performance.
  </div>
  </div>
 
- <div style={{ background: "color-mix(in srgb, var(--ch-accent) 3%, transparent)", padding: 10, borderRadius: 6, border: "1px solid var(--ch-accent)", fontSize: 11, lineHeight: 1.5 }}>
+ <div style={{ background: "color-mix(in srgb, var(--ch-accent) 3%, transparent)", padding: 10, borderRadius: 6, border: "1px solid var(--ch-accent)", fontSize: 16.5, lineHeight: 1.8 }}>
  <strong>Key insight:</strong> ChalcoDB computes dielectric constants to predict defect tolerance. Materials with high ε tend to have better defect tolerance.
  </div>
  </div>
@@ -12407,7 +12466,7 @@ function RecombinationSection() {
  </AnalogyBox>
  <div style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 10 }}>
  <svg viewBox={`0 0 ${svgW} ${svgH}`}
- style={{ background: T.panel, borderRadius: 8, border: `1px solid ${T.border}`, flexShrink: 0, width: "100%", maxWidth: 374 }}>
+ style={{ background: T.panel, borderRadius: 8, border: `1px solid ${T.border}`, flexShrink: 0, width: "100%", maxWidth: 460 }}>
  <text x={svgW / 2} y={14} textAnchor="middle" fontSize={13} fontWeight="500" fill={T.ink}>
  Recombination Mechanisms
  </text>
@@ -12416,16 +12475,16 @@ function RecombinationSection() {
 
  <div style={{ width: "100%", display: "flex", flexDirection: "column", gap: 10 }}>
  <div style={{ background: T.panel, padding: 14, borderRadius: 8, border: `1px solid ${T.border}` }}>
- <div style={{ fontWeight: "500", fontSize: 13, marginBottom: 8 }}>Mechanism</div>
+ <div style={{ fontWeight: "500", fontSize: 17, marginBottom: 8 }}>Mechanism</div>
  <div style={{ display: "flex", flexDirection: "column", gap: 6 }}>
  {mechanisms.map(m => (
  <button key={m} onClick={() => setMechanism(m)}
  style={{
- padding: "6px 10px", borderRadius: 4, textAlign: "left",
+ padding: "7px 12px", borderRadius: 4, textAlign: "center",
  border: `1px solid ${mechanism === m ? colors[m] : T.border}`,
  background: mechanism === m ? colors[m] : T.panel,
  color: mechanism === m ? "var(--ch-on-accent)" : T.ink,
- cursor: "pointer", fontFamily: "monospace", fontSize: 11, fontWeight: "500"
+ cursor: "pointer", fontFamily: "monospace", fontSize: 14, fontWeight: "500"
  }}>
  {labels[m]}
  </button>
@@ -12434,12 +12493,12 @@ function RecombinationSection() {
  </div>
 
  <div style={{ background: T.panel, padding: 14, borderRadius: 8, border: `1px solid ${T.border}` }}>
- <div style={{ fontWeight: "500", fontSize: 13, marginBottom: 6 }}>Lifetimes</div>
- <div style={{ fontSize: 10, lineHeight: 1.8 }}>
+ <div style={{ fontWeight: "500", fontSize: 17, marginBottom: 6 }}>Lifetimes</div>
+ <div style={{ fontSize: 14.5, lineHeight: 1.8, fontFamily: "monospace", textAlign: "left" }}>
  <div style={{ color: T.eo_valence }}>τ<sub>rad</sub> ~ {tauRad.toExponential(0)} s (photon emission)</div>
  <div style={{ color: T.eo_gap }}>τ<sub>SRH</sub> ~ {tauSRH.toExponential(1)} s (defect-mediated)</div>
  <div style={{ color: T.eo_core }}>τ<sub>Auger</sub> ~ {tauAuger.toExponential(0)} s (carrier-carrier)</div>
- <div style={{ borderTop: `1px solid ${T.border}`, paddingTop: 4, marginTop: 4 }}>
+ <div style={{ borderTop: `1px solid ${T.border}`, padding: "6px 6px 0", marginTop: 6, textAlign: "left" }}>
  1/τ = 1/τ<sub>rad</sub> + 1/τ<sub>SRH</sub> + 1/τ<sub>Auger</sub>
  </div>
  <div style={{ fontWeight: "500" }}>
@@ -12449,18 +12508,18 @@ function RecombinationSection() {
  </div>
 
  <div style={{ background: T.panel, padding: 14, borderRadius: 8, border: `1px solid ${T.border}` }}>
- <div style={{ fontWeight: "500", fontSize: 12, marginBottom: 6 }}>Defect Density</div>
+ <div style={{ fontWeight: "500", fontSize: 16.5, marginBottom: 6 }}>Defect Density</div>
  <input type="range" min={0.05} max={1} step={0.05} value={defectDensity}
  onChange={e => setDefectDensity(+e.target.value)} style={{ width: "100%" }} />
- <div style={{ fontSize: 10, color: T.muted, marginTop: 4 }}>
+ <div style={{ fontSize: 14, color: T.muted, marginTop: 4 }}>
  More defects → shorter τ<sub>SRH</sub> → faster non-radiative recombination → lower efficiency
  </div>
- <div style={{ fontSize: 10, color: T.eo_gap, marginTop: 4 }}>
+ <div style={{ fontSize: 14, color: T.eo_gap, marginTop: 4 }}>
  SRH is the defect-mediated killer. Deep mid-gap levels are the most effective traps.
  </div>
  </div>
 
- <div style={{ background: "color-mix(in srgb, var(--ch-accent) 3%, transparent)", padding: 10, borderRadius: 6, border: "1px solid var(--ch-accent)", fontSize: 11, lineHeight: 1.5 }}>
+ <div style={{ background: "color-mix(in srgb, var(--ch-accent) 3%, transparent)", padding: 10, borderRadius: 6, border: "1px solid var(--ch-accent)", fontSize: 16.5, lineHeight: 1.8 }}>
  <strong>Key insight:</strong> This is why defect tolerance matters! Materials where defects create only shallow levels avoid SRH recombination.
  </div>
  </div>
@@ -12487,7 +12546,7 @@ function AtomToDeviceSection() {
  return () => clearInterval(id);
  }, []);
 
- const svgW = 500, svgH = 320;
+ const svgW = 500, svgH = 330;
  const stages = [
  { label: "Atom", x: 45, color: T.eo_core },
  { label: "Bond", x: 125, color: T.eo_e },
@@ -12591,9 +12650,9 @@ function AtomToDeviceSection() {
  </AnalogyBox>
  <div style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 10 }}>
  <svg viewBox={`0 0 ${svgW} ${svgH}`}
- style={{ background: T.panel, borderRadius: 8, border: `1px solid ${T.border}`, flexShrink: 0, width: "100%", maxWidth: 374 }}>
+ style={{ background: T.panel, borderRadius: 8, border: `1px solid ${T.border}`, flexShrink: 0, width: "100%", maxWidth: 580 }}>
 
- <text x={svgW / 2} y={20} textAnchor="middle" fontSize={13} fontWeight="500" fill={T.ink}>
+ <text x={svgW / 2} y={22} textAnchor="middle" fontSize={14.5} fontWeight="500" fill={T.ink}>
  From Atoms to Devices
  </text>
 
@@ -12626,8 +12685,8 @@ function AtomToDeviceSection() {
  <circle cx={signalX} cy={iconY} r={8} fill="none" stroke={T.eo_photon} strokeWidth={1}
  opacity={0.3 + 0.2 * Math.sin(frame * 0.15)} />
 
- <rect x={20} y={210} width={svgW - 40} height={100} rx={8} fill={T.surface} stroke={T.border} />
- <text x={svgW / 2} y={230} textAnchor="middle" fontSize={13} fontWeight="500"
+ <rect x={20} y={210} width={svgW - 40} height={110} rx={8} fill={T.surface} stroke={T.border} />
+ <text x={svgW / 2} y={232} textAnchor="middle" fontSize={14} fontWeight="500"
  fill={stages[activeStage].color}>
  Stage {activeStage + 1}: {stages[activeStage].label}
  </text>
@@ -12638,7 +12697,7 @@ function AtomToDeviceSection() {
  const lines = [];
  let current = "";
  words.forEach(w => {
- if ((current + " " + w).length > 55) {
+ if ((current + " " + w).length > 50) {
  lines.push(current);
  current = w;
  } else {
@@ -12647,7 +12706,7 @@ function AtomToDeviceSection() {
  });
  if (current) lines.push(current);
  return lines.map((line, i) => (
- <text key={i} x={svgW / 2} y={248 + i * 14} textAnchor="middle" fontSize={12} fill={T.muted}>
+ <text key={i} x={svgW / 2} y={253 + i * 17} textAnchor="middle" fontSize={13} fill={T.muted}>
  {line}
  </text>
  ));
@@ -12656,17 +12715,17 @@ function AtomToDeviceSection() {
 
  <div style={{ width: "100%", display: "flex", flexDirection: "column", gap: 10 }}>
  <div style={{ background: T.panel, padding: 14, borderRadius: 8, border: `1px solid ${T.border}` }}>
- <div style={{ fontWeight: "500", fontSize: 14, marginBottom: 8, color: stages[activeStage].color }}>
+ <div style={{ fontWeight: "500", fontSize: 15.5, marginBottom: 8, color: stages[activeStage].color }}>
  {stages[activeStage].label}
  </div>
- <div style={{ fontSize: 11, color: T.muted, lineHeight: 1.6 }}>
+ <div style={{ fontSize: 16.5, color: T.muted, lineHeight: 1.8 }}>
  {stageDescriptions[activeStage]}
  </div>
  </div>
 
  <div style={{ background: T.panel, padding: 14, borderRadius: 8, border: `1px solid ${T.border}` }}>
- <div style={{ fontWeight: "500", fontSize: 13, marginBottom: 6 }}>Everything Connects</div>
- <div style={{ fontSize: 11, lineHeight: 1.7, color: T.muted, fontFamily: "monospace", textAlign: "left" }}>
+ <div style={{ fontWeight: "500", fontSize: 17, marginBottom: 6 }}>Everything Connects</div>
+ <div style={{ fontSize: 14.5, lineHeight: 1.7, color: T.muted, fontFamily: "monospace", textAlign: "left" }}>
  <div>Atomic properties</div>
  <div style={{ color: T.muted }}>{' └→'} bond type</div>
  <div style={{ color: T.muted }}>{' └→'} crystal structure</div>
@@ -12676,13 +12735,13 @@ function AtomToDeviceSection() {
  </div>
  </div>
 
- <div style={{ background: "color-mix(in srgb, var(--ch-accent) 3%, transparent)", padding: 10, borderRadius: 6, border: "1px solid var(--ch-accent)", fontSize: 11, lineHeight: 1.5 }}>
+ <div style={{ background: "color-mix(in srgb, var(--ch-accent) 3%, transparent)", padding: 10, borderRadius: 6, border: "1px solid var(--ch-accent)", fontSize: 16.5, lineHeight: 1.8 }}>
  <strong>Key insight:</strong> Understanding this full chain is what enables rational materials design for solar energy.
  </div>
 
  <div style={{
  background: `${tint(T.eo_e, "11")}`, border: `1px solid ${tint(T.eo_e, "44")}`,
- borderRadius: 8, padding: 14, fontSize: 12, lineHeight: 1.6
+ borderRadius: 8, padding: 14, fontSize: 16.5, lineHeight: 1.8
  }}>
  <div style={{ fontWeight: "500", color: T.eo_e, marginBottom: 4 }}>Full Circle {"→"}</div>
  <div style={{ color: T.ink }}>
@@ -12708,12 +12767,12 @@ function FAQAccordion({ title, color, isOpen, onClick, children }) {
  border: "none", cursor: "pointer", display: "flex", alignItems: "center", gap: 10,
  fontFamily: "inherit", textAlign: "left"
  }}>
- <span style={{ fontSize: 14, color: isOpen ? color : T.muted, fontWeight: 500, transition: "transform 0.2s", transform: isOpen ? "rotate(90deg)" : "rotate(0deg)" }}></span>
- <span style={{ fontSize: 13, fontWeight: 500, color: isOpen ? color : T.ink, flex: 1 }}>{title}</span>
- {isOpen && <span style={{ fontSize: 10, color, fontWeight: 500, padding: "2px 8px", background: tint(color, "15"), borderRadius: 6 }}>Open</span>}
+ <span style={{ fontSize: 15.5, color: isOpen ? color : T.muted, fontWeight: 500, transition: "transform 0.2s", transform: isOpen ? "rotate(90deg)" : "rotate(0deg)" }}></span>
+ <span style={{ fontSize: 16.5, fontWeight: 500, color: isOpen ? color : T.ink, flex: 1 }}>{title}</span>
+ {isOpen && <span style={{ fontSize: 15, color, fontWeight: 500, padding: "3px 9px", background: tint(color, "15"), borderRadius: 6 }}>Open</span>}
  </button>
  {isOpen && (
- <div style={{ padding: "12px 16px", borderTop: `1px solid ${tint(color, "20")}`, background: T.surface, fontSize: 12, lineHeight: 1.7 }}>
+ <div style={{ padding: "16px 20px", borderTop: `1px solid ${tint(color, "20")}`, background: T.surface, fontSize: 16.5, lineHeight: 1.8 }}>
  {children}
  </div>
  )}
@@ -12728,7 +12787,7 @@ function FAQAccordion({ title, color, isOpen, onClick, children }) {
 function AtomsBigQuestionsSection() {
  const [openQ, setOpenQ] = useState("AQ1");
  const toggle = (q) => setOpenQ(openQ === q ? null : q);
- const mb = { fontFamily: "monospace", fontSize: 11, lineHeight: 1.7, background: T.surface, borderRadius: 10, padding: "10px 14px", border: `1px solid ${tint(T.border, "40")}`, marginBottom: 8 };
+ const mb = { fontFamily: "monospace", fontSize: 14.5, lineHeight: 1.7, background: T.surface, borderRadius: 10, padding: "12px 16px", border: `1px solid ${tint(T.border, "40")}`, marginBottom: 10, textAlign: "left" };
 
  return (
  <div style={{ display: "flex", flexDirection: "column", gap: 6 }}>
@@ -12746,7 +12805,7 @@ function AtomsBigQuestionsSection() {
  Ground state energy of hydrogen: E₁ = -13.6 eV{"\n"}
  Bohr radius a₀ = 0.529 Å — the most probable distance
  </div>
- <p><b>Numerical example:</b> If we tried to confine an electron to r = 10⁻¹⁵ m (the nuclear radius), Δp ≈ ℏ/(2×10⁻¹⁵) ≈ 5.3×10⁻²⁰ kg·m/s, giving KE ≈ 1.5×10⁻¹⁰ J ≈ 940 MeV. That is ~69,000× more energy than the 13.6 eV binding energy. The electron simply cannot stay there.</p>
+ <p><b>Numerical example:</b> If we tried to confine an electron to r <span>=</span> 10⁻¹⁵ m (the nuclear radius), Δp ≈ ℏ/(2×10⁻¹⁵) ≈ 5.3×10⁻²⁰ kg·m/s, giving KE ≈ 1.5×10⁻¹⁰ J ≈ 940 MeV. That is ~69,000× more energy than the 13.6 eV binding energy. The electron simply cannot stay there.</p>
  </FAQAccordion>
 
  <FAQAccordion title="AQ2: What exactly is wave-particle duality?" color={T.eo_core} isOpen={openQ === "AQ2"} onClick={() => toggle("AQ2")}>
@@ -12775,7 +12834,7 @@ function AtomsBigQuestionsSection() {
  Maximum probability density: at r = 0 (the nucleus!)
  But most probable RADIUS: r = a₀ = 0.529 Å
  </div>
- <p><b>Subtle point:</b> The probability density |ψ|² peaks at r=0 for the 1s orbital, but the radial probability 4πr²|ψ|² peaks at r = a₀. The factor 4πr² accounts for the growing spherical shell volume at larger r.</p>
+ <p><b>Subtle point:</b> The probability density |ψ|² peaks at r<span>=</span>0 for the 1s orbital, but the radial probability 4πr²|ψ|² peaks at r <span>=</span> a₀. The factor 4πr² accounts for the growing spherical shell volume at larger r.</p>
  </FAQAccordion>
 
  <FAQAccordion title="AQ4: How does the Heisenberg Uncertainty Principle actually work?" color={T.eo_core} isOpen={openQ === "AQ4"} onClick={() => toggle("AQ4")}>
@@ -12863,7 +12922,7 @@ function AtomsBigQuestionsSection() {
  Hydrogen: E depends only on n → n² degenerate states{"\n"}
  Multi-electron: E depends on n and l → (2l+1) degenerate states per subshell{"\n"}
  In magnetic field B: E depends on n, l, mₗ → each mₗ splits{"\n"}
- Zeeman splitting: ΔE = mₗ × μ_B × B{"\n"}
+ Zeeman splitting: ΔE = mₗ × μ<sub>B</sub> × B{"\n"}
  Crystal field (octahedral): d orbitals split into t₂g (3) and eg (2)
  </div>
  </FAQAccordion>
@@ -12975,9 +13034,9 @@ function AtomsBigQuestionsSection() {
  <div style={{ background: tint(T.eo_valence, "10"), borderRadius: 10, padding: 14, marginBottom: 10 }}>
  <b> Analogy:</b> Bond order is like the number of ropes connecting two boats. One rope (single bond) is weak and the boats can drift apart easily. Two ropes (double bond) are stronger and hold them closer. Three ropes (triple bond) — very strong, very short. Zero ropes — no connection, the boats float apart.
  </div>
- <p><b>Simple English:</b> Bond order = (bonding electrons - antibonding electrons)/2. It tells you the net number of chemical bonds. Higher bond order means shorter, stronger, stiffer bonds. A bond order of zero means no stable bond forms (like He₂). Fractional bond orders are possible (e.g., O₃ has bond order 1.5).</p>
+ <p><b>Simple English:</b> Bond order <span>=</span> (bonding electrons - antibonding electrons)/2. It tells you the net number of chemical bonds. Higher bond order means shorter, stronger, stiffer bonds. A bond order of zero means no stable bond forms (like He₂). Fractional bond orders are possible (e.g., O₃ has bond order 1.5).</p>
  <div style={mb}>
- Bond order = (N_bonding - N_antibonding) / 2{"\n"}
+ Bond order = (N<sub>bonding</sub> - N<sub>antibonding</sub>) / 2{"\n"}
  H₂: (2-0)/2 = 1 → single bond, 436 kJ/mol, 0.74 Å{"\n"}
  O₂: (8-4)/2 = 2 → double bond, 498 kJ/mol, 1.21 Å{"\n"}
  N₂: (8-2)/2 = 3 → triple bond, 945 kJ/mol, 1.10 Å{"\n"}
@@ -13011,7 +13070,7 @@ function AtomsBigQuestionsSection() {
  sp² = ⅓(s + px + py) → trigonal planar, 120°{"\n"}
  sp = ½(s + px) → linear, 180°{"\n"}
  {"\n"}
- Each hybrid is normalized: ∫|ψ_hybrid|² dV = 1{"\n"}
+ Each hybrid is normalized: ∫|ψ<sub>hybrid</sub>|² dV = 1{"\n"}
  Hybrids are orthogonal: ∫ψᵢ*ψⱼ dV = 0 for i≠j
  </div>
  </FAQAccordion>
@@ -13067,8 +13126,8 @@ function AtomsBigQuestionsSection() {
  </div>
  <p><b>Simple English:</b> When two atomic orbitals combine, they always produce two molecular orbitals — one bonding (lower energy, constructive overlap) and one antibonding (higher energy, destructive overlap, marked with *). The bonding MO has increased electron density between nuclei, stabilizing the molecule. The antibonding MO has a node between nuclei and actually destabilizes. The antibonding orbital is always raised MORE in energy than the bonding orbital is lowered.</p>
  <div style={mb}>
- ψ_bonding = ψ_A + ψ_B (constructive){"\n"}
- ψ_antibonding = ψ_A - ψ_B (destructive){"\n"}
+ ψ<sub>bonding</sub> = ψ<sub>A</sub> + ψ<sub>B</sub> (constructive){"\n"}
+ ψ<sub>antibonding</sub> = ψ<sub>A</sub> - ψ<sub>B</sub> (destructive){"\n"}
  {"\n"}
  Energy: E(σ*) - E(atom) {">"} E(atom) - E(σ){"\n"}
  This asymmetry is why He₂ does not form:{"\n"}
@@ -13080,7 +13139,7 @@ function AtomsBigQuestionsSection() {
  <div style={{ background: tint(T.eo_cond, "10"), borderRadius: 10, padding: 14, marginBottom: 10 }}>
  <b> Analogy:</b> HOMO is the highest occupied rung of a ladder (where the most energetic electron stands). LUMO is the next empty rung above. The gap between them determines how much energy is needed to "step up" — i.e., excite the molecule. A small gap means the molecule absorbs low-energy visible light (colored). A large gap means it is transparent.
  </div>
- <p><b>Simple English:</b> homo = Highest Occupied Molecular Orbital. lumo = Lowest Unoccupied Molecular Orbital. The homo-lumo gap determines the molecule's color (light absorption), chemical reactivity (small gap = more reactive), and electrical conductivity. In solids, this extends to the band gap between valence and conduction bands. The homo-lumo gap is the molecular analogue of the semiconductor band gap.</p>
+ <p><b>Simple English:</b> homo <span>=</span> Highest Occupied Molecular Orbital. lumo <span>=</span> Lowest Unoccupied Molecular Orbital. The homo-lumo gap determines the molecule's color (light absorption), chemical reactivity (small gap <span>=</span> more reactive), and electrical conductivity. In solids, this extends to the band gap between valence and conduction bands. The homo-lumo gap is the molecular analogue of the semiconductor band gap.</p>
  <div style={mb}>
  Small HOMO-LUMO gap → colored, reactive, conductive{"\n"}
  Large HOMO-LUMO gap → colorless, stable, insulating{"\n"}
@@ -13095,13 +13154,13 @@ function AtomsBigQuestionsSection() {
  <div style={{ background: tint(T.eo_cond, "10"), borderRadius: 10, padding: 14, marginBottom: 10 }}>
  <b> Analogy:</b> Imagine assigning 12 students (electrons) to seats in a theater (molecular orbitals). The last two students arrive at a row with two equivalent seats (degenerate π* orbitals). Following Hund's rule, they each take a separate seat and both face the same direction (parallel spins). These unpaired spins make O₂ magnetic — attracted to a magnet!
  </div>
- <p><b>Simple English:</b> Lewis structures predict O₂ should have all electrons paired (O=O, double bond). But experimentally, liquid O₂ is attracted to magnets — it has unpaired electrons! MO theory explains this beautifully: O₂ has two electrons in degenerate π*₂p orbitals. By Hund's rule, they occupy separate orbitals with parallel spins, giving O₂ two unpaired electrons. This was a major validation of MO theory over Lewis structures.</p>
+ <p><b>Simple English:</b> Lewis structures predict O₂ should have all electrons paired (O<span>=</span>O, double bond). But experimentally, liquid O₂ is attracted to magnets — it has unpaired electrons! MO theory explains this beautifully: O₂ has two electrons in degenerate π*₂p orbitals. By Hund's rule, they occupy separate orbitals with parallel spins, giving O₂ two unpaired electrons. This was a major validation of MO theory over Lewis structures.</p>
  <div style={mb}>
  O₂ MO configuration:{"\n"}
  (σ₂s)² (σ*₂s)² (σ₂p)² (π₂p)⁴ (π*₂p)²{"\n"}
  Bond order = (8-4)/2 = 2 (double bond){"\n"}
  Two unpaired electrons → paramagnetic {"\n"}
- Magnetic moment = 2√(s(s+1))μ_B ≈ 2.83 μ_B
+ Magnetic moment = 2√(s(s+1))μ<sub>B</sub> ≈ 2.83 μ<sub>B</sub>
  </div>
  </FAQAccordion>
 
@@ -13174,13 +13233,13 @@ function AtomsBigQuestionsSection() {
  <div style={{ background: tint(T.eo_photon, "10"), borderRadius: 10, padding: 14, marginBottom: 10 }}>
  <b> Analogy:</b> Imagine slicing a loaf of bread. Miller indices (hkl) describe HOW you make the cut. (100) slices perpendicular to the x-axis. (110) slices diagonally through x and y. (111) slices diagonally through all three axes. The indices tell you the orientation of the crystal plane, which determines surface properties, cleavage, and X-ray diffraction patterns.
  </div>
- <p><b>Simple English:</b> Miller indices (hkl) specify a crystal plane by taking the reciprocals of the fractional intercepts with the crystal axes. If a plane cuts the x-axis at 1/h, y-axis at 1/k, and z-axis at 1/l (in units of lattice parameters), the Miller index is (hkl). Negative intercepts get a bar over the number. The spacing between parallel (hkl) planes is d_hkl, which determines diffraction angles via Bragg's law.</p>
+ <p><b>Simple English:</b> Miller indices (hkl) specify a crystal plane by taking the reciprocals of the fractional intercepts with the crystal axes. If a plane cuts the x-axis at 1/h, y-axis at 1/k, and z-axis at 1/l (in units of lattice parameters), the Miller index is (hkl). Negative intercepts get a bar over the number. The spacing between parallel (hkl) planes is d<sub>hkl</sub>, which determines diffraction angles via Bragg's law.</p>
  <div style={mb}>
  (100): intercepts at (1,∞,∞) → parallel to y and z{"\n"}
  (110): intercepts at (1,1,∞) → diagonal in xy{"\n"}
  (111): intercepts at (1,1,1) → diagonal through all axes{"\n"}
  {"\n"}
- For cubic: d_hkl = a/√(h²+k²+l²){"\n"}
+ For cubic: d<sub>hkl</sub> = a/√(h²+k²+l²){"\n"}
  Bragg's law: 2d sinθ = nλ{"\n"}
  Si wafers: (100) orientation most common for electronics
  </div>
@@ -13291,15 +13350,15 @@ function AtomsBigQuestionsSection() {
  <div style={{ background: tint(T.eo_photon, "10"), borderRadius: 10, padding: 14, marginBottom: 10 }}>
  <b> Analogy:</b> The Fermi level is like the water line in a harbor. Below the line — everything is filled (occupied states). Above the line — empty (unoccupied states). The water line determines what is submerged and what is exposed. The Fermi level determines which states are filled with electrons and which are empty, and it controls essentially all electronic properties.
  </div>
- <p><b>Simple English:</b> The Fermi level (E_F) is the energy at which the probability of occupation is exactly 50% at any temperature. At T=0, all states below E_F are filled and all above are empty. In metals, E_F lies within a band (partially filled band = conductor). In semiconductors, E_F lies in the gap. In insulators, E_F lies in a large gap. Doping shifts E_F toward the conduction band (n-type) or valence band (p-type).</p>
+ <p><b>Simple English:</b> The Fermi level (E<sub>F</sub>) is the energy at which the probability of occupation is exactly 50% at any temperature. At T=0, all states below E<sub>F</sub> are filled and all above are empty. In metals, E<sub>F</sub> lies within a band (partially filled band = conductor). In semiconductors, E<sub>F</sub> lies in the gap. In insulators, E<sub>F</sub> lies in a large gap. Doping shifts E<sub>F</sub> toward the conduction band (n-type) or valence band (p-type).</p>
  <div style={mb}>
- Fermi-Dirac distribution: f(E) = 1/(e^((E-E_F)/k_BT) + 1){"\n"}
- At T = 0: f(E) = 1 if E {"<"} E_F, 0 if E {">"} E_F{"\n"}
- At T = 300K: k_BT = 0.026 eV (thermal smearing){"\n"}
+ Fermi-Dirac distribution: f(E) = 1 / (exp((E − E<sub>F</sub>) / k<sub>B</sub>T) + 1){"\n"}
+ At T = 0: f(E) = 1 if E {"<"} E<sub>F</sub>, 0 if E {">"} E<sub>F</sub>{"\n"}
+ At T = 300K: k<sub>B</sub>T = 0.026 eV (thermal smearing){"\n"}
  {"\n"}
- Metal (Cu): E_F = 7.0 eV (inside the band){"\n"}
- Intrinsic Si: E_F = mid-gap ≈ 0.56 eV above VBM{"\n"}
- n-type Si: E_F shifts toward CBM
+ Metal (Cu): E<sub>F</sub> = 7.0 eV (inside the band){"\n"}
+ Intrinsic Si: E<sub>F</sub> = mid-gap ≈ 0.56 eV above VBM{"\n"}
+ n-type Si: E<sub>F</sub> shifts toward CBM
  </div>
  </FAQAccordion>
 
@@ -13350,8 +13409,8 @@ function AtomsBigQuestionsSection() {
  Insulator examples:{"\n"}
  Diamond: 5.5 eV, SiO₂: 9.0 eV, Al₂O₃: 8.8 eV{"\n"}
  {"\n"}
- At T=300K: k_BT = 0.026 eV{"\n"}
- Carrier concentration ∝ e^(-Eg/2k_BT){"\n"}
+ At T=300K: k<sub>B</sub>T = 0.026 eV{"\n"}
+ Carrier concentration ∝ exp(−E<sub>g</sub> / 2k<sub>B</sub>T){"\n"}
  Si: nᵢ ≈ 10¹⁰/cm³ vs Diamond: nᵢ ≈ 10⁻²⁷/cm³
  </div>
  </FAQAccordion>

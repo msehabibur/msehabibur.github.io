@@ -15,10 +15,10 @@ function FAQAccordion({ title, color, isOpen, onClick, children }) {
     <div style={{ borderRadius: 12, border: `1.5px solid ${isOpen ? color : T.border}`, overflow: "hidden", transition: "all 0.2s" }}>
       <button onClick={onClick} style={{ width: "100%", padding: "12px 16px", background: isOpen ? tint(color, "12") : T.surface, border: "none", cursor: "pointer", display: "flex", alignItems: "center", gap: 10, fontFamily: "inherit", textAlign: "left" }}>
         <span style={{ fontSize: 16, color: isOpen ? color : T.muted, fontWeight: 500, transition: "transform 0.2s", transform: isOpen ? "rotate(90deg)" : "rotate(0deg)" }}>▶</span>
-        <span style={{ fontSize: 13, fontWeight: 500, color: isOpen ? color : T.ink, flex: 1 }}>{title}</span>
-        {isOpen && <span style={{ fontSize: 10, color, fontWeight: 500, padding: "2px 8px", background: tint(color, "15"), borderRadius: 6 }}>Open</span>}
+        <span style={{ fontSize: 16, fontWeight: 500, color: isOpen ? color : T.ink, flex: 1 }}>{fx(title)}</span>
+        {isOpen && <span style={{ fontSize: 13.5, color, fontWeight: 500, padding: "3px 10px", background: tint(color, "15"), borderRadius: 6 }}>Open</span>}
       </button>
-      {isOpen && <div style={{ padding: "14px 18px", borderTop: `1px solid ${tint(color, "20")}`, background: T.surface }}>{children}</div>}
+      {isOpen && <div style={{ padding: "16px 20px", borderTop: `1px solid ${tint(color, "20")}`, background: T.surface }}>{children}</div>}
     </div>
   );
 }
@@ -28,8 +28,8 @@ function SliderRow({ label, value, min, max, step, onChange, color, unit, format
   return (
     <div style={{ marginBottom: 10 }}>
       <div style={{ display: "flex", justifyContent: "space-between", marginBottom: 3 }}>
-        <span style={{ fontSize: 12, color: T.muted }}>{label}</span>
-        <span style={{ fontSize: 13, fontWeight: 500, color, fontFamily: "monospace" }}>{fmt(value)}{unit || ""}</span>
+        <span style={{ fontSize: 14, color: T.muted }}>{fx(label)}</span>
+        <span style={{ fontSize: 14.5, fontWeight: 500, color, fontFamily: "monospace" }}>{fmt(value)}{unit || ""}</span>
       </div>
       <input type="range" min={min} max={max} step={step} value={value} onChange={e => onChange(+e.target.value)} style={{ width: "100%", accentColor: color, cursor: "pointer" }} />
     </div>
@@ -39,20 +39,20 @@ function SliderRow({ label, value, min, max, step, onChange, color, unit, format
 function ResultBox({ label, value, color, sub }) {
   return (
     <div style={{ padding: "2px 0", textAlign: "center" }}>
-      <div style={{ fontSize: 10, color: T.muted, marginBottom: 2 }}>{label}</div>
-      <div style={{ fontSize: 16, fontWeight: 500, color, fontFamily: "monospace" }}>{value}</div>
-      {sub && <div style={{ fontSize: 10, color: T.muted, marginTop: 2 }}>{sub}</div>}
+      <div style={{ fontSize: 13.5, color: T.muted, marginBottom: 2 }}>{fx(label)}</div>
+      <div style={{ fontSize: 18.5, fontWeight: 500, color, fontFamily: "monospace" }}>{value}</div>
+      {sub && <div style={{ fontSize: 13.5, color: T.muted, marginTop: 2 }}>{fx(sub)}</div>}
     </div>
   );
 }
 
 function Card({ title, color, formula, children }) {
   return (
-    <div style={{ background: T.panel, border: `1.5px solid ${tint((color || T.border), "44")}`,  borderRadius: 10, padding: "16px 18px", marginBottom: 10 }}>
+    <div style={{ background: T.panel, border: `1.5px solid ${tint((color || T.border), "44")}`, borderRadius: 10, padding: "18px 22px", marginBottom: 10 }}>
       {(title || formula) && (
         <div style={{ display: "flex", alignItems: "baseline", gap: 12, marginBottom: 10, flexWrap: "wrap" }}>
-          {title && <div style={{ fontSize: 12, letterSpacing: 2, color: color || "var(--ch-indigo)", textTransform: "none", fontWeight: 500 }}>{fx(title)}</div>}
-          {formula && <div style={{ fontFamily: "'IBM Plex Mono', ui-monospace, monospace", fontSize: 14, color: T.ink, background: tint((color || "var(--ch-indigo)"), "11"), padding: "4px 11px", borderRadius: 4, border: `1px solid ${tint((color || "var(--ch-indigo)"), "33")}` }}>{fx(formula)}</div>}
+          {title && <div style={{ fontSize: 16.5, letterSpacing: 0.4, color: color || "var(--ch-indigo)", textTransform: "none", fontWeight: 500 }}>{fx(title)}</div>}
+          {formula && <div style={{ fontFamily: "'IBM Plex Mono', ui-monospace, monospace", fontSize: 14.5, color: T.ink, background: tint((color || "var(--ch-indigo)"), "11"), padding: "5px 12px", borderRadius: 4, border: `1px solid ${tint((color || "var(--ch-indigo)"), "33")}`, textAlign: "left" }}>{fx(formula)}</div>}
         </div>
       )}
       {children}
@@ -62,23 +62,23 @@ function Card({ title, color, formula, children }) {
 
 function CalcRow({ eq, result, color }) {
   return (
-    <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", padding: "3px 0", borderBottom: `1px solid ${T.border}`, fontSize: 11 }}>
-      <span style={{ color: T.ink, fontFamily: "monospace" }}>{eq}</span>
-      <span style={{ color: color || T.syn_main, fontWeight: 500, fontFamily: "monospace" }}>{result}</span>
+    <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 10, padding: "6px 0", borderBottom: `1px solid ${T.border}`, fontSize: 14, textAlign: "left" }}>
+      <span style={{ color: T.ink, fontFamily: "monospace" }}>{fx(eq)}</span>
+      <span style={{ color: color || T.syn_main, fontWeight: 500, fontFamily: "monospace" }}>{fx(result)}</span>
     </div>
   );
 }
 
 function InfoRow({ label, value }) {
   return (
-    <div style={{ display: "flex", justifyContent: "space-between", fontSize: 11, padding: "3px 0", borderBottom: `1px solid ${tint(T.border, "44")}` }}>
-      <span style={{ color: T.muted }}>{label}</span>
-      <span style={{ color: T.ink, fontWeight: 500 }}>{value}</span>
+    <div style={{ display: "flex", justifyContent: "space-between", gap: 12, fontSize: 14, padding: "6px 0", borderBottom: `1px solid ${tint(T.border, "44")}`, textAlign: "left" }}>
+      <span style={{ color: T.muted }}>{fx(label)}</span>
+      <span style={{ color: T.ink, fontWeight: 500 }}>{fx(value)}</span>
     </div>
   );
 }
 
-const mb = { fontFamily: "monospace", fontSize: 12, lineHeight: 1.9, background: T.surface, borderRadius: 10, padding: "14px 18px", border: `1px solid ${tint(T.border, "40")}`, marginBottom: 10 };
+const mb = { fontFamily: "monospace", fontSize: 14.5, lineHeight: 1.8, textAlign: "left", background: T.surface, borderRadius: 10, padding: "14px 18px", border: `1px solid ${tint(T.border, "40")}`, marginBottom: 10, overflowX: "auto" };
 
 // ═══════════════════════════════════════════════════════════════════════════
 // SOLAR CELL CARD WITH STEP-BY-STEP ANIMATION
@@ -90,31 +90,31 @@ function SolarCellCard({ mat, eg, method, recipe, eff, color, steps }) {
   useEffect(() => { if (!expanded) return; const id = setInterval(() => setTick(t => t + 1), 80); return () => clearInterval(id); }, [expanded]);
 
   return (
-    <div style={{ padding: "8px 10px", cursor: "pointer" }} onClick={() => setExpanded(!expanded)}>
+    <div style={{ padding: "8px 10px", cursor: "pointer", textAlign: "left" }} onClick={() => setExpanded(!expanded)}>
       <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-        <div style={{ fontSize: 12, fontWeight: 500, color }}>{mat}</div>
-        <span style={{ fontSize: 9, color: expanded ? color : T.muted, fontWeight: 500 }}>{expanded ? "▼ CLOSE" : "▶ ANIMATE"}</span>
+        <div style={{ fontSize: 16, fontWeight: 500, color }}>{mat}</div>
+        <span style={{ fontSize: 13.5, color: expanded ? color : T.muted, fontWeight: 500 }}>{expanded ? "▼ Close" : "▶ Animate"}</span>
       </div>
-      <div style={{ fontSize: 10, color: T.ink, marginTop: 2 }}>E<sub>g</sub> = {eg}</div>
-      <div style={{ fontSize: 10, color: T.muted, marginTop: 4 }}><b>Method:</b> {method}</div>
-      <div style={{ fontSize: 10, color: T.muted, marginTop: 2 }}><b>Recipe:</b> {recipe}</div>
-      <div style={{ fontSize: 10, color, fontWeight: 500, marginTop: 4 }}>Best η: {eff}</div>
+      <div style={{ fontSize: 14, color: T.ink, marginTop: 2 }}>E<sub>g</sub> = {eg}</div>
+      <div style={{ fontSize: 14, color: T.muted, marginTop: 4 }}><b>Method:</b> {method}</div>
+      <div style={{ fontSize: 14, color: T.muted, marginTop: 2 }}><b>Recipe:</b> {recipe}</div>
+      <div style={{ fontSize: 14, color, fontWeight: 500, marginTop: 4 }}>Best η: {eff}</div>
 
       {expanded && steps && (
         <div style={{ marginTop: 8, borderTop: `1px solid ${tint(color, "20")}`, paddingTop: 8 }} onClick={e => e.stopPropagation()}>
-          <div style={{ display: "flex", gap: 3, marginBottom: 6, flexWrap: "wrap" }}>
+          <div style={{ display: "flex", gap: 4, marginBottom: 8, flexWrap: "wrap" }}>
             {steps.map((s, i) => (
               <button key={i} onClick={() => setActiveStep(i)} style={{
-                padding: "3px 8px", borderRadius: 6, border: `1.5px solid ${activeStep === i ? color : T.border}`,
+                padding: "7px 13px", borderRadius: 6, border: `1.5px solid ${activeStep === i ? color : T.border}`,
                 background: activeStep === i ? tint(color, "18") : T.bg, color: activeStep === i ? color : T.muted,
-                cursor: "pointer", fontSize: 9, fontFamily: "inherit", fontWeight: activeStep === i ? 500 : 400
-              }}>{s.icon} {i + 1}</button>
+                cursor: "pointer", fontSize: 14, fontFamily: "inherit", fontWeight: activeStep === i ? 500 : 400, textAlign: "center"
+              }}>{s.icon ? `${s.icon} ` : ""}Step {i + 1}</button>
             ))}
           </div>
-          <div style={{ fontSize: 11, fontWeight: 500, color, marginBottom: 4 }}>{steps[activeStep].title}</div>
-          <div style={{ fontSize: 10, lineHeight: 1.6, color: T.ink, marginBottom: 6 }}>{steps[activeStep].desc}</div>
+          <div style={{ fontSize: 15, fontWeight: 500, color, marginBottom: 4 }}>{steps[activeStep].title}</div>
+          <div style={{ fontSize: 16, lineHeight: 1.78, color: T.ink, marginBottom: 8 }}>{steps[activeStep].desc}</div>
 
-          <svg width="100%" viewBox="0 0 320 160" style={{ background: T.bg, borderRadius: 8, border: `1px solid ${T.border}`, display: "block" }}>
+          <svg width="100%" viewBox="0 0 320 160" style={{ background: T.bg, borderRadius: 8, border: `1px solid ${T.border}`, display: "block", maxWidth: 440, margin: "0 auto" }}>
             {steps[activeStep].render(tick, color)}
           </svg>
         </div>
@@ -153,7 +153,7 @@ function CVDSection() {
   const cvdVariants = [
     { name: "APCVD", pressure: "Atmospheric (760 Torr)", temp: "300-500°C", rate: "1-10 μm/min", use: "TCO (FTO), SiO₂, low-cost coatings", color: T.syn_cvd },
     { name: "LPCVD", pressure: "0.1-10 Torr", temp: "400-900°C", rate: "1-50 nm/min", use: "Poly-Si, Si₃N₄, high-quality conformal films", color: T.syn_main },
-    { name: "PECVD", pressure: "0.1-2 Torr", temp: "200-400°C", rate: "10-100 nm/min", use: "a-Si:H, SiNx passivation, low-T deposition", color: T.syn_pvd },
+    { name: "PECVD", pressure: "0.1-2 Torr", temp: "200-400°C", rate: "10-100 nm/min", use: "a-Si:H, SiNₓ passivation, low-T deposition", color: T.syn_pvd },
     { name: "MOCVD", pressure: "10-760 Torr", temp: "500-800°C", rate: "0.1-5 μm/hr", use: "III-V (GaAs, InP), LEDs, laser diodes", color: T.syn_sol },
   ];
 
@@ -162,8 +162,8 @@ function CVDSection() {
   return (
     <div style={{ display: "flex", flexDirection: "column", gap: 6 }}>
       <FAQAccordion title="What is CVD? (Chemical Vapor Deposition)" color={T.syn_cvd} isOpen={openItem === "cvd_what"} onClick={() => toggle("cvd_what")}>
-        <div style={{ display: "flex", gap: 10, padding: "2px 0", marginBottom: 12 }}>
-          <span style={{ fontSize: 11, lineHeight: 1.7, color: T.ink }}>Like invisible spray painting with chemistry. Gas-phase precursors flow over a hot substrate, decompose, and deposit a thin film atom by atom. The substrate never sees a liquid or solid source — everything arrives as vapor. CVD is the workhorse of the semiconductor industry: Si wafers, SiO₂ insulators, Si₃N₄ passivation, iii-V LEDs, and diamond coatings.</span>
+        <div style={{ fontSize: 16.5, lineHeight: 1.78, color: T.ink, textAlign: "justify", marginBottom: 12 }}>
+          Like invisible spray painting with chemistry. Gas-phase precursors flow over a hot substrate, decompose, and deposit a thin film atom by atom. The substrate never sees a liquid or solid source — everything arrives as vapor. CVD is the workhorse of the semiconductor industry: Si wafers, SiO₂ insulators, Si₃N₄ passivation, III-V LEDs, and diamond coatings.
         </div>
         <div style={mb}>
           <span style={{ color: T.syn_cvd, fontWeight: 500 }}>General CVD reaction:</span><br />
@@ -172,91 +172,88 @@ function CVDSection() {
           {"  Example: TiCl₄(g) + 2H₂O(g) → TiO₂(s) + 4HCl(g)  (titanium dioxide)"}<br />
           {"  Example: WF₆(g) + 3H₂(g) → W(s) + 6HF(g)  (tungsten contacts)"}
         </div>
-        <div style={{ display: "grid", gridTemplateColumns: "repeat(4, 1fr)", gap: 6 }}>
+        <div style={{ display: "grid", gridTemplateColumns: "repeat(4, 1fr)", gap: 8 }}>
           {cvdVariants.map(v => (
-            <div key={v.name} style={{ padding: "8px", fontSize: 10 }}>
-              <div style={{ fontWeight: 500, color: v.color, fontSize: 12, marginBottom: 4 }}>{v.name}</div>
-              <div style={{ color: T.muted }}>{v.pressure}</div>
-              <div style={{ color: T.muted }}>{v.temp}</div>
-              <div style={{ color: T.ink, fontWeight: 500, marginTop: 4 }}>{v.use}</div>
+            <div key={v.name} style={{ padding: "10px", fontSize: 14, lineHeight: 1.55, textAlign: "left" }}>
+              <div style={{ fontWeight: 500, color: v.color, fontSize: 15, marginBottom: 4, textAlign: "left" }}>{v.name}</div>
+              <div style={{ color: T.muted, textAlign: "left" }}>{v.pressure}</div>
+              <div style={{ color: T.muted, textAlign: "left" }}>{v.temp}</div>
+              <div style={{ color: T.ink, fontWeight: 500, marginTop: 4, textAlign: "left" }}>{v.use}</div>
             </div>
           ))}
         </div>
       </FAQAccordion>
 
       <FAQAccordion title="Interactive: Step-by-Step CVD Process (click each step)" color={T.syn_main} isOpen={openItem === "cvd_steps"} onClick={() => toggle("cvd_steps")}>
-        <div style={{ display: "flex", gap: 4, marginBottom: 12, flexWrap: "wrap" }}>
+        <div style={{ display: "flex", gap: 6, marginBottom: 12, flexWrap: "wrap" }}>
           {steps.map((s, i) => (
             <button key={i} onClick={() => setCvdStep(i)} style={{
-              padding: "5px 10px", borderRadius: 8, border: `2px solid ${cvdStep === i ? s.color : T.border}`,
+              padding: "7px 13px", borderRadius: 8, border: `2px solid ${cvdStep === i ? s.color : T.border}`,
               background: cvdStep === i ? tint(s.color, "18") : T.bg, color: cvdStep === i ? s.color : T.muted,
-              cursor: "pointer", fontSize: 10, fontFamily: "inherit", fontWeight: cvdStep === i ? 500 : 400
-            }}>{s.icon} {i + 1}</button>
+              cursor: "pointer", fontSize: 14, fontFamily: "inherit", textAlign: "center", fontWeight: cvdStep === i ? 500 : 400
+            }}>Step {i + 1}</button>
           ))}
         </div>
-        <div style={{ display: "flex", gap: 10, padding: "3px 0", marginBottom: 12 }}>
-          <span style={{ fontSize: 20, flexShrink: 0 }}>{step.icon}</span>
-          <div>
-            <div style={{ fontSize: 13, fontWeight: 500, color: step.color, marginBottom: 4 }}>{step.title}</div>
-            <div style={{ fontSize: 11, lineHeight: 1.7, color: T.ink }}>{step.analogy}</div>
-          </div>
+        <div style={{ padding: "3px 0", marginBottom: 12 }}>
+          <div style={{ fontSize: 16, fontWeight: 500, color: step.color, marginBottom: 6 }}>{step.title}</div>
+          <div style={{ fontSize: 16.5, lineHeight: 1.78, color: T.ink, textAlign: "justify" }}>{step.analogy}</div>
         </div>
 
-        <svg width={420} height={260} style={{ background: T.bg, borderRadius: 10, border: `1px solid ${T.border}`, display: "block", margin: "0 auto", overflow: "hidden" }}>
-          <rect x={15} y={15} width={390} height={230} rx={6} fill={T.surface} />
+        <svg width="100%" viewBox="0 0 500 290" style={{ background: T.bg, borderRadius: 10, border: `1px solid ${T.border}`, display: "block", margin: "0 auto", overflow: "hidden" }}>
+          <rect x={12} y={12} width={476} height={266} rx={8} fill={T.surface} />
           {/* Chamber walls */}
-          <rect x={40} y={40} width={340} height={180} rx={10} fill={T.bg} stroke={"color-mix(in srgb, var(--ink) 19%, transparent)"} strokeWidth={2} />
+          <rect x={82} y={36} width={336} height={204} rx={10} fill={T.bg} stroke={"color-mix(in srgb, var(--ink) 19%, transparent)"} strokeWidth={2} />
           {/* Substrate (heated stage) */}
-          <rect x={100} y={185} width={220} height={20} rx={3} fill={tint(T.syn_sol, "60")} stroke={T.syn_sol} strokeWidth={1.5} />
-          <text x={210} y={198} textAnchor="middle" fill={T.syn_sol} fontSize={9} fontWeight={500}>Substrate ({cvdT}°C)</text>
+          <rect x={130} y={200} width={240} height={26} rx={4} fill={tint(T.syn_sol, "22")} stroke={T.syn_sol} strokeWidth={1.5} />
+          <text x={250} y={217} textAnchor="middle" fill={T.syn_sol} fontSize={12.5} fontWeight={500}>Substrate ({cvdT}°C)</text>
           {/* Growing film */}
-          <rect x={100} y={178} width={220} height={7} rx={2} fill={tint(T.syn_cvd, "70")} stroke={T.syn_cvd} strokeWidth={0.5}>
-            {cvdStep >= 4 && <animate attributeName="height" values="3;7;3" dur="2s" repeatCount="indefinite" />}
+          <rect x={130} y={192} width={240} height={8} rx={2} fill={tint(T.syn_cvd, "70")} stroke={T.syn_cvd} strokeWidth={0.5}>
+            {cvdStep >= 4 && <animate attributeName="height" values="4;8;4" dur="2s" repeatCount="indefinite" />}
           </rect>
 
           {/* Gas inlet */}
-          <rect x={20} y={80} width={25} height={40} rx={3} fill={tint(T.syn_cvd, "20")} stroke={T.syn_cvd} strokeWidth={1} />
-          <text x={32} y={105} textAnchor="middle" fill={T.syn_cvd} fontSize={7} fontWeight={500}>GAS IN</text>
+          <rect x={18} y={96} width={64} height={44} rx={4} fill={tint(T.syn_cvd, "18")} stroke={T.syn_cvd} strokeWidth={1.2} />
+          <text x={50} y={122} textAnchor="middle" fill={T.syn_cvd} fontSize={12} fontWeight={500}>Gas in</text>
 
           {/* Gas outlet */}
-          <rect x={375} y={80} width={25} height={40} rx={3} fill={"color-mix(in srgb, var(--muted) 13%, transparent)"} stroke={T.muted} strokeWidth={1} />
-          <text x={387} y={105} textAnchor="middle" fill={T.muted} fontSize={7}>OUT</text>
+          <rect x={418} y={96} width={64} height={44} rx={4} fill={"color-mix(in srgb, var(--muted) 13%, transparent)"} stroke={T.muted} strokeWidth={1.2} />
+          <text x={450} y={122} textAnchor="middle" fill={T.muted} fontSize={12} fontWeight={500}>Out</text>
 
           {/* Step-specific animations */}
           {cvdStep === 0 && Array.from({ length: 8 }, (_, i) => (
-            <circle key={i} cx={50 + (tick * 2 + i * 30) % 300} cy={80 + i * 10 + 5 * Math.sin(tick * 0.1 + i)} r={3} fill={tint(T.syn_cvd, "90")} />
+            <circle key={i} cx={92 + (tick * 2 + i * 35) % 300} cy={82 + i * 11 + 5 * Math.sin(tick * 0.1 + i)} r={3.5} fill={tint(T.syn_cvd, "90")} />
           ))}
 
           {cvdStep === 1 && <>
             {Array.from({ length: 6 }, (_, i) => {
-              const x = 100 + i * 40; const y = 100 + 20 * Math.sin(tick * 0.12 + i);
-              return <g key={i}><circle cx={x} cy={y} r={4} fill={tint(T.syn_cvd, "60")} /><circle cx={x + 5} cy={y - 5} r={2.5} fill={tint(T.syn_sol, "80")} /></g>;
+              const x = 120 + i * 50; const y = 118 + 20 * Math.sin(tick * 0.12 + i);
+              return <g key={i}><circle cx={x} cy={y} r={4.5} fill={tint(T.syn_cvd, "60")} /><circle cx={x + 6} cy={y - 6} r={3} fill={tint(T.syn_sol, "80")} /></g>;
             })}
-            <text x={210} y={70} textAnchor="middle" fill={T.syn_sol} fontSize={10} fontWeight={500}>Gas-phase decomposition</text>
+            <text x={250} y={68} textAnchor="middle" fill={T.syn_sol} fontSize={13} fontWeight={500}>Gas-phase decomposition</text>
           </>}
 
           {cvdStep === 2 && Array.from({ length: 10 }, (_, i) => (
-            <circle key={i} cx={110 + i * 22} cy={150 + (tick + i * 5) % 30} r={3} fill={tint(T.syn_main, "cc")}>
-              <animate attributeName="cy" values={`${120};${175};${175}`} dur="1.5s" repeatCount="indefinite" begin={`${i * 0.15}s`} />
+            <circle key={i} cx={140 + i * 24} cy={150 + (tick + i * 5) % 35} r={3.5} fill={tint(T.syn_main, "cc")}>
+              <animate attributeName="cy" values="118;188;188" dur="1.5s" repeatCount="indefinite" begin={`${i * 0.15}s`} />
             </circle>
           ))}
 
           {cvdStep === 3 && Array.from({ length: 8 }, (_, i) => (
-            <circle key={i} cx={120 + (tick * 1.5 + i * 25) % 180} cy={176} r={3} fill={tint(T.syn_spin, "cc")}>
-              <animate attributeName="cx" values={`${120 + i * 25};${130 + i * 25};${120 + i * 25}`} dur="1s" repeatCount="indefinite" begin={`${i * 0.1}s`} />
+            <circle key={i} cx={145 + (tick * 1.5 + i * 25) % 210} cy={189} r={3.5} fill={tint(T.syn_spin, "cc")}>
+              <animate attributeName="cx" values={`${145 + i * 26};${158 + i * 26};${145 + i * 26}`} dur="1s" repeatCount="indefinite" begin={`${i * 0.1}s`} />
             </circle>
           ))}
 
           {cvdStep === 4 && <>
             {Array.from({ length: 5 }, (_, i) => (
-              <circle key={i} cx={150 + i * 30} cy={140 - (tick + i * 8) % 60} r={2.5} fill={"color-mix(in srgb, var(--muted) 50%, transparent)"}>
-                <animate attributeName="cy" values={`${170};${60}`} dur="2s" repeatCount="indefinite" begin={`${i * 0.3}s`} />
+              <circle key={i} cx={170 + i * 38} cy={150 - (tick + i * 8) % 60} r={3} fill={"color-mix(in srgb, var(--muted) 50%, transparent)"}>
+                <animate attributeName="cy" values="180;84" dur="2s" repeatCount="indefinite" begin={`${i * 0.3}s`} />
               </circle>
             ))}
-            <text x={280} y={70} fill={T.muted} fontSize={9}>Byproducts ↑</text>
+            <text x={335} y={66} textAnchor="middle" fill={T.muted} fontSize={12.5} fontWeight={500}>Byproducts ↑</text>
           </>}
 
-          <text x={210} y={248} textAnchor="middle" fill={T.muted} fontSize={9} fontWeight={500}>{step.title}</text>
+          <text x={250} y={264} textAnchor="middle" fill={T.muted} fontSize={12.5} fontWeight={500}>{step.title}</text>
         </svg>
       </FAQAccordion>
 
@@ -266,9 +263,9 @@ function CVDSection() {
             <SliderRow label="Substrate temperature" value={cvdT} min={200} max={1000} step={10} onChange={setCvdT} color={T.syn_sol} unit=" °C" format={v => v.toFixed(0)} />
             <SliderRow label="Chamber pressure" value={cvdP} min={0.01} max={760} step={0.1} onChange={setCvdP} color={T.syn_cvd} unit=" Torr" format={v => v < 1 ? v.toFixed(2) : v.toFixed(0)} />
             <SliderRow label="Growth rate" value={cvdRate} min={0.1} max={100} step={0.1} onChange={setCvdRate} color={T.syn_main} unit=" nm/min" />
-            <div style={{ marginTop: 8, fontSize: 11, color: T.muted, lineHeight: 1.6, background: tint(T.syn_cvd, "08"), borderRadius: 8, padding: "8px 12px" }}>
-              {cvdT < 300 && <span style={{ color: T.syn_ald, fontWeight: 500 }}>Very low T — consider pecvd (plasma assists decomposition).</span>}
-              {cvdT >= 300 && cvdT < 600 && <span>Moderate T — lpcvd range. Good for conformal coatings.</span>}
+            <div style={{ marginTop: 8, fontSize: 14.5, color: T.muted, lineHeight: 1.65, textAlign: "left", background: tint(T.syn_cvd, "08"), borderRadius: 8, padding: "10px 14px" }}>
+              {cvdT < 300 && <span style={{ color: T.syn_ald, fontWeight: 500 }}>Very low T — consider PECVD (plasma assists decomposition).</span>}
+              {cvdT >= 300 && cvdT < 600 && <span>Moderate T — LPCVD range. Good for conformal coatings.</span>}
               {cvdT >= 600 && <span style={{ color: T.syn_sol }}>High T — thermal CVD. Excellent crystallinity, fast growth.</span>}
             </div>
           </div>
@@ -287,14 +284,14 @@ function CVDSection() {
         <div style={{ display: "flex", flexDirection: "column", gap: 14 }}>
 
           <Card title="Numerical Example 1: LPCVD Poly-Si Deposition Rate" color={T.syn_cvd} formula="Arrhenius: R = R₀·exp(−Eₐ/kT)">
-            <div style={{ fontSize: 12, color: T.ink, lineHeight: 1.7, marginBottom: 14 }}>
+            <div style={{ fontSize: 16.5, color: T.ink, lineHeight: 1.78, textAlign: "justify", marginBottom: 14 }}>
               <strong>The Experiment:</strong> You need to deposit 300 nm of polycrystalline silicon (poly-Si) by LPCVD using silane (SiH₄) decomposition. Your advisor says "run the furnace at 625°C." You need to calculate the deposition rate, total deposition time, and verify the regime is surface-reaction limited.
             </div>
             <div style={{ padding: "3px 0", marginBottom: 14 }}>
-              <div style={{ fontSize: 10, fontWeight: 500, color: T.syn_cvd, marginBottom: 6 }}>Think of it this way:</div>
-              <div style={{ fontSize: 11, color: T.ink, lineHeight: 1.7 }}>CVD growth rate follows the Arrhenius equation — just like baking a cake, higher temperature speeds up the reaction exponentially. But there are two regimes: at low temperature, the surface reaction is slow (reaction-limited, good uniformity); at high temperature, gas transport can't keep up (mass-transport-limited, poor uniformity).</div>
+              <div style={{ fontSize: 14.5, fontWeight: 500, color: T.syn_cvd, marginBottom: 6 }}>Think of it this way:</div>
+              <div style={{ fontSize: 16.5, color: T.ink, lineHeight: 1.78, textAlign: "justify" }}>CVD growth rate follows the Arrhenius equation — just like baking a cake, higher temperature speeds up the reaction exponentially. But there are two regimes: at low temperature, the surface reaction is slow (reaction-limited, good uniformity); at high temperature, gas transport can't keep up (mass-transport-limited, poor uniformity).</div>
             </div>
-            <div style={{ fontSize: 11, color: T.muted, marginBottom: 8 }}><strong style={{ color: T.ink }}>Step 1 — Given Parameters:</strong></div>
+            <div style={{ fontSize: 14.5, color: T.muted, marginBottom: 8 }}><strong style={{ color: T.ink }}>Step 1 — Given Parameters:</strong></div>
             <div style={{ display: "flex", flexDirection: "column", gap: 4, marginBottom: 14 }}>
               <InfoRow label="Precursor" value="SiH₄ (silane) → Si + 2H₂" />
               <InfoRow label="Chamber pressure" value="0.3 Torr (LPCVD)" />
@@ -303,7 +300,7 @@ function CVDSection() {
               <InfoRow label="Pre-exponential R₀" value="1.5 × 10⁸ nm/min" />
               <InfoRow label="Target thickness" value="300 nm" />
             </div>
-            <div style={{ fontSize: 11, color: T.muted, marginBottom: 8 }}><strong style={{ color: T.ink }}>Step 2 — Calculate Deposition Rate:</strong></div>
+            <div style={{ fontSize: 14.5, color: T.muted, marginBottom: 8 }}><strong style={{ color: T.ink }}>Step 2 — Calculate Deposition Rate:</strong></div>
             <div style={{ display: "flex", flexDirection: "column", gap: 2, marginBottom: 14 }}>
               <CalcRow eq="R = R₀ · exp(−Eₐ / kT)" result="" color={T.syn_cvd} />
               <CalcRow eq="kT = (8.617 × 10⁻⁵ eV/K)(898 K)" result="0.0774 eV" color={T.syn_cvd} />
@@ -311,12 +308,12 @@ function CVDSection() {
               <CalcRow eq="exp(−21.96)" result="2.89 × 10⁻¹⁰" color={T.syn_cvd} />
               <CalcRow eq="R = 1.5 × 10⁸ × 2.89 × 10⁻¹⁰" result="43.4 nm/min" color={T.syn_cvd} />
             </div>
-            <div style={{ fontSize: 11, color: T.muted, marginBottom: 8 }}><strong style={{ color: T.ink }}>Step 3 — Calculate Deposition Time:</strong></div>
+            <div style={{ fontSize: 14.5, color: T.muted, marginBottom: 8 }}><strong style={{ color: T.ink }}>Step 3 — Calculate Deposition Time:</strong></div>
             <div style={{ display: "flex", flexDirection: "column", gap: 2, marginBottom: 14 }}>
               <CalcRow eq="t = thickness / rate = 300 nm / 43.4 nm/min" result="6.9 min" color={T.syn_cvd} />
               <CalcRow eq="Round up with safety margin" result="~8 min total" color={T.syn_cvd} />
             </div>
-            <div style={{ fontSize: 11, color: T.muted, marginBottom: 8 }}><strong style={{ color: T.ink }}>Step 4 — Verify Regime:</strong></div>
+            <div style={{ fontSize: 14.5, color: T.muted, marginBottom: 8 }}><strong style={{ color: T.ink }}>Step 4 — Verify Regime:</strong></div>
             <div style={{ display: "flex", flexDirection: "column", gap: 4, marginBottom: 14 }}>
               <InfoRow label="At 625°C" value="Surface-reaction limited (good!)" />
               <InfoRow label="Transition temperature" value="~700°C for SiH₄ LPCVD" />
@@ -324,16 +321,16 @@ function CVDSection() {
               <InfoRow label="Why this matters" value="Uniform poly-Si gate electrodes across 150mm wafer" />
             </div>
             <div style={{ padding: "3px 0" }}>
-              <div style={{ fontSize: 9, letterSpacing: 2, color: T.syn_cvd, fontWeight: 500, marginBottom: 4, textTransform: "none" }}>Interpretation</div>
-              <div style={{ fontSize: 11, color: T.ink, lineHeight: 1.7 }}>At 625°C, poly-Si grows at ~43 nm/min in lpcvd. The 300 nm film needs ~7-8 minutes. Because we are in the surface-reaction-limited regime (below 700°C), film thickness will be uniform across the wafer. If we raised temperature to 800°C, the rate would jump to ~500 nm/min but uniformity would degrade — gas can't reach the wafer center fast enough.</div>
+              <div style={{ fontSize: 14, letterSpacing: 0.6, color: T.syn_cvd, fontWeight: 500, marginBottom: 4, textTransform: "none" }}>Interpretation</div>
+              <div style={{ fontSize: 16.5, color: T.ink, lineHeight: 1.78, textAlign: "justify" }}>At 625°C, poly-Si grows at ~43 nm/min in LPCVD. The 300 nm film needs ~7-8 minutes. Because we are in the surface-reaction-limited regime (below 700°C), film thickness will be uniform across the wafer. If we raised temperature to 800°C, the rate would jump to ~500 nm/min but uniformity would degrade — gas can't reach the wafer center fast enough.</div>
             </div>
           </Card>
 
           <Card title="Numerical Example 2: PECVD SiNₓ Anti-Reflection Coating" color={T.syn_cvd} formula="λ/4n thickness for minimum reflection">
-            <div style={{ fontSize: 12, color: T.ink, lineHeight: 1.7, marginBottom: 14 }}>
+            <div style={{ fontSize: 16.5, color: T.ink, lineHeight: 1.78, textAlign: "justify", marginBottom: 14 }}>
               <strong>The Experiment:</strong> You are fabricating a silicon solar cell and need to deposit a SiNₓ anti-reflection coating by PECVD. The coating must minimize reflection at 600 nm (peak of solar spectrum). You need to calculate the optimal thickness and the deposition time.
             </div>
-            <div style={{ fontSize: 11, color: T.muted, marginBottom: 8 }}><strong style={{ color: T.ink }}>Step 1 — Design Parameters:</strong></div>
+            <div style={{ fontSize: 14.5, color: T.muted, marginBottom: 8 }}><strong style={{ color: T.ink }}>Step 1 — Design Parameters:</strong></div>
             <div style={{ display: "flex", flexDirection: "column", gap: 4, marginBottom: 14 }}>
               <InfoRow label="Target wavelength" value="λ = 600 nm" />
               <InfoRow label="SiNₓ refractive index" value="n = 2.05 (at 600 nm)" />
@@ -341,34 +338,34 @@ function CVDSection() {
               <InfoRow label="PECVD gases" value="SiH₄ + NH₃ + N₂ at 400°C" />
               <InfoRow label="Deposition rate" value="15 nm/min (typical PECVD SiNₓ)" />
             </div>
-            <div style={{ fontSize: 11, color: T.muted, marginBottom: 8 }}><strong style={{ color: T.ink }}>Step 2 — Calculate Optimal Thickness:</strong></div>
+            <div style={{ fontSize: 14.5, color: T.muted, marginBottom: 8 }}><strong style={{ color: T.ink }}>Step 2 — Calculate Optimal Thickness:</strong></div>
             <div style={{ display: "flex", flexDirection: "column", gap: 2, marginBottom: 14 }}>
               <CalcRow eq="t = λ / (4n)" result="" color={T.syn_pvd} />
               <CalcRow eq="t = 600 nm / (4 × 2.05)" result="" color={T.syn_pvd} />
               <CalcRow eq="t = 600 / 8.20" result="73.2 nm" color={T.syn_pvd} />
             </div>
-            <div style={{ fontSize: 11, color: T.muted, marginBottom: 8 }}><strong style={{ color: T.ink }}>Step 3 — Deposition Time:</strong></div>
+            <div style={{ fontSize: 14.5, color: T.muted, marginBottom: 8 }}><strong style={{ color: T.ink }}>Step 3 — Deposition Time:</strong></div>
             <div style={{ display: "flex", flexDirection: "column", gap: 2, marginBottom: 14 }}>
               <CalcRow eq="time = 73.2 nm / 15 nm/min" result="4.9 min" color={T.syn_pvd} />
             </div>
-            <div style={{ fontSize: 11, color: T.muted, marginBottom: 8 }}><strong style={{ color: T.ink }}>Step 4 — Reflection Reduction:</strong></div>
+            <div style={{ fontSize: 14.5, color: T.muted, marginBottom: 8 }}><strong style={{ color: T.ink }}>Step 4 — Reflection Reduction:</strong></div>
             <div style={{ display: "flex", flexDirection: "column", gap: 4, marginBottom: 14 }}>
               <InfoRow label="Bare Si reflection" value="~35% at 600 nm" />
               <InfoRow label="With SiNₓ coating" value="< 3% at 600 nm" />
               <InfoRow label="Weighted average (AM1.5)" value="~8% average across 400-1100 nm" />
-              <InfoRow label="Current gain" value="Jsc increases from ~33 to ~39 mA/cm²" />
+              <InfoRow label="Current gain" value="J_sc increases from ~33 to ~39 mA/cm²" />
             </div>
             <div style={{ padding: "3px 0" }}>
-              <div style={{ fontSize: 9, letterSpacing: 2, color: T.syn_pvd, fontWeight: 500, marginBottom: 4, textTransform: "none" }}>Interpretation</div>
-              <div style={{ fontSize: 11, color: T.ink, lineHeight: 1.7 }}>A 73 nm SiNₓ coating deposited in just 5 minutes by pecvd cuts reflection from 35% to under 3% at the target wavelength. This is why every commercial silicon solar cell has a blue-purple appearance — that's the SiNₓ anti-reflection coating! The pecvd process also passivates surface dangling bonds with hydrogen, reducing recombination.</div>
+              <div style={{ fontSize: 14, letterSpacing: 0.6, color: T.syn_pvd, fontWeight: 500, marginBottom: 4, textTransform: "none" }}>Interpretation</div>
+              <div style={{ fontSize: 16.5, color: T.ink, lineHeight: 1.78, textAlign: "justify" }}>A 73 nm SiNₓ coating deposited in just 5 minutes by PECVD cuts reflection from 35% to under 3% at the target wavelength. This is why every commercial silicon solar cell has a blue-purple appearance — that's the SiNₓ anti-reflection coating! The PECVD process also passivates surface dangling bonds with hydrogen, reducing recombination.</div>
             </div>
           </Card>
 
           <Card title="Numerical Example 3: MOCVD GaAs Growth Rate from TMGa Flow" color={T.syn_cvd} formula="R = F_TMGa × M_GaAs / (ρ × A)">
-            <div style={{ fontSize: 12, color: T.ink, lineHeight: 1.7, marginBottom: 14 }}>
+            <div style={{ fontSize: 16.5, color: T.ink, lineHeight: 1.78, textAlign: "justify", marginBottom: 14 }}>
               <strong>The Experiment:</strong> You're growing a GaAs solar cell absorber by MOCVD. The trimethylgallium (TMGa) bubbler is set to deliver 10 μmol/min of Ga. You need to calculate the expected growth rate on a 2-inch (50 mm diameter) substrate.
             </div>
-            <div style={{ fontSize: 11, color: T.muted, marginBottom: 8 }}><strong style={{ color: T.ink }}>Step 1 — Given Parameters:</strong></div>
+            <div style={{ fontSize: 14.5, color: T.muted, marginBottom: 8 }}><strong style={{ color: T.ink }}>Step 1 — Given Parameters:</strong></div>
             <div style={{ display: "flex", flexDirection: "column", gap: 4, marginBottom: 14 }}>
               <InfoRow label="TMGa molar flow" value="F = 10 μmol/min" />
               <InfoRow label="GaAs molar mass" value="M = 144.6 g/mol" />
@@ -376,31 +373,31 @@ function CVDSection() {
               <InfoRow label="Substrate area" value="A = π(2.5)² = 19.63 cm²" />
               <InfoRow label="Growth temperature" value="650°C, V/III = 60" />
             </div>
-            <div style={{ fontSize: 11, color: T.muted, marginBottom: 8 }}><strong style={{ color: T.ink }}>Step 2 — Volume of GaAs deposited per minute:</strong></div>
+            <div style={{ fontSize: 14.5, color: T.muted, marginBottom: 8 }}><strong style={{ color: T.ink }}>Step 2 — Volume of GaAs deposited per minute:</strong></div>
             <div style={{ display: "flex", flexDirection: "column", gap: 2, marginBottom: 14 }}>
               <CalcRow eq="mass/min = F × M = 10×10⁻⁶ mol/min × 144.6 g/mol" result="1.446 × 10⁻³ g/min" color={T.syn_main} />
               <CalcRow eq="volume/min = mass/ρ = 1.446×10⁻³ / 5.32" result="2.72 × 10⁻⁴ cm³/min" color={T.syn_main} />
             </div>
-            <div style={{ fontSize: 11, color: T.muted, marginBottom: 8 }}><strong style={{ color: T.ink }}>Step 3 — Growth Rate:</strong></div>
+            <div style={{ fontSize: 14.5, color: T.muted, marginBottom: 8 }}><strong style={{ color: T.ink }}>Step 3 — Growth Rate:</strong></div>
             <div style={{ display: "flex", flexDirection: "column", gap: 2, marginBottom: 14 }}>
               <CalcRow eq="R = volume / area = 2.72×10⁻⁴ cm³/min / 19.63 cm²" result="1.39 × 10⁻⁵ cm/min" color={T.syn_main} />
               <CalcRow eq="Convert to μm/hr: × 10⁴ × 60" result="8.3 nm/min = 0.50 μm/hr" color={T.syn_main} />
             </div>
-            <div style={{ fontSize: 11, color: T.muted, marginBottom: 8 }}><strong style={{ color: T.ink }}>Step 4 — Time for 3 μm absorber:</strong></div>
+            <div style={{ fontSize: 14.5, color: T.muted, marginBottom: 8 }}><strong style={{ color: T.ink }}>Step 4 — Time for 3 μm absorber:</strong></div>
             <div style={{ display: "flex", flexDirection: "column", gap: 2, marginBottom: 14 }}>
               <CalcRow eq="t = 3 μm / 0.50 μm/hr" result="6.0 hours" color={T.syn_main} />
             </div>
             <div style={{ padding: "3px 0" }}>
-              <div style={{ fontSize: 9, letterSpacing: 2, color: T.syn_main, fontWeight: 500, marginBottom: 4, textTransform: "none" }}>Interpretation</div>
-              <div style={{ fontSize: 11, color: T.ink, lineHeight: 1.7 }}>In mocvd at 650°C, the growth rate is controlled by the Group iii precursor flow (TMGa). At 10 μmol/min, GaAs grows at ~0.5 μm/hr. A 3 μm solar cell absorber takes ~6 hours — this is why mocvd GaAs cells are expensive. Doubling the TMGa flow doubles the rate, but V/iii ratio drops and crystal quality suffers.</div>
+              <div style={{ fontSize: 14, letterSpacing: 0.6, color: T.syn_main, fontWeight: 500, marginBottom: 4, textTransform: "none" }}>Interpretation</div>
+              <div style={{ fontSize: 16.5, color: T.ink, lineHeight: 1.78, textAlign: "justify" }}>In MOCVD at 650°C, the growth rate is controlled by the Group III precursor flow (TMGa). At 10 μmol/min, GaAs grows at ~0.5 μm/hr. A 3 μm solar cell absorber takes ~6 hours — this is why MOCVD GaAs cells are expensive. Doubling the TMGa flow doubles the rate, but V/III ratio drops and crystal quality suffers.</div>
             </div>
           </Card>
 
           <Card title="Numerical Example 4: CVD Mean Free Path and Regime Selection" color={T.syn_cvd} formula="λ_mfp = kT / (√2 · π · d² · P)">
-            <div style={{ fontSize: 12, color: T.ink, lineHeight: 1.7, marginBottom: 14 }}>
+            <div style={{ fontSize: 16.5, color: T.ink, lineHeight: 1.78, textAlign: "justify", marginBottom: 14 }}>
               <strong>The Experiment:</strong> You're choosing between APCVD (760 Torr) and LPCVD (0.5 Torr) for depositing SiO₂. You need to calculate the mean free path in each case to understand why LPCVD gives better step coverage on 3D features.
             </div>
-            <div style={{ fontSize: 11, color: T.muted, marginBottom: 8 }}><strong style={{ color: T.ink }}>Step 1 — Given Parameters:</strong></div>
+            <div style={{ fontSize: 14.5, color: T.muted, marginBottom: 8 }}><strong style={{ color: T.ink }}>Step 1 — Given Parameters:</strong></div>
             <div style={{ display: "flex", flexDirection: "column", gap: 4, marginBottom: 14 }}>
               <InfoRow label="Gas molecule diameter" value="d ≈ 4.0 Å (SiH₄)" />
               <InfoRow label="Temperature" value="T = 700°C = 973 K" />
@@ -408,18 +405,18 @@ function CVDSection() {
               <InfoRow label="APCVD pressure" value="760 Torr = 1.013 × 10⁵ Pa" />
               <InfoRow label="LPCVD pressure" value="0.5 Torr = 66.7 Pa" />
             </div>
-            <div style={{ fontSize: 11, color: T.muted, marginBottom: 8 }}><strong style={{ color: T.ink }}>Step 2 — Mean Free Path at apcvd (760 Torr):</strong></div>
+            <div style={{ fontSize: 14.5, color: T.muted, marginBottom: 8 }}><strong style={{ color: T.ink }}>Step 2 — Mean Free Path at APCVD (760 Torr):</strong></div>
             <div style={{ display: "flex", flexDirection: "column", gap: 2, marginBottom: 14 }}>
               <CalcRow eq="λ = kT / (√2 · π · d² · P)" result="" color={T.syn_sol} />
               <CalcRow eq="λ = (1.381×10⁻²³)(973) / (√2 · π · (4×10⁻¹⁰)² · 1.013×10⁵)" result="" color={T.syn_sol} />
               <CalcRow eq="λ_APCVD" result="~0.19 μm" color={T.syn_sol} />
             </div>
-            <div style={{ fontSize: 11, color: T.muted, marginBottom: 8 }}><strong style={{ color: T.ink }}>Step 3 — Mean Free Path at lpcvd (0.5 Torr):</strong></div>
+            <div style={{ fontSize: 14.5, color: T.muted, marginBottom: 8 }}><strong style={{ color: T.ink }}>Step 3 — Mean Free Path at LPCVD (0.5 Torr):</strong></div>
             <div style={{ display: "flex", flexDirection: "column", gap: 2, marginBottom: 14 }}>
               <CalcRow eq="λ_LPCVD = λ_APCVD × (760 / 0.5)" result="" color={T.syn_sol} />
               <CalcRow eq="λ_LPCVD = 0.19 μm × 1520" result="~290 μm" color={T.syn_sol} />
             </div>
-            <div style={{ fontSize: 11, color: T.muted, marginBottom: 8 }}><strong style={{ color: T.ink }}>Step 4 — Impact on Step Coverage:</strong></div>
+            <div style={{ fontSize: 14.5, color: T.muted, marginBottom: 8 }}><strong style={{ color: T.ink }}>Step 4 — Impact on Step Coverage:</strong></div>
             <div style={{ display: "flex", flexDirection: "column", gap: 4, marginBottom: 14 }}>
               <InfoRow label="APCVD mean free path" value="0.19 μm (< feature size)" />
               <InfoRow label="LPCVD mean free path" value="290 μm (>> feature size)" />
@@ -428,8 +425,8 @@ function CVDSection() {
               <InfoRow label="LPCVD step coverage" value=">95% (excellent, molecules reach bottom)" />
             </div>
             <div style={{ padding: "3px 0" }}>
-              <div style={{ fontSize: 9, letterSpacing: 2, color: T.syn_sol, fontWeight: 500, marginBottom: 4, textTransform: "none" }}>Interpretation</div>
-              <div style={{ fontSize: 11, color: T.ink, lineHeight: 1.7 }}>At atmospheric pressure, gas molecules collide every 0.19 μm — they can't reach the bottom of a 1 μm trench, so the film is thicker at the top (poor step coverage). At 0.5 Torr, the mean free path is 290 μm — molecules fly straight into trenches without collisions, coating all surfaces uniformly. This is exactly why lpcvd is used for conformal SiO₂ and Si₃N₄ in cmos fabrication.</div>
+              <div style={{ fontSize: 14, letterSpacing: 0.6, color: T.syn_sol, fontWeight: 500, marginBottom: 4, textTransform: "none" }}>Interpretation</div>
+              <div style={{ fontSize: 16.5, color: T.ink, lineHeight: 1.78, textAlign: "justify" }}>At atmospheric pressure, gas molecules collide every 0.19 μm — they can't reach the bottom of a 1 μm trench, so the film is thicker at the top (poor step coverage). At 0.5 Torr, the mean free path is 290 μm — molecules fly straight into trenches without collisions, coating all surfaces uniformly. This is exactly why LPCVD is used for conformal SiO₂ and Si₃N₄ in CMOS fabrication.</div>
             </div>
           </Card>
 
@@ -466,8 +463,8 @@ function PVDSection() {
   return (
     <div style={{ display: "flex", flexDirection: "column", gap: 6 }}>
       <FAQAccordion title="What is PVD? (Physical Vapor Deposition)" color={T.syn_pvd} isOpen={openItem === "pvd_what"} onClick={() => toggle("pvd_what")}>
-        <div style={{ display: "flex", gap: 10, padding: "2px 0", marginBottom: 12 }}>
-          <span style={{ fontSize: 11, lineHeight: 1.7, color: T.ink }}>Like spray painting with individual atoms. PVD physically moves material from a solid/liquid source to the substrate through vacuum — no chemical reactions involved. The source is vaporized (by heat, electron beam, or ion bombardment), and atoms condense on the cool substrate to form a thin film.</span>
+        <div style={{ fontSize: 16.5, lineHeight: 1.78, color: T.ink, textAlign: "justify", marginBottom: 12 }}>
+          Like spray painting with individual atoms. PVD physically moves material from a solid/liquid source to the substrate through vacuum — no chemical reactions involved. The source is vaporized (by heat, electron beam, or ion bombardment), and atoms condense on the cool substrate to form a thin film.
         </div>
         <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr 1fr", gap: 8, marginTop: 12 }}>
           {[
@@ -475,78 +472,75 @@ function PVDSection() {
             { name: "Sputtering", desc: "Ar⁺ ions knock atoms off target. Better uniformity than evaporation.", use: "Metals, oxides, nitrides, alloys", color: T.syn_cvd },
             { name: "Pulsed Laser (PLD)", desc: "Laser ablates target. Preserves stoichiometry of complex materials.", use: "Complex oxides (YBCO, BaTiO₃), multicomponent films", color: T.syn_ald },
           ].map(v => (
-            <div key={v.name} style={{ padding: "10px", fontSize: 10 }}>
-              <div style={{ fontWeight: 500, color: v.color, fontSize: 11, marginBottom: 4 }}>{v.name}</div>
-              <div style={{ color: T.ink, lineHeight: 1.5, marginBottom: 4 }}>{v.desc}</div>
-              <div style={{ color: T.muted, fontStyle: "italic" }}>{v.use}</div>
+            <div key={v.name} style={{ padding: "10px", fontSize: 14, textAlign: "left" }}>
+              <div style={{ fontWeight: 500, color: v.color, fontSize: 15, marginBottom: 4, textAlign: "left" }}>{v.name}</div>
+              <div style={{ color: T.ink, lineHeight: 1.55, marginBottom: 4, textAlign: "left" }}>{v.desc}</div>
+              <div style={{ color: T.muted, fontStyle: "italic", textAlign: "left" }}>{v.use}</div>
             </div>
           ))}
         </div>
       </FAQAccordion>
 
       <FAQAccordion title="Interactive: Step-by-Step PVD Process" color={T.syn_main} isOpen={openItem === "pvd_steps"} onClick={() => toggle("pvd_steps")}>
-        <div style={{ display: "flex", gap: 4, marginBottom: 12, flexWrap: "wrap" }}>
+        <div style={{ display: "flex", gap: 6, marginBottom: 12, flexWrap: "wrap" }}>
           {pvdSteps.map((s, i) => (
             <button key={i} onClick={() => setPvdStep(i)} style={{
-              padding: "5px 10px", borderRadius: 8, border: `2px solid ${pvdStep === i ? s.color : T.border}`,
+              padding: "7px 13px", borderRadius: 8, border: `2px solid ${pvdStep === i ? s.color : T.border}`,
               background: pvdStep === i ? tint(s.color, "18") : T.bg, color: pvdStep === i ? s.color : T.muted,
-              cursor: "pointer", fontSize: 10, fontFamily: "inherit", fontWeight: pvdStep === i ? 500 : 400
-            }}>{s.icon} {i + 1}</button>
+              cursor: "pointer", fontSize: 14, fontFamily: "inherit", textAlign: "center", fontWeight: pvdStep === i ? 500 : 400
+            }}>Step {i + 1}</button>
           ))}
         </div>
-        <div style={{ display: "flex", gap: 10, padding: "3px 0", marginBottom: 12 }}>
-          <span style={{ fontSize: 20, flexShrink: 0 }}>{step.icon}</span>
-          <div>
-            <div style={{ fontSize: 13, fontWeight: 500, color: step.color, marginBottom: 4 }}>{step.title}</div>
-            <div style={{ fontSize: 11, lineHeight: 1.7, color: T.ink }}>{step.analogy}</div>
-          </div>
+        <div style={{ padding: "3px 0", marginBottom: 12 }}>
+          <div style={{ fontSize: 16, fontWeight: 500, color: step.color, marginBottom: 6 }}>{step.title}</div>
+          <div style={{ fontSize: 16.5, lineHeight: 1.78, color: T.ink, textAlign: "justify" }}>{step.analogy}</div>
         </div>
 
-        <svg width={420} height={260} style={{ background: T.bg, borderRadius: 10, border: `1px solid ${T.border}`, display: "block", margin: "0 auto", overflow: "hidden" }}>
-          <rect x={15} y={15} width={390} height={230} rx={6} fill={T.surface} />
+        <svg width="100%" viewBox="0 0 480 290" style={{ background: T.bg, borderRadius: 10, border: `1px solid ${T.border}`, display: "block", margin: "0 auto", overflow: "hidden" }}>
+          <rect x={14} y={14} width={452} height={262} rx={8} fill={T.surface} />
           {/* Vacuum chamber */}
-          <rect x={40} y={30} width={340} height={200} rx={10} fill={T.bg} stroke={"color-mix(in srgb, var(--ink) 19%, transparent)"} strokeWidth={2} />
-          {pvdStep === 0 && <text x={210} y={130} textAnchor="middle" fill={T.syn_pvd} fontSize={14} fontWeight={500}>Vacuum: 10⁻⁶ Torr</text>}
+          <rect x={40} y={30} width={400} height={214} rx={10} fill={T.bg} stroke={"color-mix(in srgb, var(--ink) 19%, transparent)"} strokeWidth={2} />
+          {pvdStep === 0 && <text x={240} y={142} textAnchor="middle" fill={T.syn_pvd} fontSize={15} fontWeight={500}>Vacuum: 10⁻⁶ Torr</text>}
 
           {/* Source at bottom */}
-          <rect x={160} y={200} width={100} height={20} rx={4} fill={tint(T.syn_ald, "50")} stroke={T.syn_ald} strokeWidth={1.5} />
-          <text x={210} y={214} textAnchor="middle" fill={T.syn_ald} fontSize={9} fontWeight={500}>Source</text>
+          <rect x={165} y={204} width={150} height={26} rx={4} fill={tint(T.syn_ald, "22")} stroke={T.syn_ald} strokeWidth={1.5} />
+          <text x={240} y={221} textAnchor="middle" fill={T.syn_ald} fontSize={12.5} fontWeight={500}>Source</text>
 
           {/* Substrate at top */}
-          <rect x={120} y={45} width={180} height={15} rx={3} fill={tint(T.syn_main, "40")} stroke={T.syn_main} strokeWidth={1.5} />
-          <text x={210} y={55} textAnchor="middle" fill={T.syn_main} fontSize={8} fontWeight={500}>Substrate</text>
+          <rect x={130} y={44} width={220} height={24} rx={4} fill={tint(T.syn_main, "22")} stroke={T.syn_main} strokeWidth={1.5} />
+          <text x={240} y={60} textAnchor="middle" fill={T.syn_main} fontSize={12.5} fontWeight={500}>Substrate</text>
 
           {/* Evaporation plume */}
-          {pvdStep >= 1 && <>
-            <text x={210} y={195} textAnchor="middle" fill={T.syn_ald} fontSize={10} fontWeight={500}>
-              {pvdStep === 1 ? "HEATING SOURCE" : ""}
+          {pvdStep === 1 && (
+            <text x={240} y={152} textAnchor="middle" fill={T.syn_ald} fontSize={12.5} fontWeight={500}>
+              Heating source
             </text>
-          </>}
+          )}
 
           {/* Flying atoms */}
           {pvdStep >= 2 && Array.from({ length: 10 }, (_, i) => {
-            const startX = 170 + Math.random() * 80;
+            const startX = 185 + ((i * 37) % 110);
             const progress = ((tick * 2 + i * 15) % 120) / 120;
-            const x = startX + (210 - startX) * (1 - progress) * 0.3;
-            const y = 195 - progress * 140;
-            return y > 60 ? <circle key={i} cx={x} cy={y} r={3} fill={tint(T.syn_pvd, "cc")} /> : null;
+            const x = startX + (240 - startX) * (1 - progress) * 0.3;
+            const y = 200 - progress * 124;
+            return y > 76 ? <circle key={i} cx={x} cy={y} r={3.5} fill={tint(T.syn_pvd, "cc")} /> : null;
           })}
 
           {/* Film growing on substrate */}
-          {pvdStep >= 3 && <rect x={120} y={60} width={180} height={4 + (tick % 30) * 0.2} rx={2} fill={tint(T.syn_pvd, "60")} stroke={T.syn_pvd} strokeWidth={0.5}>
-            <animate attributeName="height" values="2;6;2" dur="3s" repeatCount="indefinite" />
+          {pvdStep >= 3 && <rect x={130} y={68} width={220} height={4 + (tick % 30) * 0.2} rx={2} fill={tint(T.syn_pvd, "60")} stroke={T.syn_pvd} strokeWidth={0.5}>
+            <animate attributeName="height" values="3;8;3" dur="3s" repeatCount="indefinite" />
           </rect>}
 
           {/* Sputtering ions */}
           {pvdStep === 1 && Array.from({ length: 4 }, (_, i) => (
             <g key={i}>
-              <circle cx={180 + i * 20} cy={195 - (tick * 3 + i * 10) % 30} r={2} fill={T.syn_ald}>
+              <circle cx={198 + i * 28} cy={198 - (tick * 3 + i * 10) % 28} r={2.5} fill={T.syn_ald}>
                 <animate attributeName="opacity" values="1;0.3;1" dur="0.5s" repeatCount="indefinite" />
               </circle>
             </g>
           ))}
 
-          <text x={210} y={248} textAnchor="middle" fill={T.muted} fontSize={9} fontWeight={500}>{step.title}</text>
+          <text x={240} y={266} textAnchor="middle" fill={T.muted} fontSize={12.5} fontWeight={500}>{step.title}</text>
         </svg>
       </FAQAccordion>
 
@@ -554,14 +548,14 @@ function PVDSection() {
         <div style={{ display: "flex", flexDirection: "column", gap: 14 }}>
 
           <Card title="Numerical Example 1: Sputtering Deposition Rate" color={T.syn_pvd} formula="DC magnetron sputtering of Cu">
-            <div style={{ fontSize: 12, color: T.ink, lineHeight: 1.7, marginBottom: 14 }}>
+            <div style={{ fontSize: 16.5, color: T.ink, lineHeight: 1.78, textAlign: "justify", marginBottom: 14 }}>
               <strong>The Experiment:</strong> You need to deposit a 200 nm Cu seed layer by DC magnetron sputtering for interconnect metallization. The sputter system runs at 300 W DC power on a 3-inch Cu target. You need to calculate the sputter yield, deposition rate, and time.
             </div>
             <div style={{ padding: "3px 0", marginBottom: 14 }}>
-              <div style={{ fontSize: 10, fontWeight: 500, color: T.syn_pvd, marginBottom: 6 }}>Think of it this way:</div>
-              <div style={{ fontSize: 11, color: T.ink, lineHeight: 1.7 }}>Sputtering is atomic-scale billiards. Ar⁺ ions accelerated by 300-600 V slam into the Cu target. Each Ar⁺ ion knocks out ~2 Cu atoms (the sputter yield). These Cu atoms fly across the vacuum and land on your substrate.</div>
+              <div style={{ fontSize: 14.5, fontWeight: 500, color: T.syn_pvd, marginBottom: 6 }}>Think of it this way:</div>
+              <div style={{ fontSize: 16.5, color: T.ink, lineHeight: 1.78, textAlign: "justify" }}>Sputtering is atomic-scale billiards. Ar⁺ ions accelerated by 300-600 V slam into the Cu target. Each Ar⁺ ion knocks out ~2 Cu atoms (the sputter yield). These Cu atoms fly across the vacuum and land on your substrate.</div>
             </div>
-            <div style={{ fontSize: 11, color: T.muted, marginBottom: 8 }}><strong style={{ color: T.ink }}>Step 1 — Given Parameters:</strong></div>
+            <div style={{ fontSize: 14.5, color: T.muted, marginBottom: 8 }}><strong style={{ color: T.ink }}>Step 1 — Given Parameters:</strong></div>
             <div style={{ display: "flex", flexDirection: "column", gap: 4, marginBottom: 14 }}>
               <InfoRow label="DC power" value="300 W at 400 V → I = 0.75 A" />
               <InfoRow label="Ar⁺ ion current" value="0.75 A = 4.69 × 10¹⁸ ions/sec" />
@@ -570,11 +564,11 @@ function PVDSection() {
               <InfoRow label="Cu density" value="8.96 g/cm³" />
               <InfoRow label="Target-to-substrate distance" value="10 cm" />
             </div>
-            <div style={{ fontSize: 11, color: T.muted, marginBottom: 8 }}><strong style={{ color: T.ink }}>Step 2 — Atoms Sputtered per Second:</strong></div>
+            <div style={{ fontSize: 14.5, color: T.muted, marginBottom: 8 }}><strong style={{ color: T.ink }}>Step 2 — Atoms Sputtered per Second:</strong></div>
             <div style={{ display: "flex", flexDirection: "column", gap: 2, marginBottom: 14 }}>
               <CalcRow eq="Flux = I/e × Y = 4.69×10¹⁸ × 2.3" result="1.08 × 10¹⁹ Cu atoms/s" color={T.syn_pvd} />
             </div>
-            <div style={{ fontSize: 11, color: T.muted, marginBottom: 8 }}><strong style={{ color: T.ink }}>Step 3 — Deposition Rate (assuming 30% collection efficiency):</strong></div>
+            <div style={{ fontSize: 14.5, color: T.muted, marginBottom: 8 }}><strong style={{ color: T.ink }}>Step 3 — Deposition Rate (assuming 30% collection efficiency):</strong></div>
             <div style={{ display: "flex", flexDirection: "column", gap: 2, marginBottom: 14 }}>
               <CalcRow eq="Atoms reaching 6-inch wafer ≈ 30% of total" result="3.24 × 10¹⁸ atoms/s" color={T.syn_pvd} />
               <CalcRow eq="Wafer area = π(7.5)² = 176.7 cm²" result="" color={T.syn_pvd} />
@@ -583,21 +577,21 @@ function PVDSection() {
               <CalcRow eq="Monolayers/sec = 1.83×10¹⁶ / 1.53×10¹⁵" result="12 ML/s" color={T.syn_pvd} />
               <CalcRow eq="Rate ≈ 12 × 0.18 nm/ML" result="~2.2 nm/s = 130 nm/min" color={T.syn_pvd} />
             </div>
-            <div style={{ fontSize: 11, color: T.muted, marginBottom: 8 }}><strong style={{ color: T.ink }}>Step 4 — Deposition Time:</strong></div>
+            <div style={{ fontSize: 14.5, color: T.muted, marginBottom: 8 }}><strong style={{ color: T.ink }}>Step 4 — Deposition Time:</strong></div>
             <div style={{ display: "flex", flexDirection: "column", gap: 2, marginBottom: 14 }}>
               <CalcRow eq="t = 200 nm / 130 nm/min" result="~1.5 min (90 seconds)" color={T.syn_pvd} />
             </div>
             <div style={{ padding: "3px 0" }}>
-              <div style={{ fontSize: 9, letterSpacing: 2, color: T.syn_pvd, fontWeight: 500, marginBottom: 4, textTransform: "none" }}>Interpretation</div>
-              <div style={{ fontSize: 11, color: T.ink, lineHeight: 1.7 }}>At 300 W DC, Cu sputters at ~130 nm/min — a 200 nm seed layer is done in 90 seconds. This is fast! However, the step coverage is only ~30% on vertical sidewalls (line-of-sight deposition). For high-aspect-ratio vias, you'd need ionized PVD (iPVD) to improve directionality.</div>
+              <div style={{ fontSize: 14, letterSpacing: 0.6, color: T.syn_pvd, fontWeight: 500, marginBottom: 4, textTransform: "none" }}>Interpretation</div>
+              <div style={{ fontSize: 16.5, color: T.ink, lineHeight: 1.78, textAlign: "justify" }}>At 300 W DC, Cu sputters at ~130 nm/min — a 200 nm seed layer is done in 90 seconds. This is fast! However, the step coverage is only ~30% on vertical sidewalls (line-of-sight deposition). For high-aspect-ratio vias, you'd need ionized PVD (iPVD) to improve directionality.</div>
             </div>
           </Card>
 
-          <Card title="Numerical Example 2: Thermal Evaporation — Knudsen Cell Flux" color={T.syn_pvd} formula="J = (P·Aₑ)/(π·r²) × 1/(2πmkT)^½">
-            <div style={{ fontSize: 12, color: T.ink, lineHeight: 1.7, marginBottom: 14 }}>
+          <Card title="Numerical Example 2: Thermal Evaporation — Knudsen Cell Flux" color={T.syn_pvd} formula="J = (P·Aₑ)/(π·r²) × 1/(2πmkT)^{1/2}">
+            <div style={{ fontSize: 16.5, color: T.ink, lineHeight: 1.78, textAlign: "justify", marginBottom: 14 }}>
               <strong>The Experiment:</strong> You are evaporating gold (Au) from a thermal boat to deposit 100 nm contacts on a solar cell. The Au source temperature is 1400°C. You need to estimate the evaporation rate and whether the film thickness is uniform across the substrate.
             </div>
-            <div style={{ fontSize: 11, color: T.muted, marginBottom: 8 }}><strong style={{ color: T.ink }}>Step 1 — Vapor Pressure of Au at 1400°C:</strong></div>
+            <div style={{ fontSize: 14.5, color: T.muted, marginBottom: 8 }}><strong style={{ color: T.ink }}>Step 1 — Vapor Pressure of Au at 1400°C:</strong></div>
             <div style={{ display: "flex", flexDirection: "column", gap: 4, marginBottom: 14 }}>
               <InfoRow label="Au melting point" value="1064°C" />
               <InfoRow label="Source temperature" value="1400°C = 1673 K" />
@@ -605,21 +599,21 @@ function PVDSection() {
               <InfoRow label="Source-to-substrate distance" value="r = 30 cm" />
               <InfoRow label="Source aperture area" value="Aₑ = 1 cm²" />
             </div>
-            <div style={{ fontSize: 11, color: T.muted, marginBottom: 8 }}><strong style={{ color: T.ink }}>Step 2 — Evaporation Flux (Hertz-Knudsen):</strong></div>
+            <div style={{ fontSize: 14.5, color: T.muted, marginBottom: 8 }}><strong style={{ color: T.ink }}>Step 2 — Evaporation Flux (Hertz-Knudsen):</strong></div>
             <div style={{ display: "flex", flexDirection: "column", gap: 2, marginBottom: 14 }}>
               <CalcRow eq="J = P / √(2πmkT)" result="" color={T.syn_sol} />
               <CalcRow eq="m(Au) = 197 × 1.66×10⁻²⁷ = 3.27×10⁻²⁵ kg" result="" color={T.syn_sol} />
               <CalcRow eq="J = 0.1 Torr / √(2π × 3.27×10⁻²⁵ × 1.381×10⁻²³ × 1673)" result="" color={T.syn_sol} />
               <CalcRow eq="Evaporation flux from source" result="~6.8 × 10²⁰ atoms/m²·s" color={T.syn_sol} />
             </div>
-            <div style={{ fontSize: 11, color: T.muted, marginBottom: 8 }}><strong style={{ color: T.ink }}>Step 3 — Rate at Substrate (inverse-square law):</strong></div>
+            <div style={{ fontSize: 14.5, color: T.muted, marginBottom: 8 }}><strong style={{ color: T.ink }}>Step 3 — Rate at Substrate (inverse-square law):</strong></div>
             <div style={{ display: "flex", flexDirection: "column", gap: 2, marginBottom: 14 }}>
               <CalcRow eq="Flux at substrate = J × Aₑ / (π × r²)" result="" color={T.syn_sol} />
               <CalcRow eq="= 6.8×10²⁰ × 1×10⁻⁴ / (π × 0.09)" result="2.4 × 10¹⁷ atoms/m²·s" color={T.syn_sol} />
               <CalcRow eq="Au monolayer = 1.39 × 10¹⁹ atoms/m²" result="" color={T.syn_sol} />
               <CalcRow eq="Rate = 2.4×10¹⁷ / 1.39×10¹⁹ × 0.24 nm" result="~4 nm/s ≈ 240 nm/min" color={T.syn_sol} />
             </div>
-            <div style={{ fontSize: 11, color: T.muted, marginBottom: 8 }}><strong style={{ color: T.ink }}>Step 4 — Uniformity Check:</strong></div>
+            <div style={{ fontSize: 14.5, color: T.muted, marginBottom: 8 }}><strong style={{ color: T.ink }}>Step 4 — Uniformity Check:</strong></div>
             <div style={{ display: "flex", flexDirection: "column", gap: 4, marginBottom: 14 }}>
               <InfoRow label="Thickness at center" value="100 nm (directly above source)" />
               <InfoRow label="Thickness at 5 cm off-center" value="100 × cos⁴(θ) ≈ 97.3 nm" />
@@ -627,27 +621,27 @@ function PVDSection() {
               <InfoRow label="Uniformity" value="~11% variation (needs planetary rotation!)" />
             </div>
             <div style={{ padding: "3px 0" }}>
-              <div style={{ fontSize: 9, letterSpacing: 2, color: T.syn_sol, fontWeight: 500, marginBottom: 4, textTransform: "none" }}>Interpretation</div>
-              <div style={{ fontSize: 11, color: T.ink, lineHeight: 1.7 }}>Au evaporates fast (~240 nm/min at 1400°C), so 100 nm contacts take only ~25 seconds. But the cos⁴(θ) distribution causes 11% thickness variation across the wafer. In production, substrates rotate on a planetary fixture to even out the deposition — achieving {"<"}2% uniformity.</div>
+              <div style={{ fontSize: 14, letterSpacing: 0.6, color: T.syn_sol, fontWeight: 500, marginBottom: 4, textTransform: "none" }}>Interpretation</div>
+              <div style={{ fontSize: 16.5, color: T.ink, lineHeight: 1.78, textAlign: "justify" }}>Au evaporates fast (~240 nm/min at 1400°C), so 100 nm contacts take only ~25 seconds. But the cos⁴(θ) distribution causes 11% thickness variation across the wafer. In production, substrates rotate on a planetary fixture to even out the deposition — achieving {"<"}2% uniformity.</div>
             </div>
           </Card>
 
           <Card title="Numerical Example 3: Sputter Gas Pressure and Mean Free Path" color={T.syn_pvd} formula="λ_mfp = 1/(n·σ) where n = P/kT">
-            <div style={{ fontSize: 12, color: T.ink, lineHeight: 1.7, marginBottom: 14 }}>
+            <div style={{ fontSize: 16.5, color: T.ink, lineHeight: 1.78, textAlign: "justify", marginBottom: 14 }}>
               <strong>The Experiment:</strong> You're sputtering ITO (indium tin oxide) for a transparent electrode. You need to choose the Ar pressure: 2 mTorr vs 20 mTorr. Calculate the mean free path at each pressure and explain the impact on film properties.
             </div>
-            <div style={{ fontSize: 11, color: T.muted, marginBottom: 8 }}><strong style={{ color: T.ink }}>Step 1 — Calculate Mean Free Path:</strong></div>
+            <div style={{ fontSize: 14.5, color: T.muted, marginBottom: 8 }}><strong style={{ color: T.ink }}>Step 1 — Calculate Mean Free Path:</strong></div>
             <div style={{ display: "flex", flexDirection: "column", gap: 2, marginBottom: 14 }}>
               <CalcRow eq="At 2 mTorr: λ = 5 cm / P(mTorr) = 5/2" result="~2.5 cm" color={T.syn_cvd} />
               <CalcRow eq="At 20 mTorr: λ = 5/20" result="~0.25 cm" color={T.syn_cvd} />
               <CalcRow eq="Target-substrate distance" result="10 cm" color={T.syn_cvd} />
             </div>
-            <div style={{ fontSize: 11, color: T.muted, marginBottom: 8 }}><strong style={{ color: T.ink }}>Step 2 — Number of Collisions en Route:</strong></div>
+            <div style={{ fontSize: 14.5, color: T.muted, marginBottom: 8 }}><strong style={{ color: T.ink }}>Step 2 — Number of Collisions en Route:</strong></div>
             <div style={{ display: "flex", flexDirection: "column", gap: 2, marginBottom: 14 }}>
               <CalcRow eq="At 2 mTorr: collisions = 10 cm / 2.5 cm" result="~4 collisions" color={T.syn_cvd} />
               <CalcRow eq="At 20 mTorr: collisions = 10 cm / 0.25 cm" result="~40 collisions" color={T.syn_cvd} />
             </div>
-            <div style={{ fontSize: 11, color: T.muted, marginBottom: 8 }}><strong style={{ color: T.ink }}>Step 3 — Impact on Film Properties:</strong></div>
+            <div style={{ fontSize: 14.5, color: T.muted, marginBottom: 8 }}><strong style={{ color: T.ink }}>Step 3 — Impact on Film Properties:</strong></div>
             <div style={{ display: "flex", flexDirection: "column", gap: 4, marginBottom: 14 }}>
               <InfoRow label="At 2 mTorr (few collisions)" value="Energetic atoms → dense film, low resistivity" />
               <InfoRow label="ITO resistivity at 2 mTorr" value="~2 × 10⁻⁴ Ω·cm" />
@@ -656,8 +650,8 @@ function PVDSection() {
               <InfoRow label="But transmittance at 20 mTorr" value="Higher (less absorption, more porous)" />
             </div>
             <div style={{ padding: "3px 0" }}>
-              <div style={{ fontSize: 9, letterSpacing: 2, color: T.syn_cvd, fontWeight: 500, marginBottom: 4, textTransform: "none" }}>Interpretation</div>
-              <div style={{ fontSize: 11, color: T.ink, lineHeight: 1.7 }}>At 2 mTorr, sputtered atoms arrive with high kinetic energy (few collisions), making a dense, conductive ito film. At 20 mTorr, atoms thermalize before reaching the substrate — the film is porous and 4× more resistive. For solar cells, the optimal is ~5 mTorr: good conductivity and high transparency. This pressure-property tradeoff is the #1 optimization knob in sputter deposition.</div>
+              <div style={{ fontSize: 14, letterSpacing: 0.6, color: T.syn_cvd, fontWeight: 500, marginBottom: 4, textTransform: "none" }}>Interpretation</div>
+              <div style={{ fontSize: 16.5, color: T.ink, lineHeight: 1.78, textAlign: "justify" }}>At 2 mTorr, sputtered atoms arrive with high kinetic energy (few collisions), making a dense, conductive ITO film. At 20 mTorr, atoms thermalize before reaching the substrate — the film is porous and 4× more resistive. For solar cells, the optimal is ~5 mTorr: good conductivity and high transparency. This pressure-property tradeoff is the #1 optimization knob in sputter deposition.</div>
             </div>
           </Card>
 
@@ -682,7 +676,7 @@ function SolGelSection() {
     { title: "Step 1: Precursor Solution (Sol)", color: T.syn_sol,
       analogy: "Like making a special soup. Dissolve metal alkoxides (e.g., TEOS for SiO₂, Ti-isopropoxide for TiO₂) in alcohol. The sol is a colloidal suspension — tiny particles floating in liquid, smaller than visible light wavelength." },
     { title: "Step 2: Hydrolysis & Condensation", color: T.syn_hydro,
-      analogy: "Like gelatin setting. Add water → alkoxide groups hydrolyze (M-OR + H₂O → M-OH + ROH). Then M-OH groups condense (M-OH + HO-M → M-O-M + H₂O) forming a 3D network. The sol becomes a gel — a wet solid sponge." },
+      analogy: "Like gelatin setting. When you add water, alkoxide groups hydrolyze (M-OR + H₂O → M-OH + ROH). Then M-OH groups condense (M-OH + HO-M → M-O-M + H₂O) forming a 3D network. The sol becomes a gel — a wet solid sponge." },
     { title: "Step 3: Film Deposition (Spin/Dip Coating)", color: T.syn_spin,
       analogy: "Like spreading pizza dough by spinning. Spin coating: drop sol on substrate, spin at 2000-6000 RPM → centrifugal force spreads a uniform film. Dip coating: dip substrate in sol, withdraw at controlled speed → film thickness controlled by withdrawal rate." },
     { title: "Step 4: Drying & Calcination", color: T.syn_ald,
@@ -694,8 +688,8 @@ function SolGelSection() {
   return (
     <div style={{ display: "flex", flexDirection: "column", gap: 6 }}>
       <FAQAccordion title="What is Sol-Gel?" color={T.syn_sol} isOpen={openItem === "sg_what"} onClick={() => toggle("sg_what")}>
-        <div style={{ display: "flex", gap: 10, padding: "2px 0", marginBottom: 12 }}>
-          <span style={{ fontSize: 11, lineHeight: 1.7, color: T.ink }}>Chemistry in a beaker that becomes a solid film. Start with a liquid solution of metal compounds, trigger polymerization reactions, coat it on a substrate, and bake. No vacuum needed! Sol-gel is the cheapest way to make oxide thin films (TiO₂, SiO₂, ZnO, ito) and the backbone of many coating industries.</span>
+        <div style={{ fontSize: 16.5, lineHeight: 1.78, color: T.ink, textAlign: "justify", marginBottom: 12 }}>
+          Chemistry in a beaker that becomes a solid film. Start with a liquid solution of metal compounds, trigger polymerization reactions, coat it on a substrate, and bake. No vacuum needed! Sol-gel is the cheapest way to make oxide thin films (TiO₂, SiO₂, ZnO, ITO) and the backbone of many coating industries.
         </div>
         <div style={mb}>
           <span style={{ color: T.syn_sol, fontWeight: 500 }}>Sol-Gel chemistry:</span><br />
@@ -711,80 +705,76 @@ function SolGelSection() {
       </FAQAccordion>
 
       <FAQAccordion title="Interactive: Step-by-Step Sol-Gel Process" color={T.syn_spin} isOpen={openItem === "sg_steps"} onClick={() => toggle("sg_steps")}>
-        <div style={{ display: "flex", gap: 4, marginBottom: 12, flexWrap: "wrap" }}>
+        <div style={{ display: "flex", gap: 6, marginBottom: 12, flexWrap: "wrap" }}>
           {steps.map((s, i) => (
             <button key={i} onClick={() => setSgStep(i)} style={{
-              padding: "5px 10px", borderRadius: 8, border: `2px solid ${sgStep === i ? s.color : T.border}`,
+              padding: "7px 13px", borderRadius: 8, border: `2px solid ${sgStep === i ? s.color : T.border}`,
               background: sgStep === i ? tint(s.color, "18") : T.bg, color: sgStep === i ? s.color : T.muted,
-              cursor: "pointer", fontSize: 10, fontFamily: "inherit", fontWeight: sgStep === i ? 500 : 400
-            }}>{s.icon} {i + 1}</button>
+              cursor: "pointer", fontSize: 14, fontFamily: "inherit", textAlign: "center", fontWeight: sgStep === i ? 500 : 400
+            }}>Step {i + 1}</button>
           ))}
         </div>
-        <div style={{ display: "flex", gap: 10, padding: "3px 0", marginBottom: 12 }}>
-          <span style={{ fontSize: 20, flexShrink: 0 }}>{step.icon}</span>
-          <div>
-            <div style={{ fontSize: 13, fontWeight: 500, color: step.color, marginBottom: 4 }}>{step.title}</div>
-            <div style={{ fontSize: 11, lineHeight: 1.7, color: T.ink }}>{step.analogy}</div>
-          </div>
+        <div style={{ padding: "3px 0", marginBottom: 12 }}>
+          <div style={{ fontSize: 16, fontWeight: 500, color: step.color, marginBottom: 6 }}>{step.title}</div>
+          <div style={{ fontSize: 16.5, lineHeight: 1.78, color: T.ink, textAlign: "justify" }}>{step.analogy}</div>
         </div>
 
-        <svg width={420} height={250} style={{ background: T.bg, borderRadius: 10, border: `1px solid ${T.border}`, display: "block", margin: "0 auto", overflow: "hidden" }}>
-          <rect x={15} y={15} width={390} height={220} rx={6} fill={T.surface} />
+        <svg width="100%" viewBox="0 0 480 290" style={{ background: T.bg, borderRadius: 10, border: `1px solid ${T.border}`, display: "block", margin: "0 auto", overflow: "hidden" }}>
+          <rect x={14} y={14} width={452} height={262} rx={8} fill={T.surface} />
 
           {/* Step 1: Beaker with solution */}
           {sgStep === 0 && <>
-            <rect x={140} y={60} width={140} height={130} rx={8} fill={tint(T.syn_sol, "15")} stroke={T.syn_sol} strokeWidth={2} />
+            <rect x={160} y={60} width={160} height={132} rx={8} fill={tint(T.syn_sol, "15")} stroke={T.syn_sol} strokeWidth={2} />
             {Array.from({ length: 12 }, (_, i) => (
-              <circle key={i} cx={160 + (i % 4) * 30} cy={90 + Math.floor(i / 4) * 30 + 3 * Math.sin(tick * 0.1 + i)} r={4} fill={tint(T.syn_sol, "80")} />
+              <circle key={i} cx={182 + (i % 4) * 38} cy={88 + Math.floor(i / 4) * 32 + 3 * Math.sin(tick * 0.1 + i)} r={4.5} fill={tint(T.syn_sol, "80")} />
             ))}
-            <text x={210} y={55} textAnchor="middle" fill={T.syn_sol} fontSize={11} fontWeight={500}>Colloidal Sol</text>
-            <text x={210} y={205} textAnchor="middle" fill={T.muted} fontSize={9}>Metal alkoxide + solvent + catalyst</text>
+            <text x={240} y={46} textAnchor="middle" fill={T.syn_sol} fontSize={13.5} fontWeight={500}>Colloidal Sol</text>
+            <text x={240} y={218} textAnchor="middle" fill={T.muted} fontSize={12.5}>Metal alkoxide + solvent + catalyst</text>
           </>}
 
           {/* Step 2: Gelation network forming */}
           {sgStep === 1 && <>
-            <rect x={140} y={60} width={140} height={130} rx={8} fill={tint(T.syn_hydro, "10")} stroke={T.syn_hydro} strokeWidth={2} />
+            <rect x={160} y={60} width={160} height={132} rx={8} fill={tint(T.syn_hydro, "10")} stroke={T.syn_hydro} strokeWidth={2} />
             {Array.from({ length: 15 }, (_, i) => {
-              const x = 155 + (i % 5) * 25; const y = 80 + Math.floor(i / 5) * 35;
+              const x = 180 + (i % 5) * 30; const y = 84 + Math.floor(i / 5) * 36;
               return <g key={i}>
-                <circle cx={x} cy={y} r={4} fill={tint(T.syn_hydro, "80")} />
-                {i % 5 < 4 && <line x1={x + 4} y1={y} x2={x + 21} y2={y} stroke={tint(T.syn_hydro, "50")} strokeWidth={1.5} />}
-                {Math.floor(i / 5) < 2 && <line x1={x} y1={y + 4} x2={x} y2={y + 31} stroke={tint(T.syn_hydro, "50")} strokeWidth={1.5} />}
+                <circle cx={x} cy={y} r={4.5} fill={tint(T.syn_hydro, "80")} />
+                {i % 5 < 4 && <line x1={x + 4.5} y1={y} x2={x + 25.5} y2={y} stroke={tint(T.syn_hydro, "50")} strokeWidth={1.5} />}
+                {Math.floor(i / 5) < 2 && <line x1={x} y1={y + 4.5} x2={x} y2={y + 31.5} stroke={tint(T.syn_hydro, "50")} strokeWidth={1.5} />}
               </g>;
             })}
-            <text x={210} y={55} textAnchor="middle" fill={T.syn_hydro} fontSize={11} fontWeight={500}>Gel Network Forming</text>
-            <text x={210} y={205} textAnchor="middle" fill={T.muted} fontSize={9}>M-O-M bonds crosslink → 3D network</text>
+            <text x={240} y={46} textAnchor="middle" fill={T.syn_hydro} fontSize={13.5} fontWeight={500}>Gel Network Forming</text>
+            <text x={240} y={218} textAnchor="middle" fill={T.muted} fontSize={12.5}>M-O-M bonds crosslink → 3D network</text>
           </>}
 
           {/* Step 3: Spin coating */}
           {sgStep === 2 && <>
-            <rect x={120} y={140} width={180} height={15} rx={3} fill={tint(T.syn_main, "40")} stroke={T.syn_main} strokeWidth={1.5} />
-            <text x={210} y={152} textAnchor="middle" fill={T.syn_main} fontSize={8}>Substrate</text>
-            {/* Spinning arrows */}
-            <text x={210} y={90} textAnchor="middle" fill={T.syn_spin} fontSize={30} style={{ transform: `rotate(${tick * 10}deg)`, transformOrigin: "210px 90px" }}></text>
+            <rect x={140} y={146} width={200} height={26} rx={4} fill={tint(T.syn_main, "22")} stroke={T.syn_main} strokeWidth={1.5} />
+            <text x={240} y={163} textAnchor="middle" fill={T.syn_main} fontSize={12.5} fontWeight={500}>Substrate</text>
             {/* Film spreading */}
-            <rect x={130 - (tick % 30) * 1} y={133} width={160 + (tick % 30) * 2} height={7} rx={2} fill={tint(T.syn_sol, "60")} />
-            <text x={210} y={120} textAnchor="middle" fill={T.syn_spin} fontSize={11} fontWeight={500}>{(3000 + tick * 10 % 3000)} RPM</text>
-            <text x={210} y={205} textAnchor="middle" fill={T.muted} fontSize={9}>Centrifugal force spreads uniform thin film</text>
+            <rect x={150 - (tick % 25)} y={136} width={180 + (tick % 25) * 2} height={8} rx={2} fill={tint(T.syn_sol, "60")} />
+            <text x={240} y={108} textAnchor="middle" fill={T.syn_spin} fontSize={14} fontWeight={500}>{(3000 + (tick * 10) % 3000)} RPM</text>
+            <text x={240} y={218} textAnchor="middle" fill={T.muted} fontSize={12.5}>Centrifugal force spreads uniform thin film</text>
           </>}
 
           {/* Step 4: Calcination */}
           {sgStep === 3 && <>
-            <rect x={120} y={120} width={180} height={15} rx={3} fill={tint(T.syn_main, "40")} stroke={T.syn_main} strokeWidth={1.5} />
-            <rect x={120} y={113} width={180} height={7} rx={2} fill={tint(T.syn_ald, "60")} stroke={T.syn_ald} strokeWidth={0.5} />
+            <rect x={140} y={140} width={200} height={26} rx={4} fill={tint(T.syn_main, "22")} stroke={T.syn_main} strokeWidth={1.5} />
+            <text x={240} y={157} textAnchor="middle" fill={T.syn_main} fontSize={12.5} fontWeight={500}>Substrate</text>
+            <rect x={140} y={130} width={200} height={9} rx={2} fill={tint(T.syn_ald, "55")} stroke={T.syn_ald} strokeWidth={0.8} />
             {/* Heat waves */}
             {Array.from({ length: 5 }, (_, i) => (
-              <text key={i} x={140 + i * 35} y={155 + 5 * Math.sin(tick * 0.15 + i)} fill={T.syn_ald} fontSize={14} opacity={0.5 + 0.3 * Math.sin(tick * 0.1 + i)}></text>
+              <line key={i} x1={160 + i * 40} y1={174} x2={160 + i * 40 + Math.sin(tick * 0.15 + i) * 5} y2={192 + Math.sin(tick * 0.12 + i) * 5} stroke={tint(T.syn_ald, "55")} strokeWidth={2.5} strokeLinecap="round" />
             ))}
             {/* Organics burning off */}
-            {Array.from({ length: 4 }, (_, i) => (
-              <text key={i} x={150 + i * 30} y={100 - (tick + i * 5) % 40} fill={T.muted} fontSize={8} opacity={0.7}>CO₂↑</text>
+            {Array.from({ length: 3 }, (_, i) => (
+              <text key={i} x={150 + i * 90} y={114 - (tick + i * 8) % 34} textAnchor="middle" fill={T.muted} fontSize={11.5} opacity={0.75}>CO₂↑</text>
             ))}
-            <text x={210} y={85} textAnchor="middle" fill={T.syn_ald} fontSize={11} fontWeight={500}>500°C — Crystallization</text>
-            <text x={210} y={205} textAnchor="middle" fill={T.muted} fontSize={9}>Organics burn off, oxide crystallizes</text>
+            <text x={240} y={46} textAnchor="middle" fill={T.syn_ald} fontSize={13.5} fontWeight={500}>500°C — Crystallization</text>
+            <text x={240} y={218} textAnchor="middle" fill={T.muted} fontSize={12.5}>Organics burn off, oxide crystallizes</text>
           </>}
 
-          <text x={210} y={238} textAnchor="middle" fill={T.muted} fontSize={9} fontWeight={500}>{step.title}</text>
+          <text x={240} y={258} textAnchor="middle" fill={T.muted} fontSize={12.5} fontWeight={500}>{step.title}</text>
         </svg>
       </FAQAccordion>
 
@@ -792,14 +782,14 @@ function SolGelSection() {
         <div style={{ display: "flex", flexDirection: "column", gap: 14 }}>
 
           <Card title="Numerical Example 1: TEOS Hydrolysis — Molar Ratio Calculation" color={T.syn_sol} formula="TEOS + 4H₂O → Si(OH)₄ + 4EtOH">
-            <div style={{ fontSize: 12, color: T.ink, lineHeight: 1.7, marginBottom: 14 }}>
+            <div style={{ fontSize: 16.5, color: T.ink, lineHeight: 1.78, textAlign: "justify", marginBottom: 14 }}>
               <strong>The Experiment:</strong> You are preparing a SiO₂ sol-gel solution using TEOS (tetraethyl orthosilicate). Your recipe calls for a water:TEOS molar ratio (r) of 4:1 with HCl catalyst. You need to calculate the volumes to mix for 50 mL of sol.
             </div>
             <div style={{ padding: "3px 0", marginBottom: 14 }}>
-              <div style={{ fontSize: 10, fontWeight: 500, color: T.syn_sol, marginBottom: 6 }}>Think of it this way:</div>
-              <div style={{ fontSize: 11, color: T.ink, lineHeight: 1.7 }}>Making sol-gel is like following a baking recipe — the ratio of ingredients determines whether you get a delicate soufflé (thin film) or a brick (monolith). The water:TEOS ratio r controls the gel structure: r=2 gives linear chains (good for fibers), r=4 gives branched networks (good for films), r{">>"}4 gives dense particles.</div>
+              <div style={{ fontSize: 14.5, fontWeight: 500, color: T.syn_sol, marginBottom: 6 }}>Think of it this way:</div>
+              <div style={{ fontSize: 16.5, color: T.ink, lineHeight: 1.78, textAlign: "justify" }}>Making sol-gel is like following a baking recipe — the ratio of ingredients determines whether you get a delicate soufflé (thin film) or a brick (monolith). The water:TEOS ratio r controls the gel structure: r=2 gives linear chains (good for fibers), r=4 gives branched networks (good for films), r{">>"}4 gives dense particles.</div>
             </div>
-            <div style={{ fontSize: 11, color: T.muted, marginBottom: 8 }}><strong style={{ color: T.ink }}>Step 1 — Target Composition:</strong></div>
+            <div style={{ fontSize: 14.5, color: T.muted, marginBottom: 8 }}><strong style={{ color: T.ink }}>Step 1 — Target Composition:</strong></div>
             <div style={{ display: "flex", flexDirection: "column", gap: 4, marginBottom: 14 }}>
               <InfoRow label="TEOS concentration" value="0.5 M in ethanol" />
               <InfoRow label="Water:TEOS ratio (r)" value="4:1 (stoichiometric)" />
@@ -807,36 +797,36 @@ function SolGelSection() {
               <InfoRow label="Total volume" value="50 mL" />
               <InfoRow label="TEOS molecular weight" value="208.3 g/mol, density 0.934 g/cm³" />
             </div>
-            <div style={{ fontSize: 11, color: T.muted, marginBottom: 8 }}><strong style={{ color: T.ink }}>Step 2 — Calculate teos Volume:</strong></div>
+            <div style={{ fontSize: 14.5, color: T.muted, marginBottom: 8 }}><strong style={{ color: T.ink }}>Step 2 — Calculate TEOS Volume:</strong></div>
             <div style={{ display: "flex", flexDirection: "column", gap: 2, marginBottom: 14 }}>
               <CalcRow eq="moles TEOS = 0.5 M × 0.050 L" result="0.025 mol" color={T.syn_sol} />
               <CalcRow eq="mass TEOS = 0.025 × 208.3 g/mol" result="5.21 g" color={T.syn_sol} />
               <CalcRow eq="volume TEOS = 5.21 g / 0.934 g/cm³" result="5.58 mL" color={T.syn_sol} />
             </div>
-            <div style={{ fontSize: 11, color: T.muted, marginBottom: 8 }}><strong style={{ color: T.ink }}>Step 3 — Calculate Water Volume:</strong></div>
+            <div style={{ fontSize: 14.5, color: T.muted, marginBottom: 8 }}><strong style={{ color: T.ink }}>Step 3 — Calculate Water Volume:</strong></div>
             <div style={{ display: "flex", flexDirection: "column", gap: 2, marginBottom: 14 }}>
               <CalcRow eq="moles H₂O = 4 × 0.025 mol" result="0.100 mol" color={T.syn_sol} />
               <CalcRow eq="volume H₂O = 0.100 mol × 18 g/mol / 1.0 g/cm³" result="1.80 mL" color={T.syn_sol} />
             </div>
-            <div style={{ fontSize: 11, color: T.muted, marginBottom: 8 }}><strong style={{ color: T.ink }}>Step 4 — Final Recipe:</strong></div>
+            <div style={{ fontSize: 14.5, color: T.muted, marginBottom: 8 }}><strong style={{ color: T.ink }}>Step 4 — Final Recipe:</strong></div>
             <div style={{ display: "flex", flexDirection: "column", gap: 4, marginBottom: 14 }}>
-              <InfoRow label="Teos" value="5.58 mL" />
+              <InfoRow label="TEOS" value="5.58 mL" />
               <InfoRow label="DI water + HCl" value="1.80 mL (pH ≈ 2)" />
               <InfoRow label="Ethanol (balance)" value="42.62 mL" />
               <InfoRow label="Total" value="50.00 mL" />
               <InfoRow label="Gel time at pH 2" value="~48 hours (acid-catalyzed, slow)" />
             </div>
             <div style={{ padding: "3px 0" }}>
-              <div style={{ fontSize: 9, letterSpacing: 2, color: T.syn_sol, fontWeight: 500, marginBottom: 4, textTransform: "none" }}>Interpretation</div>
-              <div style={{ fontSize: 11, color: T.ink, lineHeight: 1.7 }}>With r=4, every teos molecule has exactly enough water to fully hydrolyze (replace all 4 ethoxy groups with -OH). Acid catalysis (pH 2) promotes linear chain growth — ideal for spin-coating smooth films. If you used base catalysis (pH 10), you'd get spherical colloidal particles instead (Stöber process for SiO₂ nanoparticles).</div>
+              <div style={{ fontSize: 14, letterSpacing: 0.6, color: T.syn_sol, fontWeight: 500, marginBottom: 4, textTransform: "none" }}>Interpretation</div>
+              <div style={{ fontSize: 16.5, color: T.ink, lineHeight: 1.78, textAlign: "justify" }}>At a 4:1 water-to-TEOS ratio, every TEOS molecule has exactly enough water to fully hydrolyze (replace all 4 ethoxy groups with -OH). Acid catalysis (pH 2) promotes linear chain growth — ideal for spin-coating smooth films. If you used base catalysis (pH 10), you'd get spherical colloidal particles instead (Stöber process for SiO₂ nanoparticles).</div>
             </div>
           </Card>
 
           <Card title="Numerical Example 2: Dip-Coating Film Thickness (Landau-Levich)" color={T.syn_sol} formula="t = 0.94 × (η·v)^(2/3) / (γ^(1/6) · (ρg)^(1/2))">
-            <div style={{ fontSize: 12, color: T.ink, lineHeight: 1.7, marginBottom: 14 }}>
+            <div style={{ fontSize: 16.5, color: T.ink, lineHeight: 1.78, textAlign: "justify", marginBottom: 14 }}>
               <strong>The Experiment:</strong> You are dip-coating a TiO₂ sol-gel film onto glass for a self-cleaning window coating. The withdrawal speed is 2 mm/s. Calculate the wet film thickness from the Landau-Levich equation and the final dry oxide thickness.
             </div>
-            <div style={{ fontSize: 11, color: T.muted, marginBottom: 8 }}><strong style={{ color: T.ink }}>Step 1 — Sol Properties:</strong></div>
+            <div style={{ fontSize: 14.5, color: T.muted, marginBottom: 8 }}><strong style={{ color: T.ink }}>Step 1 — Sol Properties:</strong></div>
             <div style={{ display: "flex", flexDirection: "column", gap: 4, marginBottom: 14 }}>
               <InfoRow label="Sol viscosity η" value="5 mPa·s (≈ 5 cP)" />
               <InfoRow label="Surface tension γ" value="25 × 10⁻³ N/m" />
@@ -844,7 +834,7 @@ function SolGelSection() {
               <InfoRow label="Withdrawal speed v" value="2 mm/s = 2 × 10⁻³ m/s" />
               <InfoRow label="Oxide content in sol" value="~3 wt% TiO₂ equivalent" />
             </div>
-            <div style={{ fontSize: 11, color: T.muted, marginBottom: 8 }}><strong style={{ color: T.ink }}>Step 2 — Wet Film Thickness (Landau-Levich):</strong></div>
+            <div style={{ fontSize: 14.5, color: T.muted, marginBottom: 8 }}><strong style={{ color: T.ink }}>Step 2 — Wet Film Thickness (Landau-Levich):</strong></div>
             <div style={{ display: "flex", flexDirection: "column", gap: 2, marginBottom: 14 }}>
               <CalcRow eq="t_wet = 0.94 × (η·v)^(2/3) / (γ^(1/6) · (ρg)^(1/2))" result="" color={T.syn_sol} />
               <CalcRow eq="η·v = 5×10⁻³ × 2×10⁻³ = 1×10⁻⁵" result="" color={T.syn_sol} />
@@ -853,39 +843,39 @@ function SolGelSection() {
               <CalcRow eq="(ρg)^(1/2) = (900 × 9.81)^(1/2)" result="93.9" color={T.syn_sol} />
               <CalcRow eq="t_wet = 0.94 × 4.64×10⁻⁴ / (0.540 × 93.9)" result="~8.6 μm" color={T.syn_sol} />
             </div>
-            <div style={{ fontSize: 11, color: T.muted, marginBottom: 8 }}><strong style={{ color: T.ink }}>Step 3 — Dry Oxide Thickness:</strong></div>
+            <div style={{ fontSize: 14.5, color: T.muted, marginBottom: 8 }}><strong style={{ color: T.ink }}>Step 3 — Dry Oxide Thickness:</strong></div>
             <div style={{ display: "flex", flexDirection: "column", gap: 2, marginBottom: 14 }}>
               <CalcRow eq="t_dry ≈ t_wet × (oxide wt fraction) × (ρ_sol/ρ_oxide)" result="" color={T.syn_sol} />
               <CalcRow eq="t_dry ≈ 8.6 μm × 0.03 × (0.9/3.9)" result="~60 nm" color={T.syn_sol} />
             </div>
             <div style={{ padding: "3px 0" }}>
-              <div style={{ fontSize: 9, letterSpacing: 2, color: T.syn_sol, fontWeight: 500, marginBottom: 4, textTransform: "none" }}>Interpretation</div>
-              <div style={{ fontSize: 11, color: T.ink, lineHeight: 1.7 }}>The wet film is 8.6 μm thick, but after drying and calcination, only ~60 nm of dense TiO₂ remains — a 99.3% volume reduction! This is typical for sol-gel: most of the coating is solvent. To get a 200 nm coating, you need 3-4 dip cycles. Faster withdrawal (4 mm/s) would give ~110 nm per coat.</div>
+              <div style={{ fontSize: 14, letterSpacing: 0.6, color: T.syn_sol, fontWeight: 500, marginBottom: 4, textTransform: "none" }}>Interpretation</div>
+              <div style={{ fontSize: 16.5, color: T.ink, lineHeight: 1.78, textAlign: "justify" }}>The wet film is 8.6 μm thick, but after drying and calcination, only ~60 nm of dense TiO₂ remains — a 99.3% volume reduction! This is typical for sol-gel: most of the coating is solvent. To get a 200 nm coating, you need 3-4 dip cycles. Faster withdrawal (4 mm/s) would give ~110 nm per coat.</div>
             </div>
           </Card>
 
           <Card title="Numerical Example 3: Sol-Gel ZnO Thin Film for Solar Cell Window" color={T.syn_sol} formula="Zinc acetate → ZnO at 500°C">
-            <div style={{ fontSize: 12, color: T.ink, lineHeight: 1.7, marginBottom: 14 }}>
+            <div style={{ fontSize: 16.5, color: T.ink, lineHeight: 1.78, textAlign: "justify", marginBottom: 14 }}>
               <strong>The Experiment:</strong> You are making a ZnO window layer for a CdTe solar cell by sol-gel spin coating. The recipe uses zinc acetate dihydrate in 2-methoxyethanol with monoethanolamine (MEA) stabilizer. Calculate the solution concentration needed for a 40 nm film per coat.
             </div>
-            <div style={{ fontSize: 11, color: T.muted, marginBottom: 8 }}><strong style={{ color: T.ink }}>Step 1 — Empirical Relation for Sol-Gel Spin Coating:</strong></div>
+            <div style={{ fontSize: 14.5, color: T.muted, marginBottom: 8 }}><strong style={{ color: T.ink }}>Step 1 — Empirical Relation for Sol-Gel Spin Coating:</strong></div>
             <div style={{ display: "flex", flexDirection: "column", gap: 4, marginBottom: 14 }}>
               <InfoRow label="Spin speed" value="3000 RPM, 30 seconds" />
               <InfoRow label="Target per-coat thickness" value="40 nm" />
               <InfoRow label="Empirical rule" value="t(nm) ≈ K × c(M) at 3000 RPM" />
               <InfoRow label="K for ZnAc/MEE system" value="~130 nm per M" />
             </div>
-            <div style={{ fontSize: 11, color: T.muted, marginBottom: 8 }}><strong style={{ color: T.ink }}>Step 2 — Required Concentration:</strong></div>
+            <div style={{ fontSize: 14.5, color: T.muted, marginBottom: 8 }}><strong style={{ color: T.ink }}>Step 2 — Required Concentration:</strong></div>
             <div style={{ display: "flex", flexDirection: "column", gap: 2, marginBottom: 14 }}>
               <CalcRow eq="c = t / K = 40 nm / 130 nm/M" result="0.31 M" color={T.syn_sol} />
             </div>
-            <div style={{ fontSize: 11, color: T.muted, marginBottom: 8 }}><strong style={{ color: T.ink }}>Step 3 — Recipe for 50 mL (0.31 M):</strong></div>
+            <div style={{ fontSize: 14.5, color: T.muted, marginBottom: 8 }}><strong style={{ color: T.ink }}>Step 3 — Recipe for 50 mL (0.31 M):</strong></div>
             <div style={{ display: "flex", flexDirection: "column", gap: 2, marginBottom: 14 }}>
               <CalcRow eq="moles Zn(CH₃COO)₂·2H₂O = 0.31 × 0.050" result="0.0155 mol" color={T.syn_sol} />
               <CalcRow eq="mass = 0.0155 × 219.5 g/mol" result="3.40 g" color={T.syn_sol} />
               <CalcRow eq="MEA (equimolar stabilizer) = 0.0155 mol × 61.08 g/mol" result="0.95 g (0.95 mL)" color={T.syn_sol} />
             </div>
-            <div style={{ fontSize: 11, color: T.muted, marginBottom: 8 }}><strong style={{ color: T.ink }}>Step 4 — Multi-coat Process:</strong></div>
+            <div style={{ fontSize: 14.5, color: T.muted, marginBottom: 8 }}><strong style={{ color: T.ink }}>Step 4 — Multi-coat Process:</strong></div>
             <div style={{ display: "flex", flexDirection: "column", gap: 4, marginBottom: 14 }}>
               <InfoRow label="Per-coat thickness" value="~40 nm (after 300°C bake)" />
               <InfoRow label="For 200 nm total ZnO" value="5 coats × (spin + bake 300°C, 10 min)" />
@@ -894,8 +884,8 @@ function SolGelSection() {
               <InfoRow label="Resistivity" value="~10⁻² Ω·cm (Al-doped: ~10⁻³)" />
             </div>
             <div style={{ padding: "3px 0" }}>
-              <div style={{ fontSize: 9, letterSpacing: 2, color: T.syn_sol, fontWeight: 500, marginBottom: 4, textTransform: "none" }}>Interpretation</div>
-              <div style={{ fontSize: 11, color: T.ink, lineHeight: 1.7 }}>A 0.31 M zinc acetate solution gives ~40 nm ZnO per spin coat. Five coats with intermediate bakes build up a 200 nm window layer. Sol-gel ZnO costs ~$0.50/wafer vs ~$50/wafer for sputtered ZnO — 100× cheaper! The trade-off: sol-gel ZnO has higher resistivity and more grain boundaries, but it's perfectly adequate for research-scale solar cells.</div>
+              <div style={{ fontSize: 14, letterSpacing: 0.6, color: T.syn_sol, fontWeight: 500, marginBottom: 4, textTransform: "none" }}>Interpretation</div>
+              <div style={{ fontSize: 16.5, color: T.ink, lineHeight: 1.78, textAlign: "justify" }}>A 0.31 M zinc acetate solution gives ~40 nm ZnO per spin coat. Five coats with intermediate bakes build up a 200 nm window layer. Sol-gel ZnO costs ~$0.50/wafer vs ~$50/wafer for sputtered ZnO — 100× cheaper! The trade-off: sol-gel ZnO has higher resistivity and more grain boundaries, but it's perfectly adequate for research-scale solar cells.</div>
             </div>
           </Card>
 
@@ -917,11 +907,11 @@ function ALDSection() {
   useEffect(() => { const id = setInterval(() => setTick(t => t + 1), 100); return () => clearInterval(id); }, []);
 
   const steps = [
-    { title: "Pulse A: First Precursor", icon: "1⃣", color: T.syn_ald,
-      analogy: "Like putting glue on a surface — one layer sticks, extra bounces off. Precursor A (e.g., TMA = trimethylaluminum) flows in and reacts with surface -OH groups. Once all sites are occupied, the reaction STOPS — it's self-limiting. This is the magic of ALD." },
+    { title: "Pulse A: First Precursor", color: T.syn_ald,
+      analogy: "Like putting glue on a surface — one layer sticks, extra bounces off. Precursor A (e.g., TMA = trimethylaluminum) flows in and reacts with surface -OH groups. Once all sites are occupied, the reaction stops — it's self-limiting. This is the magic of ALD." },
     { title: "Purge 1: Remove Excess", color: T.syn_cvd,
       analogy: "Like clearing the table before the next course. Inert gas (N₂/Ar) flushes out unreacted precursor A and byproducts. If you skip this, precursors A and B meet in the gas phase → CVD contamination → non-uniform film." },
-    { title: "Pulse B: Second Precursor", icon: "2⃣", color: T.syn_hydro,
+    { title: "Pulse B: Second Precursor", color: T.syn_hydro,
       analogy: "Like pouring water on the glued surface to set it. Precursor B (e.g., H₂O for oxides, NH₃ for nitrides) reacts with the chemisorbed A layer. Again self-limiting — one monolayer reacts, then stops. This completes one ALD cycle." },
     { title: "Purge 2 → Repeat", color: T.syn_main,
       analogy: "Like building a brick wall one layer at a time. Purge again, then repeat from Pulse A. Each cycle deposits exactly ~1 Å (one atomic layer). 100 cycles = 10 nm. Perfect thickness control, perfect conformality." },
@@ -932,8 +922,8 @@ function ALDSection() {
   return (
     <div style={{ display: "flex", flexDirection: "column", gap: 6 }}>
       <FAQAccordion title="What is ALD? (Atomic Layer Deposition)" color={T.syn_ald} isOpen={openItem === "ald_what"} onClick={() => toggle("ald_what")}>
-        <div style={{ display: "flex", gap: 10, padding: "2px 0", marginBottom: 12 }}>
-          <span style={{ fontSize: 11, lineHeight: 1.7, color: T.ink }}>The most precise thin-film technique — deposits exactly one atomic layer per cycle. ALD alternates between two self-limiting surface reactions. No matter how much precursor you flow, only one monolayer reacts. Repeat 100 times → exactly 10 nm. Used for gate oxides in every modern transistor (HfO₂), barrier layers, and passivation coatings.</span>
+        <div style={{ fontSize: 16.5, lineHeight: 1.78, color: T.ink, textAlign: "justify", marginBottom: 12 }}>
+          The most precise thin-film technique — deposits exactly one atomic layer per cycle. ALD alternates between two self-limiting surface reactions. No matter how much precursor you flow, only one monolayer reacts. Repeat 100 times → exactly 10 nm. Used for gate oxides in every modern transistor (HfO₂), barrier layers, and passivation coatings.
         </div>
         <div style={mb}>
           <span style={{ color: T.syn_ald, fontWeight: 500 }}>ALD of Al₂O₃ (most common ALD process):</span><br /><br />
@@ -948,59 +938,58 @@ function ALDSection() {
       </FAQAccordion>
 
       <FAQAccordion title="Interactive: ALD Cycle Animation (click each half-cycle)" color={T.syn_main} isOpen={openItem === "ald_steps"} onClick={() => toggle("ald_steps")}>
-        <div style={{ display: "flex", gap: 4, marginBottom: 12 }}>
+        <div style={{ display: "flex", gap: 6, marginBottom: 12, flexWrap: "wrap" }}>
           {steps.map((s, i) => (
             <button key={i} onClick={() => setAldStep(i)} style={{
-              padding: "5px 10px", borderRadius: 8, border: `2px solid ${aldStep === i ? s.color : T.border}`,
+              padding: "7px 13px", borderRadius: 8, border: `2px solid ${aldStep === i ? s.color : T.border}`,
               background: aldStep === i ? tint(s.color, "18") : T.bg, color: aldStep === i ? s.color : T.muted,
-              cursor: "pointer", fontSize: 10, fontFamily: "inherit", fontWeight: aldStep === i ? 500 : 400
-            }}>{s.icon}</button>
+              cursor: "pointer", fontSize: 14, fontFamily: "inherit", textAlign: "center", fontWeight: aldStep === i ? 500 : 400
+            }}>Step {i + 1}</button>
           ))}
         </div>
-        <div style={{ display: "flex", gap: 10, padding: "3px 0", marginBottom: 12 }}>
-          <span style={{ fontSize: 20, flexShrink: 0 }}>{step.icon}</span>
-          <div>
-            <div style={{ fontSize: 13, fontWeight: 500, color: step.color, marginBottom: 4 }}>{step.title}</div>
-            <div style={{ fontSize: 11, lineHeight: 1.7, color: T.ink }}>{step.analogy}</div>
-          </div>
+        <div style={{ padding: "3px 0", marginBottom: 12 }}>
+          <div style={{ fontSize: 16, fontWeight: 500, color: step.color, marginBottom: 6 }}>{step.title}</div>
+          <div style={{ fontSize: 16.5, lineHeight: 1.78, color: T.ink, textAlign: "justify" }}>{step.analogy}</div>
         </div>
 
-        <svg width={420} height={220} style={{ background: T.bg, borderRadius: 10, border: `1px solid ${T.border}`, display: "block", margin: "0 auto", overflow: "hidden" }}>
-          <rect x={15} y={15} width={390} height={190} rx={6} fill={T.surface} />
+        <svg width="100%" viewBox="0 0 480 260" style={{ background: T.bg, borderRadius: 10, border: `1px solid ${T.border}`, display: "block", margin: "0 auto", overflow: "hidden" }}>
+          <rect x={14} y={14} width={452} height={232} rx={8} fill={T.surface} />
           {/* Substrate */}
-          <rect x={60} y={160} width={300} height={25} rx={4} fill={tint(T.syn_main, "30")} stroke={T.syn_main} strokeWidth={1.5} />
-          <text x={210} y={178} textAnchor="middle" fill={T.syn_main} fontSize={9} fontWeight={500}>Substrate</text>
+          <rect x={70} y={182} width={340} height={28} rx={4} fill={tint(T.syn_main, "22")} stroke={T.syn_main} strokeWidth={1.5} />
+          <text x={240} y={200} textAnchor="middle" fill={T.syn_main} fontSize={12.5} fontWeight={500}>Substrate</text>
 
           {/* Surface OH groups (before pulse A) */}
-          {(aldStep === 0) && Array.from({ length: 8 }, (_, i) => (
+          {aldStep === 0 && Array.from({ length: 6 }, (_, i) => (
             <g key={i}>
-              <line x1={85 + i * 35} y1={160} x2={85 + i * 35} y2={148} stroke={T.syn_hydro} strokeWidth={1.5} />
-              <circle cx={85 + i * 35} cy={145} r={4} fill={tint(T.syn_hydro, "80")} />
-              <text x={85 + i * 35} y={140} textAnchor="middle" fill={T.syn_hydro} fontSize={7}>OH</text>
+              <line x1={105 + i * 54} y1={182} x2={105 + i * 54} y2={168} stroke={T.syn_hydro} strokeWidth={1.5} />
+              <circle cx={105 + i * 54} cy={164} r={4} fill={tint(T.syn_hydro, "80")} />
+              <text x={105 + i * 54} y={154} textAnchor="middle" fill={T.syn_hydro} fontSize={11.5} fontWeight={500}>OH</text>
             </g>
           ))}
 
           {/* Pulse A: TMA molecules arriving */}
-          {aldStep === 0 && Array.from({ length: 5 }, (_, i) => (
-            <g key={i}>
-              <circle cx={100 + i * 45} cy={80 + (tick + i * 8) % 50} r={5} fill={tint(T.syn_ald, "90")}>
-                <animate attributeName="cy" values={`${60};${140};${140}`} dur="1.5s" repeatCount="indefinite" begin={`${i * 0.2}s`} />
-              </circle>
-              <text x={100 + i * 45 + 8} y={78 + (tick + i * 8) % 50} fill={T.syn_ald} fontSize={7}>TMA</text>
-            </g>
-          ))}
+          {aldStep === 0 && Array.from({ length: 4 }, (_, i) => {
+            const mx = 114 + i * 84;
+            const my = 56 + ((tick * 2 + i * 14) % 52);
+            return (
+              <g key={i}>
+                <circle cx={mx} cy={my} r={5} fill={tint(T.syn_ald, "90")} />
+                <text x={mx + 10} y={my + 4} fill={T.syn_ald} fontSize={11.5} fontWeight={500}>TMA</text>
+              </g>
+            );
+          })}
 
           {/* Purge 1 */}
           {aldStep === 1 && <>
             {Array.from({ length: 6 }, (_, i) => (
-              <circle key={i} cx={60 + (tick * 3 + i * 50) % 320} cy={100 + 10 * Math.sin(tick * 0.1 + i)} r={3} fill={tint(T.syn_cvd, "60")} />
+              <circle key={i} cx={60 + (tick * 3 + i * 58) % 360} cy={112 + 10 * Math.sin(tick * 0.1 + i)} r={3.5} fill={tint(T.syn_cvd, "60")} />
             ))}
-            <text x={210} y={90} textAnchor="middle" fill={T.syn_cvd} fontSize={12} fontWeight={500}>N₂ PURGE →</text>
+            <text x={240} y={76} textAnchor="middle" fill={T.syn_cvd} fontSize={13.5} fontWeight={500}>N₂ purge →</text>
             {/* Attached Al-CH3 groups */}
-            {Array.from({ length: 8 }, (_, i) => (
+            {Array.from({ length: 6 }, (_, i) => (
               <g key={i}>
-                <line x1={85 + i * 35} y1={160} x2={85 + i * 35} y2={145} stroke={T.syn_ald} strokeWidth={2} />
-                <circle cx={85 + i * 35} cy={142} r={4} fill={tint(T.syn_ald, "80")} />
+                <line x1={105 + i * 54} y1={182} x2={105 + i * 54} y2={165} stroke={T.syn_ald} strokeWidth={2} />
+                <circle cx={105 + i * 54} cy={161} r={4.5} fill={tint(T.syn_ald, "80")} />
               </g>
             ))}
           </>}
@@ -1008,34 +997,32 @@ function ALDSection() {
           {/* Pulse B: H2O */}
           {aldStep === 2 && <>
             {Array.from({ length: 5 }, (_, i) => (
-              <circle key={i} cx={90 + i * 50} cy={70 + (tick + i * 6) % 60} r={4} fill={tint(T.syn_hydro, "90")}>
-                <animate attributeName="cy" values={`${50};${135};${135}`} dur="1.5s" repeatCount="indefinite" begin={`${i * 0.15}s`} />
-              </circle>
+              <circle key={i} cx={100 + i * 70} cy={70 + (tick * 2 + i * 12) % 68} r={4.5} fill={tint(T.syn_hydro, "90")} />
             ))}
-            <text x={210} y={45} textAnchor="middle" fill={T.syn_hydro} fontSize={11} fontWeight={500}>H₂O pulse</text>
-            {Array.from({ length: 8 }, (_, i) => (
+            <text x={240} y={48} textAnchor="middle" fill={T.syn_hydro} fontSize={13.5} fontWeight={500}>H₂O pulse</text>
+            {Array.from({ length: 6 }, (_, i) => (
               <g key={i}>
-                <line x1={85 + i * 35} y1={160} x2={85 + i * 35} y2={145} stroke={T.syn_ald} strokeWidth={2} />
-                <circle cx={85 + i * 35} cy={142} r={4} fill={tint(T.syn_ald, "80")} />
+                <line x1={105 + i * 54} y1={182} x2={105 + i * 54} y2={165} stroke={T.syn_ald} strokeWidth={2} />
+                <circle cx={105 + i * 54} cy={161} r={4.5} fill={tint(T.syn_ald, "80")} />
               </g>
             ))}
           </>}
 
           {/* Complete cycle - new OH surface */}
           {aldStep === 3 && <>
-            <text x={210} y={45} textAnchor="middle" fill={T.syn_main} fontSize={12} fontWeight={500}>1 cycle complete → ~1 Å deposited</text>
-            <rect x={60} y={152} width={300} height={8} rx={2} fill={tint(T.syn_ald, "50")} stroke={T.syn_ald} strokeWidth={0.5} />
-            {Array.from({ length: 8 }, (_, i) => (
+            <text x={240} y={48} textAnchor="middle" fill={T.syn_main} fontSize={13.5} fontWeight={500}>1 cycle complete → ~1 Å deposited</text>
+            <rect x={70} y={170} width={340} height={10} rx={2} fill={tint(T.syn_ald, "50")} stroke={T.syn_ald} strokeWidth={0.5} />
+            {Array.from({ length: 6 }, (_, i) => (
               <g key={i}>
-                <line x1={85 + i * 35} y1={152} x2={85 + i * 35} y2={140} stroke={T.syn_hydro} strokeWidth={1.5} />
-                <circle cx={85 + i * 35} cy={137} r={3} fill={tint(T.syn_hydro, "80")} />
-                <text x={85 + i * 35} y={133} textAnchor="middle" fill={T.syn_hydro} fontSize={6}>OH</text>
+                <line x1={105 + i * 54} y1={170} x2={105 + i * 54} y2={156} stroke={T.syn_hydro} strokeWidth={1.5} />
+                <circle cx={105 + i * 54} cy={152} r={3.5} fill={tint(T.syn_hydro, "80")} />
+                <text x={105 + i * 54} y={142} textAnchor="middle" fill={T.syn_hydro} fontSize={11.5} fontWeight={500}>OH</text>
               </g>
             ))}
-            <text x={210} y={120} textAnchor="middle" fill={T.syn_main} fontSize={10}>Ready for next cycle!</text>
+            <text x={240} y={100} textAnchor="middle" fill={T.syn_main} fontSize={12.5} fontWeight={500}>Ready for next cycle!</text>
           </>}
 
-          <text x={210} y={208} textAnchor="middle" fill={T.muted} fontSize={9} fontWeight={500}>{step.title}</text>
+          <text x={240} y={234} textAnchor="middle" fill={T.muted} fontSize={12.5} fontWeight={500}>{step.title}</text>
         </svg>
       </FAQAccordion>
 
@@ -1043,14 +1030,14 @@ function ALDSection() {
         <div style={{ display: "flex", flexDirection: "column", gap: 14 }}>
 
           <Card title="Numerical Example 1: ALD Al₂O₃ Thickness from Cycle Count" color={T.syn_ald} formula="t = GPC × N_cycles">
-            <div style={{ fontSize: 12, color: T.ink, lineHeight: 1.7, marginBottom: 14 }}>
+            <div style={{ fontSize: 16.5, color: T.ink, lineHeight: 1.78, textAlign: "justify", marginBottom: 14 }}>
               <strong>The Experiment:</strong> You need to deposit exactly 15 nm of Al₂O₃ by ALD using TMA/H₂O at 200°C for passivating a silicon solar cell (Al₂O₃ rear passivation). Calculate the number of ALD cycles required and the total process time.
             </div>
             <div style={{ padding: "3px 0", marginBottom: 14 }}>
-              <div style={{ fontSize: 10, fontWeight: 500, color: T.syn_ald, marginBottom: 6 }}>Think of it this way:</div>
-              <div style={{ fontSize: 11, color: T.ink, lineHeight: 1.7 }}>ALD is like painting a wall one coat at a time, where each coat is exactly one atom thick. You can't apply half a coat or two coats at once — each cycle adds precisely one layer. So the thickness is simply: (atoms per coat) × (number of coats).</div>
+              <div style={{ fontSize: 14.5, fontWeight: 500, color: T.syn_ald, marginBottom: 6 }}>Think of it this way:</div>
+              <div style={{ fontSize: 16.5, color: T.ink, lineHeight: 1.78, textAlign: "justify" }}>ALD is like painting a wall one coat at a time, where each coat is exactly one atom thick. You can't apply half a coat or two coats at once — each cycle adds precisely one layer. So the thickness is simply: (atoms per coat) × (number of coats).</div>
             </div>
-            <div style={{ fontSize: 11, color: T.muted, marginBottom: 8 }}><strong style={{ color: T.ink }}>Step 1 — ALD Process Parameters:</strong></div>
+            <div style={{ fontSize: 14.5, color: T.muted, marginBottom: 8 }}><strong style={{ color: T.ink }}>Step 1 — ALD Process Parameters:</strong></div>
             <div style={{ display: "flex", flexDirection: "column", gap: 4, marginBottom: 14 }}>
               <InfoRow label="Precursor A" value="TMA (Al(CH₃)₃)" />
               <InfoRow label="Precursor B" value="H₂O" />
@@ -1058,12 +1045,12 @@ function ALDSection() {
               <InfoRow label="Growth per cycle (GPC)" value="1.1 Å/cycle at 200°C" />
               <InfoRow label="Target thickness" value="15 nm = 150 Å" />
             </div>
-            <div style={{ fontSize: 11, color: T.muted, marginBottom: 8 }}><strong style={{ color: T.ink }}>Step 2 — Calculate Number of Cycles:</strong></div>
+            <div style={{ fontSize: 14.5, color: T.muted, marginBottom: 8 }}><strong style={{ color: T.ink }}>Step 2 — Calculate Number of Cycles:</strong></div>
             <div style={{ display: "flex", flexDirection: "column", gap: 2, marginBottom: 14 }}>
               <CalcRow eq="N = t / GPC = 150 Å / 1.1 Å/cycle" result="136 cycles" color={T.syn_ald} />
               <CalcRow eq="Round to nearest integer" result="136 cycles" color={T.syn_ald} />
             </div>
-            <div style={{ fontSize: 11, color: T.muted, marginBottom: 8 }}><strong style={{ color: T.ink }}>Step 3 — Process Time:</strong></div>
+            <div style={{ fontSize: 14.5, color: T.muted, marginBottom: 8 }}><strong style={{ color: T.ink }}>Step 3 — Process Time:</strong></div>
             <div style={{ display: "flex", flexDirection: "column", gap: 4, marginBottom: 14 }}>
               <InfoRow label="TMA pulse" value="0.1 s" />
               <InfoRow label="Purge 1" value="4.0 s" />
@@ -1074,24 +1061,24 @@ function ALDSection() {
             <div style={{ display: "flex", flexDirection: "column", gap: 2, marginBottom: 14 }}>
               <CalcRow eq="Total time = 136 × 8.2 s" result="1,115 s = 18.6 min" color={T.syn_ald} />
             </div>
-            <div style={{ fontSize: 11, color: T.muted, marginBottom: 8 }}><strong style={{ color: T.ink }}>Step 4 — Verify Quality:</strong></div>
+            <div style={{ fontSize: 14.5, color: T.muted, marginBottom: 8 }}><strong style={{ color: T.ink }}>Step 4 — Verify Quality:</strong></div>
             <div style={{ display: "flex", flexDirection: "column", gap: 4, marginBottom: 14 }}>
               <InfoRow label="Expected thickness" value="15.0 ± 0.1 nm (< 1% error!)" />
               <InfoRow label="Uniformity across 300mm wafer" value="< 1% variation" />
               <InfoRow label="Conformality on textured Si" value="> 99% (even in pyramid valleys)" />
-              <InfoRow label="Dit (interface defect density)" value="~10¹¹ cm⁻² eV⁻¹ (excellent passivation)" />
+              <InfoRow label="D_it (interface defect density)" value="~10¹¹ cm⁻² eV⁻¹ (excellent passivation)" />
             </div>
             <div style={{ padding: "3px 0" }}>
-              <div style={{ fontSize: 9, letterSpacing: 2, color: T.syn_ald, fontWeight: 500, marginBottom: 4, textTransform: "none" }}>Interpretation</div>
-              <div style={{ fontSize: 11, color: T.ink, lineHeight: 1.7 }}>136 ALD cycles in ~19 minutes deposits exactly 15 nm of Al₂O₃ with sub-angstrom precision. This Al₂O₃ layer provides field-effect passivation (fixed negative charges repel electrons from the rear surface) and chemical passivation (saturates Si dangling bonds). It boosted perc solar cell efficiency from ~20% to ~24% — the single most impactful ALD application in photovoltaics.</div>
+              <div style={{ fontSize: 14, letterSpacing: 0.6, color: T.syn_ald, fontWeight: 500, marginBottom: 4, textTransform: "none" }}>Interpretation</div>
+              <div style={{ fontSize: 16.5, color: T.ink, lineHeight: 1.78, textAlign: "justify" }}>136 ALD cycles in ~19 minutes deposits exactly 15 nm of Al₂O₃ with sub-angstrom precision. This Al₂O₃ layer provides field-effect passivation (fixed negative charges repel electrons from the rear surface) and chemical passivation (saturates Si dangling bonds). It boosted PERC solar cell efficiency from ~20% to ~24% — the single most impactful ALD application in photovoltaics.</div>
             </div>
           </Card>
 
           <Card title="Numerical Example 2: ALD Window — GPC vs Temperature" color={T.syn_ald} formula="Growth per cycle as function of T">
-            <div style={{ fontSize: 12, color: T.ink, lineHeight: 1.7, marginBottom: 14 }}>
+            <div style={{ fontSize: 16.5, color: T.ink, lineHeight: 1.78, textAlign: "justify", marginBottom: 14 }}>
               <strong>The Experiment:</strong> You ran ALD Al₂O₃ (TMA/H₂O) at five different temperatures and measured the growth per cycle. Identify the ALD window and explain the deviations outside it.
             </div>
-            <div style={{ fontSize: 11, color: T.muted, marginBottom: 8 }}><strong style={{ color: T.ink }}>Step 1 — Measured gpc Data:</strong></div>
+            <div style={{ fontSize: 14.5, color: T.muted, marginBottom: 8 }}><strong style={{ color: T.ink }}>Step 1 — Measured GPC Data:</strong></div>
             <div style={{ display: "flex", flexDirection: "column", gap: 4, marginBottom: 14 }}>
               <InfoRow label="100°C" value="GPC = 1.8 Å/cycle (too high!)" />
               <InfoRow label="150°C" value="GPC = 1.2 Å/cycle (slightly above)" />
@@ -1099,13 +1086,13 @@ function ALDSection() {
               <InfoRow label="250°C" value="GPC = 1.1 Å/cycle (ALD window)" />
               <InfoRow label="350°C" value="GPC = 0.7 Å/cycle (too low!)" />
             </div>
-            <div style={{ fontSize: 11, color: T.muted, marginBottom: 8 }}><strong style={{ color: T.ink }}>Step 2 — Identify the ALD Window:</strong></div>
+            <div style={{ fontSize: 14.5, color: T.muted, marginBottom: 8 }}><strong style={{ color: T.ink }}>Step 2 — Identify the ALD Window:</strong></div>
             <div style={{ display: "flex", flexDirection: "column", gap: 4, marginBottom: 14 }}>
               <InfoRow label="ALD window" value="175–300°C (constant GPC = 1.1 Å)" />
               <InfoRow label="Below window (100°C)" value="TMA condenses on surface → extra material" />
               <InfoRow label="Above window (350°C)" value="TMA decomposes in gas phase → CVD mode" />
             </div>
-            <div style={{ fontSize: 11, color: T.muted, marginBottom: 8 }}><strong style={{ color: T.ink }}>Step 3 — Why This Matters:</strong></div>
+            <div style={{ fontSize: 14.5, color: T.muted, marginBottom: 8 }}><strong style={{ color: T.ink }}>Step 3 — Why This Matters:</strong></div>
             <div style={{ display: "flex", flexDirection: "column", gap: 4, marginBottom: 14 }}>
               <InfoRow label="At 100°C" value="Film is 64% too thick! Not self-limiting." />
               <InfoRow label="At 200°C" value="Perfect self-limiting. Same 1.1 Å everywhere." />
@@ -1113,36 +1100,36 @@ function ALDSection() {
               <InfoRow label="Practical rule" value="Always run in ALD window for reliable thickness" />
             </div>
             <div style={{ padding: "3px 0" }}>
-              <div style={{ fontSize: 9, letterSpacing: 2, color: T.syn_ald, fontWeight: 500, marginBottom: 4, textTransform: "none" }}>Interpretation</div>
-              <div style={{ fontSize: 11, color: T.ink, lineHeight: 1.7 }}>The ALD window for tma/H₂O is 175-300°C. Within this range, gpc is constant at 1.1 Å because reactions are truly self-limiting. Outside the window, the process breaks down: condensation at low T, decomposition at high T. Every ALD process has its own window — HfO₂ (HfCl₄/H₂O) is 200-350°C, TiO₂ (tdmat/H₂O) is 100-250°C. Always verify your process is in the window!</div>
+              <div style={{ fontSize: 14, letterSpacing: 0.6, color: T.syn_ald, fontWeight: 500, marginBottom: 4, textTransform: "none" }}>Interpretation</div>
+              <div style={{ fontSize: 16.5, color: T.ink, lineHeight: 1.78, textAlign: "justify" }}>The ALD window for TMA/H₂O is 175-300°C. Within this range, GPC is constant at 1.1 Å because reactions are truly self-limiting. Outside the window, the process breaks down: condensation at low T, decomposition at high T. Every ALD process has its own window — HfO₂ (HfCl₄/H₂O) is 200-350°C, TiO₂ (TDMAT/H₂O) is 100-250°C. Always verify your process is in the window!</div>
             </div>
           </Card>
 
           <Card title="Numerical Example 3: ALD Conformality in High-Aspect-Ratio Trench" color={T.syn_ald} formula="Step coverage = t_bottom / t_top × 100%">
-            <div style={{ fontSize: 12, color: T.ink, lineHeight: 1.7, marginBottom: 14 }}>
+            <div style={{ fontSize: 16.5, color: T.ink, lineHeight: 1.78, textAlign: "justify", marginBottom: 14 }}>
               <strong>The Experiment:</strong> You deposited 20 nm Al₂O₃ by ALD into a trench with 50:1 aspect ratio (5 μm deep, 100 nm wide). You cross-section the sample for TEM. Calculate the expected step coverage and compare with CVD and PVD.
             </div>
-            <div style={{ fontSize: 11, color: T.muted, marginBottom: 8 }}><strong style={{ color: T.ink }}>Step 1 — Trench Geometry:</strong></div>
+            <div style={{ fontSize: 14.5, color: T.muted, marginBottom: 8 }}><strong style={{ color: T.ink }}>Step 1 — Trench Geometry:</strong></div>
             <div style={{ display: "flex", flexDirection: "column", gap: 4, marginBottom: 14 }}>
               <InfoRow label="Trench width" value="100 nm" />
               <InfoRow label="Trench depth" value="5 μm = 5000 nm" />
               <InfoRow label="Aspect ratio" value="50:1" />
               <InfoRow label="Target Al₂O₃ thickness" value="20 nm" />
             </div>
-            <div style={{ fontSize: 11, color: T.muted, marginBottom: 8 }}><strong style={{ color: T.ink }}>Step 2 — Measured Thickness at Different Positions:</strong></div>
+            <div style={{ fontSize: 14.5, color: T.muted, marginBottom: 8 }}><strong style={{ color: T.ink }}>Step 2 — Measured Thickness at Different Positions:</strong></div>
             <div style={{ display: "flex", flexDirection: "column", gap: 4, marginBottom: 14 }}>
               <InfoRow label="Top of trench" value="20.0 nm" />
               <InfoRow label="Middle (2.5 μm deep)" value="19.8 nm" />
               <InfoRow label="Bottom (5 μm deep)" value="19.5 nm" />
             </div>
-            <div style={{ fontSize: 11, color: T.muted, marginBottom: 8 }}><strong style={{ color: T.ink }}>Step 3 — Step Coverage Comparison:</strong></div>
+            <div style={{ fontSize: 14.5, color: T.muted, marginBottom: 8 }}><strong style={{ color: T.ink }}>Step 3 — Step Coverage Comparison:</strong></div>
             <div style={{ display: "flex", flexDirection: "column", gap: 2, marginBottom: 14 }}>
               <CalcRow eq="ALD step coverage = 19.5/20.0 × 100%" result="97.5%" color={T.syn_ald} />
               <CalcRow eq="LPCVD (same trench)" result="~70%" color={T.syn_main} />
               <CalcRow eq="PVD sputtering (same trench)" result="~5%" color={T.syn_pvd} />
               <CalcRow eq="Thermal evaporation (same trench)" result="~0% (no bottom coverage)" color={T.syn_sol} />
             </div>
-            <div style={{ fontSize: 11, color: T.muted, marginBottom: 8 }}><strong style={{ color: T.ink }}>Step 4 — Why ALD Wins:</strong></div>
+            <div style={{ fontSize: 14.5, color: T.muted, marginBottom: 8 }}><strong style={{ color: T.ink }}>Step 4 — Why ALD Wins:</strong></div>
             <div style={{ display: "flex", flexDirection: "column", gap: 4, marginBottom: 14 }}>
               <InfoRow label="ALD mechanism" value="Self-limiting → every surface site reacts equally" />
               <InfoRow label="Remaining gap after ALD" value="100 - 2×20 = 60 nm (still open!)" />
@@ -1150,16 +1137,16 @@ function ALDSection() {
               <InfoRow label="Why not CVD?" value="CVD pinches off the top before filling bottom" />
             </div>
             <div style={{ padding: "3px 0" }}>
-              <div style={{ fontSize: 9, letterSpacing: 2, color: T.syn_ald, fontWeight: 500, marginBottom: 4, textTransform: "none" }}>Interpretation</div>
-              <div style={{ fontSize: 11, color: T.ink, lineHeight: 1.7 }}>ALD achieves 97.5% step coverage in a 50:1 trench — nearly perfect. This is impossible with PVD (line-of-sight) or even CVD (preferential top deposition). Every modern dram chip uses ALD to coat capacitor trenches with HfO₂/ZrO₂ dielectrics. Without ALD conformality, we couldn't build memory chips beyond ~20 nm node.</div>
+              <div style={{ fontSize: 14, letterSpacing: 0.6, color: T.syn_ald, fontWeight: 500, marginBottom: 4, textTransform: "none" }}>Interpretation</div>
+              <div style={{ fontSize: 16.5, color: T.ink, lineHeight: 1.78, textAlign: "justify" }}>ALD achieves 97.5% step coverage in a 50:1 trench — nearly perfect. This is impossible with PVD (line-of-sight) or even CVD (preferential top deposition). Every modern DRAM chip uses ALD to coat capacitor trenches with HfO₂/ZrO₂ dielectrics. Without ALD conformality, we couldn't build memory chips beyond ~20 nm node.</div>
             </div>
           </Card>
 
-          <Card title="Numerical Example 4: ALD HfO₂ Gate Oxide — EOT Calculation" color={T.syn_ald} formula="EOT = t_HfO₂ × (k_SiO₂ / k_HfO₂)">
-            <div style={{ fontSize: 12, color: T.ink, lineHeight: 1.7, marginBottom: 14 }}>
+          <Card title="Numerical Example 4: ALD HfO₂ Gate Oxide — EOT Calculation" color={T.syn_ald} formula="EOT = t_{HfO₂} × (k_{SiO₂} / k_{HfO₂})">
+            <div style={{ fontSize: 16.5, color: T.ink, lineHeight: 1.78, textAlign: "justify", marginBottom: 14 }}>
               <strong>The Experiment:</strong> Intel replaced SiO₂ gate oxide with ALD HfO₂ at the 45 nm node. You need to deposit HfO₂ with an equivalent oxide thickness (EOT) of 0.9 nm. Calculate the physical HfO₂ thickness needed and verify the leakage current improvement.
             </div>
-            <div style={{ fontSize: 11, color: T.muted, marginBottom: 8 }}><strong style={{ color: T.ink }}>Step 1 — Material Properties:</strong></div>
+            <div style={{ fontSize: 14.5, color: T.muted, marginBottom: 8 }}><strong style={{ color: T.ink }}>Step 1 — Material Properties:</strong></div>
             <div style={{ display: "flex", flexDirection: "column", gap: 4, marginBottom: 14 }}>
               <InfoRow label="SiO₂ dielectric constant" value="k(SiO₂) = 3.9" />
               <InfoRow label="HfO₂ dielectric constant" value="k(HfO₂) = 25" />
@@ -1167,18 +1154,18 @@ function ALDSection() {
               <InfoRow label="ALD precursors" value="HfCl₄ + H₂O at 300°C" />
               <InfoRow label="GPC for HfO₂" value="0.9 Å/cycle" />
             </div>
-            <div style={{ fontSize: 11, color: T.muted, marginBottom: 8 }}><strong style={{ color: T.ink }}>Step 2 — Physical Thickness:</strong></div>
+            <div style={{ fontSize: 14.5, color: T.muted, marginBottom: 8 }}><strong style={{ color: T.ink }}>Step 2 — Physical Thickness:</strong></div>
             <div style={{ display: "flex", flexDirection: "column", gap: 2, marginBottom: 14 }}>
-              <CalcRow eq="EOT = t_phys × (k_SiO₂ / k_HfO₂)" result="" color={T.syn_ald} />
-              <CalcRow eq="t_phys = EOT × (k_HfO₂ / k_SiO₂)" result="" color={T.syn_ald} />
+              <CalcRow eq="EOT = t_phys × (k_{SiO₂} / k_{HfO₂})" result="" color={T.syn_ald} />
+              <CalcRow eq="t_phys = EOT × (k_{HfO₂} / k_{SiO₂})" result="" color={T.syn_ald} />
               <CalcRow eq="t_phys = 0.9 nm × (25 / 3.9)" result="5.8 nm" color={T.syn_ald} />
             </div>
-            <div style={{ fontSize: 11, color: T.muted, marginBottom: 8 }}><strong style={{ color: T.ink }}>Step 3 — ALD Cycles Needed:</strong></div>
+            <div style={{ fontSize: 14.5, color: T.muted, marginBottom: 8 }}><strong style={{ color: T.ink }}>Step 3 — ALD Cycles Needed:</strong></div>
             <div style={{ display: "flex", flexDirection: "column", gap: 2, marginBottom: 14 }}>
               <CalcRow eq="N = 5.8 nm / 0.09 nm/cycle" result="64 cycles" color={T.syn_ald} />
               <CalcRow eq="Process time ≈ 64 × 10 s/cycle" result="~10.7 min" color={T.syn_ald} />
             </div>
-            <div style={{ fontSize: 11, color: T.muted, marginBottom: 8 }}><strong style={{ color: T.ink }}>Step 4 — Leakage Current Improvement:</strong></div>
+            <div style={{ fontSize: 14.5, color: T.muted, marginBottom: 8 }}><strong style={{ color: T.ink }}>Step 4 — Leakage Current Improvement:</strong></div>
             <div style={{ display: "flex", flexDirection: "column", gap: 4, marginBottom: 14 }}>
               <InfoRow label="SiO₂ at 0.9 nm EOT (physical)" value="0.9 nm → tunnel leakage ~100 A/cm²" />
               <InfoRow label="HfO₂ at 0.9 nm EOT (5.8 nm physical)" value="Leakage ~0.01 A/cm²" />
@@ -1186,8 +1173,8 @@ function ALDSection() {
               <InfoRow label="Power savings" value="Critical for mobile processors" />
             </div>
             <div style={{ padding: "3px 0" }}>
-              <div style={{ fontSize: 9, letterSpacing: 2, color: T.syn_ald, fontWeight: 500, marginBottom: 4, textTransform: "none" }}>Interpretation</div>
-              <div style={{ fontSize: 11, color: T.ink, lineHeight: 1.7 }}>A 5.8 nm HfO₂ film (64 ALD cycles) gives the same capacitance as 0.9 nm SiO₂ but is physically 6.4× thicker — thick enough to block quantum tunneling. This reduced gate leakage by 10,000×, enabling modern low-power processors. Only ALD could deposit this film with the required thickness control (±0.1 nm) and conformality over billions of transistors per chip.</div>
+              <div style={{ fontSize: 14, letterSpacing: 0.6, color: T.syn_ald, fontWeight: 500, marginBottom: 4, textTransform: "none" }}>Interpretation</div>
+              <div style={{ fontSize: 16.5, color: T.ink, lineHeight: 1.78, textAlign: "justify" }}>A 5.8 nm HfO₂ film (64 ALD cycles) gives the same capacitance as 0.9 nm SiO₂ but is physically 6.4× thicker — thick enough to block quantum tunneling. This reduced gate leakage by 10,000×, enabling modern low-power processors. Only ALD could deposit this film with the required thickness control (±0.1 nm) and conformality over billions of transistors per chip.</div>
             </div>
           </Card>
 
@@ -1210,8 +1197,8 @@ function MBESection() {
   return (
     <div style={{ display: "flex", flexDirection: "column", gap: 6 }}>
       <FAQAccordion title="What is MBE? (Molecular Beam Epitaxy)" color={T.syn_mbe} isOpen={openItem === "mbe_what"} onClick={() => toggle("mbe_what")}>
-        <div style={{ display: "flex", gap: 10, padding: "2px 0", marginBottom: 12 }}>
-          <span style={{ fontSize: 11, lineHeight: 1.7, color: T.ink }}>The Rolls-Royce of thin-film deposition. Ultra-high vacuum (10⁻¹⁰ Torr), molecular beams of pure elements directed at a heated crystal substrate. Atoms land one at a time in perfect registry with the substrate lattice. Used for quantum wells, superlattices, 2D electron gases, and the highest-quality semiconductor heterostructures.</span>
+        <div style={{ fontSize: 16.5, lineHeight: 1.78, color: T.ink, textAlign: "justify", marginBottom: 12 }}>
+          The Rolls-Royce of thin-film deposition. Ultra-high vacuum (10⁻¹⁰ Torr), molecular beams of pure elements directed at a heated crystal substrate. Atoms land one at a time in perfect registry with the substrate lattice. Used for quantum wells, superlattices, 2D electron gases, and the highest-quality semiconductor heterostructures.
         </div>
         <div style={mb}>
           <span style={{ color: T.syn_mbe, fontWeight: 500 }}>MBE characteristics:</span><br />
@@ -1228,62 +1215,64 @@ function MBESection() {
       </FAQAccordion>
 
       <FAQAccordion title="Animated: MBE Growth Chamber" color={T.syn_main} isOpen={openItem === "mbe_anim"} onClick={() => toggle("mbe_anim")}>
-        <svg width={420} height={280} style={{ background: T.bg, borderRadius: 10, border: `1px solid ${T.border}`, display: "block", margin: "0 auto", overflow: "hidden" }}>
-          <rect x={15} y={15} width={390} height={250} rx={6} fill={T.surface} />
-          <text x={210} y={35} textAnchor="middle" fill={T.syn_mbe} fontSize={11} fontWeight={500}>MBE Growth Chamber (uhv: 10⁻¹⁰ Torr)</text>
+        <svg width="100%" viewBox="0 0 500 300" style={{ background: T.bg, borderRadius: 10, border: `1px solid ${T.border}`, display: "block", margin: "0 auto", overflow: "hidden" }}>
+          <rect x={14} y={14} width={472} height={272} rx={8} fill={T.surface} />
+          <text x={250} y={40} textAnchor="middle" fill={T.syn_mbe} fontSize={13.5} fontWeight={500}>MBE Growth Chamber (UHV: 10⁻¹⁰ Torr)</text>
 
           {/* Substrate at top (inverted geometry) */}
-          <rect x={140} y={50} width={140} height={15} rx={3} fill={tint(T.syn_main, "40")} stroke={T.syn_main} strokeWidth={1.5} />
-          <text x={210} y={60} textAnchor="middle" fill={T.syn_main} fontSize={8} fontWeight={500}>Substrate (600°C)</text>
+          <rect x={160} y={56} width={180} height={26} rx={4} fill={tint(T.syn_main, "22")} stroke={T.syn_main} strokeWidth={1.5} />
+          <text x={250} y={73} textAnchor="middle" fill={T.syn_main} fontSize={12.5} fontWeight={500}>Substrate (600°C)</text>
           {/* Growing film */}
-          <rect x={140} y={65} width={140} height={5} rx={2} fill={tint(T.syn_mbe, "60")}>
-            <animate attributeName="height" values="3;6;3" dur="3s" repeatCount="indefinite" />
+          <rect x={160} y={82} width={180} height={6} rx={2} fill={tint(T.syn_mbe, "60")}>
+            <animate attributeName="height" values="4;8;4" dur="3s" repeatCount="indefinite" />
           </rect>
 
           {/* Effusion cells (Knudsen cells) */}
           {[
-            { x: 50, label: "Ga", color: T.syn_cvd },
-            { x: 150, label: "As", color: T.syn_ald },
-            { x: 260, label: "Al", color: T.syn_pvd },
-            { x: 350, label: "In", color: T.syn_sol },
+            { x: 80, label: "Ga", color: T.syn_cvd },
+            { x: 190, label: "As", color: T.syn_ald },
+            { x: 310, label: "Al", color: T.syn_pvd },
+            { x: 420, label: "In", color: T.syn_sol },
           ].map((cell, ci) => (
             <g key={ci}>
-              <rect x={cell.x - 15} y={200} width={30} height={40} rx={4} fill={tint(cell.color, "20")} stroke={cell.color} strokeWidth={1.5} />
-              <text x={cell.x} y={225} textAnchor="middle" fill={cell.color} fontSize={10} fontWeight={500}>{cell.label}</text>
+              <rect x={cell.x - 23} y={208} width={46} height={44} rx={4} fill={tint(cell.color, "20")} stroke={cell.color} strokeWidth={1.5} />
+              <text x={cell.x} y={235} textAnchor="middle" fill={cell.color} fontSize={13} fontWeight={500}>{cell.label}</text>
               {/* Molecular beams */}
-              {Array.from({ length: 3 }, (_, i) => (
-                <circle key={i} cx={cell.x + (210 - cell.x) * ((tick * 2 + i * 20 + ci * 15) % 100) / 100} cy={200 - ((tick * 2 + i * 20 + ci * 15) % 100) / 100 * 130} r={2.5} fill={tint(cell.color, "cc")} />
-              ))}
+              {Array.from({ length: 3 }, (_, i) => {
+                const frac = ((tick * 2 + i * 20 + ci * 15) % 100) / 100;
+                return <circle key={i} cx={cell.x + (250 - cell.x) * frac} cy={204 - frac * 114} r={3} fill={tint(cell.color, "cc")} />;
+              })}
             </g>
           ))}
 
           {/* RHEED */}
-          <line x1={30} y1={70} x2={140} y2={68} stroke={T.syn_mbe} strokeWidth={1.5} strokeDasharray="4 2" />
-          <text x={30} y={85} fill={T.syn_mbe} fontSize={8} fontWeight={500}>RHEED</text>
-          <rect x={350} y={55} width={40} height={30} rx={3} fill={tint(T.syn_mbe, "15")} stroke={T.syn_mbe} strokeWidth={1} />
-          <text x={370} y={73} textAnchor="middle" fill={T.syn_mbe} fontSize={7}>Screen</text>
+          <line x1={26} y1={78} x2={160} y2={84} stroke={T.syn_mbe} strokeWidth={1.5} strokeDasharray="4 2" />
+          <line x1={340} y1={84} x2={406} y2={78} stroke={T.syn_mbe} strokeWidth={1.5} strokeDasharray="4 2" />
+          <text x={78} y={66} textAnchor="middle" fill={T.syn_mbe} fontSize={12} fontWeight={500}>RHEED</text>
+          <rect x={406} y={58} width={68} height={34} rx={4} fill={tint(T.syn_mbe, "15")} stroke={T.syn_mbe} strokeWidth={1.2} />
+          <text x={440} y={79} textAnchor="middle" fill={T.syn_mbe} fontSize={12} fontWeight={500}>Screen</text>
 
           {/* Shutters */}
-          {[50, 150, 260, 350].map((x, i) => (
-            <rect key={i} x={x - 12} y={193} width={24} height={4} rx={1} fill={i % 2 === tick % 4 ? T.syn_main : T.muted} stroke={"color-mix(in srgb, var(--ink) 19%, transparent)"} strokeWidth={0.5} />
+          {[80, 190, 310, 420].map((x, i) => (
+            <rect key={i} x={x - 18} y={200} width={36} height={5} rx={1.5} fill={i % 2 === tick % 4 ? T.syn_main : T.muted} stroke={"color-mix(in srgb, var(--ink) 19%, transparent)"} strokeWidth={0.5} />
           ))}
 
-          <text x={210} y={260} textAnchor="middle" fill={T.muted} fontSize={9}>Shutters control which beams reach substrate — monolayer control</text>
+          <text x={250} y={276} textAnchor="middle" fill={T.muted} fontSize={12}>Shutters control each beam — monolayer precision</text>
         </svg>
       </FAQAccordion>
 
       <FAQAccordion title="Numerical Examples: MBE in the Lab" color={T.syn_mbe} isOpen={openItem === "mbe_examples"} onClick={() => toggle("mbe_examples")}>
         <div style={{ display: "flex", flexDirection: "column", gap: 14 }}>
 
-          <Card title="Numerical Example 1: Effusion Cell Flux — Knudsen Equation" color={T.syn_mbe} formula="J = P/(2πmkT)^½ × cos(θ)">
-            <div style={{ fontSize: 12, color: T.ink, lineHeight: 1.7, marginBottom: 14 }}>
+          <Card title="Numerical Example 1: Effusion Cell Flux — Knudsen Equation" color={T.syn_mbe} formula="J = P/(2πmkT)^{1/2} × cos(θ)">
+            <div style={{ fontSize: 16.5, color: T.ink, lineHeight: 1.78, textAlign: "justify", marginBottom: 14 }}>
               <strong>The Experiment:</strong> You are growing GaAs by MBE. The Ga effusion cell is at 950°C. Calculate the Ga beam flux at the substrate (30 cm away) and the resulting growth rate assuming As overpressure (Ga-limited regime).
             </div>
             <div style={{ padding: "3px 0", marginBottom: 14 }}>
-              <div style={{ fontSize: 10, fontWeight: 500, color: T.syn_mbe, marginBottom: 6 }}>Think of it this way:</div>
-              <div style={{ fontSize: 11, color: T.ink, lineHeight: 1.7 }}>An effusion cell is like a tiny furnace with a small opening. Atoms escape through the opening one by one, forming a molecular "beam." The flux depends exponentially on temperature (vapor pressure) and falls off as 1/r² with distance — like light from a flashlight.</div>
+              <div style={{ fontSize: 14.5, fontWeight: 500, color: T.syn_mbe, marginBottom: 6 }}>Think of it this way:</div>
+              <div style={{ fontSize: 16.5, color: T.ink, lineHeight: 1.78, textAlign: "justify" }}>An effusion cell is like a tiny furnace with a small opening. Atoms escape through the opening one by one, forming a molecular "beam." The flux depends exponentially on temperature (vapor pressure) and falls off as 1/r² with distance — like light from a flashlight.</div>
             </div>
-            <div style={{ fontSize: 11, color: T.muted, marginBottom: 8 }}><strong style={{ color: T.ink }}>Step 1 — Ga Vapor Pressure at 950°C:</strong></div>
+            <div style={{ fontSize: 14.5, color: T.muted, marginBottom: 8 }}><strong style={{ color: T.ink }}>Step 1 — Ga Vapor Pressure at 950°C:</strong></div>
             <div style={{ display: "flex", flexDirection: "column", gap: 4, marginBottom: 14 }}>
               <InfoRow label="Ga cell temperature" value="950°C = 1223 K" />
               <InfoRow label="Ga vapor pressure at 1223 K" value="P ≈ 3.5 × 10⁻³ Torr" />
@@ -1291,15 +1280,15 @@ function MBESection() {
               <InfoRow label="Source-substrate distance" value="r = 30 cm" />
               <InfoRow label="Ga atomic mass" value="69.72 amu" />
             </div>
-            <div style={{ fontSize: 11, color: T.muted, marginBottom: 8 }}><strong style={{ color: T.ink }}>Step 2 — Beam Equivalent Pressure (bep) at Substrate:</strong></div>
+            <div style={{ fontSize: 14.5, color: T.muted, marginBottom: 8 }}><strong style={{ color: T.ink }}>Step 2 — Beam Equivalent Pressure (BEP) at Substrate:</strong></div>
             <div style={{ display: "flex", flexDirection: "column", gap: 2, marginBottom: 14 }}>
-              <CalcRow eq="Flux from cell: J = P·A / (2πmkT)^½" result="" color={T.syn_mbe} />
+              <CalcRow eq="Flux from cell: J = P·A / (2πmkT)^{1/2}" result="" color={T.syn_mbe} />
               <CalcRow eq="Total Ga atoms/sec from cell" result="~1.2 × 10¹⁶ atoms/s" color={T.syn_mbe} />
               <CalcRow eq="At substrate (cosine distribution, r=30cm)" result="" color={T.syn_mbe} />
               <CalcRow eq="Flux at substrate center" result="~6.3 × 10¹⁴ atoms/cm²·s" color={T.syn_mbe} />
               <CalcRow eq="BEP (ion gauge reading)" result="~1.5 × 10⁻⁶ Torr" color={T.syn_mbe} />
             </div>
-            <div style={{ fontSize: 11, color: T.muted, marginBottom: 8 }}><strong style={{ color: T.ink }}>Step 3 — Growth Rate:</strong></div>
+            <div style={{ fontSize: 14.5, color: T.muted, marginBottom: 8 }}><strong style={{ color: T.ink }}>Step 3 — Growth Rate:</strong></div>
             <div style={{ display: "flex", flexDirection: "column", gap: 2, marginBottom: 14 }}>
               <CalcRow eq="GaAs(100) surface density" result="6.26 × 10¹⁴ atoms/cm²" color={T.syn_mbe} />
               <CalcRow eq="Monolayers/sec = 6.3×10¹⁴ / 6.26×10¹⁴" result="~1.0 ML/s" color={T.syn_mbe} />
@@ -1307,36 +1296,36 @@ function MBESection() {
               <CalcRow eq="Growth rate = 1.0 × 2.83 Å/s" result="2.83 Å/s ≈ 1.0 μm/hr" color={T.syn_mbe} />
             </div>
             <div style={{ padding: "3px 0" }}>
-              <div style={{ fontSize: 9, letterSpacing: 2, color: T.syn_mbe, fontWeight: 500, marginBottom: 4, textTransform: "none" }}>Interpretation</div>
-              <div style={{ fontSize: 11, color: T.ink, lineHeight: 1.7 }}>At a Ga cell temperature of 950°C, GaAs grows at ~1 ML/s (1.0 μm/hr). This is 10-100× slower than CVD — but the crystalline perfection is unmatched. In MBE, you control the flux by adjusting cell temperature: +20°C roughly doubles the rate (exponential dependence on T). The As cell is kept in overpressure (bep ratio As/Ga ~15-20) so growth is entirely controlled by the Ga flux.</div>
+              <div style={{ fontSize: 14, letterSpacing: 0.6, color: T.syn_mbe, fontWeight: 500, marginBottom: 4, textTransform: "none" }}>Interpretation</div>
+              <div style={{ fontSize: 16.5, color: T.ink, lineHeight: 1.78, textAlign: "justify" }}>At a Ga cell temperature of 950°C, GaAs grows at ~1 ML/s (1.0 μm/hr). This is 10-100× slower than CVD — but the crystalline perfection is unmatched. In MBE, you control the flux by adjusting cell temperature: +20°C roughly doubles the rate (exponential dependence on T). The As cell is kept in overpressure (BEP ratio As/Ga ~15-20) so growth is entirely controlled by the Ga flux.</div>
             </div>
           </Card>
 
           <Card title="Numerical Example 2: RHEED Oscillations — Real-Time Growth Monitoring" color={T.syn_mbe} formula="1 oscillation = 1 monolayer = 2.83 Å for GaAs(100)">
-            <div style={{ fontSize: 12, color: T.ink, lineHeight: 1.7, marginBottom: 14 }}>
+            <div style={{ fontSize: 16.5, color: T.ink, lineHeight: 1.78, textAlign: "justify", marginBottom: 14 }}>
               <strong>The Experiment:</strong> During GaAs MBE growth, you observe RHEED intensity oscillations. The oscillation period is 1.05 seconds. Calculate the growth rate and verify against the ion gauge BEP measurement.
             </div>
-            <div style={{ fontSize: 11, color: T.muted, marginBottom: 8 }}><strong style={{ color: T.ink }}>Step 1 — rheed Oscillation Data:</strong></div>
+            <div style={{ fontSize: 14.5, color: T.muted, marginBottom: 8 }}><strong style={{ color: T.ink }}>Step 1 — RHEED Oscillation Data:</strong></div>
             <div style={{ display: "flex", flexDirection: "column", gap: 4, marginBottom: 14 }}>
               <InfoRow label="RHEED oscillation period" value="T = 1.05 s per oscillation" />
               <InfoRow label="Number of oscillations observed" value="50 clear oscillations" />
               <InfoRow label="Total time for 50 oscillations" value="52.5 s" />
               <InfoRow label="GaAs(100) monolayer thickness" value="a/2 = 5.653/2 = 2.827 Å" />
             </div>
-            <div style={{ fontSize: 11, color: T.muted, marginBottom: 8 }}><strong style={{ color: T.ink }}>Step 2 — Growth Rate from rheed:</strong></div>
+            <div style={{ fontSize: 14.5, color: T.muted, marginBottom: 8 }}><strong style={{ color: T.ink }}>Step 2 — Growth Rate from RHEED:</strong></div>
             <div style={{ display: "flex", flexDirection: "column", gap: 2, marginBottom: 14 }}>
               <CalcRow eq="Rate = 1 ML per 1.05 s = 0.952 ML/s" result="" color={T.syn_mbe} />
               <CalcRow eq="= 0.952 × 2.827 Å/s" result="2.69 Å/s" color={T.syn_mbe} />
               <CalcRow eq="= 2.69 × 3600 / 10000 μm/hr" result="0.97 μm/hr" color={T.syn_mbe} />
             </div>
-            <div style={{ fontSize: 11, color: T.muted, marginBottom: 8 }}><strong style={{ color: T.ink }}>Step 3 — Cross-Check with bep:</strong></div>
+            <div style={{ fontSize: 14.5, color: T.muted, marginBottom: 8 }}><strong style={{ color: T.ink }}>Step 3 — Cross-Check with BEP:</strong></div>
             <div style={{ display: "flex", flexDirection: "column", gap: 4, marginBottom: 14 }}>
               <InfoRow label="Ga BEP measured" value="1.4 × 10⁻⁶ Torr" />
               <InfoRow label="Expected rate from BEP" value="~0.95 μm/hr" />
               <InfoRow label="RHEED measurement" value="0.97 μm/hr" />
               <InfoRow label="Agreement" value="Within 2% — excellent!" />
             </div>
-            <div style={{ fontSize: 11, color: T.muted, marginBottom: 8 }}><strong style={{ color: T.ink }}>Step 4 — Using rheed for Quantum Well Thickness:</strong></div>
+            <div style={{ fontSize: 14.5, color: T.muted, marginBottom: 8 }}><strong style={{ color: T.ink }}>Step 4 — Using RHEED for Quantum Well Thickness:</strong></div>
             <div style={{ display: "flex", flexDirection: "column", gap: 4, marginBottom: 14 }}>
               <InfoRow label="Target: 10 nm GaAs quantum well" value="= 35.4 monolayers" />
               <InfoRow label="Count RHEED oscillations" value="Stop at exactly 35 oscillations" />
@@ -1344,46 +1333,46 @@ function MBESection() {
               <InfoRow label="Precision" value="±1 monolayer = ±0.3 nm" />
             </div>
             <div style={{ padding: "3px 0" }}>
-              <div style={{ fontSize: 9, letterSpacing: 2, color: T.syn_mbe, fontWeight: 500, marginBottom: 4, textTransform: "none" }}>Interpretation</div>
-              <div style={{ fontSize: 11, color: T.ink, lineHeight: 1.7 }}>Rheed oscillations give you real-time, monolayer-precise growth rate measurement — like having a speedometer while driving. Each oscillation = one complete monolayer. By counting oscillations, you can grow quantum wells to ±1 monolayer precision. This is how researchers grow GaAs/AlGaAs quantum well structures for high-efficiency multi-junction solar cells and laser diodes.</div>
+              <div style={{ fontSize: 14, letterSpacing: 0.6, color: T.syn_mbe, fontWeight: 500, marginBottom: 4, textTransform: "none" }}>Interpretation</div>
+              <div style={{ fontSize: 16.5, color: T.ink, lineHeight: 1.78, textAlign: "justify" }}>RHEED oscillations give you real-time, monolayer-precise growth rate measurement — like having a speedometer while driving. Each oscillation = one complete monolayer. By counting oscillations, you can grow quantum wells to ±1 monolayer precision. This is how researchers grow GaAs/AlGaAs quantum well structures for high-efficiency multi-junction solar cells and laser diodes.</div>
             </div>
           </Card>
 
           <Card title="Numerical Example 3: AlGaAs/GaAs Quantum Well Energy Levels" color={T.syn_mbe} formula="E_n = n²π²ℏ² / (2m*L²)">
-            <div style={{ fontSize: 12, color: T.ink, lineHeight: 1.7, marginBottom: 14 }}>
-              <strong>The Experiment:</strong> You grew a GaAs quantum well (L = 8 nm) sandwiched between Al₀.₃Ga₀.₇As barriers by MBE. Calculate the confinement energy of the first electron level and the expected PL emission wavelength.
+            <div style={{ fontSize: 16.5, color: T.ink, lineHeight: 1.78, textAlign: "justify", marginBottom: 14 }}>
+              <strong>The Experiment:</strong> You grew an 8 nm GaAs quantum well sandwiched between Al₀.₃Ga₀.₇As barriers by MBE. Calculate the confinement energy of the first electron level and the expected PL emission wavelength.
             </div>
-            <div style={{ fontSize: 11, color: T.muted, marginBottom: 8 }}><strong style={{ color: T.ink }}>Step 1 — Material Parameters:</strong></div>
+            <div style={{ fontSize: 14.5, color: T.muted, marginBottom: 8 }}><strong style={{ color: T.ink }}>Step 1 — Material Parameters:</strong></div>
             <div style={{ display: "flex", flexDirection: "column", gap: 4, marginBottom: 14 }}>
-              <InfoRow label="GaAs bandgap" value="Eg = 1.424 eV at 300 K" />
-              <InfoRow label="Al₀.₃Ga₀.₇As bandgap" value="Eg = 1.798 eV" />
-              <InfoRow label="Conduction band offset" value="ΔEc = 0.65 × ΔEg = 0.243 eV" />
-              <InfoRow label="Electron effective mass (GaAs)" value="m*e = 0.067 m₀" />
-              <InfoRow label="Heavy hole effective mass" value="m*hh = 0.45 m₀" />
+              <InfoRow label="GaAs bandgap" value="E_g = 1.424 eV at 300 K" />
+              <InfoRow label="Al₀.₃Ga₀.₇As bandgap" value="E_g = 1.798 eV" />
+              <InfoRow label="Conduction band offset" value="ΔE_c = 0.65 × ΔE_g = 0.243 eV" />
+              <InfoRow label="Electron effective mass (GaAs)" value="m_e* = 0.067 m₀" />
+              <InfoRow label="Heavy hole effective mass" value="m_{hh}* = 0.45 m₀" />
               <InfoRow label="Well width" value="L = 8 nm" />
             </div>
-            <div style={{ fontSize: 11, color: T.muted, marginBottom: 8 }}><strong style={{ color: T.ink }}>Step 2 — Electron Confinement Energy (infinite well approximation):</strong></div>
+            <div style={{ fontSize: 14.5, color: T.muted, marginBottom: 8 }}><strong style={{ color: T.ink }}>Step 2 — Electron Confinement Energy (infinite well approximation):</strong></div>
             <div style={{ display: "flex", flexDirection: "column", gap: 2, marginBottom: 14 }}>
-              <CalcRow eq="E₁ = π²ℏ² / (2m*eL²)" result="" color={T.syn_mbe} />
+              <CalcRow eq="E₁ = π²ℏ² / (2m_e*L²)" result="" color={T.syn_mbe} />
               <CalcRow eq="ℏ² = (1.055×10⁻³⁴)² = 1.113 × 10⁻⁶⁸ J²·s²" result="" color={T.syn_mbe} />
-              <CalcRow eq="2m*eL² = 2 × 0.067 × 9.109×10⁻³¹ × (8×10⁻⁹)²" result="" color={T.syn_mbe} />
+              <CalcRow eq="2m_e*L² = 2 × 0.067 × 9.109×10⁻³¹ × (8×10⁻⁹)²" result="" color={T.syn_mbe} />
               <CalcRow eq="= 2 × 6.103×10⁻³² × 6.4×10⁻¹⁷" result="7.81 × 10⁻⁴⁸" color={T.syn_mbe} />
               <CalcRow eq="E₁(e) = 9.87 × 1.113×10⁻⁶⁸ / 7.81×10⁻⁴⁸" result="0.047 eV" color={T.syn_mbe} />
             </div>
-            <div style={{ fontSize: 11, color: T.muted, marginBottom: 8 }}><strong style={{ color: T.ink }}>Step 3 — Heavy Hole Confinement:</strong></div>
+            <div style={{ fontSize: 14.5, color: T.muted, marginBottom: 8 }}><strong style={{ color: T.ink }}>Step 3 — Heavy Hole Confinement:</strong></div>
             <div style={{ display: "flex", flexDirection: "column", gap: 2, marginBottom: 14 }}>
-              <CalcRow eq="E₁(hh) = E₁(e) × (m*e / m*hh)" result="" color={T.syn_mbe} />
+              <CalcRow eq="E₁(hh) = E₁(e) × (m_e* / m_{hh}*)" result="" color={T.syn_mbe} />
               <CalcRow eq="E₁(hh) = 0.047 × (0.067 / 0.45)" result="0.007 eV" color={T.syn_mbe} />
             </div>
-            <div style={{ fontSize: 11, color: T.muted, marginBottom: 8 }}><strong style={{ color: T.ink }}>Step 4 — PL Emission Energy and Wavelength:</strong></div>
+            <div style={{ fontSize: 14.5, color: T.muted, marginBottom: 8 }}><strong style={{ color: T.ink }}>Step 4 — PL Emission Energy and Wavelength:</strong></div>
             <div style={{ display: "flex", flexDirection: "column", gap: 2, marginBottom: 14 }}>
-              <CalcRow eq="E_PL = Eg + E₁(e) + E₁(hh)" result="" color={T.syn_mbe} />
+              <CalcRow eq="E_PL = E_g + E₁(e) + E₁(hh)" result="" color={T.syn_mbe} />
               <CalcRow eq="= 1.424 + 0.047 + 0.007" result="1.478 eV" color={T.syn_mbe} />
               <CalcRow eq="λ = 1240 / E(eV) = 1240 / 1.478" result="839 nm (near-IR)" color={T.syn_mbe} />
             </div>
             <div style={{ padding: "3px 0" }}>
-              <div style={{ fontSize: 9, letterSpacing: 2, color: T.syn_mbe, fontWeight: 500, marginBottom: 4, textTransform: "none" }}>Interpretation</div>
-              <div style={{ fontSize: 11, color: T.ink, lineHeight: 1.7 }}>The 8 nm GaAs quantum well emits at 839 nm — blue-shifted from bulk GaAs (870 nm) due to quantum confinement. By changing the well width, you tune the emission: 5 nm well → 810 nm, 15 nm well → 860 nm. This is the foundation of iii-V quantum well lasers and multi-junction solar cells, where MBE's monolayer precision directly controls the bandgap engineering.</div>
+              <div style={{ fontSize: 14, letterSpacing: 0.6, color: T.syn_mbe, fontWeight: 500, marginBottom: 4, textTransform: "none" }}>Interpretation</div>
+              <div style={{ fontSize: 16.5, color: T.ink, lineHeight: 1.78, textAlign: "justify" }}>The 8 nm GaAs quantum well emits at 839 nm — blue-shifted from bulk GaAs (870 nm) due to quantum confinement. By changing the well width, you tune the emission: 5 nm well → 810 nm, 15 nm well → 860 nm. This is the foundation of III-V quantum well lasers and multi-junction solar cells, where MBE's monolayer precision directly controls the bandgap engineering.</div>
             </div>
           </Card>
 
@@ -1425,8 +1414,8 @@ function SpinCoatingSection() {
   return (
     <div style={{ display: "flex", flexDirection: "column", gap: 6 }}>
       <FAQAccordion title="What is Spin Coating?" color={T.syn_spin} isOpen={openItem === "sc_what"} onClick={() => toggle("sc_what")}>
-        <div style={{ display: "flex", gap: 10, padding: "2px 0", marginBottom: 12 }}>
-          <span style={{ fontSize: 11, lineHeight: 1.7, color: T.ink }}>The simplest thin-film method: drop solution on substrate, spin fast, centrifugal force spreads it into a uniform thin film. The final thickness depends on spin speed, solution viscosity, and concentration. Used everywhere: photoresist in lithography, perovskite solar cells, organic electronics, sol-gel coatings. Cost: ~$5,000 for a spin coater vs ~$1M for a CVD system.</span>
+        <div style={{ fontSize: 16.5, lineHeight: 1.78, color: T.ink, textAlign: "justify", marginBottom: 12 }}>
+          The simplest thin-film method: drop solution on substrate, spin fast, centrifugal force spreads it into a uniform thin film. The final thickness depends on spin speed, solution viscosity, and concentration. Used everywhere: photoresist in lithography, perovskite solar cells, organic electronics, sol-gel coatings. Cost: ~$5,000 for a spin coater vs ~$1M for a CVD system.
         </div>
         <div style={mb}>
           <span style={{ color: T.syn_spin, fontWeight: 500 }}>Film thickness formula (empirical):</span><br />
@@ -1442,117 +1431,121 @@ function SpinCoatingSection() {
       </FAQAccordion>
 
       <FAQAccordion title="Interactive: Step-by-Step Spin Coating Process" color={T.syn_main} isOpen={openItem === "sc_anim"} onClick={() => toggle("sc_anim")}>
-        <div style={{ display: "flex", gap: 4, marginBottom: 12, flexWrap: "wrap" }}>
+        <div style={{ display: "flex", gap: 6, marginBottom: 12, flexWrap: "wrap" }}>
           {scSteps.map((s, i) => (
             <button key={i} onClick={() => setScStep(i)} style={{
-              padding: "5px 10px", borderRadius: 8, border: `2px solid ${scStep === i ? s.color : T.border}`,
+              padding: "7px 13px", borderRadius: 8, border: `2px solid ${scStep === i ? s.color : T.border}`,
               background: scStep === i ? tint(s.color, "18") : T.bg, color: scStep === i ? s.color : T.muted,
-              cursor: "pointer", fontSize: 10, fontFamily: "inherit", fontWeight: scStep === i ? 500 : 400
-            }}>{s.icon} {i + 1}</button>
+              cursor: "pointer", fontSize: 14, fontFamily: "inherit", textAlign: "center", fontWeight: scStep === i ? 500 : 400
+            }}>Step {i + 1}</button>
           ))}
         </div>
-        <div style={{ display: "flex", gap: 10, padding: "3px 0", marginBottom: 12 }}>
-          <span style={{ fontSize: 20, flexShrink: 0 }}>{scStep_.icon}</span>
-          <div>
-            <div style={{ fontSize: 13, fontWeight: 500, color: scStep_.color, marginBottom: 4 }}>{scStep_.title}</div>
-            <div style={{ fontSize: 11, lineHeight: 1.7, color: T.ink }}>{scStep_.analogy}</div>
-          </div>
+        <div style={{ padding: "3px 0", marginBottom: 12 }}>
+          <div style={{ fontSize: 16, fontWeight: 500, color: scStep_.color, marginBottom: 6 }}>{scStep_.title}</div>
+          <div style={{ fontSize: 16.5, lineHeight: 1.78, color: T.ink, textAlign: "justify" }}>{scStep_.analogy}</div>
         </div>
 
-        <svg width={420} height={260} style={{ background: T.bg, borderRadius: 10, border: `1px solid ${T.border}`, display: "block", margin: "0 auto", overflow: "hidden" }}>
-          <rect x={15} y={15} width={390} height={230} rx={6} fill={T.surface} />
+        <svg width="100%" viewBox="0 0 500 290" style={{ background: T.bg, borderRadius: 10, border: `1px solid ${T.border}`, display: "block", margin: "0 auto", overflow: "hidden" }}>
+          <defs>
+            <marker id="scArr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+              <path d="M 0 1 L 10 5 L 0 9 z" fill={T.syn_spin} />
+            </marker>
+          </defs>
+          <rect x={14} y={14} width={472} height={262} rx={8} fill={T.surface} />
 
           {/* Step 1: Dispense Solution */}
           {scStep === 0 && <>
             {/* Substrate */}
-            <rect x={120} y={180} width={180} height={20} rx={4} fill={tint(T.syn_sol, "40")} stroke={T.syn_sol} strokeWidth={1.5}/>
-            <text x={210} y={194} textAnchor="middle" fill={T.syn_sol} fontSize={9} fontWeight={500}>Substrate</text>
+            <rect x={150} y={192} width={200} height={26} rx={4} fill={tint(T.syn_sol, "22")} stroke={T.syn_sol} strokeWidth={1.5}/>
+            <text x={250} y={209} textAnchor="middle" fill={T.syn_sol} fontSize={12.5} fontWeight={500}>Substrate</text>
             {/* Pipette */}
-            <rect x={205} y={30} width={10} height={80} rx={3} fill={tint(T.syn_spin, "30")} stroke={T.syn_spin} strokeWidth={1.5}/>
-            <rect x={200} y={25} width={20} height={12} rx={3} fill={tint(T.syn_spin, "50")} stroke={T.syn_spin} strokeWidth={1}/>
-            <text x={210} y={22} textAnchor="middle" fill={T.syn_spin} fontSize={8} fontWeight={500}>Pipette</text>
+            <rect x={245} y={56} width={10} height={68} rx={3} fill={tint(T.syn_spin, "30")} stroke={T.syn_spin} strokeWidth={1.5}/>
+            <rect x={240} y={44} width={20} height={12} rx={3} fill={tint(T.syn_spin, "50")} stroke={T.syn_spin} strokeWidth={1}/>
+            <text x={250} y={36} textAnchor="middle" fill={T.syn_spin} fontSize={12.5} fontWeight={500}>Pipette</text>
             {/* Falling droplet */}
-            <ellipse cx={210} cy={Math.min(115 + (tick * 2) % 65, 175)} rx={6} ry={8} fill={tint(T.syn_spin, "70")}/>
+            <ellipse cx={250} cy={Math.min(128 + (tick * 2) % 60, 184)} rx={6} ry={8} fill={tint(T.syn_spin, "70")}/>
             {/* Solution pool growing on substrate */}
-            <ellipse cx={210} cy={178} rx={Math.min(tick * 0.8, 50)} ry={Math.min(tick * 0.15, 8)} fill={tint(T.syn_spin, "35")}/>
-            <text x={210} y={225} textAnchor="middle" fill={T.syn_spin} fontSize={10} fontWeight={500}>Dispense 20-100 μL onto center</text>
+            <ellipse cx={250} cy={190} rx={Math.min(tick * 0.8, 55)} ry={Math.min(tick * 0.15, 8)} fill={tint(T.syn_spin, "35")}/>
+            <text x={250} y={252} textAnchor="middle" fill={T.syn_spin} fontSize={13} fontWeight={500}>Dispense 20-100 μL onto center</text>
           </>}
 
           {/* Step 2: Spin-Up */}
           {scStep === 1 && <>
             {/* Substrate spinning */}
-            <ellipse cx={210} cy={150} rx={90+Math.sin(tick*0.15)*5} ry={22} fill={tint(T.syn_sol, "20")} stroke={T.syn_sol} strokeWidth={1.5}/>
-            <ellipse cx={210} cy={150} rx={55} ry={14} fill={tint(T.syn_sol, "30")}/>
-            <ellipse cx={210} cy={150} rx={20} ry={5} fill={tint(T.syn_sol, "45")}/>
+            <ellipse cx={250} cy={162} rx={96+Math.sin(tick*0.15)*5} ry={24} fill={tint(T.syn_sol, "20")} stroke={T.syn_sol} strokeWidth={1.5}/>
+            <ellipse cx={250} cy={162} rx={60} ry={15} fill={tint(T.syn_sol, "30")}/>
+            <ellipse cx={250} cy={162} rx={22} ry={5.5} fill={tint(T.syn_sol, "45")}/>
             {/* Spinning arm indicator */}
-            <line x1={210} y1={150} x2={210+Math.cos(tick*0.3)*80} y2={150+Math.sin(tick*0.3)*20} stroke={T.syn_spin} strokeWidth={2.5} strokeLinecap="round"/>
+            <line x1={250} y1={162} x2={250+Math.cos(tick*0.3)*86} y2={162+Math.sin(tick*0.3)*21} stroke={T.syn_spin} strokeWidth={2.5} strokeLinecap="round"/>
             {/* Solution spreading outward */}
             {Array.from({length:6},(_,i)=>{
               const angle = tick*0.3 + i*Math.PI/3;
-              const r = 30 + (tick*0.5+i*8)%60;
-              return <circle key={i} cx={210+Math.cos(angle)*r} cy={150+Math.sin(angle)*r*0.25} r={3-r*0.02} fill={tint(T.syn_spin, "60")}/>;
+              const r = 32 + (tick*0.5+i*8)%62;
+              return <circle key={i} cx={250+Math.cos(angle)*r} cy={162+Math.sin(angle)*r*0.25} r={3-r*0.02} fill={tint(T.syn_spin, "60")}/>;
             })}
             {/* RPM indicator */}
-            <text x={210} y={60} textAnchor="middle" fill={T.syn_spin} fontSize={16} fontWeight={500}>↻ Accelerating</text>
-            <text x={210} y={80} textAnchor="middle" fill={T.muted} fontSize={10}>0 → 4000 rpm in 2 seconds</text>
+            <text x={250} y={54} textAnchor="middle" fill={T.syn_spin} fontSize={16} fontWeight={500}>↻ Accelerating</text>
+            <text x={250} y={78} textAnchor="middle" fill={T.muted} fontSize={12.5}>0 → 4000 RPM in 2 seconds</text>
             {/* Arrows showing outward flow */}
             {Array.from({length:4},(_,i)=>{
               const angle = i*Math.PI/2;
-              return <line key={i+6} x1={210+Math.cos(angle)*35} y1={150+Math.sin(angle)*9} x2={210+Math.cos(angle)*(60+Math.sin(tick*0.2)*8)} y2={150+Math.sin(angle)*(15+Math.sin(tick*0.2)*2)} stroke={tint(T.syn_spin, "60")} strokeWidth={2} markerEnd="url(#arr)"/>;
+              return <line key={i+6} x1={250+Math.cos(angle)*38} y1={162+Math.sin(angle)*10} x2={250+Math.cos(angle)*(66+Math.sin(tick*0.2)*8)} y2={162+Math.sin(angle)*(17+Math.sin(tick*0.2)*2)} stroke={tint(T.syn_spin, "65")} strokeWidth={2} markerEnd="url(#scArr)"/>;
             })}
-            <text x={210} y={225} textAnchor="middle" fill={T.syn_sol} fontSize={10} fontWeight={500}>Centrifugal force spreads solution outward</text>
+            <text x={250} y={252} textAnchor="middle" fill={T.syn_sol} fontSize={13} fontWeight={500}>Centrifugal force spreads solution outward</text>
           </>}
 
           {/* Step 3: Steady-State Thinning */}
           {scStep === 2 && <>
             {/* Substrate */}
-            <ellipse cx={210} cy={155} rx={95} ry={24} fill={tint(T.syn_sol, "15")} stroke={T.syn_sol} strokeWidth={1.5}/>
+            <ellipse cx={250} cy={170} rx={100} ry={25} fill={tint(T.syn_sol, "15")} stroke={T.syn_sol} strokeWidth={1.5}/>
             {/* Thin film on substrate */}
-            <ellipse cx={210} cy={153} rx={90} ry={22} fill={tint(T.syn_spin, "20")}/>
+            <ellipse cx={250} cy={168} rx={94} ry={23} fill={tint(T.syn_spin, "20")}/>
             {/* Fast spinning arm */}
-            <line x1={210} y1={155} x2={210+Math.cos(tick*0.5)*85} y2={155+Math.sin(tick*0.5)*21} stroke={T.syn_main} strokeWidth={2} strokeLinecap="round"/>
-            <line x1={210} y1={155} x2={210+Math.cos(tick*0.5+Math.PI)*85} y2={155+Math.sin(tick*0.5+Math.PI)*21} stroke={tint(T.syn_main, "60")} strokeWidth={1.5} strokeLinecap="round"/>
+            <line x1={250} y1={170} x2={250+Math.cos(tick*0.5)*90} y2={170+Math.sin(tick*0.5)*22} stroke={T.syn_main} strokeWidth={2} strokeLinecap="round"/>
+            <line x1={250} y1={170} x2={250+Math.cos(tick*0.5+Math.PI)*90} y2={170+Math.sin(tick*0.5+Math.PI)*22} stroke={tint(T.syn_main, "60")} strokeWidth={1.5} strokeLinecap="round"/>
             {/* Excess droplets flying off edge */}
             {Array.from({length:5},(_,i)=>{
               const phase = tick*0.15+i*1.2;
-              const r = 95+(tick*1.2+i*20)%60;
-              return <circle key={i} cx={210+Math.cos(phase)*r} cy={155+Math.sin(phase)*r*0.25} r={2} fill={tint(T.syn_spin, "50")} opacity={Math.max(0, 1-r/150)}/>;
+              const r = 100+(tick*1.2+i*20)%55;
+              return <circle key={i} cx={250+Math.cos(phase)*r} cy={170+Math.sin(phase)*r*0.25} r={2.5} fill={tint(T.syn_spin, "55")} opacity={Math.max(0, 1-r/160)}/>;
             })}
             {/* Evaporation arrows */}
-            {Array.from({length:6},(_,i)=><line key={i+5} x1={140+i*28} y1={145} x2={140+i*28+Math.sin(tick*0.1+i)*3} y2={120-Math.sin(tick*0.08+i)*8} stroke={tint(T.syn_cvd, "35")} strokeWidth={1.5} strokeDasharray="3,3"/>)}
-            <text x={210} y={55} textAnchor="middle" fill={T.syn_main} fontSize={14} fontWeight={500}>4000 rpm — Steady State</text>
-            <text x={210} y={75} textAnchor="middle" fill={T.muted} fontSize={10}>t ∝ 1/√ω — film thinning</text>
-            <text x={210} y={95} textAnchor="middle" fill={T.syn_cvd} fontSize={9}>↑ solvent evaporating</text>
-            <text x={210} y={225} textAnchor="middle" fill={T.syn_main} fontSize={10} fontWeight={500}>Viscous flow + evaporation thin the film</text>
+            {Array.from({length:6},(_,i)=><line key={i+5} x1={175+i*30} y1={156} x2={175+i*30+Math.sin(tick*0.1+i)*3} y2={126-Math.sin(tick*0.08+i)*8} stroke={tint(T.syn_cvd, "45")} strokeWidth={1.5} strokeDasharray="3,3"/>)}
+            <text x={250} y={48} textAnchor="middle" fill={T.syn_main} fontSize={15} fontWeight={500}>4000 RPM — Steady State</text>
+            <text x={250} y={70} textAnchor="middle" fill={T.muted} fontSize={12.5}>t ∝ 1/√ω — film thinning</text>
+            <text x={250} y={92} textAnchor="middle" fill={T.syn_cvd} fontSize={12}>↑ solvent evaporating</text>
+            <text x={250} y={252} textAnchor="middle" fill={T.syn_main} fontSize={13} fontWeight={500}>Viscous flow + evaporation thin the film</text>
           </>}
 
           {/* Step 4: Edge Bead & Drying */}
           {scStep === 3 && <>
             {/* Substrate */}
-            <rect x={80} y={145} width={260} height={20} rx={4} fill={tint(T.syn_sol, "30")} stroke={T.syn_sol} strokeWidth={1}/>
-            <text x={210} y={159} textAnchor="middle" fill={T.syn_sol} fontSize={8}>Substrate</text>
+            <rect x={90} y={160} width={320} height={26} rx={4} fill={tint(T.syn_sol, "22")} stroke={T.syn_sol} strokeWidth={1.2}/>
+            <text x={250} y={177} textAnchor="middle" fill={T.syn_sol} fontSize={12.5} fontWeight={500}>Substrate</text>
             {/* Uniform thin film */}
-            <rect x={100} y={139} width={220} height={6} rx={2} fill={tint(T.syn_spin, "40")}/>
+            <rect x={114} y={152} width={272} height={8} rx={2} fill={tint(T.syn_spin, "40")}/>
             {/* Edge beads — thicker at edges */}
-            <rect x={80} y={133} width={20} height={12} rx={3} fill={tint(T.syn_spin, "65")} stroke={T.syn_spin} strokeWidth={0.5}/>
-            <rect x={320} y={133} width={20} height={12} rx={3} fill={tint(T.syn_spin, "65")} stroke={T.syn_spin} strokeWidth={0.5}/>
+            <rect x={90} y={144} width={24} height={16} rx={3} fill={tint(T.syn_spin, "65")} stroke={T.syn_spin} strokeWidth={0.8}/>
+            <rect x={386} y={144} width={24} height={16} rx={3} fill={tint(T.syn_spin, "65")} stroke={T.syn_spin} strokeWidth={0.8}/>
             {/* Edge bead labels */}
-            <text x={90} y={125} textAnchor="middle" fill={T.syn_cvd} fontSize={7} fontWeight={500}>Edge bead</text>
-            <text x={330} y={125} textAnchor="middle" fill={T.syn_cvd} fontSize={7} fontWeight={500}>Edge bead</text>
+            <text x={96} y={124} textAnchor="middle" fill={T.syn_cvd} fontSize={11.5} fontWeight={500}>Edge bead</text>
+            <text x={404} y={124} textAnchor="middle" fill={T.syn_cvd} fontSize={11.5} fontWeight={500}>Edge bead</text>
             {/* Arrows pointing to edge beads */}
-            <line x1={90} y1={127} x2={90} y2={133} stroke={T.syn_cvd} strokeWidth={1}/>
-            <line x1={330} y1={127} x2={330} y2={133} stroke={T.syn_cvd} strokeWidth={1}/>
-            {/* Evaporation wavy lines */}
-            {Array.from({length:8},(_,i)=><line key={i} x1={120+i*25} y1={135} x2={120+i*25+Math.sin(tick*0.12+i)*4} y2={100-Math.sin(tick*0.1+i)*12} stroke={tint(T.syn_cvd, "30")} strokeWidth={1.5} strokeDasharray="4,3"/>)}
+            <line x1={102} y1={129} x2={102} y2={144} stroke={T.syn_cvd} strokeWidth={1.2}/>
+            <line x1={398} y1={129} x2={398} y2={144} stroke={T.syn_cvd} strokeWidth={1.2}/>
+            {/* Evaporation wavy lines (clear of center label) */}
+            {[148, 176, 204, 296, 324, 352].map((ex, i) => (
+              <line key={i} x1={ex} y1={148} x2={ex + Math.sin(tick * 0.12 + i) * 4} y2={112 - Math.sin(tick * 0.1 + i) * 10} stroke={tint(T.syn_cvd, "35")} strokeWidth={1.5} strokeDasharray="4,3"/>
+            ))}
             {/* Film thickness annotation */}
-            <line x1={150} y1={139} x2={150} y2={145} stroke={T.syn_spin} strokeWidth={1.5}/>
-            <text x={155} y={144} fill={T.syn_spin} fontSize={7} fontWeight={500}>~500 nm</text>
+            <line x1={216} y1={152} x2={216} y2={160} stroke={T.syn_spin} strokeWidth={1.8}/>
+            <text x={250} y={138} textAnchor="middle" fill={T.syn_spin} fontSize={11.5} fontWeight={500}>~500 nm</text>
             {/* Heat from below */}
-            {Array.from({length:5},(_,i)=><line key={i+8} x1={130+i*40} y1={170} x2={130+i*40+Math.sin(tick*0.15+i)*5} y2={185+Math.sin(tick*0.1+i)*8} stroke={tint(T.syn_ald, "40")} strokeWidth={2} strokeLinecap="round"/>)}
-            <text x={210} y={55} textAnchor="middle" fill={T.syn_cvd} fontSize={13} fontWeight={500}>Drying & Solidification</text>
-            <text x={210} y={75} textAnchor="middle" fill={T.muted} fontSize={10}>Solvent evaporates → solid thin film</text>
-            <text x={210} y={205} textAnchor="middle" fill={T.syn_ald} fontSize={9}>Hotplate anneal (80-150°C)</text>
-            <text x={210} y={225} textAnchor="middle" fill={T.syn_spin} fontSize={10} fontWeight={500}>Uniform film with edge bead at rim</text>
+            {Array.from({length:5},(_,i)=><line key={i+8} x1={150+i*50} y1={192} x2={150+i*50+Math.sin(tick*0.15+i)*5} y2={208+Math.sin(tick*0.1+i)*5} stroke={tint(T.syn_ald, "45")} strokeWidth={2.2} strokeLinecap="round"/>)}
+            <text x={250} y={42} textAnchor="middle" fill={T.syn_cvd} fontSize={14.5} fontWeight={500}>Drying & Solidification</text>
+            <text x={250} y={64} textAnchor="middle" fill={T.muted} fontSize={12.5}>Solvent evaporates → solid thin film</text>
+            <text x={250} y={232} textAnchor="middle" fill={T.syn_ald} fontSize={12}>Hotplate anneal (80–150°C)</text>
+            <text x={250} y={256} textAnchor="middle" fill={T.syn_spin} fontSize={12.5} fontWeight={500}>Uniform film with edge bead at rim</text>
           </>}
         </svg>
       </FAQAccordion>
@@ -1569,10 +1562,10 @@ function SpinCoatingSection() {
               <ResultBox label="Film thickness" value={thickness.toFixed(0)} color={T.syn_spin} sub="nm (approx)" />
               <ResultBox label="Regime" value={rpm < 2000 ? "Slow" : rpm < 5000 ? "Normal" : "Fast"} color={T.syn_main} sub={`${rpm} RPM`} />
             </div>
-            <div style={{ marginTop: 10, fontSize: 11, color: T.muted, lineHeight: 1.6, background: tint(T.syn_spin, "08"), borderRadius: 8, padding: "8px 12px" }}>
+            <div style={{ marginTop: 10, fontSize: 14.5, color: T.muted, lineHeight: 1.65, textAlign: "left", background: tint(T.syn_spin, "08"), borderRadius: 8, padding: "10px 14px" }}>
               {thickness < 50 && <span style={{ color: T.syn_cvd, fontWeight: 500 }}>Very thin — may have pinholes. Consider multi-coat.</span>}
               {thickness >= 50 && thickness < 200 && <span>Good range for most applications (sol-gel, perovskite).</span>}
-              {thickness >= 200 && <span style={{ color: T.syn_sol }}>Thick film — may crack during drying. Reduce concentration or increase rpm.</span>}
+              {thickness >= 200 && <span style={{ color: T.syn_sol }}>Thick film — may crack during drying. Reduce concentration or increase RPM.</span>}
             </div>
           </div>
         </div>
@@ -1582,50 +1575,50 @@ function SpinCoatingSection() {
         <div style={{ display: "flex", flexDirection: "column", gap: 14 }}>
 
           <Card title="Numerical Example 1: Perovskite Film Thickness Optimization" color={T.syn_spin} formula="t ∝ ω^(-1/2) × c × η^(1/2)">
-            <div style={{ fontSize: 12, color: T.ink, lineHeight: 1.7, marginBottom: 14 }}>
+            <div style={{ fontSize: 16.5, color: T.ink, lineHeight: 1.78, textAlign: "justify", marginBottom: 14 }}>
               <strong>The Experiment:</strong> You are optimizing MAPbI₃ perovskite spin coating for a solar cell. Your solution is 1.2 M PbI₂ + MAI in DMF:DMSO (4:1). You need 500 nm thickness for optimal absorption. Find the right spin speed.
             </div>
             <div style={{ padding: "3px 0", marginBottom: 14 }}>
-              <div style={{ fontSize: 10, fontWeight: 500, color: T.syn_spin, marginBottom: 6 }}>Think of it this way:</div>
-              <div style={{ fontSize: 11, color: T.ink, lineHeight: 1.7 }}>Spin coating is like spreading pizza dough by spinning it — faster spin means thinner crust. The relationship is roughly t ∝ 1/√ω. So to halve the thickness, you need to spin 4× faster (not 2×). This square-root dependence is key to understanding the process.</div>
+              <div style={{ fontSize: 14.5, fontWeight: 500, color: T.syn_spin, marginBottom: 6 }}>Think of it this way:</div>
+              <div style={{ fontSize: 16.5, color: T.ink, lineHeight: 1.78, textAlign: "justify" }}>Spin coating is like spreading pizza dough by spinning it — faster spin means thinner crust. The relationship is roughly t ∝ 1/√ω. So to halve the thickness, you need to spin 4× faster (not 2×). This square-root dependence is key to understanding the process.</div>
             </div>
-            <div style={{ fontSize: 11, color: T.muted, marginBottom: 8 }}><strong style={{ color: T.ink }}>Step 1 — Calibration Data (same solution):</strong></div>
+            <div style={{ fontSize: 14.5, color: T.muted, marginBottom: 8 }}><strong style={{ color: T.ink }}>Step 1 — Calibration Data (same solution):</strong></div>
             <div style={{ display: "flex", flexDirection: "column", gap: 4, marginBottom: 14 }}>
               <InfoRow label="At 2000 RPM" value="thickness = 720 nm (too thick)" />
               <InfoRow label="At 3000 RPM" value="thickness = 590 nm (close)" />
               <InfoRow label="At 5000 RPM" value="thickness = 450 nm (too thin)" />
               <InfoRow label="Anti-solvent" value="Chlorobenzene at 15 s" />
             </div>
-            <div style={{ fontSize: 11, color: T.muted, marginBottom: 8 }}><strong style={{ color: T.ink }}>Step 2 — Fit the t ∝ ω<sup>-1/2</sup> Model:</strong></div>
+            <div style={{ fontSize: 14.5, color: T.muted, marginBottom: 8 }}><strong style={{ color: T.ink }}>Step 2 — Fit the t ∝ ω<sup>-1/2</sup> Model:</strong></div>
             <div style={{ display: "flex", flexDirection: "column", gap: 2, marginBottom: 14 }}>
               <CalcRow eq="t = K / √ω" result="" color={T.syn_spin} />
               <CalcRow eq="From 2000 RPM data: K = 720 × √2000" result="K = 32,200 nm·√RPM" color={T.syn_spin} />
               <CalcRow eq="Check at 5000 RPM: t = 32200/√5000" result="455 nm ✓ (matches 450)" color={T.syn_spin} />
             </div>
-            <div style={{ fontSize: 11, color: T.muted, marginBottom: 8 }}><strong style={{ color: T.ink }}>Step 3 — Find rpm for 500 nm:</strong></div>
+            <div style={{ fontSize: 14.5, color: T.muted, marginBottom: 8 }}><strong style={{ color: T.ink }}>Step 3 — Find RPM for 500 nm:</strong></div>
             <div style={{ display: "flex", flexDirection: "column", gap: 2, marginBottom: 14 }}>
               <CalcRow eq="500 = 32200 / √ω" result="" color={T.syn_spin} />
               <CalcRow eq="√ω = 32200 / 500 = 64.4" result="" color={T.syn_spin} />
               <CalcRow eq="ω = 64.4²" result="4147 RPM → use 4000 RPM" color={T.syn_spin} />
             </div>
-            <div style={{ fontSize: 11, color: T.muted, marginBottom: 8 }}><strong style={{ color: T.ink }}>Step 4 — Verify and Optimize:</strong></div>
+            <div style={{ fontSize: 14.5, color: T.muted, marginBottom: 8 }}><strong style={{ color: T.ink }}>Step 4 — Verify and Optimize:</strong></div>
             <div style={{ display: "flex", flexDirection: "column", gap: 4, marginBottom: 14 }}>
               <InfoRow label="Predicted at 4000 RPM" value="509 nm" />
               <InfoRow label="Measured at 4000 RPM" value="510 ± 15 nm ✓" />
-              <InfoRow label="Absorption at 500 nm thickness" value="Absorbs >95% of light above Eg" />
+              <InfoRow label="Absorption at 500 nm thickness" value="Absorbs >95% of light above E_g" />
               <InfoRow label="Optimized spin recipe" value="1000 RPM (10s) → 4000 RPM (30s)" />
             </div>
             <div style={{ padding: "3px 0" }}>
-              <div style={{ fontSize: 9, letterSpacing: 2, color: T.syn_spin, fontWeight: 500, marginBottom: 4, textTransform: "none" }}>Interpretation</div>
-              <div style={{ fontSize: 11, color: T.ink, lineHeight: 1.7 }}>At 4000 rpm, the perovskite film is 510 nm — optimal for absorption without excess recombination in thick films. The t ∝ 1/√ω calibration curve is a powerful tool: once you measure 2-3 points, you can predict the thickness at any spin speed. In practice, the anti-solvent timing (15 s for chlorobenzene) is equally critical for grain size and uniformity.</div>
+              <div style={{ fontSize: 14, letterSpacing: 0.6, color: T.syn_spin, fontWeight: 500, marginBottom: 4, textTransform: "none" }}>Interpretation</div>
+              <div style={{ fontSize: 16.5, color: T.ink, lineHeight: 1.78, textAlign: "justify" }}>At 4000 RPM, the perovskite film is 510 nm — optimal for absorption without excess recombination in thick films. The t ∝ 1/√ω calibration curve is a powerful tool: once you measure 2-3 points, you can predict the thickness at any spin speed. In practice, the anti-solvent timing (15 s for chlorobenzene) is equally critical for grain size and uniformity.</div>
             </div>
           </Card>
 
-          <Card title="Numerical Example 2: Photoresist Coating for Lithography" color={T.syn_spin} formula="Meyerhofer equation: t = kc^β ω^(-1/2)">
-            <div style={{ fontSize: 12, color: T.ink, lineHeight: 1.7, marginBottom: 14 }}>
+          <Card title="Numerical Example 2: Photoresist Coating for Lithography" color={T.syn_spin} formula="Meyerhofer equation: t = kc^{β} ω^(-1/2)">
+            <div style={{ fontSize: 16.5, color: T.ink, lineHeight: 1.78, textAlign: "justify", marginBottom: 14 }}>
               <strong>The Experiment:</strong> You are spin-coating AZ5214E photoresist for lift-off lithography. The target thickness is 1.4 μm for patterning 100 nm Au contacts. Calculate the required spin speed and determine if the resist profile will work for lift-off.
             </div>
-            <div style={{ fontSize: 11, color: T.muted, marginBottom: 8 }}><strong style={{ color: T.ink }}>Step 1 — AZ5214E Spin Curve Data:</strong></div>
+            <div style={{ fontSize: 14.5, color: T.muted, marginBottom: 8 }}><strong style={{ color: T.ink }}>Step 1 — AZ5214E Spin Curve Data:</strong></div>
             <div style={{ display: "flex", flexDirection: "column", gap: 4, marginBottom: 14 }}>
               <InfoRow label="At 2000 RPM" value="2.0 μm" />
               <InfoRow label="At 3000 RPM" value="1.6 μm" />
@@ -1633,20 +1626,20 @@ function SpinCoatingSection() {
               <InfoRow label="At 6000 RPM" value="1.1 μm" />
               <InfoRow label="Resist viscosity" value="24 cSt" />
             </div>
-            <div style={{ fontSize: 11, color: T.muted, marginBottom: 8 }}><strong style={{ color: T.ink }}>Step 2 — Recipe for 1.4 μm:</strong></div>
+            <div style={{ fontSize: 14.5, color: T.muted, marginBottom: 8 }}><strong style={{ color: T.ink }}>Step 2 — Recipe for 1.4 μm:</strong></div>
             <div style={{ display: "flex", flexDirection: "column", gap: 4, marginBottom: 14 }}>
               <InfoRow label="Spin speed" value="4000 RPM, 30 s" />
               <InfoRow label="Acceleration" value="2000 RPM/s (to 4000 in 2 s)" />
               <InfoRow label="Soft bake" value="90°C, 60 s on hotplate" />
               <InfoRow label="Resist:metal ratio" value="1.4 μm / 0.1 μm = 14:1 (excellent for lift-off)" />
             </div>
-            <div style={{ fontSize: 11, color: T.muted, marginBottom: 8 }}><strong style={{ color: T.ink }}>Step 3 — Edge Bead Calculation:</strong></div>
+            <div style={{ fontSize: 14.5, color: T.muted, marginBottom: 8 }}><strong style={{ color: T.ink }}>Step 3 — Edge Bead Calculation:</strong></div>
             <div style={{ display: "flex", flexDirection: "column", gap: 2, marginBottom: 14 }}>
               <CalcRow eq="Edge bead width ≈ 2-5 mm from edge" result="" color={T.syn_spin} />
               <CalcRow eq="Edge bead height ≈ 2-3× nominal thickness" result="~3.5 μm" color={T.syn_spin} />
-              <CalcRow eq="Usable area on 25mm substrate" value="" result="~20 × 20 mm" color={T.syn_spin} />
+              <CalcRow eq="Usable area on 25mm substrate" result="~20 × 20 mm" color={T.syn_spin} />
             </div>
-            <div style={{ fontSize: 11, color: T.muted, marginBottom: 8 }}><strong style={{ color: T.ink }}>Step 4 — Lift-off Viability:</strong></div>
+            <div style={{ fontSize: 14.5, color: T.muted, marginBottom: 8 }}><strong style={{ color: T.ink }}>Step 4 — Lift-off Viability:</strong></div>
             <div style={{ display: "flex", flexDirection: "column", gap: 4, marginBottom: 14 }}>
               <InfoRow label="Resist thickness" value="1.4 μm" />
               <InfoRow label="Metal thickness" value="100 nm" />
@@ -1655,16 +1648,16 @@ function SpinCoatingSection() {
               <InfoRow label="Undercut (image reversal)" value="~0.3 μm with AZ5214E in IR mode" />
             </div>
             <div style={{ padding: "3px 0" }}>
-              <div style={{ fontSize: 9, letterSpacing: 2, color: T.syn_spin, fontWeight: 500, marginBottom: 4, textTransform: "none" }}>Interpretation</div>
-              <div style={{ fontSize: 11, color: T.ink, lineHeight: 1.7 }}>At 4000 rpm, AZ5214E gives 1.4 μm — 14× thicker than the 100 nm Au to be deposited, ensuring clean lift-off. The edge bead (3.5 μm at wafer edges) can cause focus problems during exposure, so you lose 2-3 mm of usable area per edge. In production, edge bead removal (ebr) nozzles spray solvent on the wafer edge during spinning to eliminate this.</div>
+              <div style={{ fontSize: 14, letterSpacing: 0.6, color: T.syn_spin, fontWeight: 500, marginBottom: 4, textTransform: "none" }}>Interpretation</div>
+              <div style={{ fontSize: 16.5, color: T.ink, lineHeight: 1.78, textAlign: "justify" }}>At 4000 RPM, AZ5214E gives 1.4 μm — 14× thicker than the 100 nm Au to be deposited, ensuring clean lift-off. The edge bead (3.5 μm at wafer edges) can cause focus problems during exposure, so you lose 2-3 mm of usable area per edge. In production, edge bead removal (EBR) nozzles spray solvent on the wafer edge during spinning to eliminate this.</div>
             </div>
           </Card>
 
           <Card title="Numerical Example 3: Multi-Layer Spin Coating — OLED Stack" color={T.syn_spin} formula="Sequential spin coating with orthogonal solvents">
-            <div style={{ fontSize: 12, color: T.ink, lineHeight: 1.7, marginBottom: 14 }}>
+            <div style={{ fontSize: 16.5, color: T.ink, lineHeight: 1.78, textAlign: "justify", marginBottom: 14 }}>
               <strong>The Experiment:</strong> You are building a solution-processed OLED by spin coating three layers: PEDOT:PSS (40 nm), emissive polymer (80 nm), and electron injection layer (5 nm). The challenge: each layer must not dissolve the one beneath it.
             </div>
-            <div style={{ fontSize: 11, color: T.muted, marginBottom: 8 }}><strong style={{ color: T.ink }}>Step 1 — Layer Stack Design:</strong></div>
+            <div style={{ fontSize: 14.5, color: T.muted, marginBottom: 8 }}><strong style={{ color: T.ink }}>Step 1 — Layer Stack Design:</strong></div>
             <div style={{ display: "flex", flexDirection: "column", gap: 4, marginBottom: 14 }}>
               <InfoRow label="Layer 1: PEDOT:PSS" value="40 nm, spin from water at 4000 RPM" />
               <InfoRow label="Bake 1" value="140°C, 10 min (crosslinks, becomes insoluble)" />
@@ -1673,13 +1666,13 @@ function SpinCoatingSection() {
               <InfoRow label="Layer 3: ZnO nanoparticles" value="5 nm, spin from ethanol at 5000 RPM" />
               <InfoRow label="Why ethanol?" value="Doesn't dissolve MEH-PPV (needs toluene/chloroform)" />
             </div>
-            <div style={{ fontSize: 11, color: T.muted, marginBottom: 8 }}><strong style={{ color: T.ink }}>Step 2 — Thickness Calculations:</strong></div>
+            <div style={{ fontSize: 14.5, color: T.muted, marginBottom: 8 }}><strong style={{ color: T.ink }}>Step 2 — Thickness Calculations:</strong></div>
             <div style={{ display: "flex", flexDirection: "column", gap: 2, marginBottom: 14 }}>
               <CalcRow eq="PEDOT:PSS: 1.3 wt% in H₂O at 4000 RPM" result="40 nm ✓" color={T.syn_spin} />
               <CalcRow eq="MEH-PPV: 8 mg/mL in toluene at 2000 RPM" result="80 nm ✓" color={T.syn_spin} />
               <CalcRow eq="ZnO NPs: 2 mg/mL in EtOH at 5000 RPM" result="5 nm ✓" color={T.syn_spin} />
             </div>
-            <div style={{ fontSize: 11, color: T.muted, marginBottom: 8 }}><strong style={{ color: T.ink }}>Step 3 — Solvent Orthogonality Check:</strong></div>
+            <div style={{ fontSize: 14.5, color: T.muted, marginBottom: 8 }}><strong style={{ color: T.ink }}>Step 3 — Solvent Orthogonality Check:</strong></div>
             <div style={{ display: "flex", flexDirection: "column", gap: 4, marginBottom: 14 }}>
               <InfoRow label="Water on bare ITO" value="Wets — OK for PEDOT:PSS" />
               <InfoRow label="Toluene on baked PEDOT:PSS" value="No dissolution — safe ✓" />
@@ -1687,8 +1680,8 @@ function SpinCoatingSection() {
               <InfoRow label="Critical failure mode" value="Chloroform would dissolve both layers below!" />
             </div>
             <div style={{ padding: "3px 0" }}>
-              <div style={{ fontSize: 9, letterSpacing: 2, color: T.syn_spin, fontWeight: 500, marginBottom: 4, textTransform: "none" }}>Interpretation</div>
-              <div style={{ fontSize: 11, color: T.ink, lineHeight: 1.7 }}>Multi-layer spin coating requires orthogonal solvents: each new layer's solvent must not dissolve the layer below. Water → toluene → ethanol is a classic orthogonal sequence. The key trick: thermally crosslinking pedot:pss at 140°C makes it insoluble in everything. This orthogonal solvent strategy is how all solution-processed OLEDs and organic solar cells are built.</div>
+              <div style={{ fontSize: 14, letterSpacing: 0.6, color: T.syn_spin, fontWeight: 500, marginBottom: 4, textTransform: "none" }}>Interpretation</div>
+              <div style={{ fontSize: 16.5, color: T.ink, lineHeight: 1.78, textAlign: "justify" }}>Multi-layer spin coating requires orthogonal solvents: each new layer's solvent must not dissolve the layer below. Water → toluene → ethanol is a classic orthogonal sequence. The key trick: thermally crosslinking PEDOT:PSS at 140°C makes it insoluble in everything. This orthogonal solvent strategy is how all solution-processed OLEDs and organic solar cells are built.</div>
             </div>
           </Card>
 
@@ -1727,8 +1720,8 @@ function HydrothermalSection() {
   return (
     <div style={{ display: "flex", flexDirection: "column", gap: 6 }}>
       <FAQAccordion title="What is Hydrothermal Synthesis?" color={T.syn_hydro} isOpen={openItem === "ht_what"} onClick={() => toggle("ht_what")}>
-        <div style={{ display: "flex", gap: 10, padding: "2px 0", marginBottom: 12 }}>
-          <span style={{ fontSize: 11, lineHeight: 1.7, color: T.ink }}>Nature{"'"}s own crystal growth method — like how quartz crystals form deep underground. Dissolve precursors in water, seal in a high-pressure vessel (autoclave), heat to 100-300°C. The supercritical water dissolves things that normal water can{"'"}t, and crystals grow slowly from solution. Perfect for ZnO nanowires, TiO₂ nanoparticles, and zeolites.</span>
+        <div style={{ fontSize: 16.5, lineHeight: 1.78, color: T.ink, textAlign: "justify", marginBottom: 12 }}>
+          Nature{"'"}s own crystal growth method — like how quartz crystals form deep underground. Dissolve precursors in water, seal in a high-pressure vessel (autoclave), heat to 100-300°C. The supercritical water dissolves things that normal water can{"'"}t, and crystals grow slowly from solution. Perfect for ZnO nanowires, TiO₂ nanoparticles, and zeolites.
         </div>
         <div style={mb}>
           <span style={{ color: T.syn_hydro, fontWeight: 500 }}>Hydrothermal conditions:</span><br />
@@ -1745,103 +1738,105 @@ function HydrothermalSection() {
       </FAQAccordion>
 
       <FAQAccordion title="Interactive: Step-by-Step Hydrothermal Process" color={T.syn_main} isOpen={openItem === "ht_anim"} onClick={() => toggle("ht_anim")}>
-        <div style={{ display: "flex", gap: 4, marginBottom: 12, flexWrap: "wrap" }}>
+        <div style={{ display: "flex", gap: 6, marginBottom: 12, flexWrap: "wrap" }}>
           {htSteps.map((s, i) => (
             <button key={i} onClick={() => setHtStep(i)} style={{
-              padding: "5px 10px", borderRadius: 8, border: `2px solid ${htStep === i ? s.color : T.border}`,
+              padding: "7px 13px", borderRadius: 8, border: `2px solid ${htStep === i ? s.color : T.border}`,
               background: htStep === i ? tint(s.color, "18") : T.bg, color: htStep === i ? s.color : T.muted,
-              cursor: "pointer", fontSize: 10, fontFamily: "inherit", fontWeight: htStep === i ? 500 : 400
-            }}>{s.icon} {i + 1}</button>
+              cursor: "pointer", fontSize: 14, fontFamily: "inherit", textAlign: "center", fontWeight: htStep === i ? 500 : 400
+            }}>Step {i + 1}</button>
           ))}
         </div>
-        <div style={{ display: "flex", gap: 10, padding: "3px 0", marginBottom: 12 }}>
-          <span style={{ fontSize: 20, flexShrink: 0 }}>{htStep_.icon}</span>
-          <div>
-            <div style={{ fontSize: 13, fontWeight: 500, color: htStep_.color, marginBottom: 4 }}>{htStep_.title}</div>
-            <div style={{ fontSize: 11, lineHeight: 1.7, color: T.ink }}>{htStep_.analogy}</div>
-          </div>
+        <div style={{ padding: "3px 0", marginBottom: 12 }}>
+          <div style={{ fontSize: 16, fontWeight: 500, color: htStep_.color, marginBottom: 6 }}>{htStep_.title}</div>
+          <div style={{ fontSize: 16.5, lineHeight: 1.78, color: T.ink, textAlign: "justify" }}>{htStep_.analogy}</div>
         </div>
 
-        <svg width={420} height={260} style={{ background: T.bg, borderRadius: 10, border: `1px solid ${T.border}`, display: "block", margin: "0 auto", overflow: "hidden" }}>
-          <rect x={15} y={15} width={390} height={230} rx={6} fill={T.surface} />
+        <svg width="100%" viewBox="0 0 500 300" style={{ background: T.bg, borderRadius: 10, border: `1px solid ${T.border}`, display: "block", margin: "0 auto", overflow: "hidden" }}>
+          <defs>
+            <marker id="htArr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+              <path d="M 0 1 L 10 5 L 0 9 z" fill={T.muted} />
+            </marker>
+          </defs>
+          <rect x={14} y={14} width={472} height={272} rx={8} fill={T.surface} />
 
           {/* Step 1: Precursor Solution */}
           {htStep === 0 && <>
             {/* Beaker */}
-            <rect x={140} y={60} width={140} height={140} rx={8} fill={tint(T.syn_hydro, "12")} stroke={T.syn_hydro} strokeWidth={2}/>
-            <text x={210} y={55} textAnchor="middle" fill={T.syn_hydro} fontSize={11} fontWeight={500}>Precursor Solution</text>
+            <rect x={175} y={56} width={150} height={144} rx={8} fill={tint(T.syn_hydro, "12")} stroke={T.syn_hydro} strokeWidth={2}/>
+            <text x={250} y={44} textAnchor="middle" fill={T.syn_hydro} fontSize={13.5} fontWeight={500}>Precursor Solution</text>
             {/* Dissolving precursor particles */}
             {Array.from({length:10},(_,i)=>{
-              const x = 160+(i%5)*22;
-              const y = 90+Math.floor(i/5)*40+Math.sin(tick*0.08+i)*12;
+              const x = 195+(i%5)*26;
+              const y = 88+Math.floor(i/5)*40+Math.sin(tick*0.08+i)*10;
               return <circle key={i} cx={x} cy={y} r={4+Math.sin(tick*0.06+i)*1.5} fill={tint([T.syn_hydro,T.syn_sol,T.syn_main,T.syn_cvd,T.syn_ald][i%5], "50")}/>;
             })}
             {/* Stirring bar at bottom */}
-            <rect x={185} y={182} width={50} height={8} rx={4} fill={"color-mix(in srgb, var(--muted) 31%, transparent)"} transform={`rotate(${tick*2%360},210,186)`}/>
+            <rect x={225} y={182} width={50} height={8} rx={4} fill={"color-mix(in srgb, var(--muted) 31%, transparent)"} transform={`rotate(${tick*2%360},250,186)`}/>
             {/* Labels */}
-            <text x={210} y={215} textAnchor="middle" fill={T.muted} fontSize={9}>Zn(NO₃)₂ + hmta in H₂O</text>
-            <text x={210} y={228} textAnchor="middle" fill={T.syn_hydro} fontSize={9} fontWeight={500}>pH controlled, stirring</text>
+            <text x={250} y={230} textAnchor="middle" fill={T.muted} fontSize={12.5}>Zn(NO₃)₂ + HMTA in H₂O</text>
+            <text x={250} y={256} textAnchor="middle" fill={T.syn_hydro} fontSize={12.5} fontWeight={500}>pH controlled, stirring</text>
           </>}
 
           {/* Step 2: Seal in Autoclave */}
           {htStep === 1 && <>
             {/* Outer steel jacket */}
-            <rect x={120} y={45} width={180} height={170} rx={14} fill={"color-mix(in srgb, var(--muted) 8%, transparent)"} stroke={T.muted} strokeWidth={3}/>
+            <rect x={155} y={58} width={190} height={166} rx={14} fill={"color-mix(in srgb, var(--muted) 8%, transparent)"} stroke={T.muted} strokeWidth={3}/>
             {/* Inner Teflon liner */}
-            <rect x={140} y={60} width={140} height={140} rx={10} fill={tint(T.syn_sol, "12")} stroke={T.syn_sol} strokeWidth={2} strokeDasharray="6,3"/>
+            <rect x={175} y={74} width={150} height={134} rx={10} fill={tint(T.syn_sol, "12")} stroke={T.syn_sol} strokeWidth={2} strokeDasharray="6,3"/>
             {/* Solution inside */}
-            <rect x={145} y={100} width={130} height={95} rx={6} fill={tint(T.syn_hydro, "15")}/>
+            <rect x={180} y={114} width={140} height={88} rx={6} fill={tint(T.syn_hydro, "15")}/>
             {/* Particles in solution */}
-            {Array.from({length:8},(_,i)=><circle key={i} cx={160+i*15} cy={130+Math.sin(tick*0.06+i)*20} r={3} fill={tint(T.syn_hydro, "40")}/>)}
+            {Array.from({length:8},(_,i)=><circle key={i} cx={194+i*16} cy={144+Math.sin(tick*0.06+i)*18} r={3.5} fill={tint(T.syn_hydro, "45")}/>)}
             {/* Lid bolting animation */}
-            <rect x={125} y={40} width={170} height={18} rx={6} fill={"color-mix(in srgb, var(--muted) 19%, transparent)"} stroke={T.muted} strokeWidth={2}/>
+            <rect x={160} y={50} width={180} height={20} rx={6} fill={"color-mix(in srgb, var(--muted) 19%, transparent)"} stroke={T.muted} strokeWidth={2}/>
             {/* Bolts */}
-            {Array.from({length:4},(_,i)=><circle key={i+8} cx={145+i*42} cy={49} r={5} fill={"color-mix(in srgb, var(--muted) 25%, transparent)"} stroke={T.muted} strokeWidth={1.5}/>)}
+            {Array.from({length:4},(_,i)=><circle key={i+8} cx={182+i*45} cy={60} r={5} fill={"color-mix(in srgb, var(--muted) 25%, transparent)"} stroke={T.muted} strokeWidth={1.5}/>)}
             {/* Labels */}
-            <text x={210} y={36} textAnchor="middle" fill={T.muted} fontSize={10} fontWeight={500}>Stainless Steel Cap</text>
-            <text x={295} y={130} textAnchor="start" fill={T.syn_sol} fontSize={8}>Teflon</text>
-            <text x={295} y={142} textAnchor="start" fill={T.syn_sol} fontSize={8}>liner</text>
-            <text x={80} y={130} textAnchor="end" fill={T.muted} fontSize={8}>Steel</text>
-            <text x={80} y={142} textAnchor="end" fill={T.muted} fontSize={8}>jacket</text>
-            <text x={210} y={228} textAnchor="middle" fill={T.syn_sol} fontSize={10} fontWeight={500}>Fill 60-80% — leave room for steam</text>
+            <text x={250} y={40} textAnchor="middle" fill={T.muted} fontSize={13} fontWeight={500}>Stainless Steel Cap</text>
+            <text x={362} y={136} textAnchor="start" fill={T.syn_sol} fontSize={12} fontWeight={500}>Teflon</text>
+            <text x={362} y={154} textAnchor="start" fill={T.syn_sol} fontSize={12} fontWeight={500}>liner</text>
+            <text x={138} y={136} textAnchor="end" fill={T.muted} fontSize={12} fontWeight={500}>Steel</text>
+            <text x={138} y={154} textAnchor="end" fill={T.muted} fontSize={12} fontWeight={500}>jacket</text>
+            <text x={250} y={258} textAnchor="middle" fill={T.syn_sol} fontSize={12.5} fontWeight={500}>Fill 60–80% — leave room for steam</text>
           </>}
 
           {/* Step 3: Heat & Pressurize */}
           {htStep === 2 && <>
             {/* Autoclave body */}
-            <rect x={140} y={50} width={140} height={145} rx={12} fill={tint(T.syn_pvd, "10")} stroke={T.syn_pvd} strokeWidth={2.5}/>
-            <rect x={145} y={55} width={130} height={135} rx={8} fill={tint(T.syn_hydro, "08")}/>
+            <rect x={175} y={56} width={150} height={148} rx={12} fill={tint(T.syn_pvd, "10")} stroke={T.syn_pvd} strokeWidth={2.5}/>
+            <rect x={181} y={62} width={138} height={136} rx={8} fill={tint(T.syn_hydro, "08")}/>
             {/* Bubbling solution */}
             {Array.from({length:12},(_,i)=>{
-              const x = 160+(i%4)*28;
-              const baseY = 150;
-              const y = baseY - (tick*0.8+i*12)%80;
-              const opacity = Math.max(0.1, 1 - ((tick*0.8+i*12)%80)/80);
-              return <circle key={i} cx={x+Math.sin(tick*0.05+i)*5} cy={y} r={2+Math.sin(tick*0.1+i)} fill={tint(T.syn_hydro, "40")} opacity={opacity}/>;
+              const x = 198+(i%4)*32;
+              const baseY = 166;
+              const y = baseY - (tick*0.8+i*12)%84;
+              const opacity = Math.max(0.1, 1 - ((tick*0.8+i*12)%84)/84);
+              return <circle key={i} cx={x+Math.sin(tick*0.05+i)*5} cy={y} r={2.5+Math.sin(tick*0.1+i)} fill={tint(T.syn_hydro, "45")} opacity={opacity}/>;
             })}
             {/* Steam pressure arrows pushing outward */}
             {Array.from({length:6},(_,i)=>{
               const angle = i*Math.PI/3 + tick*0.02;
-              const cx = 210, cy = 120;
-              const r1 = 35, r2 = 55+Math.sin(tick*0.1+i)*5;
-              return <line key={i+12} x1={cx+Math.cos(angle)*r1} y1={cy+Math.sin(angle)*r1*0.7} x2={cx+Math.cos(angle)*r2} y2={cy+Math.sin(angle)*r2*0.7} stroke={tint(T.syn_pvd, "40")} strokeWidth={2} strokeLinecap="round"/>;
+              const cx = 250, cy = 130;
+              const r1 = 36, r2 = 56+Math.sin(tick*0.1+i)*5;
+              return <line key={i+12} x1={cx+Math.cos(angle)*r1} y1={cy+Math.sin(angle)*r1*0.7} x2={cx+Math.cos(angle)*r2} y2={cy+Math.sin(angle)*r2*0.7} stroke={tint(T.syn_pvd, "45")} strokeWidth={2} strokeLinecap="round"/>;
             })}
             {/* Heat waves below */}
-            {Array.from({length:5},(_,i)=><line key={i+18} x1={155+i*28} y1={200} x2={155+i*28+Math.sin(tick*0.15+i)*5} y2={218+Math.sin(tick*0.1+i)*10} stroke={tint(T.syn_pvd, "50")} strokeWidth={2.5} strokeLinecap="round"/>)}
+            {Array.from({length:5},(_,i)=><line key={i+18} x1={190+i*30} y1={210} x2={190+i*30+Math.sin(tick*0.15+i)*5} y2={228+Math.sin(tick*0.1+i)*6} stroke={tint(T.syn_pvd, "55")} strokeWidth={2.5} strokeLinecap="round"/>)}
             {/* Temperature & pressure readout */}
-            <text x={210} y={42} textAnchor="middle" fill={T.syn_pvd} fontSize={14} fontWeight={500}>200°C — 16 atm</text>
-            <text x={210} y={228} textAnchor="middle" fill={T.syn_pvd} fontSize={10} fontWeight={500}>Superheated water dissolves metal oxides</text>
+            <text x={250} y={42} textAnchor="middle" fill={T.syn_pvd} fontSize={15} fontWeight={500}>200°C — 16 atm</text>
+            <text x={250} y={260} textAnchor="middle" fill={T.syn_pvd} fontSize={12.5} fontWeight={500}>Superheated water dissolves metal oxides</text>
           </>}
 
           {/* Step 4: Nucleation & Crystal Growth */}
           {htStep === 3 && <>
             {/* Solution background */}
-            <rect x={100} y={45} width={220} height={155} rx={10} fill={tint(T.syn_main, "06")} stroke={T.syn_main} strokeWidth={1.5}/>
+            <rect x={110} y={54} width={280} height={154} rx={10} fill={tint(T.syn_main, "06")} stroke={T.syn_main} strokeWidth={1.5}/>
             {/* Growing crystals — hexagonal shapes */}
             {Array.from({length:6},(_,i)=>{
-              const cx = 130+i*35;
-              const cy = 120+Math.sin(i*1.5)*20;
-              const sz = Math.min(tick*0.12, 6+i*2);
+              const cx = 148+i*40;
+              const cy = 132+Math.sin(i*1.5)*20;
+              const sz = Math.min(tick*0.12, 7+i*2);
               const pts = Array.from({length:6},(_,j)=>{
                 const angle = j*Math.PI/3 - Math.PI/6;
                 return `${cx+Math.cos(angle)*sz},${cy+Math.sin(angle)*sz}`;
@@ -1850,55 +1845,55 @@ function HydrothermalSection() {
             })}
             {/* Atoms migrating toward crystals */}
             {Array.from({length:10},(_,i)=>{
-              const targetX = 130+(i%6)*35;
-              const targetY = 120+Math.sin((i%6)*1.5)*20;
-              const startX = 110+i*20;
-              const startY = 60+Math.sin(tick*0.08+i)*15;
+              const targetX = 148+(i%6)*40;
+              const targetY = 132+Math.sin((i%6)*1.5)*20;
+              const startX = 130+i*24;
+              const startY = 72+Math.sin(tick*0.08+i)*12;
               const progress = Math.min(1, (tick*0.02+i*0.1)%1.5);
               const x = startX + (targetX-startX)*progress;
               const y = startY + (targetY-startY)*progress;
-              return <circle key={i+6} cx={x} cy={y} r={2} fill={tint(T.syn_hydro, "50")} opacity={1-progress*0.6}/>;
+              return <circle key={i+6} cx={x} cy={y} r={2.5} fill={tint(T.syn_hydro, "55")} opacity={1-progress*0.6}/>;
             })}
-            <text x={210} y={38} textAnchor="middle" fill={T.syn_main} fontSize={12} fontWeight={500}>Crystal Growth — Layer by Layer</text>
-            <text x={210} y={215} textAnchor="middle" fill={T.muted} fontSize={9}>Slow growth (2-48 hrs) → well-faceted crystals</text>
-            <text x={210} y={228} textAnchor="middle" fill={T.syn_main} fontSize={10} fontWeight={500}>Atoms add to crystal faces from solution</text>
+            <text x={250} y={40} textAnchor="middle" fill={T.syn_main} fontSize={14} fontWeight={500}>Crystal Growth — Layer by Layer</text>
+            <text x={250} y={234} textAnchor="middle" fill={T.muted} fontSize={12.5}>Slow growth (2–48 hrs) → well-faceted crystals</text>
+            <text x={250} y={260} textAnchor="middle" fill={T.syn_main} fontSize={12.5} fontWeight={500}>Atoms add to crystal faces from solution</text>
           </>}
 
           {/* Step 5: Cool, Wash & Harvest */}
           {htStep === 4 && <>
             {/* Cooling autoclave */}
-            <rect x={50} y={60} width={100} height={110} rx={10} fill={tint(T.syn_ald, "08")} stroke={T.syn_ald} strokeWidth={1.5}/>
-            <text x={100} y={55} textAnchor="middle" fill={T.syn_ald} fontSize={9} fontWeight={500}>Cool Down</text>
+            <rect x={30} y={64} width={116} height={116} rx={10} fill={tint(T.syn_ald, "08")} stroke={T.syn_ald} strokeWidth={1.5}/>
+            <text x={88} y={52} textAnchor="middle" fill={T.syn_ald} fontSize={12.5} fontWeight={500}>Cool Down</text>
             {/* Cooling arrows */}
-            {Array.from({length:3},(_,i)=><line key={i} x1={50+i*35+Math.sin(tick*0.12+i)*3} y1={175} x2={50+i*35} y2={185+Math.sin(tick*0.08+i)*8} stroke={tint(T.syn_ald, "40")} strokeWidth={2} strokeLinecap="round" strokeDasharray="3,3"/>)}
+            {Array.from({length:3},(_,i)=><line key={i} x1={52+i*36+Math.sin(tick*0.12+i)*3} y1={186} x2={52+i*36} y2={200+Math.sin(tick*0.08+i)*6} stroke={tint(T.syn_ald, "45")} strokeWidth={2} strokeLinecap="round" strokeDasharray="3,3"/>)}
             {/* Thermometer dropping */}
-            <text x={100} y={125} textAnchor="middle" fill={T.syn_ald} fontSize={10}>{Math.max(25,200-Math.floor(tick*0.8))}°C</text>
+            <text x={88} y={128} textAnchor="middle" fill={T.syn_ald} fontSize={13.5} fontWeight={500}>{Math.max(25,200-Math.floor(tick*0.8))}°C</text>
             {/* Arrow to washing */}
-            <line x1={155} y1={115} x2={185} y2={115} stroke={T.muted} strokeWidth={2} markerEnd="url(#arr)"/>
+            <line x1={152} y1={122} x2={182} y2={122} stroke={T.muted} strokeWidth={2} markerEnd="url(#htArr)"/>
             {/* Washing — centrifuge tube */}
-            <rect x={190} y={70} width={50} height={100} rx={6} fill={tint(T.syn_hydro, "10")} stroke={T.syn_hydro} strokeWidth={1.5}/>
-            <text x={215} y={55} textAnchor="middle" fill={T.syn_hydro} fontSize={9} fontWeight={500}>Wash</text>
+            <rect x={188} y={68} width={104} height={112} rx={8} fill={tint(T.syn_hydro, "10")} stroke={T.syn_hydro} strokeWidth={1.5}/>
+            <text x={240} y={52} textAnchor="middle" fill={T.syn_hydro} fontSize={12.5} fontWeight={500}>Wash</text>
             {/* Crystals settling in tube */}
-            {Array.from({length:5},(_,i)=><circle key={i+3} cx={200+i*8} cy={150-i*3+Math.sin(tick*0.06+i)*3} r={3} fill={tint(T.syn_main, "60")}/>)}
-            <text x={215} y={120} textAnchor="middle" fill={T.syn_hydro} fontSize={7}>H₂O wash</text>
+            {Array.from({length:5},(_,i)=><circle key={i+3} cx={216+i*12} cy={156-i*3+Math.sin(tick*0.06+i)*3} r={3.5} fill={tint(T.syn_main, "60")}/>)}
+            <text x={240} y={114} textAnchor="middle" fill={T.syn_hydro} fontSize={12} fontWeight={500}>H₂O wash</text>
             {/* Arrow to harvest */}
-            <line x1={245} y1={115} x2={275} y2={115} stroke={T.muted} strokeWidth={2} markerEnd="url(#arr)"/>
+            <line x1={298} y1={122} x2={328} y2={122} stroke={T.muted} strokeWidth={2} markerEnd="url(#htArr)"/>
             {/* Final crystals */}
-            <rect x={280} y={80} width={90} height={80} rx={8} fill={tint(T.syn_main, "08")} stroke={T.syn_main} strokeWidth={1.5}/>
-            <text x={325} y={55} textAnchor="middle" fill={T.syn_main} fontSize={9} fontWeight={500}>Harvest</text>
+            <rect x={334} y={68} width={136} height={112} rx={8} fill={tint(T.syn_main, "08")} stroke={T.syn_main} strokeWidth={1.5}/>
+            <text x={402} y={52} textAnchor="middle" fill={T.syn_main} fontSize={12.5} fontWeight={500}>Harvest</text>
             {Array.from({length:4},(_,i)=>{
-              const cx = 300+i*18;
-              const cy = 120;
-              const sz = 6+Math.sin(tick*0.05+i)*1;
+              const cx = 366+i*24;
+              const cy = 114;
+              const sz = 7+Math.sin(tick*0.05+i)*1;
               const pts = Array.from({length:6},(_,j)=>{
                 const angle = j*Math.PI/3;
                 return `${cx+Math.cos(angle)*sz},${cy+Math.sin(angle)*sz}`;
               }).join(" ");
               return <polygon key={i+8} points={pts} fill={tint(T.syn_main, "50")} stroke={T.syn_main} strokeWidth={1}/>;
             })}
-            <text x={325} y={145} textAnchor="middle" fill={T.syn_main} fontSize={8}>Pure crystals</text>
-            <text x={210} y={210} textAnchor="middle" fill={T.muted} fontSize={9}>Natural cooling → wash by centrifuge → dry at 60°C</text>
-            <text x={210} y={228} textAnchor="middle" fill={T.syn_ald} fontSize={10} fontWeight={500}>High-quality nanocrystals ready for use</text>
+            <text x={402} y={160} textAnchor="middle" fill={T.syn_main} fontSize={12} fontWeight={500}>Pure crystals</text>
+            <text x={250} y={234} textAnchor="middle" fill={T.muted} fontSize={12.5}>Natural cooling → centrifuge wash → dry at 60°C</text>
+            <text x={250} y={260} textAnchor="middle" fill={T.syn_ald} fontSize={12.5} fontWeight={500}>High-quality nanocrystals ready for use</text>
           </>}
         </svg>
       </FAQAccordion>
@@ -1907,14 +1902,14 @@ function HydrothermalSection() {
         <div style={{ display: "flex", flexDirection: "column", gap: 14 }}>
 
           <Card title="Numerical Example 1: ZnO Nanowire Growth — Length vs Time" color={T.syn_hydro} formula="L(t) = L_max × (1 − exp(−t/τ))">
-            <div style={{ fontSize: 12, color: T.ink, lineHeight: 1.7, marginBottom: 14 }}>
+            <div style={{ fontSize: 16.5, color: T.ink, lineHeight: 1.78, textAlign: "justify", marginBottom: 14 }}>
               <strong>The Experiment:</strong> You are growing ZnO nanowire arrays on FTO glass for a perovskite solar cell electron transport layer. The growth solution is 25 mM Zn(NO₃)₂ + 25 mM hexamethylenetetramine (HMTA) at 90°C. You measure nanowire length at different growth times.
             </div>
             <div style={{ padding: "3px 0", marginBottom: 14 }}>
-              <div style={{ fontSize: 10, fontWeight: 500, color: T.syn_hydro, marginBottom: 6 }}>Think of it this way:</div>
-              <div style={{ fontSize: 11, color: T.ink, lineHeight: 1.7 }}>Hydrothermal nanowire growth is like growing a garden — fast at first when nutrients are plentiful, then slowing as the solution is depleted. The length follows a saturating exponential: rapid initial growth, then plateau when precursors run out.</div>
+              <div style={{ fontSize: 14.5, fontWeight: 500, color: T.syn_hydro, marginBottom: 6 }}>Think of it this way:</div>
+              <div style={{ fontSize: 16.5, color: T.ink, lineHeight: 1.78, textAlign: "justify" }}>Hydrothermal nanowire growth is like growing a garden — fast at first when nutrients are plentiful, then slowing as the solution is depleted. The length follows a saturating exponential: rapid initial growth, then plateau when precursors run out.</div>
             </div>
-            <div style={{ fontSize: 11, color: T.muted, marginBottom: 8 }}><strong style={{ color: T.ink }}>Step 1 — Measured Data:</strong></div>
+            <div style={{ fontSize: 14.5, color: T.muted, marginBottom: 8 }}><strong style={{ color: T.ink }}>Step 1 — Measured Data:</strong></div>
             <div style={{ display: "flex", flexDirection: "column", gap: 4, marginBottom: 14 }}>
               <InfoRow label="1 hour" value="L = 0.4 μm (initial growth)" />
               <InfoRow label="2 hours" value="L = 0.7 μm" />
@@ -1923,7 +1918,7 @@ function HydrothermalSection() {
               <InfoRow label="16 hours" value="L = 1.7 μm (saturated)" />
               <InfoRow label="Nanowire diameter" value="~50 nm (constant, set by seed layer)" />
             </div>
-            <div style={{ fontSize: 11, color: T.muted, marginBottom: 8 }}><strong style={{ color: T.ink }}>Step 2 — Fit Growth Kinetics:</strong></div>
+            <div style={{ fontSize: 14.5, color: T.muted, marginBottom: 8 }}><strong style={{ color: T.ink }}>Step 2 — Fit Growth Kinetics:</strong></div>
             <div style={{ display: "flex", flexDirection: "column", gap: 2, marginBottom: 14 }}>
               <CalcRow eq="L(t) = L_max × (1 − exp(−t/τ))" result="" color={T.syn_hydro} />
               <CalcRow eq="From saturation: L_max ≈ 1.8 μm" result="" color={T.syn_hydro} />
@@ -1932,7 +1927,7 @@ function HydrothermalSection() {
               <CalcRow eq="−4/τ = ln(0.389) = −0.944" result="" color={T.syn_hydro} />
               <CalcRow eq="τ" result="4.24 hours" color={T.syn_hydro} />
             </div>
-            <div style={{ fontSize: 11, color: T.muted, marginBottom: 8 }}><strong style={{ color: T.ink }}>Step 3 — Optimal Growth for Solar Cell:</strong></div>
+            <div style={{ fontSize: 14.5, color: T.muted, marginBottom: 8 }}><strong style={{ color: T.ink }}>Step 3 — Optimal Growth for Solar Cell:</strong></div>
             <div style={{ display: "flex", flexDirection: "column", gap: 4, marginBottom: 14 }}>
               <InfoRow label="Target length" value="1.0 μm (optimal for perovskite infiltration)" />
               <InfoRow label="Required time" value="1.0 = 1.8×(1−exp(−t/4.24)) → t = 3.5 hours" />
@@ -1940,49 +1935,49 @@ function HydrothermalSection() {
               <InfoRow label="Growth rate (at 4 hr)" value="~0.15 μm/hr (slowing)" />
             </div>
             <div style={{ padding: "3px 0" }}>
-              <div style={{ fontSize: 9, letterSpacing: 2, color: T.syn_hydro, fontWeight: 500, marginBottom: 4, textTransform: "none" }}>Interpretation</div>
-              <div style={{ fontSize: 11, color: T.ink, lineHeight: 1.7 }}>ZnO nanowire growth follows first-order kinetics with τ = 4.2 hours. For a 1 μm nanowire array (optimal for perovskite etl), you need 3.5 hours at 90°C. Going beyond 8 hours gives diminishing returns. To grow longer wires, refresh the growth solution or increase concentration — but longer wires have more recombination, so 1 μm is the sweet spot for solar cells.</div>
+              <div style={{ fontSize: 14, letterSpacing: 0.6, color: T.syn_hydro, fontWeight: 500, marginBottom: 4, textTransform: "none" }}>Interpretation</div>
+              <div style={{ fontSize: 16.5, color: T.ink, lineHeight: 1.78, textAlign: "justify" }}>ZnO nanowire growth follows first-order kinetics with a time constant τ of 4.2 hours. For a 1 μm nanowire array (optimal for perovskite ETL), you need 3.5 hours at 90°C. Going beyond 8 hours gives diminishing returns. To grow longer wires, refresh the growth solution or increase concentration — but longer wires have more recombination, so 1 μm is the sweet spot for solar cells.</div>
             </div>
           </Card>
 
           <Card title="Numerical Example 2: Autoclave Pressure — Antoine Equation" color={T.syn_hydro} formula="log₁₀(P) = A − B/(C + T)">
-            <div style={{ fontSize: 12, color: T.ink, lineHeight: 1.7, marginBottom: 14 }}>
+            <div style={{ fontSize: 16.5, color: T.ink, lineHeight: 1.78, textAlign: "justify", marginBottom: 14 }}>
               <strong>The Experiment:</strong> You are running a hydrothermal synthesis at 200°C in a sealed Teflon-lined autoclave. Your lab manager asks: "What's the pressure inside?" Calculate the autogenous pressure from the water vapor pressure at 200°C.
             </div>
-            <div style={{ fontSize: 11, color: T.muted, marginBottom: 8 }}><strong style={{ color: T.ink }}>Step 1 — Antoine Equation for Water:</strong></div>
+            <div style={{ fontSize: 14.5, color: T.muted, marginBottom: 8 }}><strong style={{ color: T.ink }}>Step 1 — Antoine Equation for Water:</strong></div>
             <div style={{ display: "flex", flexDirection: "column", gap: 4, marginBottom: 14 }}>
               <InfoRow label="Antoine constants (water, 100-374°C)" value="A=8.07, B=1730.6, C=233.4" />
               <InfoRow label="Temperature" value="T = 200°C" />
               <InfoRow label="Fill fraction" value="70% (standard for autoclave)" />
             </div>
-            <div style={{ fontSize: 11, color: T.muted, marginBottom: 8 }}><strong style={{ color: T.ink }}>Step 2 — Calculate Vapor Pressure:</strong></div>
+            <div style={{ fontSize: 14.5, color: T.muted, marginBottom: 8 }}><strong style={{ color: T.ink }}>Step 2 — Calculate Vapor Pressure:</strong></div>
             <div style={{ display: "flex", flexDirection: "column", gap: 2, marginBottom: 14 }}>
               <CalcRow eq="log₁₀(P) = A − B/(C + T)" result="" color={T.syn_hydro} />
               <CalcRow eq="= 8.07 − 1730.6/(233.4 + 200)" result="" color={T.syn_hydro} />
               <CalcRow eq="= 8.07 − 1730.6/433.4" result="" color={T.syn_hydro} />
               <CalcRow eq="= 8.07 − 3.99" result="4.08" color={T.syn_hydro} />
-              <CalcRow eq="P = 10^4.08 mmHg" result="12,023 mmHg" color={T.syn_hydro} />
+              <CalcRow eq="P = 10^{4.08} mmHg" result="12,023 mmHg" color={T.syn_hydro} />
               <CalcRow eq="Convert: ÷ 760 mmHg/atm" result="15.8 atm ≈ 232 psi" color={T.syn_hydro} />
             </div>
-            <div style={{ fontSize: 11, color: T.muted, marginBottom: 8 }}><strong style={{ color: T.ink }}>Step 3 — Safety Check:</strong></div>
+            <div style={{ fontSize: 14.5, color: T.muted, marginBottom: 8 }}><strong style={{ color: T.ink }}>Step 3 — Safety Check:</strong></div>
             <div style={{ display: "flex", flexDirection: "column", gap: 4, marginBottom: 14 }}>
               <InfoRow label="Pressure at 200°C" value="~16 atm (232 psi)" />
               <InfoRow label="Autoclave rating (typical)" value="35 atm (500 psi)" />
               <InfoRow label="Safety factor" value="35/16 = 2.2× (acceptable, >1.5×)" />
               <InfoRow label="At 250°C (caution!)" value="~40 atm — exceeds rated pressure!" />
-              <InfoRow label="At 300°C" value="~86 atm — DANGEROUS, needs special vessel" />
+              <InfoRow label="At 300°C" value="~86 atm — dangerous, needs special vessel" />
             </div>
             <div style={{ padding: "3px 0" }}>
-              <div style={{ fontSize: 9, letterSpacing: 2, color: T.syn_hydro, fontWeight: 500, marginBottom: 4, textTransform: "none" }}>Interpretation</div>
-              <div style={{ fontSize: 11, color: T.ink, lineHeight: 1.7 }}>At 200°C, the autoclave reaches ~16 atm — well within the safety limit of a standard Teflon-lined vessel. But at 250°C it's already near the limit, and at 300°C it's 86 atm — you'd need a Hastelloy high-pressure reactor. This is why most hydrothermal recipes stay below 200°C. The elevated pressure keeps water liquid above its normal boiling point, dramatically increasing solubility of metal oxides.</div>
+              <div style={{ fontSize: 14, letterSpacing: 0.6, color: T.syn_hydro, fontWeight: 500, marginBottom: 4, textTransform: "none" }}>Interpretation</div>
+              <div style={{ fontSize: 16.5, color: T.ink, lineHeight: 1.78, textAlign: "justify" }}>At 200°C, the autoclave reaches ~16 atm — well within the safety limit of a standard Teflon-lined vessel. But at 250°C it's already near the limit, and at 300°C it's 86 atm — you'd need a Hastelloy high-pressure reactor. This is why most hydrothermal recipes stay below 200°C. The elevated pressure keeps water liquid above its normal boiling point, dramatically increasing solubility of metal oxides.</div>
             </div>
           </Card>
 
           <Card title="Numerical Example 3: TiO₂ Nanoparticle Size Control" color={T.syn_hydro} formula="d ∝ t^(1/n) × exp(−Eₐ/nRT)">
-            <div style={{ fontSize: 12, color: T.ink, lineHeight: 1.7, marginBottom: 14 }}>
+            <div style={{ fontSize: 16.5, color: T.ink, lineHeight: 1.78, textAlign: "justify", marginBottom: 14 }}>
               <strong>The Experiment:</strong> You are synthesizing TiO₂ nanoparticles by hydrothermal method for a mesoporous perovskite solar cell scaffold. The particle size must be ~20 nm for optimal pore size. You test three temperatures and measure crystallite size by XRD (Scherrer equation).
             </div>
-            <div style={{ fontSize: 11, color: T.muted, marginBottom: 8 }}><strong style={{ color: T.ink }}>Step 1 — Experimental Results:</strong></div>
+            <div style={{ fontSize: 14.5, color: T.muted, marginBottom: 8 }}><strong style={{ color: T.ink }}>Step 1 — Experimental Results:</strong></div>
             <div style={{ display: "flex", flexDirection: "column", gap: 4, marginBottom: 14 }}>
               <InfoRow label="150°C, 12 hours" value="d = 8 nm (too small)" />
               <InfoRow label="180°C, 12 hours" value="d = 15 nm" />
@@ -1991,7 +1986,7 @@ function HydrothermalSection() {
               <InfoRow label="220°C, 12 hours" value="d = 35 nm (too large)" />
               <InfoRow label="Phase (all samples)" value="Anatase (confirmed by XRD)" />
             </div>
-            <div style={{ fontSize: 11, color: T.muted, marginBottom: 8 }}><strong style={{ color: T.ink }}>Step 2 — Temperature Dependence (Arrhenius):</strong></div>
+            <div style={{ fontSize: 14.5, color: T.muted, marginBottom: 8 }}><strong style={{ color: T.ink }}>Step 2 — Temperature Dependence (Arrhenius):</strong></div>
             <div style={{ display: "flex", flexDirection: "column", gap: 2, marginBottom: 14 }}>
               <CalcRow eq="ln(d) vs 1/T plot (at constant 12 hrs):" result="" color={T.syn_hydro} />
               <CalcRow eq="ln(8) = 2.08  at  1/T = 1/423 = 2.364×10⁻³" result="" color={T.syn_hydro} />
@@ -2000,7 +1995,7 @@ function HydrothermalSection() {
               <CalcRow eq="Eₐ/R = −slope = 4040 K" result="" color={T.syn_hydro} />
               <CalcRow eq="Eₐ = 4040 × 8.314 J/mol" result="Eₐ ≈ 33.6 kJ/mol" color={T.syn_hydro} />
             </div>
-            <div style={{ fontSize: 11, color: T.muted, marginBottom: 8 }}><strong style={{ color: T.ink }}>Step 3 — Optimal Recipe for 20 nm:</strong></div>
+            <div style={{ fontSize: 14.5, color: T.muted, marginBottom: 8 }}><strong style={{ color: T.ink }}>Step 3 — Optimal Recipe for 20 nm:</strong></div>
             <div style={{ display: "flex", flexDirection: "column", gap: 4, marginBottom: 14 }}>
               <InfoRow label="Best conditions" value="200°C, 10-12 hours" />
               <InfoRow label="Precursor" value="Ti(OBu)₄ + acetic acid + water" />
@@ -2009,8 +2004,8 @@ function HydrothermalSection() {
               <InfoRow label="Pore size in film" value="~20-30 nm (good for perovskite infiltration)" />
             </div>
             <div style={{ padding: "3px 0" }}>
-              <div style={{ fontSize: 9, letterSpacing: 2, color: T.syn_hydro, fontWeight: 500, marginBottom: 4, textTransform: "none" }}>Interpretation</div>
-              <div style={{ fontSize: 11, color: T.ink, lineHeight: 1.7 }}>Particle size is controlled by temperature and time. At 200°C for 12 hours, you get ~22 nm anatase TiO₂ — ideal for mesoporous perovskite solar cells. The activation energy (~34 kJ/mol) shows the growth is kinetically controlled. Longer times (24h) cause Ostwald ripening — small particles dissolve and redeposit on larger ones. This is the same TiO₂ paste used in the world-record 25%+ perovskite solar cells.</div>
+              <div style={{ fontSize: 14, letterSpacing: 0.6, color: T.syn_hydro, fontWeight: 500, marginBottom: 4, textTransform: "none" }}>Interpretation</div>
+              <div style={{ fontSize: 16.5, color: T.ink, lineHeight: 1.78, textAlign: "justify" }}>Particle size is controlled by temperature and time. At 200°C for 12 hours, you get ~22 nm anatase TiO₂ — ideal for mesoporous perovskite solar cells. The activation energy (~34 kJ/mol) shows the growth is kinetically controlled. Longer times (24h) cause Ostwald ripening — small particles dissolve and redeposit on larger ones. This is the same TiO₂ paste used in the world-record 25%+ perovskite solar cells.</div>
             </div>
           </Card>
 
@@ -2031,11 +2026,11 @@ function SynthesisComparisonSection() {
     <div style={{ display: "flex", flexDirection: "column", gap: 6 }}>
       <FAQAccordion title="Method Comparison: Which Technique to Use?" color={T.syn_main} isOpen={openItem === "comp_table"} onClick={() => toggle("comp_table")}>
         <div style={{ overflowX: "auto" }}>
-          <table style={{ width: "100%", borderCollapse: "collapse", fontSize: 10, minWidth: 600 }}>
+          <table style={{ width: "100%", borderCollapse: "collapse", fontSize: 14, minWidth: 600, textAlign: "left" }}>
             <thead>
               <tr style={{ borderBottom: `2px solid ${tint(T.syn_main, "30")}` }}>
                 {["Method", "Vacuum?", "Temp", "Rate", "Thickness Control", "Conformality", "Cost", "Best For"].map(h => (
-                  <th key={h} style={{ padding: "6px 8px", textAlign: "left", color: T.syn_main, letterSpacing: 0.5, textTransform: "none", fontWeight: 500, fontSize: 9 }}>{h}</th>
+                  <th key={h} style={{ padding: "8px 10px", textAlign: "left", color: T.syn_main, letterSpacing: 0.4, textTransform: "none", fontWeight: 500, fontSize: 14 }}>{h}</th>
                 ))}
               </tr>
             </thead>
@@ -2050,14 +2045,14 @@ function SynthesisComparisonSection() {
                 ["Hydrothermal", "None (sealed)", "100-300°C", "Slow (hrs)", "Shape control", "N/A (particles)", "$", "Nanoparticles, nanowires"],
               ].map(([method, vac, temp, rate, ctrl, conf, cost, best], i) => (
                 <tr key={method} style={{ background: i % 2 === 0 ? tint(T.syn_main, "05") : "transparent", borderBottom: `1px solid ${tint(T.border, "55")}` }}>
-                  <td style={{ padding: "6px 8px", fontWeight: 500, color: T.ink }}>{method}</td>
-                  <td style={{ padding: "6px 8px", color: T.muted }}>{vac}</td>
-                  <td style={{ padding: "6px 8px", color: T.muted }}>{temp}</td>
-                  <td style={{ padding: "6px 8px", color: T.muted }}>{rate}</td>
-                  <td style={{ padding: "6px 8px", color: T.ink, fontWeight: 500 }}>{ctrl}</td>
-                  <td style={{ padding: "6px 8px", color: T.muted }}>{conf}</td>
-                  <td style={{ padding: "6px 8px", color: T.muted }}>{cost}</td>
-                  <td style={{ padding: "6px 8px", color: T.syn_main, fontWeight: 500 }}>{best}</td>
+                  <td style={{ padding: "8px 10px", fontWeight: 500, color: T.ink }}>{method}</td>
+                  <td style={{ padding: "8px 10px", color: T.muted }}>{vac}</td>
+                  <td style={{ padding: "8px 10px", color: T.muted }}>{temp}</td>
+                  <td style={{ padding: "8px 10px", color: T.muted }}>{rate}</td>
+                  <td style={{ padding: "8px 10px", color: T.ink, fontWeight: 500 }}>{ctrl}</td>
+                  <td style={{ padding: "8px 10px", color: T.muted }}>{conf}</td>
+                  <td style={{ padding: "8px 10px", color: T.muted }}>{cost}</td>
+                  <td style={{ padding: "8px 10px", color: T.syn_main, fontWeight: 500 }}>{best}</td>
                 </tr>
               ))}
             </tbody>

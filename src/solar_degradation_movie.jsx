@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useRef, useMemo } from "react";
 import { tint } from "./blogPalette.js";
+import fx from "./fx.jsx";
 
 // ═══════════════════════════════════════════════════════════════════════════
 // CdTe SOLAR CELL DEGRADATION — Interactive Module
@@ -48,11 +49,11 @@ function SliderRow({ label, value, min, max, step, onChange, color, unit = "", f
   const fmt = format || (v => v.toFixed(step < 1 ? (step < 0.1 ? 2 : 1) : 0));
   return (
     <div style={{ display: "flex", alignItems: "center", gap: 10, marginBottom: 8 }}>
-      <div style={{ fontSize: 11, color: T.ink, fontWeight: 500, minWidth: 110 }}>{label}</div>
+      <div style={{ fontSize: 12.5, color: T.ink, fontWeight: 500, minWidth: 135 }}>{label}</div>
       <input type="range" min={min} max={max} step={step} value={value}
         onChange={e => onChange(+e.target.value)}
         style={{ flex: 1, accentColor: color, height: 4 }} />
-      <div style={{ fontSize: 11, color, fontWeight: 500, minWidth: 55, textAlign: "right" }}>
+      <div style={{ fontSize: 12.5, color, fontWeight: 500, minWidth: 68, textAlign: "right" }}>
         {fmt(value)}{unit}
       </div>
     </div>
@@ -61,11 +62,11 @@ function SliderRow({ label, value, min, max, step, onChange, color, unit = "", f
 
 function EqnBlock({ equations, color }) {
   return (
-    <div style={{ marginTop: 12, padding: "10px 14px", borderRadius: 8, background: tint((color || C.accent), "08"), border: `1px solid ${tint((color || C.accent), "22")}` }}>
-      <div style={{ fontSize: 10, fontWeight: 500, color: color || C.accent, marginBottom: 6, letterSpacing: 1 }}>Key Equations</div>
+    <div style={{ marginTop: 12, padding: "12px 16px", borderRadius: 8, background: tint((color || C.accent), "08"), border: `1px solid ${tint((color || C.accent), "22")}`, textAlign: "left" }}>
+      <div style={{ fontSize: 12.5, fontWeight: 500, color: color || C.accent, marginBottom: 6, letterSpacing: 0.8 }}>Key Equations</div>
       {equations.map((eq, i) => (
-        <div key={i} style={{ fontSize: 11, fontFamily: "'IBM Plex Mono', monospace", color: T.ink, lineHeight: 1.8, paddingLeft: 8,  marginBottom: 4 }}>
-          {eq}
+        <div key={i} style={{ fontSize: 13.5, fontFamily: "'IBM Plex Mono', monospace", color: T.ink, lineHeight: 1.75, paddingLeft: 8, marginBottom: 4, textAlign: "left" }}>
+          {fx(eq)}
         </div>
       ))}
     </div>
@@ -77,86 +78,86 @@ function HealthyDeviceSection() {
   const [tick, setTick] = useState(0);
   useEffect(() => { const id = setInterval(() => setTick(t => t + 1), 60); return () => clearInterval(id); }, []);
 
-  const W = 520, H = 340;
+  const W = 560, H = 390;
   const layers = [
-    { y: 30,  h: 28, color: C.glass,   label: "Glass Superstrate", labelColor: "var(--ch-stone)" },
-    { y: 62,  h: 22, color: C.tco,     label: "TCO (SnO₂:F)", labelColor: "var(--ch-indigo)" },
-    { y: 88,  h: 14, color: C.cds,     label: "CdS Window (~100 nm)", labelColor: "var(--ch-stone)" },
-    { y: 106, h: 80, color: C.cdte,    label: "CdTe Absorber (3–5 µm)", labelColor: "var(--ch-accent-2)" },
-    { y: 190, h: 18, color: C.buffer,  label: "Buffer / ZnTe", labelColor: "var(--ch-stone)" },
-    { y: 212, h: 28, color: C.contact, label: "Back Contact (Cu/Au)", labelColor: "var(--ch-stone)" },
+    { y: 32,  h: 30, color: C.glass,   label: "Glass Superstrate", labelColor: "var(--ch-stone)" },
+    { y: 68,  h: 26, color: C.tco,     label: "TCO (SnO₂:F)", labelColor: "var(--ch-indigo)" },
+    { y: 100, h: 22, color: C.cds,     label: "CdS Window (~100 nm)", labelColor: "var(--ch-stone)" },
+    { y: 128, h: 96, color: C.cdte,    label: "CdTe Absorber (3–5 µm)", labelColor: "var(--ch-accent-2)" },
+    { y: 230, h: 26, color: C.buffer,  label: "Buffer / ZnTe", labelColor: "var(--ch-stone)" },
+    { y: 262, h: 30, color: C.contact, label: "Back Contact (Cu/Au)", labelColor: "var(--ch-stone)" },
   ];
 
-  // Photon rays
-  const photons = Array.from({ length: 6 }, (_, i) => {
-    const x = 56 + i * 56;
+  // Photon rays (staggered horizontally from e-/h+ columns to prevent overlaps)
+  const photons = Array.from({ length: 5 }, (_, i) => {
+    const x = 46 + i * 56;
     const phase = (tick * 2 + i * 30) % 120;
-    const y = 0 + phase * 2.5;
-    const opacity = phase < 100 ? 0.8 : 0.8 - (phase - 100) * 0.04;
-    return { x, y: Math.min(y, 105), opacity: Math.max(0, opacity) };
+    const y = 10 + phase * 1.6;
+    const opacity = phase < 100 ? 0.85 : 0.85 - (phase - 100) * 0.04;
+    return { x, y: Math.min(y, 112), opacity: Math.max(0, opacity) };
   });
 
   // Electron-hole pairs in CdTe
-  const pairs = Array.from({ length: 7 }, (_, i) => {
-    const cx = 62 + i * 44;
+  const pairs = Array.from({ length: 5 }, (_, i) => {
+    const cx = 74 + i * 56;
     const phase = (tick * 1.5 + i * 40) % 160;
-    const ey = 136 - (phase > 80 ? (phase - 80) * 1.1 : 0); // electron goes up
-    const hy = 158 + (phase > 80 ? (phase - 80) * 0.75 : 0); // hole goes down
+    const ey = 160 - (phase > 80 ? (phase - 80) * 1.1 : 0); // electron goes up
+    const hy = 192 + (phase > 80 ? (phase - 80) * 1.1 : 0); // hole goes down
     const vis = phase > 40 ? Math.min(1, (phase - 40) / 30) : 0;
-    return { cx, ey: Math.max(66, ey), hy: Math.min(226, hy), vis };
+    return { cx, ey: Math.max(81, ey), hy: Math.min(276, hy), vis };
   });
 
   return (
     <div>
-      <div style={{ fontSize: 12, color: T.muted, marginBottom: 14, lineHeight: 1.7 }}>
+      <div style={{ fontSize: 14.5, color: T.muted, marginBottom: 14, lineHeight: 1.8, fontFamily: "var(--sans)" }}>
         In a healthy CdTe solar cell, sunlight enters through the glass superstrate, generates electron-hole pairs in the CdTe absorber
         (E<sub>g</sub> = 1.44 eV), and the built-in junction field separates carriers for current extraction.
       </div>
 
       <Card>
-        <svg viewBox={`0 0 ${W} ${H}`} style={{ width: "100%", display: "block", borderRadius: 8 }}>
+        <svg viewBox={`0 0 ${W} ${H}`} style={{ width: "100%", maxWidth: Math.round(W * 1.2), display: "block", margin: "0 auto", borderRadius: 8 }}>
           <rect width={W} height={H} fill={T.surface} rx={8} />
 
           {/* Sun rays */}
           {photons.map((p, i) => (
             <g key={i} opacity={p.opacity}>
               <line x1={p.x} y1={0} x2={p.x} y2={p.y} stroke={C.cu} strokeWidth={2.5} strokeDasharray="6 4" />
-              <circle cx={p.x} cy={p.y} r={4} fill={C.cu} />
-              <text x={p.x} y={p.y + 3} textAnchor="middle" fontSize={6} fill="#fff" fontWeight={500}>γ</text>
+              <circle cx={p.x} cy={p.y} r={9} fill={C.cu} />
+              <text x={p.x} y={p.y + 4} textAnchor="middle" fontSize={11.5} fill="#fff" fontWeight={500}>γ</text>
             </g>
           ))}
 
           {/* Device layers */}
           {layers.map((l, i) => (
             <g key={i}>
-              <rect x={24} y={l.y} width={332} height={l.h} rx={4} fill={l.color} opacity={0.5} stroke={l.color} strokeWidth={1} />
-              <text x={364} y={l.y + l.h / 2 + 3.5} fontSize={9.5} fill={l.labelColor} fontWeight={500}>{l.label}</text>
+              <rect x={22} y={l.y} width={310} height={l.h} rx={4} fill={l.color} opacity={0.45} stroke={l.color} strokeWidth={1} />
+              <text x={344} y={l.y + l.h / 2 + 4} fontSize={12} fill={l.labelColor} fontWeight={500}>{l.label}</text>
             </g>
           ))}
 
           {/* Junction label */}
-          <line x1={24} y1={102} x2={356} y2={102} stroke={C.degrad} strokeWidth={1.5} strokeDasharray="4 3" opacity={0.5} />
-          <text x={34} y={100} fontSize={8} fill={C.degrad} fontWeight={500}>p-n junction</text>
+          <line x1={22} y1={125} x2={340} y2={125} stroke={C.degrad} strokeWidth={1.5} strokeDasharray="4 3" opacity={0.65} />
+          <text x={344} y={140} fontSize={11.5} fill={C.degrad} fontWeight={500}>p-n junction</text>
 
           {/* Electron-hole pairs */}
           {pairs.map((p, i) => p.vis > 0 && (
             <g key={i} opacity={p.vis}>
-              <circle cx={p.cx} cy={p.ey} r={5} fill={C.electron} />
-              <text x={p.cx} y={p.ey + 3} textAnchor="middle" fontSize={6} fill="#fff" fontWeight={500}>e⁻</text>
-              <circle cx={p.cx} cy={p.hy} r={5} fill={C.hole} />
-              <text x={p.cx} y={p.hy + 3} textAnchor="middle" fontSize={6} fill="#fff" fontWeight={500}>h⁺</text>
+              <circle cx={p.cx} cy={p.ey} r={9.5} fill={C.electron} />
+              <text x={p.cx} y={p.ey + 4} textAnchor="middle" fontSize={11.5} fill="#fff" fontWeight={500}>e⁻</text>
+              <circle cx={p.cx} cy={p.hy} r={9.5} fill={C.hole} />
+              <text x={p.cx} y={p.hy + 4} textAnchor="middle" fontSize={11.5} fill="#fff" fontWeight={500}>h⁺</text>
             </g>
           ))}
 
-          {/* Labels */}
-          <text x={W / 2} y={H - 20} textAnchor="middle" fontSize={10} fill={T.muted}>
-            Photon absorption → e⁻/h⁺ generation → drift separation → current
+          {/* Band gap label */}
+          <rect x={28} y={306} width={504} height={36} rx={6} fill={tint(C.healthy, "15")} stroke={C.healthy} strokeWidth={1} />
+          <text x={280} y={329} textAnchor="middle" fontSize={12.5} fill={C.healthy} fontWeight={500}>
+            PCE ≈ 22% · Eg = 1.44 eV · α {">"} 10⁴ cm⁻¹ · ~3 µm thick
           </text>
 
-          {/* Band gap label */}
-          <rect x={60} y={255} width={400} height={30} rx={6} fill={tint(C.healthy, "15")} stroke={C.healthy} strokeWidth={1} />
-          <text x={260} y={274} textAnchor="middle" fontSize={10} fill={C.healthy} fontWeight={500}>
-            PCE ≈ 22% · Eg = 1.44 eV · α {">"} 10⁴ cm⁻¹ · Only ~3 µm needed
+          {/* Bottom caption */}
+          <text x={W / 2} y={370} textAnchor="middle" fontSize={12} fill={T.muted}>
+            Photon absorption → e⁻/h⁺ generation → drift separation → current
           </text>
         </svg>
       </Card>
@@ -178,7 +179,7 @@ function CuMigrationSection() {
   const [tick, setTick] = useState(0);
   useEffect(() => { const id = setInterval(() => setTick(t => t + 1), 80); return () => clearInterval(id); }, []);
 
-  const W = 520, H = 300;
+  const W = 540, H = 330;
   const D0 = 3.7e-4; // cm²/s
   const Ea = 0.67; // eV
   const kB = 8.617e-5; // eV/K
@@ -186,22 +187,24 @@ function CuMigrationSection() {
   const D = D0 * Math.exp(-Ea / (kB * Tk));
   const diffLength = Math.sqrt(D * years * 365.25 * 24 * 3600) * 1e4; // µm
 
-  // Cu atoms migrating from back contact
-  const nCu = Math.min(20, Math.floor(years * 3 + 2));
+  // Cu atoms migrating from back contact (positioned right of left-side labels)
+  const nCu = years === 0 ? 4 : Math.min(8, Math.floor(years * 0.5 + 4));
   const cuAtoms = Array.from({ length: nCu }, (_, i) => {
-    const progress = Math.min(1, (years / 15) * (1 + 0.3 * Math.sin(i * 1.7)));
-    const x = 100 + (i % 5) * 80 + Math.sin(tick * 0.03 + i) * 5;
-    const yStart = 220;
-    const yEnd = 100 + (i % 4) * 20;
-    const y = yStart - progress * (yStart - yEnd);
-    return { x, y, opacity: Math.min(1, years * 0.5 + 0.2) };
+    const col = i % 4;
+    const row = Math.floor(i / 4);
+    const progress = Math.min(1, (years / 15) * (1 + 0.18 * Math.sin(i * 1.7)));
+    const x = 230 + col * 68 + Math.sin(tick * 0.03 + i) * 4;
+    const yStart = 219;
+    const yEnd = 68 + row * 48 + (col % 2) * 14;
+    const y = row === 0 ? yStart - progress * (yStart - yEnd) : yStart - Math.max(0, progress - 0.35) * (yStart - yEnd);
+    return { x, y, opacity: Math.min(1, years * 0.4 + 0.45) };
   });
 
   const vocLoss = Math.min(0.25, years * 0.01 * (1 + (temp - 25) * 0.02));
 
   return (
     <div>
-      <div style={{ fontSize: 12, color: T.muted, marginBottom: 14, lineHeight: 1.7 }}>
+      <div style={{ fontSize: 14.5, color: T.muted, marginBottom: 14, lineHeight: 1.8, fontFamily: "var(--sans)" }}>
         Prolonged illumination activates <strong>Cu migration</strong> from the back contact into the CdTe absorber.
         Cu⁺ ions drift under the built-in field, creating donor-acceptor recombination centers and metastable defect complexes.
       </div>
@@ -210,58 +213,58 @@ function CuMigrationSection() {
       <SliderRow label="Temperature" value={temp} min={25} max={100} step={5} onChange={setTemp} color={C.degrad} unit="°C" />
 
       <Card style={{ marginTop: 8 }}>
-        <svg viewBox={`0 0 ${W} ${H}`} style={{ width: "100%", display: "block", borderRadius: 8 }}>
+        <svg viewBox={`0 0 ${W} ${H}`} style={{ width: "100%", maxWidth: Math.round(W * 1.2), display: "block", margin: "0 auto", borderRadius: 8 }}>
           <rect width={W} height={H} fill={T.surface} rx={8} />
 
           {/* CdTe absorber */}
-          <rect x={50} y={60} width={420} height={130} rx={6} fill={C.cdte} opacity={0.3} stroke={C.cdte} strokeWidth={1} />
-          <text x={60} y={78} fontSize={10} fill="var(--ch-accent-2)" fontWeight={500}>CdTe Absorber</text>
+          <rect x={36} y={26} width={468} height={154} rx={6} fill={C.cdte} opacity={0.28} stroke={C.cdte} strokeWidth={1} />
+          <text x={50} y={50} fontSize={13} fill="var(--ch-accent-2)" fontWeight={500}>CdTe Absorber</text>
 
           {/* Back contact */}
-          <rect x={50} y={200} width={420} height={40} rx={6} fill={C.contact} opacity={0.4} stroke={C.contact} strokeWidth={1} />
-          <text x={60} y={224} fontSize={10} fill="var(--ch-stone)" fontWeight={500}>Back Contact (Cu/Au)</text>
+          <rect x={36} y={192} width={468} height={52} rx={6} fill={C.contact} opacity={0.35} stroke={C.contact} strokeWidth={1} />
+          <text x={50} y={223} fontSize={12.5} fill="var(--ch-stone)" fontWeight={500}>Back Contact (Cu/Au)</text>
 
           {/* Cu atoms migrating */}
           {cuAtoms.map((a, i) => (
             <g key={i} opacity={a.opacity}>
-              <circle cx={a.x} cy={a.y} r={7} fill={C.cu} stroke="var(--ch-accent)" strokeWidth={1} />
-              <text x={a.x} y={a.y + 3.5} textAnchor="middle" fontSize={7} fill="#fff" fontWeight={500}>Cu</text>
+              <circle cx={a.x} cy={a.y} r={11} fill={C.cu} stroke="var(--ch-accent)" strokeWidth={1} />
+              <text x={a.x} y={a.y + 4} textAnchor="middle" fontSize={11.5} fill="#fff" fontWeight={500}>Cu</text>
             </g>
           ))}
 
           {/* Arrows showing drift direction */}
           {years > 0 && (
-            <g opacity={0.6}>
+            <g opacity={0.7}>
               <defs><marker id="arrowCu" markerWidth="6" markerHeight="6" refX="5" refY="3" orient="auto"><path d="M0,0 L6,3 L0,6 Z" fill={C.cu} /></marker></defs>
-              {[150, 260, 370].map(x => (
-                <line key={x} x1={x} y1={195} x2={x} y2={110} stroke={C.cu} strokeWidth={1.5} markerEnd="url(#arrowCu)" strokeDasharray="4 3" />
+              {[264, 355, 446].map(x => (
+                <line key={x} x1={x} y1={188} x2={x} y2={92} stroke={C.cu} strokeWidth={1.5} markerEnd="url(#arrowCu)" strokeDasharray="4 3" />
               ))}
-              <text x={260} y={160} textAnchor="middle" fontSize={9} fill={C.cu} fontWeight={500}>Cu⁺ drift under E-field</text>
+              <text x={122} y={128} textAnchor="middle" fontSize={12} fill={C.cu} fontWeight={500}>Cu⁺ drift under E-field</text>
             </g>
           )}
 
           {/* Metrics */}
-          <rect x={50} y={255} width={200} height={30} rx={6} fill={tint(C.cu, "15")} stroke={C.cu} strokeWidth={1} />
-          <text x={150} y={274} textAnchor="middle" fontSize={10} fill={C.cu} fontWeight={500}>
+          <rect x={36} y={262} width={224} height={42} rx={6} fill={tint(C.cu, "15")} stroke={C.cu} strokeWidth={1} />
+          <text x={148} y={288} textAnchor="middle" fontSize={12.5} fill={C.cu} fontWeight={500}>
             D(Cu) = {D.toExponential(1)} cm²/s
           </text>
 
-          <rect x={270} y={255} width={200} height={30} rx={6} fill={tint(C.degrad, "15")} stroke={C.degrad} strokeWidth={1} />
-          <text x={370} y={274} textAnchor="middle" fontSize={10} fill={C.degrad} fontWeight={500}>
+          <rect x={280} y={262} width={224} height={42} rx={6} fill={tint(C.degrad, "15")} stroke={C.degrad} strokeWidth={1} />
+          <text x={392} y={288} textAnchor="middle" fontSize={12.5} fill={C.degrad} fontWeight={500}>
             Voc loss ≈ {(vocLoss * 1000).toFixed(0)} mV
           </text>
         </svg>
       </Card>
 
       <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 8, marginTop: 10 }}>
-        <Card style={{ padding: "10px 14px" }}>
-          <div style={{ fontSize: 10, fontWeight: 500, color: C.cu, marginBottom: 4 }}>Cu Diffusion Length</div>
-          <div style={{ fontSize: 18, fontWeight: 500, color: T.ink }}>{diffLength.toFixed(2)} µm</div>
-          <div style={{ fontSize: 10, color: T.muted }}>{diffLength > 3 ? "Exceeds absorber thickness!" : "Within absorber"}</div>
+        <Card style={{ padding: "12px 16px" }}>
+          <div style={{ fontSize: 13, fontWeight: 500, color: C.cu, marginBottom: 4 }}>Cu Diffusion Length</div>
+          <div style={{ fontSize: 20, fontWeight: 500, color: T.ink }}>{diffLength.toFixed(2)} µm</div>
+          <div style={{ fontSize: 12.5, color: T.muted, fontFamily: "var(--sans)", marginTop: 2 }}>{diffLength > 3 ? "Exceeds absorber thickness!" : "Within absorber"}</div>
         </Card>
-        <Card style={{ padding: "10px 14px" }}>
-          <div style={{ fontSize: 10, fontWeight: 500, color: C.degrad, marginBottom: 4 }}>Degradation Mechanism</div>
-          <div style={{ fontSize: 11, color: T.ink, lineHeight: 1.6 }}>
+        <Card style={{ padding: "12px 16px" }}>
+          <div style={{ fontSize: 13, fontWeight: 500, color: C.degrad, marginBottom: 4 }}>Degradation Mechanism</div>
+          <div style={{ fontSize: 13.5, color: T.ink, lineHeight: 1.65, fontFamily: "var(--sans)", textAlign: "left" }}>
             Cu⁺ creates donor levels → compensates p-type doping → kills Voc
           </div>
         </Card>
@@ -294,13 +297,13 @@ function ThermalStressSection() {
   // Grain boundary diffusion enhancement
   const gbEnhance = 100;
 
-  const W = 480, H = 200;
-  const barMax = 120;
+  const W = 540, H = 250;
+  const barMax = 180;
   const tempBarWidth = Math.min(barMax, ((temp - 25) / 75) * barMax);
 
   return (
     <div>
-      <div style={{ fontSize: 12, color: T.muted, marginBottom: 14, lineHeight: 1.7 }}>
+      <div style={{ fontSize: 14.5, color: T.muted, marginBottom: 14, lineHeight: 1.8, fontFamily: "var(--sans)" }}>
         Elevated temperatures accelerate <strong>interdiffusion</strong> at the CdS/CdTe interface, Cu migration through the absorber,
         and Te out-diffusion. Grain boundary diffusion is ~100× faster than bulk.
       </div>
@@ -309,54 +312,54 @@ function ThermalStressSection() {
       <SliderRow label="Years" value={years} min={1} max={30} step={1} onChange={setYears} color={C.cu} unit=" yr" />
 
       <Card style={{ marginTop: 8 }}>
-        <svg viewBox={`0 0 ${W} ${H}`} style={{ width: "100%", display: "block", borderRadius: 8 }}>
+        <svg viewBox={`0 0 ${W} ${H}`} style={{ width: "100%", maxWidth: Math.round(W * 1.2), display: "block", margin: "0 auto", borderRadius: 8 }}>
           <rect width={W} height={H} fill={T.surface} rx={8} />
 
-          {/* Temperature bar */}
-          <text x={20} y={30} fontSize={10} fill={T.ink} fontWeight={500}>Temperature Effects at {temp}°C</text>
+          {/* Temperature title */}
+          <text x={24} y={30} fontSize={14} fill={T.ink} fontWeight={500}>Temperature Effects at {temp}°C</text>
 
           {/* CdS/CdTe interface mixing */}
-          <rect x={20} y={50} width={200} height={50} rx={6} fill={C.cds} opacity={0.3} />
-          <rect x={220} y={50} width={220} height={50} rx={6} fill={C.cdte} opacity={0.3} />
+          <rect x={24} y={48} width={236} height={66} rx={6} fill={C.cds} opacity={0.28} />
+          <rect x={260} y={48} width={256} height={66} rx={6} fill={C.cdte} opacity={0.28} />
           {/* Mixing zone */}
           {(() => {
-            const mixW = Math.min(100, interLength * 2);
-            return <rect x={220 - mixW / 2} y={50} width={mixW} height={50} rx={4} fill="var(--ch-amber)" opacity={0.3} />;
+            const mixW = Math.min(110, interLength * 2);
+            return <rect x={260 - mixW / 2} y={48} width={mixW} height={66} rx={4} fill="var(--ch-amber)" opacity={0.3} />;
           })()}
-          <text x={220} y={70} textAnchor="middle" fontSize={9} fill={C.cu} fontWeight={500}>CdS₁₋ₓTeₓ mixing zone</text>
-          <text x={120} y={90} textAnchor="middle" fontSize={9} fill="var(--ch-stone)">CdS</text>
-          <text x={340} y={90} textAnchor="middle" fontSize={9} fill="var(--ch-accent-2)">CdTe</text>
+          <text x={260} y={70} textAnchor="middle" fontSize={12.5} fill={C.cu} fontWeight={500}>CdS₁₋ₓTeₓ mixing zone</text>
+          <text x={120} y={100} textAnchor="middle" fontSize={12.5} fill="var(--ch-stone)" fontWeight={500}>CdS</text>
+          <text x={400} y={100} textAnchor="middle" fontSize={12.5} fill="var(--ch-accent-2)" fontWeight={500}>CdTe</text>
 
           {/* Stress bar */}
-          <text x={20} y={125} fontSize={9} fill={T.ink} fontWeight={500}>Thermal Stress</text>
-          <rect x={120} y={115} width={barMax} height={14} rx={4} fill={T.border} />
-          <rect x={120} y={115} width={tempBarWidth} height={14} rx={4} fill={stress > 50 ? C.degrad : C.cu} />
-          <text x={250} y={126} fontSize={9} fill={T.ink}>{stress.toFixed(1)} MPa</text>
+          <text x={24} y={146} fontSize={12.5} fill={T.ink} fontWeight={500}>Thermal Stress</text>
+          <rect x={188} y={133} width={barMax} height={16} rx={4} fill={T.border} />
+          <rect x={188} y={133} width={tempBarWidth} height={16} rx={4} fill={stress > 50 ? C.degrad : C.cu} />
+          <text x={380} y={146} fontSize={12.5} fill={T.ink}>{stress.toFixed(1)} MPa</text>
 
           {/* GB diffusion */}
-          <text x={20} y={155} fontSize={9} fill={T.ink} fontWeight={500}>GB vs Bulk Diffusion</text>
-          <rect x={120} y={145} width={barMax} height={14} rx={4} fill={tint(C.electron, "33")} />
-          <rect x={120} y={145} width={Math.min(barMax, barMax * 0.01)} height={14} rx={4} fill={C.electron} />
-          <text x={250} y={156} fontSize={9} fill={C.electron}>Bulk</text>
+          <text x={24} y={184} fontSize={12.5} fill={T.ink} fontWeight={500}>GB vs Bulk Diffusion</text>
+          <rect x={188} y={171} width={barMax} height={16} rx={4} fill={tint(C.electron, "33")} />
+          <rect x={188} y={171} width={Math.min(barMax, barMax * 0.02)} height={16} rx={4} fill={C.electron} />
+          <text x={380} y={184} fontSize={12.5} fill={C.electron}>Bulk</text>
 
-          <rect x={120} y={165} width={barMax} height={14} rx={4} fill={tint(C.degrad, "33")} />
-          <rect x={120} y={165} width={barMax} height={14} rx={4} fill={C.degrad} opacity={0.6} />
-          <text x={250} y={176} fontSize={9} fill={C.degrad}>GB (100× faster)</text>
+          <rect x={188} y={201} width={barMax} height={16} rx={4} fill={tint(C.degrad, "33")} />
+          <rect x={188} y={201} width={barMax} height={16} rx={4} fill={C.degrad} opacity={0.6} />
+          <text x={380} y={214} fontSize={12.5} fill={C.degrad}>GB (100× faster)</text>
         </svg>
       </Card>
 
       <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr 1fr", gap: 8, marginTop: 10 }}>
-        <Card style={{ padding: "10px 12px" }}>
-          <div style={{ fontSize: 10, fontWeight: 500, color: C.cu, marginBottom: 3 }}>Intermixing</div>
-          <div style={{ fontSize: 16, fontWeight: 500, color: T.ink }}>{interLength.toFixed(1)} nm</div>
+        <Card style={{ padding: "12px 14px" }}>
+          <div style={{ fontSize: 12.5, fontWeight: 500, color: C.cu, marginBottom: 4 }}>Intermixing</div>
+          <div style={{ fontSize: 18, fontWeight: 500, color: T.ink }}>{interLength.toFixed(1)} nm</div>
         </Card>
-        <Card style={{ padding: "10px 12px" }}>
-          <div style={{ fontSize: 10, fontWeight: 500, color: C.degrad, marginBottom: 3 }}>Thermal Stress</div>
-          <div style={{ fontSize: 16, fontWeight: 500, color: T.ink }}>{stress.toFixed(0)} MPa</div>
+        <Card style={{ padding: "12px 14px" }}>
+          <div style={{ fontSize: 12.5, fontWeight: 500, color: C.degrad, marginBottom: 4 }}>Thermal Stress</div>
+          <div style={{ fontSize: 18, fontWeight: 500, color: T.ink }}>{stress.toFixed(0)} MPa</div>
         </Card>
-        <Card style={{ padding: "10px 12px" }}>
-          <div style={{ fontSize: 10, fontWeight: 500, color: C.accent, marginBottom: 3 }}>Rs Increase</div>
-          <div style={{ fontSize: 16, fontWeight: 500, color: T.ink }}>{(years * temp * 0.001).toFixed(1)} Ω·cm²</div>
+        <Card style={{ padding: "12px 14px" }}>
+          <div style={{ fontSize: 12.5, fontWeight: 500, color: C.accent, marginBottom: 4 }}>Rs Increase</div>
+          <div style={{ fontSize: 18, fontWeight: 500, color: T.ink }}>{(years * temp * 0.001).toFixed(1)} Ω·cm²</div>
         </Card>
       </div>
 
@@ -377,8 +380,8 @@ function MoistureSection() {
   const [tick, setTick] = useState(0);
   useEffect(() => { const id = setInterval(() => setTick(t => t + 1), 100); return () => clearInterval(id); }, []);
 
-  const W = 520, H = 260;
-  const nDrops = Math.floor(humidity / 10);
+  const W = 540, H = 310;
+  const nDrops = Math.min(8, Math.floor(humidity / 10));
 
   const reactions = [
     { reactants: "CdTe + H₂O", products: "CdO + TeO₂ + H₂↑", color: C.moisture, desc: "Surface oxidation destroys absorber" },
@@ -389,7 +392,7 @@ function MoistureSection() {
 
   return (
     <div>
-      <div style={{ fontSize: 12, color: T.muted, marginBottom: 14, lineHeight: 1.7 }}>
+      <div style={{ fontSize: 14.5, color: T.muted, marginBottom: 14, lineHeight: 1.8, fontFamily: "var(--sans)" }}>
         Moisture penetrates through the back contact or edge seals, <strong>oxidizing the Te-rich surface</strong>,
         corroding metal contacts, and creating shunt paths through the absorber.
       </div>
@@ -397,24 +400,24 @@ function MoistureSection() {
       <SliderRow label="Relative Humidity" value={humidity} min={10} max={95} step={5} onChange={setHumidity} color={C.moisture} unit="%" />
 
       <Card style={{ marginTop: 8 }}>
-        <svg viewBox={`0 0 ${W} ${H}`} style={{ width: "100%", display: "block", borderRadius: 8 }}>
+        <svg viewBox={`0 0 ${W} ${H}`} style={{ width: "100%", maxWidth: Math.round(W * 1.2), display: "block", margin: "0 auto", borderRadius: 8 }}>
           <rect width={W} height={H} fill={T.surface} rx={8} />
 
           {/* Device cross-section */}
-          <rect x={50} y={40} width={420} height={60} rx={4} fill={C.cdte} opacity={0.3} stroke={C.cdte} strokeWidth={1} />
-          <text x={260} y={65} textAnchor="middle" fontSize={10} fill="var(--ch-accent-2)" fontWeight={500}>CdTe Absorber</text>
-          <rect x={50} y={104} width={420} height={30} rx={4} fill={C.contact} opacity={0.3} stroke={C.contact} strokeWidth={1} />
-          <text x={260} y={123} textAnchor="middle" fontSize={10} fill="var(--ch-stone)" fontWeight={500}>Back Contact</text>
+          <rect x={36} y={24} width={468} height={74} rx={4} fill={C.cdte} opacity={0.28} stroke={C.cdte} strokeWidth={1} />
+          <text x={270} y={54} textAnchor="middle" fontSize={13} fill="var(--ch-accent-2)" fontWeight={500}>CdTe Absorber</text>
+          <rect x={36} y={104} width={468} height={38} rx={4} fill={C.contact} opacity={0.3} stroke={C.contact} strokeWidth={1} />
+          <text x={270} y={128} textAnchor="middle" fontSize={13} fill="var(--ch-stone)" fontWeight={500}>Back Contact</text>
 
           {/* Water droplets falling */}
           {Array.from({ length: nDrops }, (_, i) => {
-            const x = 80 + i * 40;
-            const phase = (tick * 3 + i * 25) % 200;
-            const y = 140 + phase * 0.5;
+            const x = 74 + i * 56;
+            const phase = (tick * 3 + i * 25) % 180;
+            const y = 162 + phase * 0.48;
             return (
-              <g key={i} opacity={phase < 160 ? 0.7 : 0.7 - (phase - 160) * 0.02}>
-                <ellipse cx={x} cy={Math.min(y, 230)} rx={4} ry={6} fill={C.moisture} opacity={0.6} />
-                <text x={x} y={Math.min(y, 230) + 3} textAnchor="middle" fontSize={5} fill="#fff" fontWeight={500}>H₂O</text>
+              <g key={i} opacity={phase < 145 ? 0.8 : 0.8 - (phase - 145) * 0.02}>
+                <ellipse cx={x} cy={Math.min(y, 240)} rx={17} ry={11} fill={C.moisture} opacity={0.75} />
+                <text x={x} y={Math.min(y, 240) + 4} textAnchor="middle" fontSize={11.5} fill="#fff" fontWeight={500}>H₂O</text>
               </g>
             );
           })}
@@ -427,31 +430,31 @@ function MoistureSection() {
 
           {/* Shunt paths */}
           {humidity > 60 && (
-            <g opacity={0.5}>
-              {[180, 340].map(x => (
-                <line key={x} x1={x} y1={40} x2={x + 10} y2={134} stroke={C.crack} strokeWidth={2} strokeDasharray="3 2" />
+            <g opacity={0.65}>
+              {[165, 375].map(x => (
+                <line key={x} x1={x} y1={24} x2={x + 10} y2={142} stroke={C.crack} strokeWidth={2} strokeDasharray="3 2" />
               ))}
-              <text x={260} y={85} textAnchor="middle" fontSize={8} fill={C.crack} fontWeight={500}>Shunt paths along GBs</text>
+              <text x={270} y={84} textAnchor="middle" fontSize={12} fill={C.crack} fontWeight={500}>Shunt paths along GBs</text>
             </g>
           )}
 
           {/* WVTR target */}
-          <rect x={50} y={H - 35} width={420} height={24} rx={6} fill={humidity > 70 ? tint(C.degrad, "15") : tint(C.healthy, "15")} stroke={humidity > 70 ? C.degrad : C.healthy} strokeWidth={1} />
-          <text x={260} y={H - 18} textAnchor="middle" fontSize={9} fill={humidity > 70 ? C.degrad : C.healthy} fontWeight={500}>
-            WVTR target: {"<"} 10⁻⁴ g/m²/day for 25-year life | RH = {humidity}%
+          <rect x={28} y={264} width={484} height={32} rx={6} fill={humidity > 70 ? tint(C.degrad, "15") : tint(C.healthy, "15")} stroke={humidity > 70 ? C.degrad : C.healthy} strokeWidth={1} />
+          <text x={270} y={285} textAnchor="middle" fontSize={12} fill={humidity > 70 ? C.degrad : C.healthy} fontWeight={500}>
+            WVTR {"<"} 10⁻⁴ g/m²/day (25-yr life) | RH = {humidity}%
           </text>
         </svg>
       </Card>
 
       {/* Reaction cards */}
-      <div style={{ fontSize: 11, fontWeight: 500, color: T.ink, marginTop: 14, marginBottom: 8 }}>Chemical reactions</div>
+      <div style={{ fontSize: 14.5, fontWeight: 500, color: T.ink, marginTop: 16, marginBottom: 8, fontFamily: "var(--sans)" }}>Chemical reactions</div>
       <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 8 }}>
         {reactions.map((r, i) => (
-          <Card key={i} style={{ padding: "10px 12px" }}>
-            <div style={{ fontSize: 12, fontFamily: "'IBM Plex Mono', monospace", color: r.color, fontWeight: 500, marginBottom: 4 }}>
+          <Card key={i} style={{ padding: "12px 14px", textAlign: "left" }}>
+            <div style={{ fontSize: 13, fontFamily: "'IBM Plex Mono', monospace", color: r.color, fontWeight: 500, marginBottom: 4, textAlign: "left" }}>
               {r.reactants} → {r.products}
             </div>
-            <div style={{ fontSize: 10, color: T.muted }}>{r.desc}</div>
+            <div style={{ fontSize: 13, color: T.muted, fontFamily: "var(--sans)", textAlign: "left" }}>{r.desc}</div>
           </Card>
         ))}
       </div>
@@ -471,8 +474,8 @@ function DefectEvolutionSection() {
   const [years, setYears] = useState(0);
 
   const Eg = 1.44;
-  const W = 500, H = 240;
-  const pad = { l: 55, r: 20, t: 20, b: 35 };
+  const W = 540, H = 290;
+  const pad = { l: 64, r: 78, t: 32, b: 48 };
   const pw = W - pad.l - pad.r, ph = H - pad.t - pad.b;
 
   const defects = [
@@ -492,7 +495,7 @@ function DefectEvolutionSection() {
 
   return (
     <div>
-      <div style={{ fontSize: 12, color: T.muted, marginBottom: 14, lineHeight: 1.7 }}>
+      <div style={{ fontSize: 14.5, color: T.muted, marginBottom: 14, lineHeight: 1.8, fontFamily: "var(--sans)" }}>
         CdTe's native defect landscape evolves under operation. <strong>V<sub>Cd</sub></strong> is the dominant p-type dopant but also a recombination center.
         Cu interstitials are fast-diffusing donors that compensate p-type doping over time.
       </div>
@@ -501,46 +504,64 @@ function DefectEvolutionSection() {
       <SliderRow label="Operating Years" value={years} min={0} max={25} step={1} onChange={setYears} color={C.cu} unit=" yr" />
 
       <Card style={{ marginTop: 8 }}>
-        <svg viewBox={`0 0 ${W} ${H}`} style={{ width: "100%", display: "block", borderRadius: 8 }}>
+        <svg viewBox={`0 0 ${W} ${H}`} style={{ width: "100%", maxWidth: Math.round(W * 1.2), display: "block", margin: "0 auto", borderRadius: 8 }}>
           <rect width={W} height={H} fill={T.surface} rx={8} />
 
           {/* Axes */}
-          <line x1={pad.l} y1={pad.t} x2={pad.l} y2={H - pad.b} stroke={T.border} strokeWidth={1} />
-          <line x1={pad.l} y1={H - pad.b} x2={W - pad.r} y2={H - pad.b} stroke={T.border} strokeWidth={1} />
-          <text x={pad.l - 10} y={pad.t + ph / 2} textAnchor="middle" fontSize={9} fill={T.muted} transform={`rotate(-90, ${pad.l - 10}, ${pad.t + ph / 2})`}>ΔEf (eV)</text>
-          <text x={pad.l + pw / 2} y={H - 8} textAnchor="middle" fontSize={9} fill={T.muted}>Fermi Level (eV)</text>
+          <line x1={pad.l} y1={pad.t} x2={pad.l} y2={H - pad.b} stroke={T.border} strokeWidth={1.5} />
+          <line x1={pad.l} y1={H - pad.b} x2={W - pad.r} y2={H - pad.b} stroke={T.border} strokeWidth={1.5} />
+          <text x={20} y={pad.t + ph / 2} textAnchor="middle" fontSize={12.5} fill={T.muted} transform={`rotate(-90, 20, ${pad.t + ph / 2})`}>ΔEf (eV)</text>
+          <text x={pad.l + pw / 2} y={H - 10} textAnchor="middle" fontSize={12.5} fill={T.muted}>Fermi Level (eV)</text>
+
+          {/* Y ticks */}
+          {[0, 1, 2, 3].map(e => (
+            <g key={e}>
+              <line x1={pad.l - 4} y1={toY(e)} x2={pad.l} y2={toY(e)} stroke={T.border} />
+              <text x={pad.l - 8} y={toY(e) + 4} textAnchor="end" fontSize={11.5} fill={T.muted}>{e}</text>
+            </g>
+          ))}
 
           {/* VBM and CBM labels */}
-          <text x={pad.l - 5} y={H - pad.b + 12} fontSize={8} fill={T.muted} textAnchor="end">VBM</text>
-          <text x={W - pad.r + 5} y={H - pad.b + 12} fontSize={8} fill={T.muted}>CBM</text>
+          <text x={pad.l} y={H - pad.b + 18} fontSize={11.5} fill={T.muted} textAnchor="middle">VBM</text>
+          <text x={W - pad.r} y={H - pad.b + 18} fontSize={11.5} fill={T.muted} textAnchor="middle">CBM</text>
 
-          {/* Defect lines */}
+          {/* Defect lines (clipped cleanly to energy bounds [0, 3.5]) */}
           {defects.map((d, i) => {
             const ageShift = d.type === "donor" ? -ageFactor * 0.3 : ageFactor * 0.1;
-            const y0 = toY(d.E0 + ageShift);
-            const y1 = toY(d.E0 + ageShift + d.q * Eg);
+            const eStart = d.E0 + ageShift;
+            const eEnd = eStart + d.q * Eg;
+            let ef1 = 0, yE1 = eStart, ef2 = Eg, yE2 = eEnd;
+            if (d.q !== 0) {
+              if (yE2 > 3.5) { ef2 = Math.max(0, Math.min(Eg, (3.5 - eStart) / d.q)); yE2 = 3.5; }
+              if (yE2 < 0)   { ef2 = Math.max(0, Math.min(Eg, (0 - eStart) / d.q));   yE2 = 0; }
+            }
+            const x1 = toX(ef1), y1 = toY(yE1), x2 = toX(ef2), y2 = toY(yE2);
+            const atTop = yE2 >= 3.49 && ef2 < Eg - 0.02;
+            const atBot = yE2 <= 0.01 && ef2 < Eg - 0.02;
+            const lx = atTop ? x2 + 8 : atBot ? x2 + 8 : toX(Eg) + 8;
+            const ly = atTop ? pad.t + 14 : atBot ? H - pad.b - 6 : y2 + 4;
             return (
               <g key={i}>
-                <line x1={toX(0)} y1={y0} x2={toX(Eg)} y2={y1} stroke={d.color} strokeWidth={2} opacity={0.7} />
-                <text x={toX(Eg) + 3} y={y1 + 3} fontSize={8} fill={d.color} fontWeight={500}>{d.label}</text>
+                <line x1={x1} y1={y1} x2={x2} y2={y2} stroke={d.color} strokeWidth={2} opacity={0.78} />
+                <text x={lx} y={ly} fontSize={11.5} fill={d.color} fontWeight={500}>{d.label}</text>
               </g>
             );
           })}
 
           {/* Fermi level marker */}
           <line x1={toX(Ef)} y1={pad.t} x2={toX(Ef)} y2={H - pad.b} stroke={C.accent} strokeWidth={1.5} strokeDasharray="4 3" />
-          <text x={toX(Ef)} y={pad.t - 5} textAnchor="middle" fontSize={9} fill={C.accent} fontWeight={500}>EF = {Ef.toFixed(2)} eV</text>
+          <text x={Math.max(pad.l + 48, Math.min(W - pad.r - 48, toX(Ef)))} y={pad.t - 10} textAnchor="middle" fontSize={12} fill={C.accent} fontWeight={500}>EF = {Ef.toFixed(2)} eV</text>
         </svg>
       </Card>
 
       {/* Defect legend */}
       <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr 1fr", gap: 6, marginTop: 10 }}>
         {defects.map((d, i) => (
-          <div key={i} style={{ display: "flex", alignItems: "center", gap: 6, padding: "6px 10px", borderRadius: 8, background: tint(d.color, "0a"), border: `1px solid ${tint(d.color, "22")}` }}>
-            <div style={{ width: 8, height: 8, borderRadius: 4, background: d.color }} />
+          <div key={i} style={{ display: "flex", alignItems: "center", gap: 6, padding: "8px 10px", borderRadius: 8, background: tint(d.color, "0a"), border: `1px solid ${tint(d.color, "22")}`, textAlign: "left" }}>
+            <div style={{ width: 8, height: 8, borderRadius: 4, background: d.color, flexShrink: 0 }} />
             <div>
-              <div style={{ fontSize: 10, fontWeight: 500, color: d.color }}>{d.label}</div>
-              <div style={{ fontSize: 9, color: T.muted }}>{d.desc}</div>
+              <div style={{ fontSize: 12.5, fontWeight: 500, color: d.color }}>{d.label}</div>
+              <div style={{ fontSize: 12, color: T.muted, fontFamily: "var(--sans)", lineHeight: 1.4 }}>{d.desc}</div>
             </div>
           </div>
         ))}
@@ -560,8 +581,8 @@ function JVDegradationSection() {
   const [years, setYears] = useState(0);
   const [showIdeal, setShowIdeal] = useState(true);
 
-  const W = 480, H = 280;
-  const pad = { l: 55, r: 20, t: 20, b: 40 };
+  const W = 520, H = 310;
+  const pad = { l: 64, r: 24, t: 28, b: 52 };
   const pw = W - pad.l - pad.r, ph = H - pad.t - pad.b;
 
   // Solar cell parameters degrade over time
@@ -613,7 +634,7 @@ function JVDegradationSection() {
 
   return (
     <div>
-      <div style={{ fontSize: 12, color: T.muted, marginBottom: 14, lineHeight: 1.7 }}>
+      <div style={{ fontSize: 14.5, color: T.muted, marginBottom: 14, lineHeight: 1.8, fontFamily: "var(--sans)" }}>
         All degradation pathways compound: Cu migration lowers V<sub>oc</sub>, moisture reduces R<sub>sh</sub>,
         thermal stress increases R<sub>s</sub>, and defects kill carrier lifetime. Watch the <strong>J-V curve degrade</strong> over time.
       </div>
@@ -621,26 +642,26 @@ function JVDegradationSection() {
       <SliderRow label="Operating Years" value={years} min={0} max={25} step={1} onChange={setYears} color={C.degrad} unit=" yr" />
 
       <Card style={{ marginTop: 8 }}>
-        <svg viewBox={`0 0 ${W} ${H}`} style={{ width: "100%", display: "block", borderRadius: 8 }}>
+        <svg viewBox={`0 0 ${W} ${H}`} style={{ width: "100%", maxWidth: Math.round(W * 1.2), display: "block", margin: "0 auto", borderRadius: 8 }}>
           <rect width={W} height={H} fill={T.surface} rx={8} />
 
           {/* Grid */}
           {[0, 10, 20, 30].map(j => (
             <g key={j}>
               <line x1={pad.l} y1={toY(j)} x2={W - pad.r} y2={toY(j)} stroke={T.border} strokeWidth={0.5} />
-              <text x={pad.l - 8} y={toY(j) + 3} textAnchor="end" fontSize={8} fill={T.muted}>{j}</text>
+              <text x={pad.l - 10} y={toY(j) + 4} textAnchor="end" fontSize={11.5} fill={T.muted}>{j}</text>
             </g>
           ))}
           {[0, 0.2, 0.4, 0.6, 0.8, 1.0].map(v => (
             <g key={v}>
               <line x1={toX(v)} y1={pad.t} x2={toX(v)} y2={H - pad.b} stroke={T.border} strokeWidth={0.5} />
-              <text x={toX(v)} y={H - pad.b + 14} textAnchor="middle" fontSize={8} fill={T.muted}>{v.toFixed(1)}</text>
+              <text x={toX(v)} y={H - pad.b + 18} textAnchor="middle" fontSize={11.5} fill={T.muted}>{v.toFixed(1)}</text>
             </g>
           ))}
 
           {/* Axes labels */}
-          <text x={pad.l - 10} y={pad.t + ph / 2} textAnchor="middle" fontSize={9} fill={T.ink} fontWeight={500} transform={`rotate(-90, ${pad.l - 10}, ${pad.t + ph / 2})`}>J (mA/cm²)</text>
-          <text x={pad.l + pw / 2} y={H - 8} textAnchor="middle" fontSize={9} fill={T.ink} fontWeight={500}>Voltage (V)</text>
+          <text x={18} y={pad.t + ph / 2} textAnchor="middle" fontSize={12.5} fill={T.ink} fontWeight={500} transform={`rotate(-90, 18, ${pad.t + ph / 2})`}>J (mA/cm²)</text>
+          <text x={pad.l + pw / 2} y={H - 10} textAnchor="middle" fontSize={12.5} fill={T.ink} fontWeight={500}>Voltage (V)</text>
 
           {/* Ideal J-V (year 0) */}
           {showIdeal && idealPts.length > 1 && (
@@ -655,18 +676,18 @@ function JVDegradationSection() {
           {/* Legend */}
           {showIdeal && (
             <g>
-              <line x1={W - 160} y1={30} x2={W - 140} y2={30} stroke={C.healthy} strokeWidth={2} strokeDasharray="4 3" />
-              <text x={W - 135} y={33} fontSize={9} fill={C.healthy}>Year 0</text>
+              <line x1={W - 140} y1={38} x2={W - 116} y2={38} stroke={C.healthy} strokeWidth={2} strokeDasharray="4 3" />
+              <text x={W - 110} y={42} fontSize={12} fill={C.healthy}>Year 0</text>
             </g>
           )}
-          <line x1={W - 160} y1={45} x2={W - 140} y2={45} stroke={years > 0 ? C.degrad : C.healthy} strokeWidth={2} />
-          <text x={W - 135} y={48} fontSize={9} fill={years > 0 ? C.degrad : C.healthy}>Year {years}</text>
+          <line x1={W - 140} y1={58} x2={W - 116} y2={58} stroke={years > 0 ? C.degrad : C.healthy} strokeWidth={2} />
+          <text x={W - 110} y={62} fontSize={12} fill={years > 0 ? C.degrad : C.healthy}>Year {years}</text>
         </svg>
       </Card>
 
-      <div style={{ display: "flex", gap: 4, marginTop: 6, marginBottom: 6 }}>
+      <div style={{ display: "flex", gap: 4, marginTop: 8, marginBottom: 8 }}>
         <button onClick={() => setShowIdeal(!showIdeal)} style={{
-          padding: "4px 12px", borderRadius: 6, fontSize: 10, cursor: "pointer",
+          padding: "6px 14px", borderRadius: 6, fontSize: 12.5, cursor: "pointer",
           background: showIdeal ? tint(C.healthy, "22") : T.bg, border: `1px solid ${showIdeal ? C.healthy : T.border}`,
           color: showIdeal ? C.healthy : T.muted, fontWeight: 500, fontFamily: "inherit"
         }}>Show Year 0 Reference</button>
@@ -679,10 +700,10 @@ function JVDegradationSection() {
           { label: "FF", val: `${ffNow}`, unit: "%", color: C.cu, init: ff0 },
           { label: "PCE", val: `${pceNow}`, unit: "%", color: years > 10 ? C.degrad : C.healthy, init: pce0 },
         ].map((m, i) => (
-          <Card key={i} style={{ padding: "8px 10px", textAlign: "center" }}>
-            <div style={{ fontSize: 10, fontWeight: 500, color: m.color }}>{m.label}</div>
-            <div style={{ fontSize: 16, fontWeight: 500, color: T.ink }}>{m.val}</div>
-            <div style={{ fontSize: 9, color: T.muted }}>{m.unit} (was {m.init})</div>
+          <Card key={i} style={{ padding: "10px 10px", textAlign: "center" }}>
+            <div style={{ fontSize: 12.5, fontWeight: 500, color: m.color }}>{m.label}</div>
+            <div style={{ fontSize: 18, fontWeight: 500, color: T.ink }}>{m.val}</div>
+            <div style={{ fontSize: 13.5, color: T.muted, fontFamily: "var(--sans)" }}>{m.unit} (was {m.init})</div>
           </Card>
         ))}
       </div>
@@ -703,13 +724,13 @@ function MechanicalSection() {
   const [tick, setTick] = useState(0);
   useEffect(() => { const id = setInterval(() => setTick(t => t + 1), 80); return () => clearInterval(id); }, []);
 
-  const W = 500, H = 240;
+  const W = 540, H = 280;
   const Kic = 0.5; // MPa√m
   const crackLength = stress > 20 ? (stress - 20) * 0.15 : 0;
 
   return (
     <div>
-      <div style={{ fontSize: 12, color: T.muted, marginBottom: 14, lineHeight: 1.7 }}>
+      <div style={{ fontSize: 14.5, color: T.muted, marginBottom: 14, lineHeight: 1.8, fontFamily: "var(--sans)" }}>
         CdTe is brittle (fracture toughness K<sub>IC</sub> ≈ 0.5 MPa√m). Thermal cycling, hail impact, and mounting stress can
         <strong> crack the absorber</strong> and delaminate the back contact, creating electrically dead zones.
       </div>
@@ -717,24 +738,24 @@ function MechanicalSection() {
       <SliderRow label="Applied Stress" value={stress} min={0} max={80} step={2} onChange={setStress} color={C.crack} unit=" MPa" />
 
       <Card style={{ marginTop: 8 }}>
-        <svg viewBox={`0 0 ${W} ${H}`} style={{ width: "100%", display: "block", borderRadius: 8 }}>
+        <svg viewBox={`0 0 ${W} ${H}`} style={{ width: "100%", maxWidth: Math.round(W * 1.2), display: "block", margin: "0 auto", borderRadius: 8 }}>
           <rect width={W} height={H} fill={T.surface} rx={8} />
 
           {/* CdTe absorber */}
-          <rect x={40} y={50} width={420} height={120} rx={6} fill={C.cdte} opacity={0.3} stroke={C.cdte} strokeWidth={1} />
-          <text x={50} y={68} fontSize={10} fill="var(--ch-accent-2)" fontWeight={500}>CdTe Absorber</text>
+          <rect x={36} y={36} width={468} height={134} rx={6} fill={C.cdte} opacity={0.28} stroke={C.cdte} strokeWidth={1} />
+          <text x={50} y={58} fontSize={13} fill="var(--ch-accent-2)" fontWeight={500}>CdTe Absorber</text>
 
           {/* Grain boundaries */}
-          {[120, 200, 280, 360].map(x => (
-            <line key={x} x1={x} y1={52} x2={x + 5} y2={168} stroke={C.cdte} strokeWidth={1} strokeDasharray="3 4" opacity={0.5} />
+          {[130, 220, 310, 400].map(x => (
+            <line key={x} x1={x} y1={38} x2={x + 6} y2={168} stroke={C.cdte} strokeWidth={1} strokeDasharray="3 4" opacity={0.5} />
           ))}
 
           {/* Cracks appear under stress */}
           {stress > 20 && (
             <g>
-              <line x1={180} y1={50} x2={185 + crackLength * 2} y2={50 + crackLength * 8}
+              <line x1={195} y1={36} x2={200 + crackLength * 2} y2={36 + crackLength * 8}
                 stroke={C.crack} strokeWidth={2.5} opacity={Math.min(1, (stress - 20) / 30)} />
-              <line x1={320} y1={170} x2={315 - crackLength * 1.5} y2={170 - crackLength * 7}
+              <line x1={350} y1={170} x2={345 - crackLength * 1.5} y2={170 - crackLength * 7}
                 stroke={C.crack} strokeWidth={2.5} opacity={Math.min(1, (stress - 20) / 30)} />
             </g>
           )}
@@ -742,28 +763,28 @@ function MechanicalSection() {
           {/* Hot spot at crack */}
           {stress > 40 && (
             <g>
-              <circle cx={185 + crackLength * 2} cy={50 + crackLength * 8} r={10 + Math.sin(tick * 0.1) * 3}
+              <circle cx={200 + crackLength * 2} cy={36 + crackLength * 8} r={10 + Math.sin(tick * 0.1) * 3}
                 fill={C.degrad} opacity={0.3} />
-              <text x={185 + crackLength * 2 + 15} y={50 + crackLength * 8 + 3} fontSize={8} fill={C.degrad} fontWeight={500}>Hot spot</text>
+              <text x={200 + crackLength * 2 + 16} y={36 + crackLength * 8 + 4} fontSize={12} fill={C.degrad} fontWeight={500}>Hot spot</text>
             </g>
           )}
 
           {/* Delamination at high stress */}
           {stress > 50 && (
-            <g opacity={0.6}>
-              <rect x={100} y={168} width={150} height={6} rx={3} fill={C.cu} opacity={0.5} />
-              <text x={175} y={190} textAnchor="middle" fontSize={8} fill={C.cu} fontWeight={500}>Delamination gap</text>
+            <g opacity={0.75}>
+              <rect x={110} y={168} width={160} height={6} rx={3} fill={C.cu} opacity={0.55} />
+              <text x={190} y={196} textAnchor="middle" fontSize={12} fill={C.cu} fontWeight={500}>Delamination gap</text>
             </g>
           )}
 
           {/* Stress intensity factor */}
-          <rect x={40} y={H - 35} width={420} height={24} rx={6}
+          <rect x={28} y={222} width={484} height={36} rx={6}
             fill={stress > 30 ? tint(C.degrad, "15") : tint(C.healthy, "15")}
             stroke={stress > 30 ? C.degrad : C.healthy} strokeWidth={1} />
-          <text x={250} y={H - 18} textAnchor="middle" fontSize={9}
+          <text x={270} y={245} textAnchor="middle" fontSize={12}
             fill={stress > 30 ? C.degrad : C.healthy} fontWeight={500}>
             KI = σ√(πa) = {(stress * Math.sqrt(Math.PI * crackLength * 1e-6) * 1e3).toFixed(2)} MPa√m
-            {stress > 30 ? " — approaching KIC = 0.5 MPa√m!" : " — below KIC"}
+            {stress > 30 ? " — approaching KIC (0.5)" : " — below KIC"}
           </text>
         </svg>
       </Card>
@@ -774,10 +795,10 @@ function MechanicalSection() {
           { label: "Crack Length", val: `${crackLength.toFixed(1)} µm`, desc: stress > 20 ? "Growing!" : "No cracks", color: stress > 20 ? C.degrad : C.healthy },
           { label: "Area Loss", val: `${Math.min(30, crackLength * 2).toFixed(0)}%`, desc: "Electrically dead zones", color: C.accent },
         ].map((m, i) => (
-          <Card key={i} style={{ padding: "10px 12px" }}>
-            <div style={{ fontSize: 10, fontWeight: 500, color: m.color, marginBottom: 3 }}>{m.label}</div>
-            <div style={{ fontSize: 16, fontWeight: 500, color: T.ink }}>{m.val}</div>
-            <div style={{ fontSize: 9, color: T.muted }}>{m.desc}</div>
+          <Card key={i} style={{ padding: "12px 14px", textAlign: "left" }}>
+            <div style={{ fontSize: 12.5, fontWeight: 500, color: m.color, marginBottom: 4 }}>{m.label}</div>
+            <div style={{ fontSize: 18, fontWeight: 500, color: T.ink }}>{m.val}</div>
+            <div style={{ fontSize: 12, color: T.muted, fontFamily: "var(--sans)", marginTop: 2 }}>{m.desc}</div>
           </Card>
         ))}
       </div>
@@ -806,13 +827,13 @@ function MitigationSection() {
       background: value ? tint(color, "15") : T.bg, border: `1.5px solid ${value ? color : T.border}`,
       fontFamily: "inherit", transition: "all 0.15s"
     }}>
-      <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
-        <div style={{ width: 20, height: 20, borderRadius: 6, background: value ? color : T.dim, display: "flex", alignItems: "center", justifyContent: "center", fontSize: 12, color: "var(--ch-on-accent)", fontWeight: 500 }}>
+      <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
+        <div style={{ width: 22, height: 22, borderRadius: 6, background: value ? color : T.dim, display: "flex", alignItems: "center", justifyContent: "center", fontSize: 13, color: "var(--ch-on-accent)", fontWeight: 500, flexShrink: 0 }}>
           {value ? "✓" : ""}
         </div>
         <div>
-          <div style={{ fontSize: 12, fontWeight: 500, color: value ? color : T.ink }}>{label}</div>
-          <div style={{ fontSize: 10, color: T.muted }}>{desc}</div>
+          <div style={{ fontSize: 13.5, fontWeight: 500, color: value ? color : T.ink, fontFamily: "var(--sans)" }}>{label}</div>
+          <div style={{ fontSize: 12.5, color: T.muted, fontFamily: "var(--sans)", marginTop: 2 }}>{desc}</div>
         </div>
       </div>
     </button>
@@ -824,7 +845,7 @@ function MitigationSection() {
 
   return (
     <div>
-      <div style={{ fontSize: 12, color: T.muted, marginBottom: 14, lineHeight: 1.7 }}>
+      <div style={{ fontSize: 14.5, color: T.muted, marginBottom: 14, lineHeight: 1.8, fontFamily: "var(--sans)" }}>
         Modern CdTe technology has solved most historical stability issues. Toggle each mitigation strategy
         to see its impact on device lifetime and degradation rate.
       </div>
@@ -839,23 +860,23 @@ function MitigationSection() {
 
       <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr 1fr", gap: 8 }}>
         <Card style={{ padding: "12px 14px", textAlign: "center", borderColor: score >= 3 ? C.mitigation : T.border }}>
-          <div style={{ fontSize: 10, fontWeight: 500, color: C.mitigation, marginBottom: 4 }}>Degradation Rate</div>
+          <div style={{ fontSize: 12.5, fontWeight: 500, color: C.mitigation, marginBottom: 4 }}>Degradation Rate</div>
           <div style={{ fontSize: 22, fontWeight: 500, color: degradRate < 0.3 ? C.mitigation : degradRate < 0.5 ? C.cu : C.degrad }}>
             {degradRate.toFixed(2)}%/yr
           </div>
-          <div style={{ fontSize: 9, color: T.muted }}>Industry target: {"<"}0.3%/yr</div>
+          <div style={{ fontSize: 12, color: T.muted, fontFamily: "var(--sans)", marginTop: 2 }}>Industry target: {"<"}0.3%/yr</div>
         </Card>
         <Card style={{ padding: "12px 14px", textAlign: "center", borderColor: score >= 3 ? C.mitigation : T.border }}>
-          <div style={{ fontSize: 10, fontWeight: 500, color: C.accent, marginBottom: 4 }}>Expected Lifetime</div>
+          <div style={{ fontSize: 12.5, fontWeight: 500, color: C.accent, marginBottom: 4 }}>Expected Lifetime</div>
           <div style={{ fontSize: 22, fontWeight: 500, color: T.ink }}>{lifetime} yr</div>
-          <div style={{ fontSize: 9, color: T.muted }}>With {score}/5 strategies</div>
+          <div style={{ fontSize: 12, color: T.muted, fontFamily: "var(--sans)", marginTop: 2 }}>With {score}/5 strategies</div>
         </Card>
         <Card style={{ padding: "12px 14px", textAlign: "center", borderColor: score >= 3 ? C.mitigation : T.border }}>
-          <div style={{ fontSize: 10, fontWeight: 500, color: C.electron, marginBottom: 4 }}>Total Power Loss</div>
+          <div style={{ fontSize: 12.5, fontWeight: 500, color: C.electron, marginBottom: 4 }}>Total Power Loss</div>
           <div style={{ fontSize: 22, fontWeight: 500, color: T.ink }}>
             {(degradRate * lifetime).toFixed(0)}%
           </div>
-          <div style={{ fontSize: 9, color: T.muted }}>Over {lifetime}-year life</div>
+          <div style={{ fontSize: 12, color: T.muted, fontFamily: "var(--sans)", marginTop: 2 }}>Over {lifetime}-year life</div>
         </Card>
       </div>
 
@@ -892,30 +913,30 @@ export default function SolarCellDegradationMovie() {
     <div style={{
       maxWidth: 700,
       margin: "0 auto",
-      fontFamily: "'IBM Plex Mono', 'JetBrains Mono', 'Fira Code', monospace",
+      fontFamily: "var(--sans)",
       color: T.ink
     }}>
       {/* Header */}
       <div style={{ marginBottom: 16 }}>
-        <div style={{ fontSize: 10, letterSpacing: 2, color: C.degrad, fontWeight: 500, textTransform: "none" }}>
+        <div style={{ fontSize: 12.5, letterSpacing: 1.5, color: C.degrad, fontWeight: 500, textTransform: "none" }}>
           Interactive module
         </div>
-        <div style={{ fontSize: 16, fontWeight: 500, color: T.ink }}>
+        <div style={{ fontSize: 18, fontWeight: 500, color: T.ink, fontFamily: "var(--sans)" }}>
           CdTe Solar Cell Degradation
         </div>
-        <div style={{ fontSize: 11, color: T.muted, marginTop: 4 }}>
+        <div style={{ fontSize: 14, color: T.muted, marginTop: 4, lineHeight: 1.75, fontFamily: "var(--sans)" }}>
           Explore how CdTe thin-film cells age under light, heat, moisture, defect migration, and mechanical stress.
         </div>
       </div>
 
       {/* Section tabs */}
       <div style={{
-        display: "flex", gap: 4, flexWrap: "wrap", marginBottom: 16,
+        display: "flex", gap: 6, flexWrap: "wrap", marginBottom: 16,
         padding: "8px 0", borderBottom: `1px solid ${T.border}`
       }}>
         {DEGRAD_SECTIONS.map((s, i) => (
           <button key={s.id} onClick={() => setActive(s.id)} style={{
-            padding: "6px 12px", borderRadius: 8, fontSize: 11,
+            padding: "6px 12px", borderRadius: 8, fontSize: 12.5,
             border: `1px solid ${active === s.id ? s.color : T.border}`,
             background: active === s.id ? tint(s.color, "18") : T.bg,
             color: active === s.id ? s.color : T.muted,
@@ -923,7 +944,7 @@ export default function SolarCellDegradationMovie() {
             display: "flex", alignItems: "center", gap: 5, whiteSpace: "nowrap",
             transition: "all 0.15s"
           }}>
-            <span style={{ fontSize: 9, color: active === s.id ? s.color : T.dim }}>{i + 1}.</span>
+            <span style={{ fontSize: 13.5, color: active === s.id ? s.color : T.muted }}>{i + 1}.</span>
             {s.label}
           </button>
         ))}
@@ -932,8 +953,8 @@ export default function SolarCellDegradationMovie() {
       {/* Active section content */}
       <div>
         <div style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 14 }}>
-          <div style={{ width: 4, height: 20, borderRadius: 2, background: sec.color }} />
-          <div style={{ fontSize: 14, fontWeight: 500, color: sec.color, letterSpacing: 0.5 }}>{sec.label}</div>
+          <div style={{ width: 4, height: 22, borderRadius: 2, background: sec.color }} />
+          <div style={{ fontSize: 15.5, fontWeight: 500, color: sec.color, letterSpacing: 0.5, fontFamily: "var(--sans)" }}>{sec.label}</div>
         </div>
         <Component />
       </div>
@@ -945,7 +966,7 @@ export default function SolarCellDegradationMovie() {
       }}>
         <button onClick={() => { if (secIdx > 0) setActive(DEGRAD_SECTIONS[secIdx - 1].id); }}
           disabled={secIdx === 0} style={{
-          padding: "6px 16px", borderRadius: 8, fontSize: 12,
+          padding: "7px 16px", borderRadius: 8, fontSize: 13,
           background: secIdx === 0 ? T.surface : tint(sec.color, "18"),
           border: `1px solid ${secIdx === 0 ? T.border : sec.color}`,
           color: secIdx === 0 ? T.muted : sec.color,
@@ -964,7 +985,7 @@ export default function SolarCellDegradationMovie() {
 
         <button onClick={() => { if (secIdx < DEGRAD_SECTIONS.length - 1) setActive(DEGRAD_SECTIONS[secIdx + 1].id); }}
           disabled={secIdx === DEGRAD_SECTIONS.length - 1} style={{
-          padding: "6px 16px", borderRadius: 8, fontSize: 12,
+          padding: "7px 16px", borderRadius: 8, fontSize: 13,
           background: secIdx === DEGRAD_SECTIONS.length - 1 ? T.surface : tint(sec.color, "18"),
           border: `1px solid ${secIdx === DEGRAD_SECTIONS.length - 1 ? T.border : sec.color}`,
           color: secIdx === DEGRAD_SECTIONS.length - 1 ? T.muted : sec.color,

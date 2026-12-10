@@ -39,6 +39,23 @@ const ease    = t => t < 0.5 ? 2*t*t : -1+(4-2*t)*t;
 const lerp    = (a, b, t) => a + (b - a) * Math.max(0, Math.min(1, t));
 const clamp01 = t => Math.max(0, Math.min(1, t));
 
+const SVG_TOKEN = /([A-Za-z0-9\u03c1\u03bc\u03b5\u03c3\u03bb\u03bd\u03c9\u03b7\u03b1\u03b2\u03b3\u03b4\u03b8\u03ba\u03c4\u03c6\u03c7\u03c8\u0394\u03a3\u03a8\u03a6\u03a9\u0393\u039b\u03a0\u0398)\]|])(?:_(\{[^}]{1,14}\}|[A-Za-z0-9]{1,8})|\^(\{[^}]{1,14}\}|[+\-][A-Za-z0-9]{0,7}|[A-Za-z0-9]{1,8}))/g;
+function svgFx(s) {
+  if (typeof s !== "string" || !/[_^]/.test(s)) return s;
+  const out = [];
+  let last = 0, m, k = 0;
+  SVG_TOKEN.lastIndex = 0;
+  while ((m = SVG_TOKEN.exec(s)) !== null) {
+    out.push(s.slice(last, m.index) + m[1]);
+    const isSub = m[2] !== undefined;
+    const body = (isSub ? m[2] : m[3]).replace(/^\{|\}$/g, "");
+    out.push(<tspan key={k++} baselineShift={isSub ? "sub" : "super"} fontSize="0.72em">{body}</tspan>);
+    last = m.index + m[0].length;
+  }
+  out.push(s.slice(last));
+  return out;
+}
+
 export default function MDMovieModule() {
   const [sceneIdx, setSceneIdx]     = useState(0);
   const [progress, setProgress]     = useState(0);
@@ -106,8 +123,8 @@ export default function MDMovieModule() {
   // SCENE RENDERERS
   // ═══════════════════════════════════════════════════════════════════════
   const renderScene = () => {
-    const W = 760, H = 420;
-    const LX = 10, LW = 340, RX = 365, RW = 380;
+    const W = 760, H = 520;
+    const LX = 10, LW = 364, RX = 394, RW = 356;
 
     switch (scene.id) {
 
@@ -118,23 +135,23 @@ export default function MDMovieModule() {
       const aOp  = ease(clamp01((t - 0.50) * 3));
       const eqOp = ease(clamp01((t - 0.72) * 4));
 
-      // Floating atoms
+      // Floating atoms in middle band (y=200..300)
       const atoms = [
-        { x: 160, y: 180, r: 14, color: P.blue,   vx: 30,  vy: -20 },
-        { x: 320, y: 200, r: 12, color: P.red,    vx: -25, vy: 15 },
-        { x: 480, y: 170, r: 10, color: P.green,  vx: 15,  vy: 25 },
-        { x: 240, y: 250, r: 11, color: P.purple, vx: -20, vy: -18 },
-        { x: 550, y: 230, r: 13, color: P.amber,  vx: 20,  vy: -12 },
-        { x: 400, y: 280, r: 9,  color: P.teal,   vx: -18, vy: 20 },
-        { x: 600, y: 160, r: 11, color: P.pink,   vx: -22, vy: 10 },
-        { x: 130, y: 260, r: 10, color: P.blue,   vx: 28,  vy: 14 },
+        { x: 160, y: 215, r: 14, color: P.blue,   vx: 26,  vy: -16 },
+        { x: 315, y: 230, r: 12, color: P.red,    vx: -22, vy: 14 },
+        { x: 475, y: 210, r: 11, color: P.green,  vx: 16,  vy: 20 },
+        { x: 240, y: 280, r: 12, color: P.purple, vx: -18, vy: -14 },
+        { x: 555, y: 268, r: 13, color: P.amber,  vx: 18,  vy: -12 },
+        { x: 398, y: 292, r: 10, color: P.teal,   vx: -16, vy: 14 },
+        { x: 615, y: 215, r: 11, color: P.pink,   vx: -20, vy: 12 },
+        { x: 130, y: 282, r: 10, color: P.blue,   vx: 24,  vy: 12 },
       ];
 
       return (
-        <svg viewBox={`0 0 ${W} ${H}`} style={{ width: "100%" }}>
+        <svg viewBox={`0 0 ${W} ${H}`} style={{ width: "100%", display: "block" }}>
           <rect width={W} height={H} fill={P.bg} />
           {/* Grid lines */}
-          {Array.from({ length: 14 }).map((_, i) => (
+          {Array.from({ length: 18 }).map((_, i) => (
             <line key={i} x1={0} y1={i*30} x2={W} y2={i*30} stroke={P.dim} strokeWidth="0.3" opacity={0.12} />
           ))}
 
@@ -157,38 +174,38 @@ export default function MDMovieModule() {
           })}
 
           {/* Title */}
-          <text x={W/2} y={72} textAnchor="middle" fill={P.ink} fontSize="30" fontWeight="500"
+          <text x={W/2} y={96} textAnchor="middle" fill={P.ink} fontSize="28" fontWeight="500"
             fontFamily="'Inter',sans-serif" opacity={tOp}>Molecular Dynamics Simulation</text>
 
           {/* Animated underline */}
-          <rect x={W/2 - ease(clamp01((t-0.1)*3))*200} y={82}
+          <rect x={W/2 - ease(clamp01((t-0.1)*3))*200} y={108}
             width={ease(clamp01((t-0.1)*3))*400} height={3} rx="1.5" fill={P.blue} opacity={tOp * 0.85} />
 
-          <text x={W/2} y={108} textAnchor="middle" fill={P.muted} fontSize="14"
+          <text x={W/2} y={138} textAnchor="middle" fill={P.muted} fontSize="15"
             fontFamily="'Inter',sans-serif" opacity={sOp}>
             Simulating Atomic Motion Through Classical Mechanics
           </text>
-          <text x={W/2} y={128} textAnchor="middle" fill={P.purple} fontSize="11"
-            fontFamily="'Inter',sans-serif" opacity={sOp * 0.85}>
+          <text x={W/2} y={162} textAnchor="middle" fill={P.purple} fontSize="12.5"
+            fontFamily="'Inter',sans-serif" opacity={sOp * 0.92}>
             Newton's Laws · Verlet · Lennard-Jones · Thermostats · Properties
           </text>
 
           {/* Newton equation box */}
-          <rect x={W/2-180} y={310} width={360} height={62} rx="10"
+          <rect x={W/2-220} y={346} width={440} height={88} rx="10"
             fill={P.surface} stroke={P.border} strokeWidth="1.5" opacity={eqOp} />
-          <rect x={W/2-180} y={310} width={360} height={3} rx="1.5" fill={P.green} opacity={eqOp} />
-          <text x={W/2} y={330} textAnchor="middle" fill={P.muted} fontSize="9" fontWeight="500"
+          <rect x={W/2-220} y={346} width={440} height={3} rx="1.5" fill={P.green} opacity={eqOp} />
+          <text x={W/2} y={370} textAnchor="middle" fill={P.muted} fontSize="12" fontWeight="500"
             fontFamily="'Inter',sans-serif" opacity={eqOp}>Newton's equation of motion — the heart of MD</text>
-          <text x={W/2} y={350} textAnchor="middle" fill={P.green} fontSize="16" fontWeight="500"
+          <text x={W/2} y={398} textAnchor="middle" fill={P.green} fontSize="18" fontWeight="500"
             fontFamily="'Fira Code','Consolas',monospace" opacity={eqOp}>F = m·a = m·d²r/dt²</text>
-          <text x={W/2} y={365} textAnchor="middle" fill={P.muted} fontSize="9"
-            fontFamily="'Inter',sans-serif" opacity={eqOp * 0.8}>solve numerically for every atom at each timestep</text>
+          <text x={W/2} y={422} textAnchor="middle" fill={P.muted} fontSize="11.5"
+            fontFamily="'Inter',sans-serif" opacity={eqOp * 0.92}>solve numerically for every atom at each timestep</text>
 
-          <text x={W/2} y={395} textAnchor="middle" fill={P.muted} fontSize="10"
+          <text x={W/2} y={466} textAnchor="middle" fill={P.muted} fontSize="12.5"
             fontFamily="'Inter',sans-serif" opacity={aOp}>
             Habibur Rahman · Lawrence Berkeley National Laboratory
           </text>
-          <text x={W/2} y={410} textAnchor="middle" fill={P.dim} fontSize="9"
+          <text x={W/2} y={488} textAnchor="middle" fill={P.dim} fontSize="11.5"
             fontFamily="'Inter',sans-serif" opacity={aOp}>
             mhrahman@lbl.gov
           </text>
@@ -206,7 +223,7 @@ export default function MDMovieModule() {
         { text: "Fᵢ = mᵢ · aᵢ",                 color: P.ink,    delay: 0.10 },
         { text: "",                               color: P.muted,  delay: 0.14 },
         { text: "Force on atom i:",               color: P.blue,   delay: 0.17 },
-        { text: "Fᵢ = -∇ᵢ V(r₁, r₂, ... rN)",    color: P.green,  delay: 0.21 },
+        { text: "Fᵢ = -∇ᵢ V(r₁, r₂, ... r_N)",   color: P.green,  delay: 0.21 },
         { text: "  (gradient of potential)",       color: P.muted,  delay: 0.25 },
         { text: "",                               color: P.muted,  delay: 0.28 },
         { text: "Acceleration:",                  color: P.amber,  delay: 0.31 },
@@ -222,13 +239,13 @@ export default function MDMovieModule() {
         { text: "  (10⁻¹⁵ seconds!)",             color: P.muted,  delay: 0.66 },
       ];
 
-      // Animated atoms with force vectors
+      // Animated atoms with well-separated force/accel vectors inside [412..732] x [94..374]
       const atomPositions = [
-        { x: 520, y: 120, r: 18, color: P.blue,  label: "Ar", fx: -35, fy: 20 },
-        { x: 620, y: 180, r: 16, color: P.red,   label: "Ne", fx: 25, fy: -30 },
-        { x: 560, y: 260, r: 20, color: P.green, label: "Xe", fx: 15, fy: 25 },
-        { x: 680, y: 130, r: 14, color: P.amber, label: "Kr", fx: -20, fy: 15 },
-        { x: 470, y: 200, r: 15, color: P.purple,label: "He", fx: 30, fy: -10 },
+        { x: 495, y: 140, r: 19, color: P.blue,   label: "Ar", ux: -0.82, uy:  0.57, pSign:  1 },
+        { x: 680, y: 138, r: 18, color: P.amber,  label: "Kr", ux: -0.92, uy: -0.39, pSign: -1 },
+        { x: 585, y: 212, r: 19, color: P.red,    label: "Ne", ux:  0.80, uy: -0.60, pSign:  1 },
+        { x: 465, y: 295, r: 18, color: P.purple, label: "He", ux:  0.90, uy: -0.44, pSign:  1 },
+        { x: 625, y: 318, r: 20, color: P.green,  label: "Xe", ux:  0.85, uy:  0.52, pSign: -1 },
       ];
 
       const forceOp = ease(clamp01((t - 0.25) * 4));
@@ -236,66 +253,70 @@ export default function MDMovieModule() {
       const moveT = clamp01((t - 0.60) * 2.5);
 
       return (
-        <svg viewBox={`0 0 ${W} ${H}`} style={{ width: "100%" }}>
+        <svg viewBox={`0 0 ${W} ${H}`} style={{ width: "100%", display: "block" }}>
           <rect width={W} height={H} fill={P.bg} />
-          <text x={W/2} y={22} textAnchor="middle" fill={P.ink} fontSize="15" fontWeight="500"
+          <text x={W/2} y={46} textAnchor="middle" fill={P.ink} fontSize="16" fontWeight="500"
             fontFamily="'Inter',sans-serif" opacity={tOp}>Newton's Laws of Motion</text>
-          <line x1={390} y1={32} x2={390} y2={415} stroke={P.border} strokeWidth="1" opacity={tOp*0.6} />
+          <line x1={384} y1={58} x2={384} y2={506} stroke={P.border} strokeWidth="1" opacity={tOp*0.6} />
 
           {/* LEFT panel — equations */}
-          <rect x={LX} y={32} width={360} height={380} rx="7"
+          <rect x={LX} y={58} width={LW} height={448} rx="7"
             fill={P.surface} stroke={P.border} strokeWidth="1" opacity={tOp*0.4} />
           {eqLines.map((ln, i) => {
             const op = ease(clamp01((t - ln.delay) * 5));
             if (!ln.text) return null;
             return (
-              <text key={i} x={LX+14} y={55 + i*18} fill={ln.color} fontSize="10.5"
-                fontFamily="'Fira Code','Consolas',monospace" opacity={op}>{ln.text}</text>
+              <text key={i} x={LX+16} y={86 + i*21.5} fill={ln.color} fontSize="12"
+                fontFamily="'Fira Code','Consolas',monospace" opacity={op}>{svgFx(ln.text)}</text>
             );
           })}
 
           {/* RIGHT panel — atoms with force vectors */}
-          <rect x={400} y={32} width={350} height={380} rx="7"
+          <rect x={RX} y={58} width={RW} height={448} rx="7"
             fill={P.surface} stroke={P.border} strokeWidth="1" opacity={tOp*0.4} />
-          <text x={575} y={52} textAnchor="middle" fill={P.blue} fontSize="11" fontWeight="500"
+          <text x={RX + RW/2} y={82} textAnchor="middle" fill={P.blue} fontSize="13" fontWeight="500"
             fontFamily="'Inter',sans-serif" opacity={ease(clamp01((t-0.05)*5))}>
             Forces and Accelerations
           </text>
 
           {/* Simulation box */}
-          <rect x={420} y={60} width={320} height={260} rx="6"
+          <rect x={412} y={94} width={320} height={280} rx="6"
             fill="none" stroke={P.dim} strokeWidth="1" opacity={ease(clamp01((t-0.08)*5))*0.6} />
 
           {/* Atoms */}
           {atomPositions.map((atom, i) => {
             const op = ease(clamp01((t - 0.10 - i*0.04) * 5));
-            const mx = atom.x + atom.fx * moveT * 0.5;
-            const my = atom.y + atom.fy * moveT * 0.5;
+            const mx = atom.x + atom.ux * 12 * moveT;
+            const my = atom.y + atom.uy * 12 * moveT;
+            const fLen = 56;
+            const aLen = 35;
+            const px = -atom.uy * atom.pSign;
+            const py =  atom.ux * atom.pSign;
             return (
               <g key={i} opacity={op}>
                 {/* Force arrow */}
                 {forceOp > 0 && (
                   <g opacity={forceOp}>
-                    <line x1={mx} y1={my} x2={mx + atom.fx * 1.2} y2={my + atom.fy * 1.2}
+                    <line x1={mx} y1={my} x2={mx + atom.ux * fLen} y2={my + atom.uy * fLen}
                       stroke={P.warn} strokeWidth="2" markerEnd="url(#arrowRed)" />
-                    <text x={mx + atom.fx * 1.4} y={my + atom.fy * 1.4} fill={P.warn}
-                      fontSize="8" fontWeight="500" fontFamily="'Inter',sans-serif"
+                    <text x={mx + atom.ux * (fLen + 13)} y={my + atom.uy * (fLen + 13) + 4} fill={P.warn}
+                      fontSize="11.5" fontWeight="500" fontFamily="'Inter',sans-serif"
                       textAnchor="middle">F</text>
                   </g>
                 )}
                 {/* Acceleration arrow */}
                 {accelOp > 0 && (
-                  <g opacity={accelOp * 0.7}>
-                    <line x1={mx} y1={my} x2={mx + atom.fx * 0.7} y2={my + atom.fy * 0.7}
+                  <g opacity={accelOp * 0.9}>
+                    <line x1={mx} y1={my} x2={mx + atom.ux * aLen} y2={my + atom.uy * aLen}
                       stroke={P.amber} strokeWidth="1.5" strokeDasharray="4,2" />
-                    <text x={mx + atom.fx * 0.85} y={my + atom.fy * 0.85 - 6} fill={P.amber}
-                      fontSize="7" fontFamily="'Inter',sans-serif" textAnchor="middle">a</text>
+                    <text x={mx + atom.ux * 33 + px * 15} y={my + atom.uy * 33 + py * 15 + 4} fill={P.amber}
+                      fontSize="11.5" fontFamily="'Inter',sans-serif" textAnchor="middle">a</text>
                   </g>
                 )}
                 {/* Atom circle */}
                 <circle cx={mx} cy={my} r={atom.r} fill={atom.color+"28"} stroke={atom.color} strokeWidth="2" />
                 <text x={mx} y={my + 4} textAnchor="middle" fill={atom.color}
-                  fontSize="9" fontWeight="500" fontFamily="'Inter',sans-serif">{atom.label}</text>
+                  fontSize="11.5" fontWeight="500" fontFamily="'Inter',sans-serif">{atom.label}</text>
               </g>
             );
           })}
@@ -309,13 +330,13 @@ export default function MDMovieModule() {
 
           {/* Legend */}
           <g opacity={ease(clamp01((t-0.50)*4))}>
-            <rect x={420} y={332} width={320} height={74} rx="6"
+            <rect x={412} y={386} width={320} height={108} rx="6"
               fill={P.panel} stroke={P.border} strokeWidth="1" />
-            <line x1={432} y1={350} x2={455} y2={350} stroke={P.warn} strokeWidth="2"/>
-            <text x={462} y={354} fill={P.warn} fontSize="9" fontFamily="'Inter',sans-serif">Force vectors (F = -∇V)</text>
-            <line x1={432} y1={370} x2={455} y2={370} stroke={P.amber} strokeWidth="1.5" strokeDasharray="4,2"/>
-            <text x={462} y={374} fill={P.amber} fontSize="9" fontFamily="'Inter',sans-serif">Acceleration (a = F/m)</text>
-            <text x={435} y={396} fill={P.muted} fontSize="8.5" fontFamily="'Inter',sans-serif">
+            <line x1={426} y1={408} x2={450} y2={408} stroke={P.warn} strokeWidth="2"/>
+            <text x={458} y={412} fill={P.warn} fontSize="12" fontFamily="'Inter',sans-serif">Force vectors (F = -∇V)</text>
+            <line x1={426} y1={436} x2={450} y2={436} stroke={P.amber} strokeWidth="1.5" strokeDasharray="4,2"/>
+            <text x={458} y={440} fill={P.amber} fontSize="12" fontFamily="'Inter',sans-serif">Acceleration (a = F/m)</text>
+            <text x={426} y={472} fill={P.muted} fontSize="11.5" fontFamily="'Inter',sans-serif">
               Atoms move under pairwise interatomic forces
             </text>
           </g>
@@ -353,32 +374,32 @@ export default function MDMovieModule() {
 
       // Animated atom with position trail
       const trailSteps = 12;
-      const baseX = 550, baseY = 200;
-      const trailRadius = 80;
+      const baseX = 570, baseY = 212;
+      const trailRadius = 78;
 
       return (
-        <svg viewBox={`0 0 ${W} ${H}`} style={{ width: "100%" }}>
+        <svg viewBox={`0 0 ${W} ${H}`} style={{ width: "100%", display: "block" }}>
           <rect width={W} height={H} fill={P.bg} />
-          <text x={W/2} y={22} textAnchor="middle" fill={P.ink} fontSize="15" fontWeight="500"
+          <text x={W/2} y={46} textAnchor="middle" fill={P.ink} fontSize="16" fontWeight="500"
             fontFamily="'Inter',sans-serif" opacity={tOp}>Verlet Integration</text>
-          <line x1={390} y1={32} x2={390} y2={415} stroke={P.border} strokeWidth="1" opacity={tOp*0.6} />
+          <line x1={390} y1={58} x2={390} y2={506} stroke={P.border} strokeWidth="1" opacity={tOp*0.6} />
 
           {/* LEFT panel — algorithm */}
-          <rect x={LX} y={32} width={370} height={380} rx="7"
+          <rect x={LX} y={58} width={370} height={448} rx="7"
             fill={P.surface} stroke={P.border} strokeWidth="1" opacity={tOp*0.4} />
           {eqLines.map((ln, i) => {
             const op = ease(clamp01((t - ln.delay) * 5));
             if (!ln.text) return null;
             return (
-              <text key={i} x={LX+12} y={52 + i*17} fill={ln.color} fontSize="10"
-                fontFamily="'Fira Code','Consolas',monospace" opacity={op}>{ln.text}</text>
+              <text key={i} x={LX+14} y={82 + i*20.5} fill={ln.color} fontSize="11.5"
+                fontFamily="'Fira Code','Consolas',monospace" opacity={op}>{svgFx(ln.text)}</text>
             );
           })}
 
           {/* RIGHT panel — trajectory animation */}
-          <rect x={400} y={32} width={350} height={380} rx="7"
+          <rect x={400} y={58} width={350} height={448} rx="7"
             fill={P.surface} stroke={P.border} strokeWidth="1" opacity={tOp*0.4} />
-          <text x={575} y={52} textAnchor="middle" fill={P.blue} fontSize="11" fontWeight="500"
+          <text x={575} y={82} textAnchor="middle" fill={P.blue} fontSize="13" fontWeight="500"
             fontFamily="'Inter',sans-serif" opacity={ease(clamp01((t-0.05)*5))}>
             Position Update with Trail
           </text>
@@ -417,22 +438,24 @@ export default function MDMovieModule() {
             const cy = baseY + trailRadius * Math.sin(curAngle) * 0.7;
             return (
               <g opacity={ease(clamp01(t * 5))}>
-                <circle cx={cx} cy={cy} r={14} fill={P.blue+"30"} stroke={P.blue} strokeWidth="2.5" />
-                <circle cx={cx} cy={cy} r={20} fill="none" stroke={P.blue} strokeWidth="1" opacity={0.3} />
+                <circle cx={cx} cy={cy} r={16} fill={P.blue+"30"} stroke={P.blue} strokeWidth="2.5" />
+                <circle cx={cx} cy={cy} r={22} fill="none" stroke={P.blue} strokeWidth="1" opacity={0.3} />
                 <text x={cx} y={cy + 4} textAnchor="middle" fill={P.blue}
-                  fontSize="9" fontWeight="500" fontFamily="'Inter',sans-serif">r(t)</text>
+                  fontSize="11.5" fontWeight="500" fontFamily="'Inter',sans-serif">r(t)</text>
                 {/* Velocity arrow */}
                 {ease(clamp01((t - 0.2) * 4)) > 0 && (() => {
                   const vAngle = curAngle + Math.PI / 2;
-                  const vLen = 35;
-                  const vx = cx + vLen * Math.cos(vAngle);
-                  const vy = cy + vLen * Math.sin(vAngle) * 0.7;
+                  const vLen = 36;
+                  const dvx = Math.cos(vAngle);
+                  const dvy = Math.sin(vAngle) * 0.7;
+                  const vx = cx + vLen * dvx;
+                  const vy = cy + vLen * dvy;
                   return (
                     <g opacity={ease(clamp01((t - 0.2) * 4))}>
                       <line x1={cx} y1={cy} x2={vx} y2={vy}
                         stroke={P.green} strokeWidth="2" markerEnd="url(#arrowGreen)" />
-                      <text x={vx + 5} y={vy} fill={P.green} fontSize="8" fontWeight="500"
-                        fontFamily="'Inter',sans-serif">v</text>
+                      <text x={vx + dvx * 13} y={vy + dvy * 13 + 4} textAnchor="middle" fill={P.green}
+                        fontSize="11.5" fontWeight="500" fontFamily="'Inter',sans-serif">v</text>
                     </g>
                   );
                 })()}
@@ -448,20 +471,20 @@ export default function MDMovieModule() {
 
           {/* Time steps labels */}
           <g opacity={ease(clamp01((t-0.30)*4))}>
-            <rect x={420} y={310} width={310} height={95} rx="6"
+            <rect x={414} y={342} width={322} height={150} rx="6"
               fill={P.panel} stroke={P.border} strokeWidth="1" />
-            <text x={575} y={330} textAnchor="middle" fill={P.ink} fontSize="10" fontWeight="500"
+            <text x={575} y={366} textAnchor="middle" fill={P.ink} fontSize="12.5" fontWeight="500"
               fontFamily="'Inter',sans-serif">Verlet Properties</text>
             {[
-              { label: "Time-reversible", icon: "\u2713", color: P.ok, y: 348 },
-              { label: "Symplectic (preserves phase space)", icon: "\u2713", color: P.ok, y: 364 },
-              { label: "O(\u0394t\u00B2) local error, O(\u0394t\u00B2) global", icon: "\u2713", color: P.ok, y: 380 },
-              { label: "Excellent long-term energy conservation", icon: "\u2713", color: P.ok, y: 396 },
+              { label: "Time-reversible", icon: "\u2713", color: P.ok, y: 394 },
+              { label: "Symplectic (preserves phase space)", icon: "\u2713", color: P.ok, y: 420 },
+              { label: "O(\u0394t\u00B2) local & global accuracy", icon: "\u2713", color: P.ok, y: 446 },
+              { label: "Strong long-term energy conservation", icon: "\u2713", color: P.ok, y: 472 },
             ].map((prop, i) => (
               <g key={i} opacity={ease(clamp01((t - 0.40 - i * 0.06) * 5))}>
-                <text x={435} y={prop.y} fill={prop.color} fontSize="9" fontWeight="500"
+                <text x={426} y={prop.y} fill={prop.color} fontSize="11.5" fontWeight="500"
                   fontFamily="'Inter',sans-serif">{prop.icon}</text>
-                <text x={448} y={prop.y} fill={P.muted} fontSize="9"
+                <text x={442} y={prop.y} fill={P.muted} fontSize="11.5"
                   fontFamily="'Inter',sans-serif">{prop.label}</text>
               </g>
             ))}
@@ -488,7 +511,7 @@ export default function MDMovieModule() {
         { text: "-(σ/r)⁶ → van der Waals",        color: P.purple, delay: 0.42 },
         { text: "  (London dispersion, longer range)", color: P.muted, delay: 0.46 },
         { text: "",                                 color: P.muted,  delay: 0.50 },
-        { text: "Minimum at r = 2^(1/6) · σ",      color: P.teal,   delay: 0.53 },
+        { text: "Minimum at r = 2^{1/6} · σ",      color: P.teal,   delay: 0.53 },
         { text: "  ≈ 1.122 σ",                     color: P.teal,   delay: 0.57 },
         { text: "",                                 color: P.muted,  delay: 0.60 },
         { text: "Force: F = -dV/dr",               color: P.blue,   delay: 0.63 },
@@ -497,99 +520,98 @@ export default function MDMovieModule() {
 
       // LJ potential curve
       const curveOp = ease(clamp01((t - 0.10) * 4));
-      const curveX0 = 420, curveY0 = 280, curveW = 310, curveH = 220;
-      const sigma = 0.22; // fraction of curveW
-      const epsilon = 0.6; // fraction of curveH
+      const curveX0 = 462, curveY0 = 392, curveW = 268;
+      const scaleY = 44;
 
       const ljPoints = [];
-      for (let i = 0; i <= 100; i++) {
-        const frac = 0.15 + i * 0.85 / 100; // r/sigma from ~0.8 to ~3.5
-        const rSig = 0.8 + frac * 2.7;
-        const sig_r = 1 / rSig;
-        const vLJ = 4 * (Math.pow(sig_r, 12) - Math.pow(sig_r, 6));
-        const clampedV = Math.max(-1.2, Math.min(4, vLJ));
-        const px = curveX0 + 30 + (i / 100) * (curveW - 50);
-        const py = curveY0 - (clampedV / 5) * curveH * 0.8;
-        ljPoints.push(`${px},${py}`);
-      }
-
-      // Repulsive part (red) and attractive part (blue)
       const repPoints = [];
       const attPoints = [];
       for (let i = 0; i <= 100; i++) {
-        const rSig = 0.8 + (0.15 + i * 0.85 / 100) * 2.7;
+        const rSig = 0.78 + (i / 100) * 1.62;
         const sig_r = 1 / rSig;
         const rep = 4 * Math.pow(sig_r, 12);
         const att = -4 * Math.pow(sig_r, 6);
-        const px = curveX0 + 30 + (i / 100) * (curveW - 50);
-        repPoints.push(`${px},${curveY0 - (Math.min(4, rep) / 5) * curveH * 0.8}`);
-        attPoints.push(`${px},${curveY0 - (Math.max(-1.2, att) / 5) * curveH * 0.8}`);
+        const vLJ = rep + att;
+        const px = curveX0 + (i / 100) * curveW;
+        if (vLJ <= 3.1) {
+          ljPoints.push(`${px},${curveY0 - Math.max(-1.1, vLJ) * scaleY}`);
+        }
+        if (rep <= 3.1) {
+          repPoints.push(`${px},${curveY0 - rep * scaleY}`);
+        }
+        if (att >= -1.8) {
+          attPoints.push(`${px},${curveY0 - Math.max(-1.8, att) * scaleY}`);
+        }
       }
 
       // Two approaching atoms
       const atomApproachT = clamp01((t - 0.35) * 2);
-      const atom1X = curveX0 + 60;
-      const atom2X = lerp(curveX0 + curveW - 40, curveX0 + 130, ease(atomApproachT));
-      const atomY = 90;
+      const atom1X = 480;
+      const atom2X = lerp(690, 560, ease(atomApproachT));
+      const atomY = 140;
+
+      const sigX = curveX0 + ((1.0 - 0.78) / 1.62) * curveW;
+      const minX = curveX0 + ((1.122 - 0.78) / 1.62) * curveW;
+      const minY = curveY0 + scaleY;
 
       return (
-        <svg viewBox={`0 0 ${W} ${H}`} style={{ width: "100%" }}>
+        <svg viewBox={`0 0 ${W} ${H}`} style={{ width: "100%", display: "block" }}>
           <rect width={W} height={H} fill={P.bg} />
-          <text x={W/2} y={22} textAnchor="middle" fill={P.ink} fontSize="15" fontWeight="500"
+          <text x={W/2} y={46} textAnchor="middle" fill={P.ink} fontSize="16" fontWeight="500"
             fontFamily="'Inter',sans-serif" opacity={tOp}>Lennard-Jones Potential</text>
-          <line x1={400} y1={32} x2={400} y2={415} stroke={P.border} strokeWidth="1" opacity={tOp*0.6} />
+          <line x1={400} y1={58} x2={400} y2={506} stroke={P.border} strokeWidth="1" opacity={tOp*0.6} />
 
           {/* LEFT panel */}
-          <rect x={LX} y={32} width={380} height={380} rx="7"
+          <rect x={LX} y={58} width={380} height={448} rx="7"
             fill={P.surface} stroke={P.border} strokeWidth="1" opacity={tOp*0.4} />
           {eqLines.map((ln, i) => {
             const op = ease(clamp01((t - ln.delay) * 5));
             if (!ln.text) return null;
             return (
-              <text key={i} x={LX+14} y={52 + i*18.5} fill={ln.color} fontSize="10"
-                fontFamily="'Fira Code','Consolas',monospace" opacity={op}>{ln.text}</text>
+              <text key={i} x={LX+14} y={84 + i*23} fill={ln.color} fontSize="12"
+                fontFamily="'Fira Code','Consolas',monospace" opacity={op}>{svgFx(ln.text)}</text>
             );
           })}
 
           {/* RIGHT panel */}
-          <rect x={410} y={32} width={340} height={380} rx="7"
+          <rect x={410} y={58} width={340} height={448} rx="7"
             fill={P.surface} stroke={P.border} strokeWidth="1" opacity={tOp*0.4} />
 
           {/* Two atoms approaching */}
           <g opacity={ease(clamp01((t-0.08)*5))}>
-            <text x={575} y={52} textAnchor="middle" fill={P.blue} fontSize="11" fontWeight="500"
+            <text x={580} y={82} textAnchor="middle" fill={P.blue} fontSize="13" fontWeight="500"
               fontFamily="'Inter',sans-serif">Two Atoms Interacting</text>
 
             {/* Atom 1 */}
-            <circle cx={atom1X} cy={atomY} r={18} fill={P.blue+"28"} stroke={P.blue} strokeWidth="2" />
+            <circle cx={atom1X} cy={atomY} r={20} fill={P.blue+"28"} stroke={P.blue} strokeWidth="2" />
             <text x={atom1X} y={atomY+4} textAnchor="middle" fill={P.blue}
-              fontSize="10" fontWeight="500" fontFamily="'Inter',sans-serif">A</text>
+              fontSize="12" fontWeight="500" fontFamily="'Inter',sans-serif">A</text>
 
             {/* Atom 2 */}
-            <circle cx={atom2X} cy={atomY} r={18} fill={P.red+"28"} stroke={P.red} strokeWidth="2" />
+            <circle cx={atom2X} cy={atomY} r={20} fill={P.red+"28"} stroke={P.red} strokeWidth="2" />
             <text x={atom2X} y={atomY+4} textAnchor="middle" fill={P.red}
-              fontSize="10" fontWeight="500" fontFamily="'Inter',sans-serif">B</text>
+              fontSize="12" fontWeight="500" fontFamily="'Inter',sans-serif">B</text>
 
             {/* Distance label */}
-            <line x1={atom1X+20} y1={atomY+28} x2={atom2X-20} y2={atomY+28}
+            <line x1={atom1X+22} y1={atomY+30} x2={atom2X-22} y2={atomY+30}
               stroke={P.muted} strokeWidth="1" />
-            <text x={(atom1X+atom2X)/2} y={atomY+42} textAnchor="middle" fill={P.amber}
-              fontSize="9" fontWeight="500" fontFamily="'Inter',sans-serif">
+            <text x={(atom1X+atom2X)/2} y={atomY+48} textAnchor="middle" fill={P.amber}
+              fontSize="11.5" fontWeight="500" fontFamily="'Inter',sans-serif">
               r = {(2.5 - 1.5 * ease(atomApproachT)).toFixed(1)}σ
             </text>
 
             {/* Repulsion/attraction indication */}
             {atomApproachT > 0.7 && (
-              <text x={(atom1X+atom2X)/2} y={atomY-20} textAnchor="middle" fill={P.red}
-                fontSize="9" fontWeight="500" fontFamily="'Inter',sans-serif"
+              <text x={(atom1X+atom2X)/2} y={atomY-28} textAnchor="middle" fill={P.red}
+                fontSize="11.5" fontWeight="500" fontFamily="'Inter',sans-serif"
                 opacity={ease(clamp01((atomApproachT-0.7)*5))}>
                 ← Repulsion →
               </text>
             )}
             {atomApproachT > 0.2 && atomApproachT <= 0.7 && (
-              <text x={(atom1X+atom2X)/2} y={atomY-20} textAnchor="middle" fill={P.green}
-                fontSize="9" fontWeight="500" fontFamily="'Inter',sans-serif"
-                opacity={0.8}>
+              <text x={(atom1X+atom2X)/2} y={atomY-28} textAnchor="middle" fill={P.green}
+                fontSize="11.5" fontWeight="500" fontFamily="'Inter',sans-serif"
+                opacity={0.9}>
                 → Attraction ←
               </text>
             )}
@@ -598,46 +620,45 @@ export default function MDMovieModule() {
           {/* LJ Curve */}
           <g opacity={curveOp}>
             {/* Axes */}
-            <line x1={curveX0+30} y1={curveY0-curveH*0.7} x2={curveX0+30} y2={curveY0+30}
+            <line x1={curveX0} y1={248} x2={curveX0} y2={482}
               stroke={P.muted} strokeWidth="1" />
-            <line x1={curveX0+20} y1={curveY0} x2={curveX0+curveW} y2={curveY0}
+            <line x1={curveX0-10} y1={curveY0} x2={curveX0+curveW+6} y2={curveY0}
               stroke={P.muted} strokeWidth="1" />
-            <text x={curveX0+15} y={curveY0-curveH*0.6} fill={P.muted} fontSize="9"
+            <text x={curveX0} y={236} fill={P.muted} fontSize="11.5"
               fontFamily="'Inter',sans-serif" textAnchor="middle">V(r)</text>
-            <text x={curveX0+curveW-5} y={curveY0+15} fill={P.muted} fontSize="9"
-              fontFamily="'Inter',sans-serif" textAnchor="middle">r</text>
+            <text x={curveX0+curveW+4} y={curveY0+18} fill={P.muted} fontSize="11.5"
+              fontFamily="'Inter',sans-serif" textAnchor="end">r</text>
 
             {/* Repulsive curve */}
             <polyline points={repPoints.join(" ")} fill="none" stroke={P.red}
-              strokeWidth="1" opacity={ease(clamp01((t-0.32)*4)) * 0.5} strokeDasharray="4,3" />
+              strokeWidth="1.2" opacity={ease(clamp01((t-0.32)*4)) * 0.6} strokeDasharray="4,3" />
             {/* Attractive curve */}
             <polyline points={attPoints.join(" ")} fill="none" stroke={P.purple}
-              strokeWidth="1" opacity={ease(clamp01((t-0.42)*4)) * 0.5} strokeDasharray="4,3" />
+              strokeWidth="1.2" opacity={ease(clamp01((t-0.42)*4)) * 0.6} strokeDasharray="4,3" />
             {/* Total LJ curve */}
             <polyline points={ljPoints.join(" ")} fill="none" stroke={P.green}
-              strokeWidth="2.5" opacity={0.9} />
+              strokeWidth="2.5" opacity={0.95} />
 
             {/* Epsilon marker */}
             <g opacity={ease(clamp01((t-0.25)*4))}>
-              <line x1={curveX0+30} y1={curveY0 + curveH*0.8*0.2}
-                x2={curveX0+90} y2={curveY0 + curveH*0.8*0.2}
+              <line x1={curveX0} y1={minY} x2={minX} y2={minY}
                 stroke={P.green} strokeWidth="1" strokeDasharray="3,2" />
-              <text x={curveX0+95} y={curveY0 + curveH*0.8*0.2+4} fill={P.green} fontSize="9"
+              <text x={minX + 10} y={minY + 12} fill={P.green} fontSize="11.5"
                 fontWeight="500" fontFamily="'Inter',sans-serif">-ε</text>
             </g>
 
             {/* Sigma marker */}
             <g opacity={ease(clamp01((t-0.28)*4))}>
-              <line x1={curveX0+68} y1={curveY0} x2={curveX0+68} y2={curveY0+25}
-                stroke={P.amber} strokeWidth="1" strokeDasharray="3,2" />
-              <text x={curveX0+68} y={curveY0+35} textAnchor="middle" fill={P.amber} fontSize="9"
+              <line x1={sigX} y1={curveY0} x2={sigX} y2={curveY0+12}
+                stroke={P.amber} strokeWidth="1.2" strokeDasharray="3,2" />
+              <text x={sigX - 2} y={curveY0+24} textAnchor="middle" fill={P.amber} fontSize="11.5"
                 fontWeight="500" fontFamily="'Inter',sans-serif">σ</text>
             </g>
 
             {/* Labels */}
-            <text x={curveX0+curveW-40} y={curveY0-curveH*0.5} fill={P.red} fontSize="8"
+            <text x={612} y={286} fill={P.red} fontSize="11.5"
               fontFamily="'Inter',sans-serif" opacity={ease(clamp01((t-0.35)*4))}>r⁻¹² repulsive</text>
-            <text x={curveX0+curveW-50} y={curveY0+25} fill={P.purple} fontSize="8"
+            <text x={612} y={468} fill={P.purple} fontSize="11.5"
               fontFamily="'Inter',sans-serif" opacity={ease(clamp01((t-0.45)*4))}>-r⁻⁶ attractive</text>
           </g>
         </svg>
@@ -667,7 +688,7 @@ export default function MDMovieModule() {
         { text: "  Barostat rescales box size",     color: P.muted,  delay: 0.52 },
         { text: "",                                 color: P.muted,  delay: 0.55 },
         { text: "Berendsen (simple):",              color: P.teal,   delay: 0.58 },
-        { text: "  λ = [1 + Δt/τ(T₀/T-1)]^½",     color: P.teal,   delay: 0.62 },
+        { text: "  λ = [1 + Δt/τ(T₀/T-1)]^{1/2}", color: P.teal,   delay: 0.62 },
         { text: "  v_new = λ · v_old",              color: P.teal,   delay: 0.65 },
         { text: "  (does not give canonical!)",     color: P.red,    delay: 0.69 },
       ];
@@ -676,50 +697,62 @@ export default function MDMovieModule() {
       const tempBarOp = ease(clamp01((t - 0.15) * 4));
       const targetT = 300;
 
-      // Velocity rescaling animation
-      const rescaleT = clamp01((t - 0.35) * 2);
-
-      // Jiggling atoms to show temperature
+      // Jiggling atoms inside [426..682] x [158..334]
       const thermoAtoms = [
-        { x: 500, y: 160 }, { x: 540, y: 140 }, { x: 580, y: 170 },
-        { x: 520, y: 200 }, { x: 560, y: 190 }, { x: 600, y: 150 },
-        { x: 490, y: 220 }, { x: 640, y: 180 }, { x: 540, y: 230 },
-        { x: 580, y: 220 }, { x: 620, y: 210 }, { x: 660, y: 160 },
+        { x: 468, y: 205 }, { x: 515, y: 188 }, { x: 562, y: 215 },
+        { x: 492, y: 252 }, { x: 540, y: 242 }, { x: 590, y: 196 },
+        { x: 458, y: 288 }, { x: 632, y: 226 }, { x: 518, y: 296 },
+        { x: 568, y: 286 }, { x: 615, y: 274 }, { x: 652, y: 202 },
       ];
 
       // Current T oscillates then settles to target
       const currentT = lerp(420, targetT, ease(clamp01(t * 1.5)))
         + Math.sin(t * 20) * lerp(50, 2, clamp01(t * 1.5));
+      const thermTop = 164, thermH = 136;
+      const curThermY = lerp(thermTop + thermH - 8, thermTop + 6, clamp01((currentT - 100) / 500));
+      const tgtThermY = lerp(thermTop + thermH - 8, thermTop + 6, clamp01((targetT - 100) / 500));
 
       return (
-        <svg viewBox={`0 0 ${W} ${H}`} style={{ width: "100%" }}>
+        <svg viewBox={`0 0 ${W} ${H}`} style={{ width: "100%", display: "block" }}>
           <rect width={W} height={H} fill={P.bg} />
-          <text x={W/2} y={22} textAnchor="middle" fill={P.ink} fontSize="15" fontWeight="500"
-            fontFamily="'Inter',sans-serif" opacity={tOp}>Thermostats & Ensembles</text>
-          <line x1={400} y1={32} x2={400} y2={415} stroke={P.border} strokeWidth="1" opacity={tOp*0.6} />
+          <text x={W/2} y={46} textAnchor="middle" fill={P.ink} fontSize="16" fontWeight="500"
+            fontFamily="'Inter',sans-serif" opacity={tOp}>Thermostats &amp; Ensembles</text>
+          <line x1={400} y1={58} x2={400} y2={506} stroke={P.border} strokeWidth="1" opacity={tOp*0.6} />
 
           {/* LEFT panel */}
-          <rect x={LX} y={32} width={380} height={380} rx="7"
+          <rect x={LX} y={58} width={380} height={448} rx="7"
             fill={P.surface} stroke={P.border} strokeWidth="1" opacity={tOp*0.4} />
           {eqLines.map((ln, i) => {
             const op = ease(clamp01((t - ln.delay) * 5));
             if (!ln.text) return null;
             return (
-              <text key={i} x={LX+14} y={52 + i*17} fill={ln.color} fontSize="9.5"
-                fontFamily="'Fira Code','Consolas',monospace" opacity={op}>{ln.text}</text>
+              <text key={i} x={LX+14} y={82 + i*20.5} fill={ln.color} fontSize="11.5"
+                fontFamily="'Fira Code','Consolas',monospace" opacity={op}>{svgFx(ln.text)}</text>
             );
           })}
 
           {/* RIGHT panel */}
-          <rect x={410} y={32} width={340} height={380} rx="7"
+          <rect x={410} y={58} width={340} height={448} rx="7"
             fill={P.surface} stroke={P.border} strokeWidth="1" opacity={tOp*0.4} />
-          <text x={580} y={52} textAnchor="middle" fill={P.amber} fontSize="11" fontWeight="500"
+          <text x={580} y={82} textAnchor="middle" fill={P.amber} fontSize="13" fontWeight="500"
             fontFamily="'Inter',sans-serif" opacity={ease(clamp01((t-0.05)*5))}>
             Temperature Control (NVT)
           </text>
 
+          {/* Current temperature readout */}
+          <g opacity={tempBarOp}>
+            <rect x={426} y={94} width={256} height={54} rx="6"
+              fill={P.panel} stroke={P.border} strokeWidth="1" />
+            <text x={440} y={115} fill={P.muted} fontSize="12" fontFamily="'Inter',sans-serif">Current T:</text>
+            <text x={552} y={115} fill={currentT > targetT + 20 ? P.red : P.amber} fontSize="12.5" fontWeight="500"
+              fontFamily="'Fira Code','Consolas',monospace">{Math.round(currentT)} K</text>
+            <text x={440} y={138} fill={P.muted} fontSize="12" fontFamily="'Inter',sans-serif">Target T₀:</text>
+            <text x={552} y={138} fill={P.ok} fontSize="12.5" fontWeight="500"
+              fontFamily="'Fira Code','Consolas',monospace">{targetT} K</text>
+          </g>
+
           {/* Simulation box with jiggling atoms */}
-          <rect x={430} y={120} width={270} height={150} rx="6"
+          <rect x={426} y={158} width={256} height={176} rx="6"
             fill="none" stroke={P.dim} strokeWidth="1" opacity={tOp * 0.6} />
           {thermoAtoms.map((atom, i) => {
             const jiggle = 6 * Math.sin(t * 30 + i * 2.1) * lerp(1, 0.3, ease(clamp01(t * 1.5)));
@@ -735,39 +768,26 @@ export default function MDMovieModule() {
           {/* Temperature display */}
           <g opacity={tempBarOp}>
             {/* Thermometer */}
-            <rect x={710} y={130} width={18} height={130} rx="9" fill={P.panel} stroke={P.border} strokeWidth="1" />
-            <rect x={712} y={lerp(255, 135, clamp01((currentT - 100) / 500))} width={14}
-              height={260 - lerp(255, 135, clamp01((currentT - 100) / 500))} rx="7"
-              fill={currentT > targetT + 20 ? P.red : currentT < targetT - 20 ? P.blue : P.amber} opacity={0.8} />
-            <circle cx={719} cy={270} r={12} fill={currentT > targetT + 20 ? P.red : P.amber} opacity={0.8} />
-            <text x={719} y={274} textAnchor="middle" fill="#fff" fontSize="7" fontWeight="500"
+            <rect x={694} y={thermTop} width={18} height={thermH} rx="9" fill={P.panel} stroke={P.border} strokeWidth="1" />
+            <rect x={696} y={curThermY} width={14}
+              height={thermTop + thermH - curThermY} rx="7"
+              fill={currentT > targetT + 20 ? P.red : currentT < targetT - 20 ? P.blue : P.amber} opacity={0.85} />
+            <circle cx={703} cy={312} r={14} fill={P.bg} stroke={currentT > targetT + 20 ? P.red : P.amber} strokeWidth="2" />
+            <text x={703} y={316} textAnchor="middle" fill={currentT > targetT + 20 ? P.red : P.amber} fontSize="11.5" fontWeight="600"
               fontFamily="'Inter',sans-serif">T</text>
 
             {/* Target line */}
-            <line x1={706} y1={lerp(255, 135, clamp01((targetT - 100) / 500))}
-              x2={735} y2={lerp(255, 135, clamp01((targetT - 100) / 500))}
+            <line x1={688} y1={tgtThermY} x2={718} y2={tgtThermY}
               stroke={P.ok} strokeWidth="1.5" strokeDasharray="3,2" />
-            <text x={738} y={lerp(255, 135, clamp01((targetT - 100) / 500)) + 4} fill={P.ok} fontSize="8"
+            <text x={722} y={tgtThermY + 4} fill={P.ok} fontSize="11.5"
               fontFamily="'Inter',sans-serif">T₀</text>
-          </g>
-
-          {/* Current temperature readout */}
-          <g opacity={tempBarOp}>
-            <rect x={430} y={65} width={160} height={46} rx="6"
-              fill={P.panel} stroke={P.border} strokeWidth="1" />
-            <text x={440} y={82} fill={P.muted} fontSize="9" fontFamily="'Inter',sans-serif">Current T:</text>
-            <text x={525} y={82} fill={currentT > targetT + 20 ? P.red : P.amber} fontSize="11" fontWeight="500"
-              fontFamily="'Fira Code','Consolas',monospace">{Math.round(currentT)} K</text>
-            <text x={440} y={102} fill={P.muted} fontSize="9" fontFamily="'Inter',sans-serif">Target T₀:</text>
-            <text x={525} y={102} fill={P.ok} fontSize="11" fontWeight="500"
-              fontFamily="'Fira Code','Consolas',monospace">{targetT} K</text>
           </g>
 
           {/* Ensemble comparison */}
           <g opacity={ease(clamp01((t-0.55)*4))}>
-            <rect x={430} y={290} width={300} height={105} rx="6"
+            <rect x={422} y={346} width={316} height={148} rx="6"
               fill={P.panel} stroke={P.border} strokeWidth="1" />
-            <text x={580} y={310} textAnchor="middle" fill={P.ink} fontSize="10" fontWeight="500"
+            <text x={580} y={370} textAnchor="middle" fill={P.ink} fontSize="12.5" fontWeight="500"
               fontFamily="'Inter',sans-serif">Ensemble Comparison</text>
             {[
               { name: "NVE", fixed: "N, V, E", varies: "T, P", color: P.green },
@@ -775,13 +795,13 @@ export default function MDMovieModule() {
               { name: "NPT", fixed: "N, P, T", varies: "E, V", color: P.purple },
             ].map((ens, i) => (
               <g key={i} opacity={ease(clamp01((t - 0.58 - i * 0.06) * 5))}>
-                <rect x={440} y={318 + i * 24} width={45} height={18} rx="4"
+                <rect x={432} y={384 + i * 35} width={52} height={24} rx="5"
                   fill={ens.color+"20"} stroke={ens.color+"60"} strokeWidth="1" />
-                <text x={462} y={331 + i * 24} textAnchor="middle" fill={ens.color}
-                  fontSize="9" fontWeight="500" fontFamily="'Inter',sans-serif">{ens.name}</text>
-                <text x={498} y={331 + i * 24} fill={P.muted} fontSize="8.5"
+                <text x={458} y={400 + i * 35} textAnchor="middle" fill={ens.color}
+                  fontSize="11.5" fontWeight="500" fontFamily="'Inter',sans-serif">{ens.name}</text>
+                <text x={494} y={400 + i * 35} fill={P.muted} fontSize="11.5"
                   fontFamily="'Inter',sans-serif">Fixed: {ens.fixed}</text>
-                <text x={620} y={331 + i * 24} fill={P.dim} fontSize="8.5"
+                <text x={614} y={400 + i * 35} fill={P.muted} fontSize="11.5"
                   fontFamily="'Inter',sans-serif">Varies: {ens.varies}</text>
               </g>
             ))}
@@ -801,7 +821,10 @@ export default function MDMovieModule() {
         {
           name: "NVE", subtitle: "Microcanonical",
           color: P.green, fixed: "N, V, E", varies: "T, P",
-          analogy: "A perfectly insulated thermos — no heat in or out, total energy stays constant.",
+          analogyLines: [
+            "A perfectly insulated thermos — no heat enters",
+            "or leaves, so total energy stays constant.",
+          ],
           desc: [
             "No thermostat, no barostat",
             "Total energy E = KE + PE = const",
@@ -812,7 +835,10 @@ export default function MDMovieModule() {
         {
           name: "NVT", subtitle: "Canonical",
           color: P.amber, fixed: "N, V, T", varies: "E, P",
-          analogy: "A lab experiment in a water bath — the bath keeps temperature constant no matter what.",
+          analogyLines: [
+            "A lab experiment in a water bath — the bath",
+            "keeps temperature constant no matter what.",
+          ],
           desc: [
             "Thermostat controls temperature",
             "Nosé-Hoover: ṗᵢ = Fᵢ - ξ·pᵢ",
@@ -823,7 +849,10 @@ export default function MDMovieModule() {
         {
           name: "NPT", subtitle: "Isothermal-Isobaric",
           color: P.purple, fixed: "N, P, T", varies: "E, V",
-          analogy: "A balloon in a room — pressure and temperature match the surroundings, volume adjusts.",
+          analogyLines: [
+            "A balloon in a room — pressure and temperature",
+            "match the room while the volume adjusts.",
+          ],
           desc: [
             "Thermostat + Barostat",
             "Box volume V changes to fix P",
@@ -836,21 +865,21 @@ export default function MDMovieModule() {
       const ens = ensembles[phase];
       const eOp = ease(clamp01(phaseT * 3));
 
+      // Simulation box inside right panel
+      const boxX = 414, boxY = 140;
+      const boxBaseW = 220, boxBaseH = 220;
+
       // Atoms — 12 atoms in box
       const baseAtoms = [];
       for (let i = 0; i < 12; i++) {
         baseAtoms.push({
-          x: 440 + (i % 4) * 50 + 15,
-          y: 120 + Math.floor(i / 4) * 50 + 15,
+          x: boxX + 28 + (i % 4) * 54,
+          y: boxY + 36 + Math.floor(i / 4) * 74,
           color: [P.blue, P.red, P.green, P.amber, P.purple, P.teal, P.pink][i % 7]
         });
       }
 
-      // Right panel starts at x=390, simulation box inside
-      const boxX = 400, boxY = 100;
-      const boxBaseW = 220, boxBaseH = 190;
-
-      const boxScale = phase === 2 ? 1 + 0.06 * Math.sin(phaseT * Math.PI * 4) : 1;
+      const boxScale = phase === 2 ? 1 + 0.05 * Math.sin(phaseT * Math.PI * 4) : 1;
       const boxW = boxBaseW * boxScale;
       const boxH = boxBaseH * boxScale;
       const boxOffX = (boxBaseW - boxW) / 2;
@@ -867,55 +896,55 @@ export default function MDMovieModule() {
           : 300 + 5 * Math.sin(phaseT * 10);
 
       return (
-        <svg viewBox={`0 0 ${W} ${H}`} style={{ width: "100%" }}>
+        <svg viewBox={`0 0 ${W} ${H}`} style={{ width: "100%", display: "block" }}>
           <rect width={W} height={H} fill={P.bg} />
-          <text x={W/2} y={22} textAnchor="middle" fill={P.ink} fontSize="15" fontWeight="500"
+          <text x={W/2} y={46} textAnchor="middle" fill={P.ink} fontSize="16" fontWeight="500"
             fontFamily="'Inter',sans-serif" opacity={tOp}>Statistical Ensembles</text>
 
           {/* Clickable phase pills */}
           {ensembles.map((e, i) => {
             const active = i === phase;
-            const px = W/2 + (i - 1) * 100 - 42;
+            const px = W/2 + (i - 1) * 106 - 45;
             return (
               <g key={i} opacity={tOp} style={{ cursor: "pointer" }} onClick={() => setEnsemblePhase(i)}>
-                <rect x={px} y={34} width={84} height={22} rx={11}
+                <rect x={px} y={60} width={90} height={26} rx={13}
                   fill={active ? e.color + "30" : P.surface}
                   stroke={active ? e.color : P.border} strokeWidth={active ? 2 : 1} />
-                <text x={px + 42} y={49} textAnchor="middle"
-                  fill={active ? e.color : P.muted} fontSize="10" fontWeight="500"
+                <text x={px + 45} y={77} textAnchor="middle"
+                  fill={active ? e.color : P.muted} fontSize="12" fontWeight="500"
                   fontFamily="'Inter',sans-serif" style={{ pointerEvents: "none" }}>{e.name}</text>
               </g>
             );
           })}
 
           {/* Divider */}
-          <line x1={380} y1={62} x2={380} y2={410} stroke={P.border} strokeWidth="1" opacity={tOp * 0.5} />
+          <line x1={384} y1={96} x2={384} y2={472} stroke={P.border} strokeWidth="1" opacity={tOp * 0.5} />
 
-          {/* LEFT PANEL — Info (narrower: width 360) */}
-          <rect x={LX} y={62} width={360} height={345} rx="7"
+          {/* LEFT PANEL — Info */}
+          <rect x={LX} y={96} width={366} height={376} rx="7"
             fill={P.surface} stroke={P.border} strokeWidth="1" opacity={tOp * 0.4} />
 
           {/* Ensemble name + subtitle */}
-          <text x={LX + 14} y={84} fill={ens.color} fontSize="15" fontWeight="500"
+          <text x={LX + 16} y={124} fill={ens.color} fontSize="16" fontWeight="500"
             fontFamily="'Inter',sans-serif" opacity={eOp}>{ens.name}</text>
-          <text x={LX + 14 + ens.name.length * 10} y={84} fill={P.muted} fontSize="10"
-            fontFamily="'Inter',sans-serif" opacity={eOp}> — {ens.subtitle}</text>
+          <text x={LX + 66} y={124} fill={P.muted} fontSize="12.5"
+            fontFamily="'Inter',sans-serif" opacity={eOp}>— {ens.subtitle}</text>
 
           {/* Fixed / Varies */}
           <g opacity={ease(clamp01((phaseT - 0.05) * 4))}>
-            <rect x={LX + 14} y={94} width={155} height={22} rx={5}
+            <rect x={LX + 14} y={138} width={164} height={26} rx={5}
               fill={ens.color + "15"} stroke={ens.color + "40"} strokeWidth="1" />
-            <text x={LX + 22} y={109} fill={ens.color} fontSize="9.5" fontWeight="500"
+            <text x={LX + 96} y={155} textAnchor="middle" fill={ens.color} fontSize="11.5" fontWeight="500"
               fontFamily="'Fira Code','Consolas',monospace">Fixed: {ens.fixed}</text>
-            <rect x={LX + 178} y={94} width={155} height={22} rx={5}
+            <rect x={LX + 188} y={138} width={164} height={26} rx={5}
               fill={P.panel} stroke={P.border} strokeWidth="1" />
-            <text x={LX + 186} y={109} fill={P.muted} fontSize="9.5" fontWeight="500"
+            <text x={LX + 270} y={155} textAnchor="middle" fill={P.muted} fontSize="11.5" fontWeight="500"
               fontFamily="'Fira Code','Consolas',monospace">Varies: {ens.varies}</text>
           </g>
 
           {/* Description lines */}
           {ens.desc.map((line, i) => (
-            <text key={i} x={LX + 20} y={138 + i * 19} fill={P.ink} fontSize="9.5"
+            <text key={i} x={LX + 16} y={190 + i * 23} fill={P.ink} fontSize="11.5"
               fontFamily="'Fira Code','Consolas',monospace"
               opacity={ease(clamp01((phaseT - 0.08 - i * 0.04) * 5))}>
               {"\u2022"} {line}
@@ -924,71 +953,69 @@ export default function MDMovieModule() {
 
           {/* Analogy box */}
           <g opacity={ease(clamp01((phaseT - 0.20) * 4))}>
-            <rect x={LX + 8} y={224} width={344} height={68} rx="8"
+            <rect x={LX + 10} y={278} width={346} height={94} rx="8"
               fill={ens.color + "08"} stroke={ens.color + "35"} strokeWidth="1.5" />
-            <text x={LX + 20} y={243} fill={ens.color} fontSize="9.5" fontWeight="500"
+            <text x={LX + 22} y={300} fill={ens.color} fontSize="12" fontWeight="500"
               fontFamily="'Inter',sans-serif">Real-world analogy:</text>
-            <text x={LX + 20} y={261} fill={P.ink} fontSize="9"
-              fontFamily="'Inter',sans-serif" opacity={0.85}>{ens.analogy.substring(0, 52)}</text>
-            {ens.analogy.length > 52 && (
-              <text x={LX + 20} y={278} fill={P.ink} fontSize="9"
-                fontFamily="'Inter',sans-serif" opacity={0.85}>{ens.analogy.substring(52)}</text>
-            )}
+            {ens.analogyLines.map((al, ai) => (
+              <text key={ai} x={LX + 22} y={324 + ai * 22} fill={P.ink} fontSize="11.5"
+                fontFamily="'Inter',sans-serif" opacity={0.92}>{al}</text>
+            ))}
           </g>
 
           {/* Analogy icon */}
           <g opacity={ease(clamp01((phaseT - 0.25) * 4))}>
             {phase === 0 && (
               <g>
-                <rect x={LX + 280} y={305} width={40} height={50} rx="6"
+                <rect x={LX + 265} y={394} width={48} height={58} rx="6"
                   fill={P.green + "20"} stroke={P.green} strokeWidth="1.5" />
-                <rect x={LX + 286} y={301} width={28} height={8} rx="3"
-                  fill={P.green} opacity={0.6} />
-                <text x={LX + 300} y={336} textAnchor="middle" fill={P.green}
-                  fontSize="10" fontWeight="500">E</text>
-                <line x1={LX + 274} y1={318} x2={LX + 274} y2={348}
-                  stroke={P.red + "50"} strokeWidth="2" strokeDasharray="3,3" />
-                <text x={LX + 268} y={335} textAnchor="end" fill={P.red}
-                  fontSize="7" opacity={0.7}>no heat</text>
+                <rect x={LX + 273} y={388} width={32} height={8} rx="3"
+                  fill={P.green} opacity={0.65} />
+                <text x={LX + 289} y={428} textAnchor="middle" fill={P.green}
+                  fontSize="13" fontWeight="500" fontFamily="'Inter',sans-serif">E</text>
+                <line x1={LX + 254} y1={404} x2={LX + 254} y2={444}
+                  stroke={P.red + "60"} strokeWidth="2" strokeDasharray="3,3" />
+                <text x={LX + 244} y={428} textAnchor="end" fill={P.red}
+                  fontSize="11.5" fontFamily="'Inter',sans-serif" opacity={0.92}>no heat</text>
               </g>
             )}
             {phase === 1 && (
               <g>
-                <rect x={LX + 260} y={305} width={80} height={50} rx="6"
+                <rect x={LX + 210} y={392} width={142} height={62} rx="6"
                   fill={P.amber + "15"} stroke={P.amber} strokeWidth="1.5" />
-                <rect x={LX + 270} y={313} width={22} height={30} rx="4"
+                <rect x={LX + 220} y={404} width={44} height={38} rx="4"
                   fill={P.panel} stroke={P.amber + "60"} strokeWidth="1" />
-                <text x={LX + 281} y={332} textAnchor="middle" fill={P.amber}
-                  fontSize="7" fontWeight="500">sys</text>
+                <text x={LX + 242} y={427} textAnchor="middle" fill={P.amber}
+                  fontSize="11.5" fontWeight="500" fontFamily="'Inter',sans-serif">sys</text>
                 {[0, 1, 2].map(j => (
-                  <path key={j} d={`M${LX + 298} ${316 + j * 10} q5 ${3 * Math.sin(phaseT * 10 + j)} 10 0 q5 ${-3 * Math.sin(phaseT * 10 + j)} 10 0`}
-                    fill="none" stroke={P.amber} strokeWidth="1" opacity={0.5} />
+                  <path key={j} d={`M${LX + 270} ${410 + j * 12} q6 ${3 * Math.sin(phaseT * 10 + j)} 12 0 q6 ${-3 * Math.sin(phaseT * 10 + j)} 12 0`}
+                    fill="none" stroke={P.amber} strokeWidth="1.2" opacity={0.65} />
                 ))}
-                <text x={LX + 318} y={332} fill={P.amber}
-                  fontSize="7" fontWeight="500">bath</text>
+                <text x={LX + 302} y={427} fill={P.amber}
+                  fontSize="11.5" fontWeight="500" fontFamily="'Inter',sans-serif">bath</text>
               </g>
             )}
             {phase === 2 && (
               <g>
-                <ellipse cx={LX + 300} cy={328} rx={18 + 4 * Math.sin(phaseT * Math.PI * 4)}
-                  ry={22 + 5 * Math.sin(phaseT * Math.PI * 4)}
+                <ellipse cx={LX + 288} cy={418} rx={22 + 4 * Math.sin(phaseT * Math.PI * 4)}
+                  ry={24 + 5 * Math.sin(phaseT * Math.PI * 4)}
                   fill={P.purple + "20"} stroke={P.purple} strokeWidth="1.5" />
-                <line x1={LX + 300} y1={350 + 5 * Math.sin(phaseT * Math.PI * 4)}
-                  x2={LX + 300} y2={365}
+                <line x1={LX + 288} y1={442 + 5 * Math.sin(phaseT * Math.PI * 4)}
+                  x2={LX + 288} y2={462}
                   stroke={P.purple} strokeWidth="1.5" />
-                <text x={LX + 300} y={333} textAnchor="middle" fill={P.purple}
-                  fontSize="9" fontWeight="500">V</text>
+                <text x={LX + 288} y={423} textAnchor="middle" fill={P.purple}
+                  fontSize="12" fontWeight="500" fontFamily="'Inter',sans-serif">V</text>
               </g>
             )}
           </g>
 
-          {/* RIGHT PANEL — Animated simulation box (pushed right) */}
-          <rect x={boxX - 6} y={boxY - 24} width={boxBaseW + 50} height={boxBaseH + 80} rx="8"
+          {/* RIGHT PANEL — Animated simulation box */}
+          <rect x={RX} y={96} width={RW} height={376} rx="8"
             fill={P.surface} stroke={P.border} strokeWidth="1" opacity={tOp * 0.4} />
 
           {/* Box label */}
-          <text x={boxX + boxBaseW / 2 + 10} y={boxY - 6} textAnchor="middle"
-            fill={ens.color} fontSize="9.5" fontWeight="500" fontFamily="'Inter',sans-serif"
+          <text x={RX + RW / 2} y={120} textAnchor="middle"
+            fill={ens.color} fontSize="12.5" fontWeight="500" fontFamily="'Inter',sans-serif"
             opacity={eOp}>
             {phase === 0 ? "Isolated Box (no heat exchange)" : phase === 1 ? "Box + Thermostat (T control)" : "Flexible Box (V adjusts for P)"}
           </text>
@@ -1023,44 +1050,44 @@ export default function MDMovieModule() {
           {/* NVE: energy bar */}
           {phase === 0 && (
             <g opacity={ease(clamp01((phaseT - 0.15) * 4))}>
-              <rect x={boxX + boxBaseW + 16} y={boxY + 10} width={14} height={170} rx="7"
+              <rect x={662} y={152} width={16} height={196} rx="8"
                 fill={P.panel} stroke={P.border} strokeWidth="1" />
-              <rect x={boxX + boxBaseW + 18} y={boxY + 10 + 170 * (1 - 0.5 - 0.15 * Math.sin(phaseT * 12))}
-                width={10} height={170 * (0.5 + 0.15 * Math.sin(phaseT * 12))} rx="5"
-                fill={P.red} opacity={0.7} />
-              <rect x={boxX + boxBaseW + 18} y={boxY + 12}
-                width={10} height={170 * (0.5 - 0.15 * Math.sin(phaseT * 12))} rx="5"
-                fill={P.blue} opacity={0.7} />
-              <text x={boxX + boxBaseW + 24} y={boxY + 195} textAnchor="middle"
-                fill={P.green} fontSize="7" fontWeight="500">E=const</text>
-              <text x={boxX + boxBaseW + 38} y={boxY + 60} fill={P.blue}
-                fontSize="6" fontWeight="500">PE</text>
-              <text x={boxX + boxBaseW + 38} y={boxY + 150} fill={P.red}
-                fontSize="6" fontWeight="500">KE</text>
+              <rect x={664} y={152 + 196 * (1 - 0.5 - 0.15 * Math.sin(phaseT * 12))}
+                width={12} height={196 * (0.5 + 0.15 * Math.sin(phaseT * 12))} rx="6"
+                fill={P.red} opacity={0.75} />
+              <rect x={664} y={154}
+                width={12} height={196 * (0.5 - 0.15 * Math.sin(phaseT * 12))} rx="6"
+                fill={P.blue} opacity={0.75} />
+              <text x={686} y={204} fill={P.blue}
+                fontSize="11.5" fontWeight="500" fontFamily="'Inter',sans-serif">PE</text>
+              <text x={686} y={304} fill={P.red}
+                fontSize="11.5" fontWeight="500" fontFamily="'Inter',sans-serif">KE</text>
+              <text x={684} y={378} textAnchor="middle"
+                fill={P.green} fontSize="11.5" fontWeight="500" fontFamily="'Inter',sans-serif">E = const</text>
             </g>
           )}
 
           {/* NVT: temperature gauge */}
           {phase === 1 && (
             <g opacity={ease(clamp01((phaseT - 0.10) * 4))}>
-              <rect x={boxX + boxBaseW + 16} y={boxY + 10} width={14} height={150} rx="7"
+              <rect x={662} y={152} width={16} height={176} rx="8"
                 fill={P.panel} stroke={P.border} strokeWidth="1" />
-              <rect x={boxX + boxBaseW + 18}
-                y={boxY + 10 + 150 * (1 - clamp01((nvtTemp - 100) / 500))}
-                width={10}
-                height={150 * clamp01((nvtTemp - 100) / 500)} rx="5"
-                fill={nvtTemp > 350 ? P.red : nvtTemp < 250 ? P.blue : P.amber} opacity={0.7} />
-              <circle cx={boxX + boxBaseW + 24} cy={boxY + 170} r={9}
-                fill={P.amber} opacity={0.8} />
-              <text x={boxX + boxBaseW + 24} y={boxY + 174} textAnchor="middle"
-                fill="#fff" fontSize="6" fontWeight="500">T</text>
-              <line x1={boxX + boxBaseW + 12} y1={boxY + 10 + 150 * (1 - clamp01((300 - 100) / 500))}
-                x2={boxX + boxBaseW + 36} y2={boxY + 10 + 150 * (1 - clamp01((300 - 100) / 500))}
+              <rect x={664}
+                y={152 + 176 * (1 - clamp01((nvtTemp - 100) / 500))}
+                width={12}
+                height={176 * clamp01((nvtTemp - 100) / 500)} rx="6"
+                fill={nvtTemp > 350 ? P.red : nvtTemp < 250 ? P.blue : P.amber} opacity={0.8} />
+              <circle cx={670} cy={340} r={13}
+                fill={P.bg} stroke={P.amber} strokeWidth="2" />
+              <text x={670} y={344} textAnchor="middle"
+                fill={P.amber} fontSize="11.5" fontWeight="600" fontFamily="'Inter',sans-serif">T</text>
+              <line x1={656} y1={152 + 176 * (1 - clamp01((300 - 100) / 500))}
+                x2={684} y2={152 + 176 * (1 - clamp01((300 - 100) / 500))}
                 stroke={P.ok} strokeWidth="1.5" strokeDasharray="3,2" />
-              <text x={boxX + boxBaseW + 40} y={boxY + 10 + 150 * (1 - clamp01((300 - 100) / 500)) + 3}
-                fill={P.ok} fontSize="6">T₀</text>
-              <text x={boxX + boxBaseW + 24} y={boxY + 195} textAnchor="middle"
-                fill={P.amber} fontSize="7" fontWeight="500">{Math.round(nvtTemp)}K</text>
+              <text x={688} y={152 + 176 * (1 - clamp01((300 - 100) / 500)) + 4}
+                fill={P.ok} fontSize="11.5" fontFamily="'Inter',sans-serif">T₀</text>
+              <text x={670} y={378} textAnchor="middle"
+                fill={P.amber} fontSize="11.5" fontWeight="500" fontFamily="'Fira Code','Consolas',monospace">{Math.round(nvtTemp)} K</text>
             </g>
           )}
 
@@ -1076,10 +1103,10 @@ export default function MDMovieModule() {
                 <line key={i} x1={arr.x1} y1={arr.y1}
                   x2={arr.x1 + arr.dx * (1 + 0.5 * Math.sin(phaseT * Math.PI * 4))}
                   y2={arr.y1 + arr.dy * (1 + 0.5 * Math.sin(phaseT * Math.PI * 4))}
-                  stroke={P.purple} strokeWidth="2" opacity={0.6} />
+                  stroke={P.purple} strokeWidth="2" opacity={0.75} />
               ))}
-              <text x={boxX + boxBaseW / 2} y={boxY + boxBaseH + 25} textAnchor="middle"
-                fill={P.purple} fontSize="8" fontWeight="500">
+              <text x={boxX + boxBaseW / 2} y={406} textAnchor="middle"
+                fill={P.purple} fontSize="12" fontWeight="500" fontFamily="'Inter',sans-serif">
                 V = {(boxScale * 100).toFixed(0)}% | P = const
               </text>
             </g>
@@ -1087,11 +1114,11 @@ export default function MDMovieModule() {
 
           {/* Bottom comparison strip */}
           <g opacity={ease(clamp01((phaseT - 0.40) * 3))}>
-            <rect x={LX} y={H - 16} width={W - 2 * LX} height={14} rx="4"
-              fill={P.panel} stroke={P.border} strokeWidth="0.5" />
-            <text x={W/2} y={H - 6} textAnchor="middle" fill={P.muted} fontSize="7"
+            <rect x={LX} y={482} width={W - 2 * LX} height={26} rx="5"
+              fill={P.panel} stroke={P.border} strokeWidth="0.8" />
+            <text x={W/2} y={499} textAnchor="middle" fill={P.muted} fontSize="11.5"
               fontFamily="'Inter',sans-serif">
-              NVE = isolated thermos | NVT = water bath experiment | NPT = balloon in a room (closest to lab)
+              NVE = isolated thermos  |  NVT = water bath  |  NPT = balloon in a room (closest to lab)
             </text>
           </g>
         </svg>
@@ -1104,30 +1131,30 @@ export default function MDMovieModule() {
 
       // MD loop steps
       const steps = [
-        { label: "Compute Forces",     desc: "F = -∇V(r)",           color: P.red,    icon: "F" },
-        { label: "Update Velocities",  desc: "v += F/m · Δt",        color: P.green,  icon: "v" },
-        { label: "Update Positions",   desc: "r += v · Δt",          color: P.blue,   icon: "r" },
-        { label: "Apply Constraints",  desc: "SHAKE/RATTLE",         color: P.amber,  icon: "C" },
-        { label: "Apply Thermostat",   desc: "Rescale v for T",      color: P.purple, icon: "T" },
-        { label: "Output Properties",  desc: "E, T, P, ...",         color: P.teal,   icon: "O" },
+        { label: "Compute Forces",     short: "F · Forces",   desc: "F = -∇V(r)",           color: P.red    },
+        { label: "Update Velocities",  short: "v · Velocity", desc: "v += F/m · Δt",        color: P.green  },
+        { label: "Update Positions",   short: "r · Position", desc: "r += v · Δt",          color: P.blue   },
+        { label: "Apply Constraints",  short: "C · Shake",    desc: "SHAKE/RATTLE",         color: P.amber  },
+        { label: "Apply Thermostat",   short: "T · Thermo",   desc: "Rescale v for T",      color: P.purple },
+        { label: "Output Properties",  short: "O · Output",   desc: "E, T, P, ...",         color: P.teal   },
       ];
 
-      // Circular loop layout
-      const cx = 575, cy = 210, loopR = 110;
+      // Elliptical loop layout
+      const cx = 575, cy = 224, loopRx = 116, loopRy = 94;
       const nSteps = steps.length;
 
       // Rotating highlight
       const highlightIdx = Math.floor(t * nSteps * 2) % nSteps;
 
       return (
-        <svg viewBox={`0 0 ${W} ${H}`} style={{ width: "100%" }}>
+        <svg viewBox={`0 0 ${W} ${H}`} style={{ width: "100%", display: "block" }}>
           <rect width={W} height={H} fill={P.bg} />
-          <text x={W/2} y={22} textAnchor="middle" fill={P.ink} fontSize="15" fontWeight="500"
+          <text x={W/2} y={46} textAnchor="middle" fill={P.ink} fontSize="16" fontWeight="500"
             fontFamily="'Inter',sans-serif" opacity={tOp}>The MD Time Integration Loop</text>
-          <line x1={400} y1={32} x2={400} y2={415} stroke={P.border} strokeWidth="1" opacity={tOp*0.6} />
+          <line x1={390} y1={58} x2={390} y2={506} stroke={P.border} strokeWidth="1" opacity={tOp*0.6} />
 
           {/* LEFT panel — pseudocode */}
-          <rect x={LX} y={32} width={380} height={380} rx="7"
+          <rect x={LX} y={58} width={370} height={448} rx="7"
             fill={P.surface} stroke={P.border} strokeWidth="1" opacity={tOp*0.4} />
 
           {[
@@ -1135,16 +1162,16 @@ export default function MDMovieModule() {
             { text: "",                             color: P.muted,  delay: 0.07 },
             { text: "initialize positions r(0)",    color: P.muted,  delay: 0.10 },
             { text: "initialize velocities v(0)",   color: P.muted,  delay: 0.13 },
-            { text: "  from Maxwell-Boltzmann @ T", color: P.dim,    delay: 0.16 },
+            { text: "  from Maxwell-Boltzmann @ T", color: P.muted,  delay: 0.16 },
             { text: "",                             color: P.muted,  delay: 0.19 },
             { text: "for step = 1 to N_steps:",     color: P.ink,    delay: 0.22 },
-            { text: "  F = compute_forces(r)",      color: P.red,    delay: 0.26 },
+            { text: "  F = computeForces(r)",       color: P.red,    delay: 0.26 },
             { text: "  v += 0.5*F/m*dt",            color: P.green,  delay: 0.30 },
             { text: "  r += v*dt",                  color: P.blue,   delay: 0.34 },
-            { text: "  F = compute_forces(r)",      color: P.red,    delay: 0.38 },
+            { text: "  F = computeForces(r)",       color: P.red,    delay: 0.38 },
             { text: "  v += 0.5*F/m*dt",            color: P.green,  delay: 0.42 },
-            { text: "  apply_thermostat(v, T₀)",    color: P.purple, delay: 0.46 },
-            { text: "  apply_barostat(r, P₀)",      color: P.amber,  delay: 0.50 },
+            { text: "  applyThermostat(v, T₀)",     color: P.purple, delay: 0.46 },
+            { text: "  applyBarostat(r, P₀)",       color: P.amber,  delay: 0.50 },
             { text: "  if mod(step, N_out):",       color: P.teal,   delay: 0.54 },
             { text: "    output(r, v, E, T, P)",    color: P.teal,   delay: 0.58 },
             { text: "end for",                      color: P.ink,    delay: 0.62 },
@@ -1155,79 +1182,74 @@ export default function MDMovieModule() {
             const op = ease(clamp01((t - ln.delay) * 5));
             if (!ln.text) return null;
             return (
-              <text key={i} x={LX+14} y={52 + i*17} fill={ln.color} fontSize="10"
-                fontFamily="'Fira Code','Consolas',monospace" opacity={op}>{ln.text}</text>
+              <text key={i} x={LX+14} y={82 + i*21.5} fill={ln.color} fontSize="11.5"
+                fontFamily="'Fira Code','Consolas',monospace" opacity={op}>{svgFx(ln.text)}</text>
             );
           })}
 
-          {/* RIGHT panel — circular loop diagram */}
-          <rect x={410} y={32} width={340} height={380} rx="7"
+          {/* RIGHT panel — loop diagram */}
+          <rect x={400} y={58} width={350} height={448} rx="7"
             fill={P.surface} stroke={P.border} strokeWidth="1" opacity={tOp*0.4} />
-          <text x={cx} y={52} textAnchor="middle" fill={P.blue} fontSize="11" fontWeight="500"
+          <text x={cx} y={82} textAnchor="middle" fill={P.blue} fontSize="13" fontWeight="500"
             fontFamily="'Inter',sans-serif" opacity={ease(clamp01((t-0.05)*5))}>
             Integration Cycle
           </text>
 
-          {/* Circular loop arrows */}
-          <circle cx={cx} cy={cy} r={loopR} fill="none" stroke={P.dim} strokeWidth="1.5" opacity={tOp * 0.4}
+          {/* Elliptical loop track */}
+          <ellipse cx={cx} cy={cy} rx={loopRx} ry={loopRy} fill="none" stroke={P.dim} strokeWidth="1.5" opacity={tOp * 0.45}
             strokeDasharray="6,4" />
 
           {/* Loop steps */}
           {steps.map((step, i) => {
             const angle = (i / nSteps) * Math.PI * 2 - Math.PI / 2;
-            const sx = cx + loopR * Math.cos(angle);
-            const sy = cy + loopR * Math.sin(angle);
+            const sx = cx + loopRx * Math.cos(angle);
+            const sy = cy + loopRy * Math.sin(angle);
             const op = ease(clamp01((t - 0.10 - i * 0.06) * 5));
             const isHighlighted = i === highlightIdx && t > 0.3;
-            const scale = isHighlighted ? 1.15 : 1;
+            const pillW = 102, pillH = 32;
+
+            // Midpoint arrowhead to next step
+            const midAngle = angle + Math.PI / nSteps;
+            const ax = cx + loopRx * Math.cos(midAngle);
+            const ay = cy + loopRy * Math.sin(midAngle);
+            const tx = -loopRx * Math.sin(midAngle);
+            const ty =  loopRy * Math.cos(midAngle);
+            const rotDeg = (Math.atan2(ty, tx) * 180) / Math.PI;
 
             return (
               <g key={i} opacity={op}>
-                {/* Node */}
-                <circle cx={sx} cy={sy} r={22 * scale}
-                  fill={isHighlighted ? step.color+"40" : step.color+"18"}
-                  stroke={step.color} strokeWidth={isHighlighted ? 2.5 : 1.5} />
-                <text x={sx} y={sy - 3} textAnchor="middle" fill={step.color}
-                  fontSize={isHighlighted ? "12" : "10"} fontWeight="500"
-                  fontFamily="'Inter',sans-serif">{step.icon}</text>
-                <text x={sx} y={sy + 9} textAnchor="middle" fill={step.color}
-                  fontSize="5.5" fontFamily="'Inter',sans-serif" opacity={0.8}>
-                  {step.label.split(" ")[0]}
-                </text>
+                {/* Directional arrowhead on ellipse */}
+                <polygon points="-5,-4 5,0 -5,4" fill={P.muted} opacity={0.65}
+                  transform={`translate(${ax},${ay}) rotate(${rotDeg})`} />
 
-                {/* Connecting arrow to next step */}
-                {(() => {
-                  const nextAngle = ((i + 1) / nSteps) * Math.PI * 2 - Math.PI / 2;
-                  const midAngle = (angle + nextAngle) / 2 + (i === nSteps - 1 ? Math.PI : 0);
-                  const arrowX = cx + (loopR + 5) * Math.cos(midAngle);
-                  const arrowY = cy + (loopR + 5) * Math.sin(midAngle);
-                  return (
-                    <text x={arrowX} y={arrowY} textAnchor="middle" fill={P.muted}
-                      fontSize="10" fontWeight="500" opacity={0.5}
-                      transform={`rotate(${(midAngle * 180 / Math.PI) + 90} ${arrowX} ${arrowY})`}>▼</text>
-                  );
-                })()}
+                {/* Node pill */}
+                <rect x={sx - pillW / 2} y={sy - pillH / 2} width={pillW} height={pillH} rx={16}
+                  fill={isHighlighted ? step.color+"35" : P.bg}
+                  stroke={step.color} strokeWidth={isHighlighted ? 2.5 : 1.5} />
+                <text x={sx} y={sy + 4} textAnchor="middle" fill={step.color}
+                  fontSize="11.5" fontWeight="500"
+                  fontFamily="'Inter',sans-serif">{step.short}</text>
               </g>
             );
           })}
 
           {/* Center label */}
           <g opacity={ease(clamp01((t-0.20)*4))}>
-            <text x={cx} y={cy - 5} textAnchor="middle" fill={P.ink} fontSize="11" fontWeight="500"
+            <text x={cx} y={cy - 4} textAnchor="middle" fill={P.ink} fontSize="13" fontWeight="500"
               fontFamily="'Inter',sans-serif">MD Loop</text>
-            <text x={cx} y={cy + 10} textAnchor="middle" fill={P.muted} fontSize="8"
+            <text x={cx} y={cy + 16} textAnchor="middle" fill={P.muted} fontSize="11.5"
               fontFamily="'Inter',sans-serif">repeat each Δt</text>
           </g>
 
           {/* Step details at bottom */}
           <g opacity={ease(clamp01((t-0.35)*4))}>
-            <rect x={425} y={340} width={310} height={65} rx="6"
+            <rect x={416} y={376} width={318} height={114} rx="6"
               fill={P.panel} stroke={steps[highlightIdx].color+"60"} strokeWidth="1.5" />
-            <text x={435} y={358} fill={steps[highlightIdx].color} fontSize="11" fontWeight="500"
+            <text x={432} y={404} fill={steps[highlightIdx].color} fontSize="13" fontWeight="500"
               fontFamily="'Inter',sans-serif">{steps[highlightIdx].label}</text>
-            <text x={435} y={376} fill={P.muted} fontSize="10"
+            <text x={432} y={432} fill={P.ink} fontSize="12"
               fontFamily="'Fira Code','Consolas',monospace">{steps[highlightIdx].desc}</text>
-            <text x={435} y={396} fill={P.dim} fontSize="9"
+            <text x={432} y={462} fill={P.muted} fontSize="11.5"
               fontFamily="'Inter',sans-serif">
               Step {highlightIdx + 1} of {nSteps} in each iteration
             </text>
@@ -1262,10 +1284,10 @@ export default function MDMovieModule() {
         { text: "viscosity, thermal conductivity...",   color: P.muted, delay: 0.63 },
       ];
 
-      // Animated graphs
-      const graphW = 130, graphH = 60;
+      // Animated graphs (2x2 grid inside right panel)
+      const graphW = 136, graphH = 54;
 
-      // g(r) curve
+      // g(r) curve (Col 1, Row 1: x=428..564, y_bot=150)
       const grPoints = [];
       for (let i = 0; i <= 80; i++) {
         const r = i / 80 * 4;
@@ -1274,157 +1296,156 @@ export default function MDMovieModule() {
           + 0.5 * Math.exp(-((r - 3.1) ** 2) / 0.3);
         const showFrac = clamp01((t - 0.33) * 3);
         if (i / 80 > showFrac) break;
-        const px = 425 + (i / 80) * graphW;
-        const py = 105 - (Math.min(gr, 3.5) / 3.5) * graphH;
+        const px = 428 + (i / 80) * graphW;
+        const py = 150 - (Math.min(gr, 3.5) / 3.5) * graphH;
         grPoints.push(`${px},${py}`);
       }
 
-      // MSD curve (linear for diffusion)
+      // MSD curve (Col 2, Row 1: x=594..730, y_bot=150)
       const msdPoints = [];
       for (let i = 0; i <= 80; i++) {
         const tFrac = i / 80;
         const showFrac = clamp01((t - 0.46) * 3);
         if (tFrac > showFrac) break;
         const msd = 6 * 0.05 * tFrac + 0.3 * Math.sin(tFrac * 8) * 0.1;
-        const px = 590 + tFrac * graphW;
-        const py = 105 - (msd / 0.35) * graphH;
+        const px = 594 + tFrac * graphW;
+        const py = 150 - (msd / 0.35) * graphH;
         msdPoints.push(`${px},${py}`);
       }
 
-      // Temperature fluctuation
+      // Temperature fluctuation (Col 1, Row 2: x=428..564, y_bot=264)
       const tempPoints = [];
       for (let i = 0; i <= 80; i++) {
         const tFrac = i / 80;
         const showFrac = clamp01((t - 0.10) * 3);
         if (tFrac > showFrac) break;
         const temp = 300 + 15 * Math.sin(tFrac * 12) + 8 * Math.cos(tFrac * 7);
-        const px = 425 + tFrac * graphW;
-        const py = 210 - ((temp - 260) / 80) * graphH;
+        const px = 428 + tFrac * graphW;
+        const py = 264 - ((temp - 260) / 80) * graphH;
         tempPoints.push(`${px},${py}`);
       }
 
-      // Pressure fluctuation
+      // Pressure fluctuation (Col 2, Row 2: x=594..730, y_bot=264)
       const pressPoints = [];
       for (let i = 0; i <= 80; i++) {
         const tFrac = i / 80;
         const showFrac = clamp01((t - 0.23) * 3);
         if (tFrac > showFrac) break;
         const press = 1 + 0.3 * Math.sin(tFrac * 15) + 0.15 * Math.cos(tFrac * 9);
-        const px = 590 + tFrac * graphW;
-        const py = 210 - ((press - 0.3) / 1.4) * graphH;
+        const px = 594 + tFrac * graphW;
+        const py = 264 - ((press - 0.3) / 1.4) * graphH;
         pressPoints.push(`${px},${py}`);
       }
 
       return (
-        <svg viewBox={`0 0 ${W} ${H}`} style={{ width: "100%" }}>
+        <svg viewBox={`0 0 ${W} ${H}`} style={{ width: "100%", display: "block" }}>
           <rect width={W} height={H} fill={P.bg} />
-          <text x={W/2} y={22} textAnchor="middle" fill={P.ink} fontSize="15" fontWeight="500"
+          <text x={W/2} y={46} textAnchor="middle" fill={P.ink} fontSize="16" fontWeight="500"
             fontFamily="'Inter',sans-serif" opacity={tOp}>Measurable Properties</text>
-          <line x1={400} y1={32} x2={400} y2={415} stroke={P.border} strokeWidth="1" opacity={tOp*0.6} />
+          <line x1={400} y1={58} x2={400} y2={506} stroke={P.border} strokeWidth="1" opacity={tOp*0.6} />
 
           {/* LEFT panel */}
-          <rect x={LX} y={32} width={380} height={380} rx="7"
+          <rect x={LX} y={58} width={380} height={448} rx="7"
             fill={P.surface} stroke={P.border} strokeWidth="1" opacity={tOp*0.4} />
           {propLines.map((ln, i) => {
             const op = ease(clamp01((t - ln.delay) * 5));
             if (!ln.text) return null;
             return (
-              <text key={i} x={LX+14} y={52 + i*18.5} fill={ln.color} fontSize="10"
-                fontFamily="'Fira Code','Consolas',monospace" opacity={op}>{ln.text}</text>
+              <text key={i} x={LX+14} y={84 + i*22} fill={ln.color} fontSize="12"
+                fontFamily="'Fira Code','Consolas',monospace" opacity={op}>{svgFx(ln.text)}</text>
             );
           })}
 
           {/* RIGHT panel — graphs */}
-          <rect x={410} y={32} width={340} height={380} rx="7"
+          <rect x={410} y={58} width={340} height={448} rx="7"
             fill={P.surface} stroke={P.border} strokeWidth="1" opacity={tOp*0.4} />
 
           {/* g(r) graph */}
           <g opacity={ease(clamp01((t-0.30)*4))}>
-            <text x={490} y={48} textAnchor="middle" fill={P.purple} fontSize="10" fontWeight="500"
-              fontFamily="'Inter',sans-serif">g(r)</text>
-            <rect x={420} y={45} width={graphW+10} height={graphH+10} rx="4"
+            <rect x={420} y={70} width={152} height={104} rx="5"
               fill={P.panel} stroke={P.border} strokeWidth="0.8" />
-            <line x1={425} y1={105} x2={425+graphW} y2={105} stroke={P.dim} strokeWidth="0.5" />
-            <line x1={425} y1={105} x2={425} y2={45} stroke={P.dim} strokeWidth="0.5" />
+            <text x={496} y={88} textAnchor="middle" fill={P.purple} fontSize="11.5" fontWeight="500"
+              fontFamily="'Inter',sans-serif">g(r)</text>
+            <line x1={428} y1={150} x2={428+graphW} y2={150} stroke={P.dim} strokeWidth="0.6" />
+            <line x1={428} y1={150} x2={428} y2={96} stroke={P.dim} strokeWidth="0.6" />
             {grPoints.length > 1 && (
               <polyline points={grPoints.join(" ")} fill="none" stroke={P.purple} strokeWidth="1.8" />
             )}
-            <text x={425} y={115} fill={P.dim} fontSize="7" fontFamily="'Inter',sans-serif">0</text>
-            <text x={555} y={115} fill={P.dim} fontSize="7" fontFamily="'Inter',sans-serif">r</text>
+            <text x={432} y={166} fill={P.muted} fontSize="11.5" fontFamily="'Inter',sans-serif">0</text>
+            <text x={562} y={166} textAnchor="end" fill={P.muted} fontSize="11.5" fontFamily="'Inter',sans-serif">r</text>
           </g>
 
           {/* MSD graph */}
           <g opacity={ease(clamp01((t-0.43)*4))}>
-            <text x={655} y={48} textAnchor="middle" fill={P.teal} fontSize="10" fontWeight="500"
-              fontFamily="'Inter',sans-serif">MSD(t)</text>
-            <rect x={585} y={45} width={graphW+10} height={graphH+10} rx="4"
+            <rect x={586} y={70} width={152} height={104} rx="5"
               fill={P.panel} stroke={P.border} strokeWidth="0.8" />
-            <line x1={590} y1={105} x2={590+graphW} y2={105} stroke={P.dim} strokeWidth="0.5" />
-            <line x1={590} y1={105} x2={590} y2={45} stroke={P.dim} strokeWidth="0.5" />
+            <text x={662} y={88} textAnchor="middle" fill={P.teal} fontSize="11.5" fontWeight="500"
+              fontFamily="'Inter',sans-serif">MSD(t)</text>
+            <line x1={594} y1={150} x2={594+graphW} y2={150} stroke={P.dim} strokeWidth="0.6" />
+            <line x1={594} y1={150} x2={594} y2={96} stroke={P.dim} strokeWidth="0.6" />
             {msdPoints.length > 1 && (
               <polyline points={msdPoints.join(" ")} fill="none" stroke={P.teal} strokeWidth="1.8" />
             )}
-            <text x={590} y={115} fill={P.dim} fontSize="7" fontFamily="'Inter',sans-serif">0</text>
-            <text x={720} y={115} fill={P.dim} fontSize="7" fontFamily="'Inter',sans-serif">t</text>
-            {/* D = slope label */}
+            <text x={598} y={166} fill={P.muted} fontSize="11.5" fontFamily="'Inter',sans-serif">0</text>
+            <text x={728} y={166} textAnchor="end" fill={P.muted} fontSize="11.5" fontFamily="'Inter',sans-serif">t</text>
             {t > 0.55 && (
-              <text x={650} y={80} fill={P.teal} fontSize="8" fontFamily="'Inter',sans-serif"
+              <text x={600} y={114} fill={P.teal} fontSize="11.5" fontFamily="'Inter',sans-serif"
                 opacity={ease(clamp01((t-0.55)*5))}>D = slope/6</text>
             )}
           </g>
 
           {/* Temperature graph */}
           <g opacity={ease(clamp01((t-0.08)*4))}>
-            <text x={490} y={152} textAnchor="middle" fill={P.amber} fontSize="10" fontWeight="500"
-              fontFamily="'Inter',sans-serif">T(t)</text>
-            <rect x={420} y={148} width={graphW+10} height={graphH+10} rx="4"
+            <rect x={420} y={184} width={152} height={104} rx="5"
               fill={P.panel} stroke={P.border} strokeWidth="0.8" />
-            <line x1={425} y1={210} x2={425+graphW} y2={210} stroke={P.dim} strokeWidth="0.5" />
-            <line x1={425} y1={210} x2={425} y2={150} stroke={P.dim} strokeWidth="0.5" />
+            <text x={496} y={202} textAnchor="middle" fill={P.amber} fontSize="11.5" fontWeight="500"
+              fontFamily="'Inter',sans-serif">T(t)</text>
+            <line x1={428} y1={264} x2={428+graphW} y2={264} stroke={P.dim} strokeWidth="0.6" />
+            <line x1={428} y1={264} x2={428} y2={210} stroke={P.dim} strokeWidth="0.6" />
             {/* Target T line */}
-            <line x1={425} y1={180} x2={425+graphW} y2={180}
-              stroke={P.ok} strokeWidth="0.8" strokeDasharray="3,2" opacity={0.5} />
+            <line x1={428} y1={237} x2={428+graphW} y2={237}
+              stroke={P.ok} strokeWidth="0.9" strokeDasharray="3,2" opacity={0.65} />
             {tempPoints.length > 1 && (
               <polyline points={tempPoints.join(" ")} fill="none" stroke={P.amber} strokeWidth="1.8" />
             )}
-            <text x={558} y={183} fill={P.ok} fontSize="7" fontFamily="'Inter',sans-serif">T₀=300K</text>
+            <text x={496} y={280} textAnchor="middle" fill={P.ok} fontSize="11.5" fontFamily="'Inter',sans-serif">T₀ = 300 K</text>
           </g>
 
           {/* Pressure graph */}
           <g opacity={ease(clamp01((t-0.20)*4))}>
-            <text x={655} y={152} textAnchor="middle" fill={P.green} fontSize="10" fontWeight="500"
-              fontFamily="'Inter',sans-serif">P(t)</text>
-            <rect x={585} y={148} width={graphW+10} height={graphH+10} rx="4"
+            <rect x={586} y={184} width={152} height={104} rx="5"
               fill={P.panel} stroke={P.border} strokeWidth="0.8" />
-            <line x1={590} y1={210} x2={590+graphW} y2={210} stroke={P.dim} strokeWidth="0.5" />
-            <line x1={590} y1={210} x2={590} y2={150} stroke={P.dim} strokeWidth="0.5" />
+            <text x={662} y={202} textAnchor="middle" fill={P.green} fontSize="11.5" fontWeight="500"
+              fontFamily="'Inter',sans-serif">P(t)</text>
+            <line x1={594} y1={264} x2={594+graphW} y2={264} stroke={P.dim} strokeWidth="0.6" />
+            <line x1={594} y1={264} x2={594} y2={210} stroke={P.dim} strokeWidth="0.6" />
             {pressPoints.length > 1 && (
               <polyline points={pressPoints.join(" ")} fill="none" stroke={P.green} strokeWidth="1.8" />
             )}
-            <text x={590} y={222} fill={P.dim} fontSize="7" fontFamily="'Inter',sans-serif">0</text>
-            <text x={720} y={222} fill={P.dim} fontSize="7" fontFamily="'Inter',sans-serif">t</text>
+            <text x={598} y={280} fill={P.muted} fontSize="11.5" fontFamily="'Inter',sans-serif">0</text>
+            <text x={728} y={280} textAnchor="end" fill={P.muted} fontSize="11.5" fontFamily="'Inter',sans-serif">t</text>
           </g>
 
           {/* Property summary table */}
           <g opacity={ease(clamp01((t-0.60)*4))}>
-            <rect x={420} y={235} width={320} height={170} rx="6"
+            <rect x={420} y={300} width={318} height={196} rx="6"
               fill={P.panel} stroke={P.border} strokeWidth="1" />
-            <text x={580} y={255} textAnchor="middle" fill={P.ink} fontSize="10" fontWeight="500"
+            <text x={579} y={322} textAnchor="middle" fill={P.ink} fontSize="12.5" fontWeight="500"
               fontFamily="'Inter',sans-serif">Property Summary</text>
             {[
               { prop: "Temperature", eq: "T = 2E_kin/(3Nk_B)", color: P.amber },
               { prop: "Pressure", eq: "P = NkT/V + virial", color: P.green },
               { prop: "RDF g(r)", eq: "pair correlation", color: P.purple },
               { prop: "Diffusion", eq: "D = MSD/(6t)", color: P.teal },
-              { prop: "Energy", eq: "E = KE + PE (conserved)", color: P.blue },
-              { prop: "Heat Capacity", eq: "Cv = <δE²>/(kT²)", color: P.pink },
+              { prop: "Energy", eq: "E = KE + PE (const)", color: P.blue },
+              { prop: "Heat Capacity", eq: "C_V = <δE²>/(kT²)", color: P.pink },
             ].map((row, i) => (
               <g key={i} opacity={ease(clamp01((t - 0.63 - i * 0.04) * 5))}>
-                <circle cx={435} cy={272 + i * 21} r={4} fill={row.color} opacity={0.7} />
-                <text x={445} y={276 + i * 21} fill={row.color} fontSize="9" fontWeight="500"
+                <circle cx={432} cy={344 + i * 26} r={4} fill={row.color} opacity={0.8} />
+                <text x={442} y={348 + i * 26} fill={row.color} fontSize="11.5" fontWeight="500"
                   fontFamily="'Inter',sans-serif">{row.prop}</text>
-                <text x={540} y={276 + i * 21} fill={P.muted} fontSize="8.5"
-                  fontFamily="'Fira Code','Consolas',monospace">{row.eq}</text>
+                <text x={542} y={348 + i * 26} fill={P.muted} fontSize="11.5"
+                  fontFamily="'Fira Code','Consolas',monospace">{svgFx(row.eq)}</text>
               </g>
             ))}
           </g>
@@ -1446,10 +1467,10 @@ export default function MDMovieModule() {
             { text: "T = 2E_kin / (3Nk_B)", color: P.amber },
           ],
           delay: 0.05,
-          x: LX + 5,
-          y: 40,
-          w: 365,
-          h: 120
+          x: 12,
+          y: 64,
+          w: 368,
+          h: 140
         },
         {
           title: "MD Workflow",
@@ -1460,10 +1481,10 @@ export default function MDMovieModule() {
             { text: "4. Analysis: compute properties", color: P.muted },
           ],
           delay: 0.20,
-          x: LX + 5,
-          y: 170,
-          w: 365,
-          h: 120
+          x: 12,
+          y: 214,
+          w: 368,
+          h: 140
         },
         {
           title: "Common Force Fields",
@@ -1474,22 +1495,35 @@ export default function MDMovieModule() {
             { text: "OPLS/AMBER/CHARMM (biomolecules)", color: P.purple },
           ],
           delay: 0.35,
-          x: LX + 5,
-          y: 300,
-          w: 365,
-          h: 110
+          x: 12,
+          y: 364,
+          w: 368,
+          h: 142
         },
       ];
 
+      const recapAtoms = [
+        { x: 460, y: 152, r: 12, color: P.blue },
+        { x: 520, y: 172, r: 10, color: P.red },
+        { x: 580, y: 142, r: 14, color: P.green },
+        { x: 640, y: 182, r: 11, color: P.amber },
+        { x: 500, y: 212, r: 13, color: P.purple },
+        { x: 560, y: 222, r: 10, color: P.teal },
+        { x: 620, y: 137, r: 12, color: P.pink },
+        { x: 680, y: 202, r: 11, color: P.blue },
+        { x: 450, y: 202, r: 10, color: P.red },
+        { x: 700, y: 162, r: 9,  color: P.green },
+      ];
+
       return (
-        <svg viewBox={`0 0 ${W} ${H}`} style={{ width: "100%" }}>
+        <svg viewBox={`0 0 ${W} ${H}`} style={{ width: "100%", display: "block" }}>
           <rect width={W} height={H} fill={P.bg} />
-          <text x={W/2} y={24} textAnchor="middle" fill={P.ink} fontSize="16" fontWeight="500"
+          <text x={W/2} y={46} textAnchor="middle" fill={P.ink} fontSize="16" fontWeight="500"
             fontFamily="'Inter',sans-serif" opacity={tOp}>MD Simulation — Summary</text>
-          <rect x={W/2 - ease(clamp01((t-0.02)*3))*160} y={30}
+          <rect x={W/2 - ease(clamp01((t-0.02)*3))*160} y={53}
             width={ease(clamp01((t-0.02)*3))*320} height={3} rx="1.5" fill={P.blue} opacity={tOp * 0.85} />
 
-          <line x1={385} y1={38} x2={385} y2={415} stroke={P.border} strokeWidth="1" opacity={tOp*0.6} />
+          <line x1={389} y1={64} x2={389} y2={506} stroke={P.border} strokeWidth="1" opacity={tOp*0.6} />
 
           {/* Summary blocks on left */}
           {summaryBlocks.map((block, bi) => {
@@ -1498,13 +1532,13 @@ export default function MDMovieModule() {
               <g key={bi} opacity={blockOp}>
                 <rect x={block.x} y={block.y} width={block.w} height={block.h} rx="7"
                   fill={P.surface} stroke={P.border} strokeWidth="1" />
-                <text x={block.x + 12} y={block.y + 20} fill={P.ink} fontSize="11" fontWeight="500"
+                <text x={block.x + 14} y={block.y + 24} fill={P.ink} fontSize="13" fontWeight="500"
                   fontFamily="'Inter',sans-serif">{block.title}</text>
                 {block.items.map((item, i) => (
-                  <text key={i} x={block.x + 16} y={block.y + 40 + i * 18} fill={item.color}
-                    fontSize="9.5" fontFamily="'Fira Code','Consolas',monospace"
+                  <text key={i} x={block.x + 16} y={block.y + 50 + i * 24} fill={item.color}
+                    fontSize="11.5" fontFamily="'Fira Code','Consolas',monospace"
                     opacity={ease(clamp01((t - block.delay - 0.03 - i * 0.03) * 5))}>
-                    {item.text}
+                    {svgFx(item.text)}
                   </text>
                 ))}
               </g>
@@ -1512,29 +1546,18 @@ export default function MDMovieModule() {
           })}
 
           {/* RIGHT panel — visual recap */}
-          <rect x={395} y={40} width={355} height={280} rx="7"
+          <rect x={398} y={64} width={352} height={338} rx="7"
             fill={P.surface} stroke={P.border} strokeWidth="1" opacity={ease(clamp01((t-0.10)*4))*0.4} />
 
           {/* Mini simulation box */}
           <g opacity={ease(clamp01((t-0.15)*4))}>
-            <text x={572} y={60} textAnchor="middle" fill={P.blue} fontSize="11" fontWeight="500"
+            <text x={574} y={88} textAnchor="middle" fill={P.blue} fontSize="13" fontWeight="500"
               fontFamily="'Inter',sans-serif">Simulation at a Glance</text>
-            <rect x={420} y={70} width={305} height={160} rx="6"
+            <rect x={418} y={98} width={312} height={176} rx="6"
               fill="none" stroke={P.dim} strokeWidth="1" />
 
             {/* Animated atoms in the recap box */}
-            {[
-              { x: 460, y: 120, r: 12, color: P.blue },
-              { x: 520, y: 140, r: 10, color: P.red },
-              { x: 580, y: 110, r: 14, color: P.green },
-              { x: 640, y: 150, r: 11, color: P.amber },
-              { x: 500, y: 180, r: 13, color: P.purple },
-              { x: 560, y: 190, r: 10, color: P.teal },
-              { x: 620, y: 105, r: 12, color: P.pink },
-              { x: 680, y: 170, r: 11, color: P.blue },
-              { x: 450, y: 170, r: 10, color: P.red },
-              { x: 700, y: 130, r: 9, color: P.green },
-            ].map((atom, i) => {
+            {recapAtoms.map((atom, i) => {
               const jx = 5 * Math.sin(t * 15 + i * 1.8);
               const jy = 4 * Math.cos(t * 12 + i * 2.3);
               return (
@@ -1547,19 +1570,13 @@ export default function MDMovieModule() {
 
             {/* Bonds between nearby atoms */}
             {[[0,1],[1,2],[2,3],[4,5],[6,7],[8,0],[3,7]].map(([a,b], i) => {
-              const atoms = [
-                { x: 460, y: 120 }, { x: 520, y: 140 }, { x: 580, y: 110 },
-                { x: 640, y: 150 }, { x: 500, y: 180 }, { x: 560, y: 190 },
-                { x: 620, y: 105 }, { x: 680, y: 170 }, { x: 450, y: 170 },
-                { x: 700, y: 130 },
-              ];
               const jx1 = 5 * Math.sin(t * 15 + a * 1.8);
               const jy1 = 4 * Math.cos(t * 12 + a * 2.3);
               const jx2 = 5 * Math.sin(t * 15 + b * 1.8);
               const jy2 = 4 * Math.cos(t * 12 + b * 2.3);
               return (
-                <line key={i} x1={atoms[a].x+jx1} y1={atoms[a].y+jy1}
-                  x2={atoms[b].x+jx2} y2={atoms[b].y+jy2}
+                <line key={i} x1={recapAtoms[a].x+jx1} y1={recapAtoms[a].y+jy1}
+                  x2={recapAtoms[b].x+jx2} y2={recapAtoms[b].y+jy2}
                   stroke={P.dim} strokeWidth="1" opacity={ease(clamp01((t-0.25)*4))*0.4} />
               );
             })}
@@ -1567,19 +1584,19 @@ export default function MDMovieModule() {
 
           {/* Applications box */}
           <g opacity={ease(clamp01((t-0.50)*4))}>
-            <rect x={420} y={245} width={305} height={68} rx="6"
+            <rect x={414} y={284} width={320} height={108} rx="6"
               fill={P.panel} stroke={P.border} strokeWidth="1" />
-            <text x={572} y={264} textAnchor="middle" fill={P.ink} fontSize="10" fontWeight="500"
+            <text x={574} y={306} textAnchor="middle" fill={P.ink} fontSize="12.5" fontWeight="500"
               fontFamily="'Inter',sans-serif">Applications</text>
-            <text x={572} y={280} textAnchor="middle" fill={P.muted} fontSize="8.5"
+            <text x={574} y={330} textAnchor="middle" fill={P.muted} fontSize="11.5"
               fontFamily="'Inter',sans-serif">
-              Materials science · Drug discovery · Polymer physics
+              Materials science · Drug discovery · Polymers
             </text>
-            <text x={572} y={294} textAnchor="middle" fill={P.muted} fontSize="8.5"
+            <text x={574} y={352} textAnchor="middle" fill={P.muted} fontSize="11.5"
               fontFamily="'Inter',sans-serif">
               Protein folding · Nanotech · Phase transitions
             </text>
-            <text x={572} y={308} textAnchor="middle" fill={P.dim} fontSize="8"
+            <text x={574} y={376} textAnchor="middle" fill={P.muted} fontSize="11.5"
               fontFamily="'Inter',sans-serif">
               LAMMPS · GROMACS · NAMD · VASP (AIMD)
             </text>
@@ -1587,17 +1604,17 @@ export default function MDMovieModule() {
 
           {/* Final badge */}
           <g opacity={ease(clamp01((t-0.70)*4))}>
-            <rect x={395} y={335} width={355} height={72} rx="8"
+            <rect x={398} y={412} width={352} height={94} rx="8"
               fill={P.ok+"10"} stroke={P.ok+"50"} strokeWidth="1.5" />
-            <text x={572} y={356} textAnchor="middle" fill={P.ok} fontSize="12" fontWeight="500"
-              fontFamily="'Inter',sans-serif">Molecular Dynamics: the computational microscope</text>
-            <text x={572} y={374} textAnchor="middle" fill={P.muted} fontSize="9"
+            <text x={574} y={438} textAnchor="middle" fill={P.ok} fontSize="12.5" fontWeight="500"
+              fontFamily="'Inter',sans-serif">MD: the computational microscope</text>
+            <text x={574} y={462} textAnchor="middle" fill={P.muted} fontSize="11.5"
               fontFamily="'Inter',sans-serif">
-              Watching atoms move one femtosecond at a time
+              Watching atoms move 1 fs at a time
             </text>
-            <text x={572} y={394} textAnchor="middle" fill={P.muted} fontSize="9"
+            <text x={574} y={486} textAnchor="middle" fill={P.muted} fontSize="11.5"
               fontFamily="'Inter',sans-serif">
-              Habibur Rahman · Lawrence Berkeley National Laboratory · mhrahman@lbl.gov
+              Habibur Rahman · LBNL · mhrahman@lbl.gov
             </text>
           </g>
         </svg>
@@ -1621,18 +1638,17 @@ export default function MDMovieModule() {
       <div style={{
         background: P.bg, borderRadius: 16, overflow: "hidden",
         border: `2px solid ${P.border}`, position: "relative",
-        aspectRatio: "4/3",
         willChange: "transform",
         transform: "translateZ(0)",
         contain: "layout paint"
       }}>
         <div style={{ position: "absolute", top: 10, left: 14, zIndex: 2, display: "flex", alignItems: "center", gap: 8 }}>
-          <span style={{ padding: "3px 10px", fontSize: 10, fontWeight: 500, color: P.blue, letterSpacing: 1 }}>
+          <span style={{ padding: "3px 10px", fontSize: 13.5, fontWeight: 500, color: P.blue, letterSpacing: 1 }}>
             Scene {sceneIdx + 1}/{SCENES.length}
           </span>
-          <span style={{ fontSize: 12, fontWeight: 500, color: P.ink }}>{scene.label}</span>
+          <span style={{ fontSize: 14.5, fontWeight: 500, color: P.ink }}>{scene.label}</span>
         </div>
-        <div style={{ position: "absolute", top: 10, right: 14, zIndex: 2, fontSize: 11, color: "#fff", fontWeight: 500, opacity: 0.65 }}>
+        <div style={{ position: "absolute", top: 10, right: 14, zIndex: 2, fontSize: 13.5, color: P.muted, fontWeight: 500 }}>
           Habibur Rahman · mhrahman@lbl.gov
         </div>
         <div style={{ opacity: fadeOpacity, transition: "opacity 0.25s ease-in-out", willChange: "opacity" }}>
@@ -1649,21 +1665,21 @@ export default function MDMovieModule() {
         <button onClick={sceneIdx === SCENES.length - 1 && !playing ? playAll : togglePause} style={{
           width: 40, height: 40, borderRadius: 10, border: `2px solid ${P.blue}`,
           background: P.blue+"15", cursor: "pointer", display: "flex", alignItems: "center",
-          justifyContent: "center", fontSize: 18, color: P.blue, fontWeight: 500, fontFamily: "inherit"
+          justifyContent: "center", textAlign: "center", fontSize: 18, color: P.blue, fontWeight: 500, fontFamily: "inherit"
         }}>
           {playing ? "\u23F8" : (sceneIdx === SCENES.length - 1 && progress >= 1) ? "\u21BB" : "\u25B6"}
         </button>
         <button onClick={prevScene} disabled={sceneIdx === 0} style={{
-          padding: "6px 14px", borderRadius: 8, border: `1px solid ${P.border}`,
+          padding: "7px 15px", borderRadius: 8, border: `1px solid ${P.border}`,
           background: "transparent", cursor: sceneIdx > 0 ? "pointer" : "default",
-          color: sceneIdx > 0 ? P.ink : P.dim, fontSize: 13, fontWeight: 500,
-          fontFamily: "inherit", opacity: sceneIdx > 0 ? 1 : 0.4
+          color: sceneIdx > 0 ? P.ink : P.dim, fontSize: 15, fontWeight: 500,
+          fontFamily: "inherit", textAlign: "center", opacity: sceneIdx > 0 ? 1 : 0.4
         }}>{"\u2190"}</button>
         <button onClick={nextScene} disabled={sceneIdx === SCENES.length - 1} style={{
-          padding: "6px 14px", borderRadius: 8, border: `1px solid ${P.border}`,
+          padding: "7px 15px", borderRadius: 8, border: `1px solid ${P.border}`,
           background: "transparent", cursor: sceneIdx < SCENES.length - 1 ? "pointer" : "default",
-          color: sceneIdx < SCENES.length - 1 ? P.ink : P.dim, fontSize: 13, fontWeight: 500,
-          fontFamily: "inherit", opacity: sceneIdx < SCENES.length - 1 ? 1 : 0.4
+          color: sceneIdx < SCENES.length - 1 ? P.ink : P.dim, fontSize: 15, fontWeight: 500,
+          fontFamily: "inherit", textAlign: "center", opacity: sceneIdx < SCENES.length - 1 ? 1 : 0.4
         }}>{"\u2192"}</button>
 
         {/* Global timeline scrubber */}
@@ -1688,20 +1704,20 @@ export default function MDMovieModule() {
             })}
           </div>
         </div>
-        <span style={{ fontSize: 10, color: P.muted, fontFamily: "monospace", minWidth: 60, textAlign: "right", fontVariantNumeric: "tabular-nums" }}>
+        <span style={{ fontSize: 14, color: P.muted, fontFamily: "monospace", minWidth: 84, textAlign: "right", fontVariantNumeric: "tabular-nums" }}>
           {Math.floor(elapsed / 1000)}s / {Math.floor(totalDuration / 1000)}s
         </span>
       </div>
 
       {/* Scene chips */}
-      <div style={{ display: "flex", gap: 4, marginTop: 10, flexWrap: "wrap" }}>
+      <div style={{ display: "flex", gap: 6, marginTop: 10, flexWrap: "wrap" }}>
         {SCENES.map((s, i) => (
           <button key={s.id} onClick={() => goScene(i)} style={{
-            padding: "5px 10px", borderRadius: 6, fontSize: 10, cursor: "pointer",
+            padding: "7px 13px", borderRadius: 6, fontSize: 14, cursor: "pointer",
             background: i === sceneIdx ? P.blue+"20" : "transparent",
             border: `1px solid ${i === sceneIdx ? P.blue : P.border}`,
             color: i === sceneIdx ? P.blue : i < sceneIdx ? P.green : P.muted,
-            fontWeight: i === sceneIdx ? 500 : 500, fontFamily: "inherit", transition: "all 0.15s"
+            fontWeight: 500, fontFamily: "inherit", textAlign: "center", transition: "all 0.15s"
           }}>
             {i + 1}. {s.label}
           </button>

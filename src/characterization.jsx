@@ -21,14 +21,31 @@ const C = {
   accent: "var(--ch-amber)"
 };
 
+/* ─── SVG subscript/superscript formatter (safe inside SVG <text>) ─── */
+const SVG_FX_RE = /([A-Za-z0-9\u03c1\u03bc\u03b5\u03c3\u03bb\u03bd\u03c9\u03b7\u03b1\u03b2\u03b3\u03b4\u03b8\u03ba\u03c4\u03c6\u03c7\u03c8\u0394\u03a3\u03a8\u03a6\u03a9\u0393\u039b\u03a0\u0398)\]])([_^])(\{[^}]{1,14}\}|[A-Za-z0-9+\-]{1,8})/g;
+function svgFx(s) {
+  if (typeof s !== "string" || !/[_^]/.test(s)) return s;
+  const out = [];
+  let last = 0, m, k = 0;
+  SVG_FX_RE.lastIndex = 0;
+  while ((m = SVG_FX_RE.exec(s)) !== null) {
+    out.push(s.slice(last, m.index) + m[1]);
+    const body = m[3].replace(/^\{|\}$/g, "");
+    out.push(<tspan key={k++} baselineShift={m[2] === "_" ? "sub" : "super"} fontSize="0.72em">{body}</tspan>);
+    last = m.index + m[0].length;
+  }
+  out.push(s.slice(last));
+  return out;
+}
+
 /* ─── Helper Components ─── */
 function Card({ title, color, formula, children }) {
   return (
-    <div style={{ background: T.panel, border: `1.5px solid ${tint((color || T.border), "44")}`,  borderRadius: 10, padding: "16px 18px" }}>
+    <div style={{ background: T.panel, border: `1.5px solid ${tint((color || T.border), "44")}`,  borderRadius: 10, padding: "18px 20px" }}>
       {(title || formula) && (
-        <div style={{ display: "flex", alignItems: "baseline", gap: 12, marginBottom: 10, flexWrap: "wrap" }}>
-          {title && <div style={{ fontSize: 12, letterSpacing: 2, color: color || "var(--ch-indigo)", textTransform: "none", fontWeight: 500 }}>{fx(title)}</div>}
-          {formula && <div style={{ fontFamily: "'IBM Plex Mono', ui-monospace, monospace", fontSize: 14, color: T.ink, background: tint((color || "var(--ch-indigo)"), "11"), padding: "4px 11px", borderRadius: 4, border: `1px solid ${tint((color || "var(--ch-indigo)"), "33")}` }}>{fx(formula)}</div>}
+        <div style={{ display: "flex", alignItems: "baseline", gap: 12, marginBottom: 12, flexWrap: "wrap" }}>
+          {title && <div style={{ fontSize: 16.5, letterSpacing: 0.6, color: color || "var(--ch-indigo)", textTransform: "none", fontWeight: 500 }}>{fx(title)}</div>}
+          {formula && <div style={{ fontFamily: "'IBM Plex Mono', ui-monospace, monospace", fontSize: 14.5, color: T.ink, background: tint((color || "var(--ch-indigo)"), "11"), padding: "5px 12px", borderRadius: 4, border: `1px solid ${tint((color || "var(--ch-indigo)"), "33")}`, textAlign: "left" }}>{fx(formula)}</div>}
         </div>
       )}
       {children}
@@ -39,8 +56,8 @@ function Card({ title, color, formula, children }) {
 function SliderRow({ label, value, min, max, step, onChange, color, unit, format }) {
   return (
     <div style={{ marginBottom: 10 }}>
-      <div style={{ display: "flex", justifyContent: "space-between", fontSize: 11, color: T.muted, marginBottom: 2 }}>
-        <span>{label}</span>
+      <div style={{ display: "flex", justifyContent: "space-between", fontSize: 14, color: T.muted, marginBottom: 3 }}>
+        <span>{fx(label)}</span>
         <span style={{ color, fontWeight: 500 }}>{format ? format(value) : value.toFixed(2)}{unit || ""}</span>
       </div>
       <input type="range" min={min} max={max} step={step} value={value} onChange={e => onChange(+e.target.value)}
@@ -51,37 +68,37 @@ function SliderRow({ label, value, min, max, step, onChange, color, unit, format
 
 function ResultBox({ label, value, color, sub }) {
   return (
-    <div style={{ background: tint((color || T.eo_e), "0a"), border: `1px solid ${tint((color || T.eo_e), "22")}`, borderRadius: 8, padding: "8px 12px", textAlign: "center" }}>
-      <div style={{ fontSize: 9, color: T.muted, letterSpacing: 1, marginBottom: 2 }}>{label}</div>
-      <div style={{ fontSize: 16, fontWeight: 500, color: color || T.eo_e, fontFamily: "monospace" }}>{value}</div>
-      {sub && <div style={{ fontSize: 9, color: T.muted, marginTop: 2 }}>{sub}</div>}
+    <div style={{ background: tint((color || T.eo_e), "0a"), border: `1px solid ${tint((color || T.eo_e), "22")}`, borderRadius: 8, padding: "10px 12px", textAlign: "center" }}>
+      <div style={{ fontSize: 13.5, color: T.muted, letterSpacing: 0.4, marginBottom: 3 }}>{fx(label)}</div>
+      <div style={{ fontSize: 18.5, fontWeight: 500, color: color || T.eo_e, fontFamily: "monospace" }}>{value}</div>
+      {sub && <div style={{ fontSize: 13.5, color: T.muted, marginTop: 3 }}>{fx(sub)}</div>}
     </div>
   );
 }
 
 function CalcRow({ eq, result, color }) {
   return (
-    <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", padding: "3px 0", borderBottom: `1px solid ${T.border}`, fontSize: 11 }}>
-      <span style={{ color: T.ink, fontFamily: "monospace" }}>{eq}</span>
-      <span style={{ color: color || T.eo_e, fontWeight: 500, fontFamily: "monospace" }}>{result}</span>
+    <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 10, padding: "5px 0", borderBottom: `1px solid ${T.border}`, fontSize: 14, textAlign: "left" }}>
+      <span style={{ color: T.ink, fontFamily: "monospace" }}>{fx(eq)}</span>
+      <span style={{ color: color || T.eo_e, fontWeight: 500, fontFamily: "monospace", textAlign: "right" }}>{fx(result)}</span>
     </div>
   );
 }
 
 function AnalogyBox({ text }) {
   return (
-    <div style={{ padding: "3px 0", marginBottom: 14 }}>
-      <div style={{ fontSize: 9, letterSpacing: 2, color: C.accent, fontWeight: 500, marginBottom: 4, textTransform: "none" }}>Simple Analogy</div>
-      <div style={{ fontSize: 12, color: T.ink, lineHeight: 1.6, fontStyle: "italic" }}>{text}</div>
+    <div style={{ padding: "6px 0", marginBottom: 14 }}>
+      <div style={{ fontSize: 14, letterSpacing: 0.8, color: C.accent, fontWeight: 500, marginBottom: 6, textTransform: "none" }}>Simple Analogy</div>
+      <div style={{ fontSize: 16.5, color: T.ink, lineHeight: 1.78, fontStyle: "italic" }}>{fx(text)}</div>
     </div>
   );
 }
 
 function InfoRow({ label, value }) {
   return (
-    <div style={{ display: "flex", justifyContent: "space-between", fontSize: 11, padding: "3px 0", borderBottom: `1px solid ${tint(T.border, "44")}` }}>
-      <span style={{ color: T.muted }}>{label}</span>
-      <span style={{ color: T.ink, fontWeight: 500 }}>{value}</span>
+    <div style={{ display: "flex", justifyContent: "space-between", gap: 12, fontSize: 14, padding: "5px 0", borderBottom: `1px solid ${tint(T.border, "44")}`, textAlign: "left" }}>
+      <span style={{ color: T.muted }}>{fx(label)}</span>
+      <span style={{ color: T.ink, fontWeight: 500, textAlign: "right" }}>{fx(value)}</span>
     </div>
   );
 }
@@ -156,26 +173,26 @@ function XRDSection() {
       <AnalogyBox text="Tennis balls bouncing off a picket fence at specific angles -- only at certain angles do they all bounce back in sync (constructive interference)." />
 
       <Card title="Bragg's Law" color={C.struct} formula="nλ = 2d·sin(θ)">
-        <div style={{ fontSize: 12, color: T.ink, lineHeight: 1.7, marginBottom: 10 }}>
+        <div style={{ fontSize: 16.5, color: T.ink, lineHeight: 1.78, marginBottom: 10 }}>
           X-ray diffraction measures the spacing between crystal planes. When X-rays hit parallel planes of atoms,
           they reflect. Constructive interference happens only when the extra path length (2d sinθ) equals an
           integer number of wavelengths.
         </div>
 
         {/* SVG Animation */}
-        <svg viewBox="0 0 420 240" style={{ width: "100%", background: T.surface, borderRadius: 8, border: `1px solid ${T.border}` }}>
+        <svg viewBox="0 0 480 265" style={{ width: "100%", background: T.surface, borderRadius: 8, border: `1px solid ${T.border}` }}>
           {/* Crystal planes */}
           {[0, 1, 2].map(i => (
             <g key={i}>
-              <line x1={80} y1={100 + i * 50} x2={380} y2={100 + i * 50} stroke={tint(C.struct, "44")} strokeWidth={1} strokeDasharray="4,4" />
+              <line x1={90} y1={115 + i * 52} x2={440} y2={115 + i * 52} stroke={tint(C.struct, "44")} strokeWidth={1} strokeDasharray="4,4" />
               {[0, 1, 2, 3, 4, 5, 6].map(j => (
-                <circle key={j} cx={100 + j * 45} cy={100 + i * 50} r={5} fill={tint(C.struct, "66")} stroke={C.struct} strokeWidth={1} />
+                <circle key={j} cx={115 + j * 48} cy={115 + i * 52} r={5} fill={tint(C.struct, "66")} stroke={C.struct} strokeWidth={1} />
               ))}
               {i < 2 && (
-                <text x={45} y={128 + i * 50} fontSize={10} fill={T.muted} textAnchor="middle">d</text>
+                <text x={42} y={145 + i * 52} fontSize={13} fill={T.muted} textAnchor="middle">d</text>
               )}
               {i < 2 && (
-                <line x1={55} y1={102 + i * 50} x2={55} y2={148 + i * 50} stroke={C.accent} strokeWidth={1} markerEnd="url(#arrow)" />
+                <line x1={62} y1={118 + i * 52} x2={62} y2={164 + i * 52} stroke={C.accent} strokeWidth={1.2} markerEnd="url(#arrow)" />
               )}
             </g>
           ))}
@@ -190,9 +207,9 @@ function XRDSection() {
           {/* Incoming X-ray beam */}
           {valid && (() => {
             const angle = theta;
-            const hitX = 200;
-            const hitY = 100;
-            const beamLen = 120;
+            const hitX = 240;
+            const hitY = 115;
+            const beamLen = 115;
             const sx = hitX - beamLen * Math.cos(angle);
             const sy = hitY - beamLen * Math.sin(angle);
             const phase = wavePhase;
@@ -211,7 +228,7 @@ function XRDSection() {
                   );
                 })}
                 <line x1={sx} y1={sy} x2={hitX} y2={hitY} stroke={C.struct} strokeWidth={1.5} />
-                <text x={sx + 10} y={sy - 5} fontSize={10} fill={C.struct} fontWeight={500}>X-ray</text>
+                <text x={Math.max(26, sx - 4)} y={Math.max(22, sy - 9)} fontSize={12.5} fill={C.struct} fontWeight={500}>X-ray</text>
 
                 {/* Reflected beam */}
                 {(() => {
@@ -231,15 +248,15 @@ function XRDSection() {
                             stroke={C.accent} strokeWidth={1.5} opacity={0.4 + 0.4 * (1 - frac)} />
                         );
                       })}
-                      <text x={rx - 10} y={ry - 5} fontSize={10} fill={C.accent} fontWeight={500}>Diffracted</text>
+                      <text x={Math.min(416, rx)} y={Math.max(22, ry - 9)} textAnchor="middle" fontSize={12.5} fill={C.accent} fontWeight={500}>Diffracted</text>
                     </g>
                   );
                 })()}
 
                 {/* 2nd plane reflection */}
                 {(() => {
-                  const hit2X = 200 + d * 8;
-                  const hit2Y = 150;
+                  const hit2X = 240 + d * 8;
+                  const hit2Y = 167;
                   const sx2 = hit2X - beamLen * Math.cos(angle);
                   const sy2 = hit2Y - beamLen * Math.sin(angle);
                   return (
@@ -248,20 +265,20 @@ function XRDSection() {
                 })()}
 
                 {/* Angle arc */}
-                <path d={`M ${hitX + 30} ${hitY} A 30 30 0 0 0 ${hitX + 30 * Math.cos(angle)} ${hitY - 30 * Math.sin(angle)}`}
-                  fill="none" stroke={C.accent} strokeWidth={1} />
-                <text x={hitX + 36} y={hitY - 8} fontSize={9} fill={C.accent}>θ</text>
+                <path d={`M ${hitX + 38} ${hitY} A 38 38 0 0 0 ${hitX + 38 * Math.cos(angle)} ${hitY - 38 * Math.sin(angle)}`}
+                  fill="none" stroke={C.accent} strokeWidth={1.2} />
+                <text x={hitX + 46} y={hitY - 9} fontSize={13} fill={C.accent}>θ</text>
               </g>
             );
           })()}
 
           {!valid && (
-            <text x={210} y={60} textAnchor="middle" fontSize={12} fill={T.eo_gap}>
+            <text x={240} y={58} textAnchor="middle" fontSize={14} fill={T.eo_gap}>
               nλ {">"} 2d: no diffraction possible
             </text>
           )}
 
-          <text x={210} y={230} textAnchor="middle" fontSize={10} fill={T.muted}>
+          <text x={240} y={252} textAnchor="middle" fontSize={12.5} fill={T.muted}>
             Bragg diffraction from crystal planes (d = {d.toFixed(2)} Å)
           </text>
         </svg>
@@ -284,12 +301,12 @@ function XRDSection() {
         </div>
 
         <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr 1fr", gap: 8, marginTop: 10 }}>
-          <ResultBox label="BRAGG ANGLE θ" value={valid ? `${thetaDeg.toFixed(2)}°` : "---"} color={C.struct} sub="angle of incidence" />
-          <ResultBox label="2θ POSITION" value={valid ? `${twoTheta.toFixed(2)}°` : "---"} color={C.accent} sub="detector angle" />
+          <ResultBox label="Bragg angle θ" value={valid ? `${thetaDeg.toFixed(2)}°` : "---"} color={C.struct} sub="angle of incidence" />
+          <ResultBox label="2θ position" value={valid ? `${twoTheta.toFixed(2)}°` : "---"} color={C.accent} sub="detector angle" />
           <ResultBox label="Plane spacing" value={`${d.toFixed(3)} Å`} color={C.struct} sub="crystal lattice" />
         </div>
 
-        <div style={{ marginTop: 10, fontSize: 11, color: T.muted, lineHeight: 1.6 }}>
+        <div style={{ marginTop: 10 }}>
           <InfoRow label="What it measures" value="Crystal structure, phase ID, lattice parameters" />
           <InfoRow label="Resolution" value="~0.01° 2θ (high-res), d-spacing to 0.001 Å" />
           <InfoRow label="Sample" value="Powders, thin films, single crystals" />
@@ -299,14 +316,14 @@ function XRDSection() {
 
       {/* ─── Live XRD Pattern with Material Presets ─── */}
       <Card title="Live XRD Pattern" color={C.struct} formula="2θ vs Intensity">
-        <div style={{ fontSize: 12, color: T.ink, lineHeight: 1.7, marginBottom: 10 }}>
+        <div style={{ fontSize: 16.5, color: T.ink, lineHeight: 1.78, marginBottom: 10 }}>
           Select a material to see its realistic multi-peak diffraction pattern with Miller index labels.
         </div>
         {/* Material preset buttons */}
         <div style={{ display: "flex", gap: 6, flexWrap: "wrap", marginBottom: 10 }}>
           {Object.entries(xrdMaterials).map(([key, mat]) => (
             <button key={key} onClick={() => setXrdPreset(key)} style={{
-              padding: "5px 10px", borderRadius: 6, fontSize: 10, fontWeight: 500, cursor: "pointer", fontFamily: "inherit",
+              padding: "7px 13px", borderRadius: 6, fontSize: 14, fontWeight: 500, cursor: "pointer", fontFamily: "inherit", textAlign: "center",
               background: xrdPreset === key ? tint(mat.color, "18") : T.surface,
               border: xrdPreset === key ? `1.5px solid ${mat.color}` : `1px solid ${T.border}`,
               color: xrdPreset === key ? mat.color : T.muted
@@ -315,61 +332,70 @@ function XRDSection() {
         </div>
 
         {/* XRD Pattern SVG */}
-        <svg viewBox="0 0 500 228" style={{ width: "100%", background: T.surface, borderRadius: 8, border: `1px solid ${T.border}` }}>
+        <svg viewBox="0 0 540 278" style={{ width: "100%", background: T.surface, borderRadius: 8, border: `1px solid ${T.border}` }}>
           {/* Axes */}
-          <line x1={50} y1={180} x2={480} y2={180} stroke={T.ink} strokeWidth={1} />
-          <line x1={50} y1={180} x2={50} y2={20} stroke={T.ink} strokeWidth={1} />
-          <text x={265} y={216} textAnchor="middle" fontSize={10} fill={T.muted}>2θ (degrees)</text>
-          <text x={15} y={100} fontSize={9} fill={T.muted} transform="rotate(-90,15,100)">Intensity (a.u.)</text>
+          <line x1={62} y1={222} x2={512} y2={222} stroke={T.ink} strokeWidth={1} />
+          <line x1={62} y1={222} x2={62} y2={42} stroke={T.ink} strokeWidth={1} />
+          <text x={287} y={266} textAnchor="middle" fontSize={13} fill={T.muted}>2θ (degrees)</text>
+          <text x={19} y={132} textAnchor="middle" fontSize={12.5} fill={T.muted} transform="rotate(-90,19,132)">Intensity (a.u.)</text>
 
           {/* 2theta scale labels */}
           {[20, 30, 40, 50, 60, 70, 80, 90].map(deg => {
-            const x = 50 + (deg - 15) / 85 * 430;
+            const x = 62 + (deg - 15) / 85 * 450;
             return (
               <g key={deg}>
-                <line x1={x} y1={180} x2={x} y2={183} stroke={T.ink} strokeWidth={0.5} />
-                <text x={x} y={194} textAnchor="middle" fontSize={8} fill={T.muted}>{deg}°</text>
+                <line x1={x} y1={222} x2={x} y2={226} stroke={T.ink} strokeWidth={0.8} />
+                <text x={x} y={242} textAnchor="middle" fontSize={11.5} fill={T.muted}>{deg}°</text>
               </g>
             );
           })}
 
           {/* Diffraction peaks */}
-          {xrdMaterials[xrdPreset].peaks.map((pk, i) => {
-            const x = 50 + (pk.twoTheta - 15) / 85 * 430;
-            const peakH = (pk.intensity / 100) * 140;
-            const w = 5;
+          {xrdMaterials[xrdPreset].peaks.map((pk, i, arr) => {
+            const x = 62 + (pk.twoTheta - 15) / 85 * 450;
+            const peakH = (pk.intensity / 100) * 136;
+            const w = 5.5;
             const matCol = xrdMaterials[xrdPreset].color;
-            if (x < 50 || x > 480) return null;
+            if (x < 62 || x > 512) return null;
+            const prev = i > 0 ? arr[i - 1] : null;
+            const prevX = prev ? 62 + (prev.twoTheta - 15) / 85 * 450 : -999;
+            const prevH = prev ? (prev.intensity / 100) * 136 : 0;
+            const closeToPrev = prev && (x - prevX) < 44 && Math.abs(peakH - prevH) < 34;
+            const lift = closeToPrev ? 34 : 0;
+            const lblY = Math.max(66, 222 - peakH - 10 - lift);
             return (
               <g key={i}>
                 {/* Peak shape (Gaussian-like) */}
-                <path d={`M${x - w * 2.5} 180 Q${x - w} ${180 - peakH * 0.3} ${x} ${180 - peakH} Q${x + w} ${180 - peakH * 0.3} ${x + w * 2.5} 180`}
+                <path d={`M${x - w * 2.5} 222 Q${x - w} ${222 - peakH * 0.3} ${x} ${222 - peakH} Q${x + w} ${222 - peakH * 0.3} ${x + w * 2.5} 222`}
                   fill={tint(matCol, "33")} stroke={matCol} strokeWidth={1.5} />
+                {lift > 0 && (
+                  <line x1={x} y1={222 - peakH - 2} x2={x} y2={lblY + 4} stroke={tint(matCol, "66")} strokeWidth={0.8} strokeDasharray="2,2" />
+                )}
                 {/* hkl label */}
-                <text x={x} y={180 - peakH - 8} textAnchor="middle" fontSize={8} fill={matCol} fontWeight={500}>{pk.hkl}</text>
+                <text x={x} y={lblY} textAnchor="middle" fontSize={11.5} fill={matCol} fontWeight={500}>{pk.hkl}</text>
                 {/* 2theta value */}
-                <text x={x} y={180 - peakH - 18} textAnchor="middle" fontSize={7} fill={T.muted}>{pk.twoTheta.toFixed(1)}°</text>
+                <text x={x} y={lblY - 14} textAnchor="middle" fontSize={11} fill={T.muted}>{pk.twoTheta.toFixed(1)}°</text>
               </g>
             );
           })}
 
           {/* Animated scan line */}
           {(() => {
-            const scanX = 50 + (animFrame / 120) * 430;
-            return <line x1={scanX} y1={20} x2={scanX} y2={180} stroke={tint(C.accent, "44")} strokeWidth={1} />;
+            const scanX = 62 + (animFrame / 120) * 450;
+            return <line x1={scanX} y1={42} x2={scanX} y2={222} stroke={tint(C.accent, "44")} strokeWidth={1} />;
           })()}
 
-          <text x={265} y={15} textAnchor="middle" fontSize={11} fill={xrdMaterials[xrdPreset].color} fontWeight={500}>
+          <text x={270} y={22} textAnchor="middle" fontSize={14} fill={xrdMaterials[xrdPreset].color} fontWeight={500}>
             {xrdMaterials[xrdPreset].label} — XRD Pattern (Cu Kα, λ = 1.5406 Å)
           </text>
         </svg>
 
         {/* Peak table */}
-        <div style={{ marginTop: 8, fontSize: 10, color: T.muted }}>
-          <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(100px, 1fr))", gap: 4 }}>
+        <div style={{ marginTop: 10, fontSize: 14, color: T.muted }}>
+          <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(120px, 1fr))", gap: 6 }}>
             {xrdMaterials[xrdPreset].peaks.map((pk, i) => (
-              <div key={i} style={{ padding: "4px 6px", textAlign: "center" }}>
-                <div style={{ fontWeight: 500, color: xrdMaterials[xrdPreset].color }}>{pk.hkl}</div>
+              <div key={i} style={{ padding: "5px 8px", textAlign: "center" }}>
+                <div style={{ fontWeight: 500, color: xrdMaterials[xrdPreset].color, fontSize: 14.5 }}>{pk.hkl}</div>
                 <div>2θ = {pk.twoTheta.toFixed(1)}°</div>
                 <div>d = {pk.d.toFixed(3)} Å</div>
               </div>
@@ -377,27 +403,27 @@ function XRDSection() {
           </div>
         </div>
 
-        <div style={{ padding: "3px 0", marginTop: 10 }}>
-          <div style={{ fontSize: 9, letterSpacing: 2, color: C.struct, fontWeight: 500, marginBottom: 4, textTransform: "none" }}>Key Insight</div>
-          <div style={{ fontSize: 11, color: T.ink, lineHeight: 1.6 }}>
+        <div style={{ padding: "4px 0", marginTop: 10 }}>
+          <div style={{ fontSize: 14, letterSpacing: 0.8, color: C.struct, fontWeight: 500, marginBottom: 5, textTransform: "none" }}>Key Insight</div>
+          <div style={{ fontSize: 16.5, color: T.ink, lineHeight: 1.78 }}>
             Each crystal structure produces a unique set of peak positions and intensities -- like a fingerprint. The peak positions come from Bragg's law (plane spacings), while intensities depend on what atoms sit on those planes and where. This is why XRD is the gold standard for phase identification.
           </div>
         </div>
       </Card>
 
       <Card title="Numerical Example: A Day in the XRD Lab" color={C.struct} formula="XRD of Silicon powder with Cu Kα">
-        <div style={{ fontSize: 12, color: T.ink, lineHeight: 1.7, marginBottom: 14 }}>
+        <div style={{ fontSize: 16.5, color: T.ink, lineHeight: 1.78, marginBottom: 14 }}>
           <strong>The Experiment:</strong> A colleague hands you a jar of fine white powder and says, "We think this is high-purity silicon for our semiconductor project, but we need to confirm -- and check for any crystalline impurities." You take the powder to the XRD lab. You pack it into an aluminum sample holder, pressing with a glass slide to get a flat, uniform surface (important: random grain orientations give reliable peak intensities). You mount it in the Bruker D8 diffractometer and set up a θ-2θ scan.
         </div>
 
         <div style={{ padding: "3px 0", marginBottom: 14 }}>
-          <div style={{ fontSize: 10, fontWeight: 500, color: C.struct, marginBottom: 6 }}>Think of it this way:</div>
-          <div style={{ fontSize: 11, color: T.ink, lineHeight: 1.7 }}>
+          <div style={{ fontSize: 14.5, fontWeight: 500, color: C.struct, marginBottom: 6 }}>Think of it this way:</div>
+          <div style={{ fontSize: 16.5, color: T.ink, lineHeight: 1.78 }}>
             Imagine shining a flashlight through a chain-link fence at a specific angle. At most angles, the light just passes through or gets absorbed. But at one special angle, the light bounces perfectly off each row of wires and adds up into a bright reflection. XRD does the same thing with X-rays and planes of atoms -- only at specific angles (where Bragg's law is satisfied) do you get a bright "peak."
           </div>
         </div>
 
-        <div style={{ fontSize: 11, color: T.muted, marginBottom: 8 }}>
+        <div style={{ fontSize: 14.5, color: T.muted, marginBottom: 8 }}>
           <strong style={{ color: T.ink }}>Step 1 -- Set Up the Instrument:</strong>
         </div>
         <div style={{ display: "flex", flexDirection: "column", gap: 4, marginBottom: 14 }}>
@@ -409,7 +435,7 @@ function XRDSection() {
           <InfoRow label="Why Cu Kα?" value="Most common lab source; good resolution for metals/ceramics" />
         </div>
 
-        <div style={{ fontSize: 11, color: T.muted, marginBottom: 8 }}>
+        <div style={{ fontSize: 14.5, color: T.muted, marginBottom: 8 }}>
           <strong style={{ color: T.ink }}>Step 2 -- What the Detector Records:</strong>
         </div>
         <div style={{ display: "flex", flexDirection: "column", gap: 4, marginBottom: 14 }}>
@@ -420,7 +446,7 @@ function XRDSection() {
           <InfoRow label="Any unexpected peaks?" value="None -- pattern is clean" />
         </div>
 
-        <div style={{ fontSize: 11, color: T.muted, marginBottom: 8 }}>
+        <div style={{ fontSize: 14.5, color: T.muted, marginBottom: 8 }}>
           <strong style={{ color: T.ink }}>Step 3 -- Focus on the First Peak (28.44° 2θ):</strong>
         </div>
         <div style={{ display: "flex", flexDirection: "column", gap: 4, marginBottom: 14 }}>
@@ -429,7 +455,7 @@ function XRDSection() {
           <InfoRow label="Fwhm" value="0.12° (sharp → large crystallites)" />
         </div>
 
-        <div style={{ fontSize: 11, color: T.muted, marginBottom: 8 }}>
+        <div style={{ fontSize: 14.5, color: T.muted, marginBottom: 8 }}>
           <strong style={{ color: T.ink }}>Step 4 -- Calculate d-spacing (Bragg's Law):</strong>
         </div>
         <div style={{ display: "flex", flexDirection: "column", gap: 2, marginBottom: 14 }}>
@@ -439,7 +465,7 @@ function XRDSection() {
           <CalcRow eq="d = 1.5406 / (2 × 0.2457)" result="3.135 Å" color={C.struct} />
         </div>
 
-        <div style={{ fontSize: 11, color: T.muted, marginBottom: 8 }}>
+        <div style={{ fontSize: 14.5, color: T.muted, marginBottom: 8 }}>
           <strong style={{ color: T.ink }}>Step 5 -- Calculate Lattice Parameter:</strong>
         </div>
         <div style={{ display: "flex", flexDirection: "column", gap: 2, marginBottom: 14 }}>
@@ -448,7 +474,7 @@ function XRDSection() {
           <CalcRow eq="a = d × √3 = 3.135 × 1.732" result="5.431 Å" color={C.struct} />
         </div>
 
-        <div style={{ fontSize: 11, color: T.muted, marginBottom: 8 }}>
+        <div style={{ fontSize: 14.5, color: T.muted, marginBottom: 8 }}>
           <strong style={{ color: T.ink }}>Step 6 -- Phase Identification (Match to Database):</strong>
         </div>
         <div style={{ display: "flex", flexDirection: "column", gap: 4, marginBottom: 14 }}>
@@ -458,7 +484,7 @@ function XRDSection() {
           <InfoRow label="All 6 peaks accounted for?" value="Yes -- no unmatched peaks" />
         </div>
 
-        <div style={{ fontSize: 11, color: T.muted, marginBottom: 8 }}>
+        <div style={{ fontSize: 14.5, color: T.muted, marginBottom: 8 }}>
           <strong style={{ color: T.ink }}>Full Pattern Statistics:</strong>
         </div>
         <div style={{ display: "flex", flexDirection: "column", gap: 4, marginBottom: 14 }}>
@@ -470,29 +496,29 @@ function XRDSection() {
         </div>
 
         <div style={{ padding: "3px 0" }}>
-          <div style={{ fontSize: 9, letterSpacing: 2, color: C.struct, fontWeight: 500, marginBottom: 4, textTransform: "none" }}>Interpretation -- What This Tells the Engineer</div>
-          <div style={{ fontSize: 11, color: T.ink, lineHeight: 1.7 }}>
+          <div style={{ fontSize: 14, letterSpacing: 0.8, color: C.struct, fontWeight: 500, marginBottom: 6, textTransform: "none" }}>Interpretation -- What This Tells the Engineer</div>
+          <div style={{ fontSize: 16.5, color: T.ink, lineHeight: 1.78 }}>
             The powder is confirmed as phase-pure crystalline silicon with lattice parameter a = 5.431 Å, matching the reference value exactly. No extra peaks means no crystalline impurity phases (like SiO₂ or SiC) above the ~1-2 wt% detection limit. The sharp peaks (FWHM = 0.12°) indicate large, well-crystallized grains -- this is not nanocrystalline or amorphous material.
           </div>
-          <div style={{ fontSize: 11, color: T.ink, lineHeight: 1.7, marginTop: 8 }}>
+          <div style={{ fontSize: 16.5, color: T.ink, lineHeight: 1.78, marginTop: 10 }}>
             <strong>What if the results looked different?</strong> If you saw a broad hump centered at ~22° 2θ with no sharp peaks, the powder would be amorphous SiO₂ (silica glass), not crystalline Si. If you saw the Si peaks PLUS extra peaks at 26.6° and 20.8°, you would have a quartz (SiO₂) impurity. If the Si peaks were very broad (FWHM &gt; 1°), the crystallites would be nanoscale -- you could estimate their size with the Scherrer equation.
           </div>
         </div>
       </Card>
 
       <Card title="Numerical Example 2: CdTe Thin Film Phase ID" color={C.struct} formula="Grazing-incidence XRD of CdTe solar cell film">
-        <div style={{ fontSize: 12, color: T.ink, lineHeight: 1.7, marginBottom: 14 }}>
+        <div style={{ fontSize: 16.5, color: T.ink, lineHeight: 1.78, marginBottom: 14 }}>
           <strong>The Experiment:</strong> You deposited a CdTe thin film for a solar cell by close-space sublimation. After CdCl₂ treatment at 400°C (a standard activation step), you need to verify the film is still zinc-blende CdTe and check for secondary phases -- CdO, TeO₂, or residual CdCl₂ could degrade device performance. You take the film to the diffractometer.
         </div>
 
         <div style={{ padding: "3px 0", marginBottom: 14 }}>
-          <div style={{ fontSize: 10, fontWeight: 500, color: C.struct, marginBottom: 6 }}>Think of it this way:</div>
-          <div style={{ fontSize: 11, color: T.ink, lineHeight: 1.7 }}>
+          <div style={{ fontSize: 14.5, fontWeight: 500, color: C.struct, marginBottom: 6 }}>Think of it this way:</div>
+          <div style={{ fontSize: 16.5, color: T.ink, lineHeight: 1.78 }}>
             A normal θ-2θ scan on a thin film would mostly see the substrate underneath (like trying to read a bumper sticker through a car windshield). Grazing incidence fixes this: by sending X-rays at a very shallow angle (ω = 1°), you force the beam to travel a long path through the thin film, maximizing signal from the film while minimizing substrate contribution.
           </div>
         </div>
 
-        <div style={{ fontSize: 11, color: T.muted, marginBottom: 8 }}>
+        <div style={{ fontSize: 14.5, color: T.muted, marginBottom: 8 }}>
           <strong style={{ color: T.ink }}>Step 1 -- Set Up the Instrument:</strong>
         </div>
         <div style={{ display: "flex", flexDirection: "column", gap: 4, marginBottom: 14 }}>
@@ -503,7 +529,7 @@ function XRDSection() {
           <InfoRow label="Why grazing incidence?" value="Thin film (~3 µm) on glass -- normal θ-2θ would see substrate" />
         </div>
 
-        <div style={{ fontSize: 11, color: T.muted, marginBottom: 8 }}>
+        <div style={{ fontSize: 14.5, color: T.muted, marginBottom: 8 }}>
           <strong style={{ color: T.ink }}>Step 2 -- What the Detector Records:</strong>
         </div>
         <div style={{ display: "flex", flexDirection: "column", gap: 4, marginBottom: 14 }}>
@@ -514,7 +540,7 @@ function XRDSection() {
           <InfoRow label="Background" value="Broad amorphous hump from glass substrate" />
         </div>
 
-        <div style={{ fontSize: 11, color: T.muted, marginBottom: 8 }}>
+        <div style={{ fontSize: 14.5, color: T.muted, marginBottom: 8 }}>
           <strong style={{ color: T.ink }}>Step 3 -- Calculate d-spacings and Match Phases:</strong>
         </div>
         <div style={{ display: "flex", flexDirection: "column", gap: 2, marginBottom: 14 }}>
@@ -524,7 +550,7 @@ function XRDSection() {
           <CalcRow eq="Peak at 30.08°: d = 1.5406/(2×sin15.04°) = 1.5406/0.5192" result="2.968 Å → CdO (200)!" color={C.struct} />
         </div>
 
-        <div style={{ fontSize: 11, color: T.muted, marginBottom: 8 }}>
+        <div style={{ fontSize: 14.5, color: T.muted, marginBottom: 8 }}>
           <strong style={{ color: T.ink }}>Step 4 -- Texture Coefficient Analysis:</strong>
         </div>
         <div style={{ display: "flex", flexDirection: "column", gap: 2, marginBottom: 14 }}>
@@ -535,26 +561,26 @@ function XRDSection() {
         </div>
 
         <div style={{ padding: "3px 0" }}>
-          <div style={{ fontSize: 9, letterSpacing: 2, color: C.struct, fontWeight: 500, marginBottom: 4, textTransform: "none" }}>Interpretation -- What This Tells the Engineer</div>
-          <div style={{ fontSize: 11, color: T.ink, lineHeight: 1.7 }}>
+          <div style={{ fontSize: 14, letterSpacing: 0.8, color: C.struct, fontWeight: 500, marginBottom: 6, textTransform: "none" }}>Interpretation -- What This Tells the Engineer</div>
+          <div style={{ fontSize: 16.5, color: T.ink, lineHeight: 1.78 }}>
             The film is confirmed as zinc-blende CdTe with strong (111) preferred orientation (TC = 2.4). This is actually desirable -- (111)-textured CdTe films tend to give better solar cell efficiency. The small CdO peak at 30.08° indicates slight surface oxidation occurred during the CdCl₂ treatment in air. This oxide layer may need removal by etching before depositing the back contact. Importantly, no CdCl₂ residue peaks appear, meaning the post-treatment rinse was effective.
           </div>
         </div>
       </Card>
 
       <Card title="Numerical Example 3: Scherrer Crystallite Size from Peak Broadening" color={C.struct} formula="D = Kλ / (B·cosθ)">
-        <div style={{ fontSize: 12, color: T.ink, lineHeight: 1.7, marginBottom: 14 }}>
+        <div style={{ fontSize: 16.5, color: T.ink, lineHeight: 1.78, marginBottom: 14 }}>
           <strong>The Experiment:</strong> You synthesized ZnO nanoparticles by sol-gel (zinc acetate in ethanol, hydrolyzed with NaOH, calcined at 400°C). You need to know the crystallite size without doing TEM. XRD peak broadening gives you this information -- smaller crystallites mean broader peaks.
         </div>
 
         <div style={{ padding: "3px 0", marginBottom: 14 }}>
-          <div style={{ fontSize: 10, fontWeight: 500, color: C.struct, marginBottom: 6 }}>Think of it this way:</div>
-          <div style={{ fontSize: 11, color: T.ink, lineHeight: 1.7 }}>
+          <div style={{ fontSize: 14.5, fontWeight: 500, color: C.struct, marginBottom: 6 }}>Think of it this way:</div>
+          <div style={{ fontSize: 16.5, color: T.ink, lineHeight: 1.78 }}>
             Imagine a choir of 1000 singers singing the same note -- you hear a sharp, pure tone. Now imagine only 10 singers -- the note sounds the same pitch but is "fuzzy" because the fewer voices do not reinforce as precisely. In XRD, fewer atomic planes (smaller crystal) means fewer constructive interference events, and the peak broadens. The Scherrer equation converts that broadening into a crystallite size.
           </div>
         </div>
 
-        <div style={{ fontSize: 11, color: T.muted, marginBottom: 8 }}>
+        <div style={{ fontSize: 14.5, color: T.muted, marginBottom: 8 }}>
           <strong style={{ color: T.ink }}>Step 1 -- Instrument Setup:</strong>
         </div>
         <div style={{ display: "flex", flexDirection: "column", gap: 4, marginBottom: 14 }}>
@@ -564,7 +590,7 @@ function XRDSection() {
           <InfoRow label="Why LaB₆?" value="Its crystals are huge → peaks are instrument-limited → gives instrument profile" />
         </div>
 
-        <div style={{ fontSize: 11, color: T.muted, marginBottom: 8 }}>
+        <div style={{ fontSize: 14.5, color: T.muted, marginBottom: 8 }}>
           <strong style={{ color: T.ink }}>Step 2 -- Measure the Peak:</strong>
         </div>
         <div style={{ display: "flex", flexDirection: "column", gap: 4, marginBottom: 14 }}>
@@ -574,7 +600,7 @@ function XRDSection() {
           <InfoRow label="Sample broadening B" value="√(0.49² - 0.08²) ≈ 0.48° (Gaussian subtraction)" />
         </div>
 
-        <div style={{ fontSize: 11, color: T.muted, marginBottom: 8 }}>
+        <div style={{ fontSize: 14.5, color: T.muted, marginBottom: 8 }}>
           <strong style={{ color: T.ink }}>Step 3 -- Scherrer Equation:</strong>
         </div>
         <div style={{ display: "flex", flexDirection: "column", gap: 2, marginBottom: 14 }}>
@@ -586,7 +612,7 @@ function XRDSection() {
           <CalcRow eq="D = 1.3865 / 0.00797" result="17.4 nm" color={C.struct} />
         </div>
 
-        <div style={{ fontSize: 11, color: T.muted, marginBottom: 8 }}>
+        <div style={{ fontSize: 14.5, color: T.muted, marginBottom: 8 }}>
           <strong style={{ color: T.ink }}>Step 4 -- Williamson-Hall Method (Separate Size vs Strain):</strong>
         </div>
         <div style={{ display: "flex", flexDirection: "column", gap: 4, marginBottom: 14 }}>
@@ -598,26 +624,26 @@ function XRDSection() {
         </div>
 
         <div style={{ padding: "3px 0" }}>
-          <div style={{ fontSize: 9, letterSpacing: 2, color: C.struct, fontWeight: 500, marginBottom: 4, textTransform: "none" }}>Interpretation -- What This Tells the Engineer</div>
-          <div style={{ fontSize: 11, color: T.ink, lineHeight: 1.7 }}>
+          <div style={{ fontSize: 14, letterSpacing: 0.8, color: C.struct, fontWeight: 500, marginBottom: 6, textTransform: "none" }}>Interpretation -- What This Tells the Engineer</div>
+          <div style={{ fontSize: 16.5, color: T.ink, lineHeight: 1.78 }}>
             The ZnO crystallite size is ~17-18 nm. The Scherrer value (17.4 nm) and Williamson-Hall value (18.1 nm) are close, confirming that microstrain is small (only 0.12%). Important caveat: the Scherrer equation gives the coherent domain size -- if your nanoparticles are polycrystalline aggregates, TEM would show larger particles containing multiple crystallite domains. Also, Scherrer only works well for sizes below ~100 nm; above that, the broadening becomes too small to measure reliably.
           </div>
         </div>
       </Card>
 
       <Card title="Numerical Example 4: Quantitative Phase Analysis (Rietveld)" color={C.struct} formula="Rietveld refinement of cement clinker phases">
-        <div style={{ fontSize: 12, color: T.ink, lineHeight: 1.7, marginBottom: 14 }}>
+        <div style={{ fontSize: 16.5, color: T.ink, lineHeight: 1.78, marginBottom: 14 }}>
           <strong>The Experiment:</strong> A cement clinker contains multiple crystalline phases -- you need to quantify the weight fractions of C₃S (alite), C₂S (belite), C₃A (tricalcium aluminate), and C₄AF (brownmillerite). Simple peak-matching is not enough because the peaks heavily overlap. Rietveld whole-pattern fitting is the standard approach.
         </div>
 
         <div style={{ padding: "3px 0", marginBottom: 14 }}>
-          <div style={{ fontSize: 10, fontWeight: 500, color: C.struct, marginBottom: 6 }}>Think of it this way:</div>
-          <div style={{ fontSize: 11, color: T.ink, lineHeight: 1.7 }}>
+          <div style={{ fontSize: 14.5, fontWeight: 500, color: C.struct, marginBottom: 6 }}>Think of it this way:</div>
+          <div style={{ fontSize: 16.5, color: T.ink, lineHeight: 1.78 }}>
             Imagine you recorded a song with four instruments playing simultaneously. You cannot simply isolate one instrument by ear. But if you have sheet music for each instrument, you can simulate the combined sound and adjust the volume of each instrument until the simulated mix matches the recording. Rietveld does this with XRD patterns: it simulates the full pattern from known crystal structures and adjusts the "volume" (weight fraction) of each phase until the calculated pattern matches the measured one.
           </div>
         </div>
 
-        <div style={{ fontSize: 11, color: T.muted, marginBottom: 8 }}>
+        <div style={{ fontSize: 14.5, color: T.muted, marginBottom: 8 }}>
           <strong style={{ color: T.ink }}>Step 1 -- Data Collection:</strong>
         </div>
         <div style={{ display: "flex", flexDirection: "column", gap: 4, marginBottom: 14 }}>
@@ -628,7 +654,7 @@ function XRDSection() {
           <InfoRow label="Sample prep" value="Ground to <10 µm, back-loaded to minimize preferred orientation" />
         </div>
 
-        <div style={{ fontSize: 11, color: T.muted, marginBottom: 8 }}>
+        <div style={{ fontSize: 14.5, color: T.muted, marginBottom: 8 }}>
           <strong style={{ color: T.ink }}>Step 2 -- Set Up the Rietveld Refinement (gsas-II):</strong>
         </div>
         <div style={{ display: "flex", flexDirection: "column", gap: 4, marginBottom: 14 }}>
@@ -637,7 +663,7 @@ function XRDSection() {
           <InfoRow label="Refinement strategy" value="Sequential: background → scale → lattice → profile → all together" />
         </div>
 
-        <div style={{ fontSize: 11, color: T.muted, marginBottom: 8 }}>
+        <div style={{ fontSize: 14.5, color: T.muted, marginBottom: 8 }}>
           <strong style={{ color: T.ink }}>Step 3 -- Refinement Quality:</strong>
         </div>
         <div style={{ display: "flex", flexDirection: "column", gap: 2, marginBottom: 14 }}>
@@ -647,7 +673,7 @@ function XRDSection() {
           <CalcRow eq="Difference plot (obs - calc)" result="Flat, no systematic misfit" color={C.struct} />
         </div>
 
-        <div style={{ fontSize: 11, color: T.muted, marginBottom: 8 }}>
+        <div style={{ fontSize: 14.5, color: T.muted, marginBottom: 8 }}>
           <strong style={{ color: T.ink }}>Step 4 -- Quantitative Results:</strong>
         </div>
         <div style={{ display: "flex", flexDirection: "column", gap: 4, marginBottom: 14 }}>
@@ -659,8 +685,8 @@ function XRDSection() {
         </div>
 
         <div style={{ padding: "3px 0" }}>
-          <div style={{ fontSize: 9, letterSpacing: 2, color: C.struct, fontWeight: 500, marginBottom: 4, textTransform: "none" }}>Interpretation -- What This Tells the Engineer</div>
-          <div style={{ fontSize: 11, color: T.ink, lineHeight: 1.7 }}>
+          <div style={{ fontSize: 14, letterSpacing: 0.8, color: C.struct, fontWeight: 500, marginBottom: 6, textTransform: "none" }}>Interpretation -- What This Tells the Engineer</div>
+          <div style={{ fontSize: 16.5, color: T.ink, lineHeight: 1.78 }}>
             C₃S content of 62.3% is within specification for Type I Portland cement (typically 50-70%). C₃A at 8.1% is important: if this cement needs to be sulfate-resistant (Type V), the spec requires C₃A below 5%, so this clinker would not qualify. The Rwp of 5.2% and χ² of 1.87 indicate a reliable fit. One critical limitation: Rietveld cannot detect amorphous content (like slag or fly ash) without adding an internal standard (e.g., 10 wt% corundum). The results assume the sample is 100% crystalline.
           </div>
         </div>
@@ -687,7 +713,7 @@ function EBSDSection() {
   const grains = useMemo(() => {
     const seeds = [];
     for (let i = 0; i < 12; i++) {
-      seeds.push({ x: 60 + (i % 4) * 90 + (Math.sin(i * 3.7) * 20), y: 40 + Math.floor(i / 4) * 65 + (Math.cos(i * 2.3) * 15), col: grainColors[i % grainColors.length], euler: [Math.floor(Math.random() * 360), Math.floor(Math.random() * 90), Math.floor(Math.random() * 360)] });
+      seeds.push({ x: 68 + (i % 4) * 92 + (Math.sin(i * 3.7) * 16), y: 66 + Math.floor(i / 4) * 66 + (Math.cos(i * 2.3) * 12), col: grainColors[i % grainColors.length], euler: [Math.floor(Math.random() * 360), Math.floor(Math.random() * 90), Math.floor(Math.random() * 360)] });
     }
     return seeds;
   }, [grainColors]);
@@ -710,25 +736,25 @@ function EBSDSection() {
     <div style={{ display: "flex", flexDirection: "column", gap: 14 }}>
       <AnalogyBox text="Each crystal grain has a unique fingerprint -- like a thumbprint, the Kikuchi pattern reveals its exact orientation. EBSD reads these fingerprints across the entire surface." />
 
-      <Card title="Electron Backscatter Diffraction" color={C.struct} formula="Kikuchi pattern → Euler angles (φ1, Φ, φ2)">
-        <div style={{ fontSize: 12, color: T.ink, lineHeight: 1.7, marginBottom: 10 }}>
+      <Card title="Electron Backscatter Diffraction" color={C.struct} formula="Kikuchi pattern → Euler angles (φ₁, Φ, φ₂)">
+        <div style={{ fontSize: 16.5, color: T.ink, lineHeight: 1.78, marginBottom: 10 }}>
           A focused electron beam hits a tilted (70°) sample. Backscattered electrons diffract from crystal planes, forming
           Kikuchi bands on a phosphor screen. Indexing these bands gives the crystal orientation at each pixel, building an
           orientation map (IPF = Inverse Pole Figure).
         </div>
 
         {/* SVG: Grain orientation map */}
-        <svg viewBox="0 0 420 240" style={{ width: "100%", background: T.surface, borderRadius: 8, border: `1px solid ${T.border}` }}>
+        <svg viewBox="0 0 520 295" style={{ width: "100%", background: T.surface, borderRadius: 8, border: `1px solid ${T.border}` }}>
           {/* Grain map */}
           {grains.map((g, i) => {
-            const r = 28 + Math.sin(i * 1.7) * 8;
+            const r = 28 + Math.sin(i * 1.7) * 7;
             const pulse = 1 + 0.02 * Math.sin(animFrame * 0.1 + i);
             return (
               <g key={i}>
                 <ellipse cx={g.x} cy={g.y} rx={r * pulse * 1.1} ry={r * pulse * 0.9}
                   fill={tint(g.col, "55")} stroke={g.col} strokeWidth={1.5}
                   transform={`rotate(${g.euler[0] * 0.5}, ${g.x}, ${g.y})`} />
-                <text x={g.x} y={g.y + 3} textAnchor="middle" fontSize={7} fill={T.ink}>
+                <text x={g.x} y={g.y + 4} textAnchor="middle" fontSize={11.5} fill={T.ink} fontWeight={500}>
                   {g.euler[0]}°
                 </text>
               </g>
@@ -740,12 +766,10 @@ function EBSDSection() {
             grains.slice(i + 1).map((g2, j) => {
               const dist = Math.sqrt((g1.x - g2.x) ** 2 + (g1.y - g2.y) ** 2);
               const angleDiff = Math.abs(g1.euler[0] - g2.euler[0]) % 180;
-              if (dist < 100 && angleDiff > misor) {
-                const mx = (g1.x + g2.x) / 2;
-                const my = (g1.y + g2.y) / 2;
+              if (dist < 105 && angleDiff > misor) {
                 return (
                   <line key={`${i}-${j}`} x1={g1.x} y1={g1.y} x2={g2.x} y2={g2.y}
-                    stroke={T.ink} strokeWidth={angleDiff > 40 ? 2 : 1} opacity={0.4}
+                    stroke={T.ink} strokeWidth={angleDiff > 40 ? 2 : 1} opacity={0.35}
                     strokeDasharray={angleDiff < 30 ? "3,3" : "none"} />
                 );
               }
@@ -755,32 +779,32 @@ function EBSDSection() {
 
           {/* Scanning beam indicator */}
           {(() => {
-            const scanX = 60 + (animFrame % 50) * 6.4;
-            const scanY = 30 + Math.floor((animFrame % 100) / 50) * 90;
+            const scanX = 64 + (animFrame % 50) * 6.0;
+            const scanY = 58 + Math.floor((animFrame % 100) / 50) * 86;
             return (
               <g>
-                <line x1={scanX} y1={5} x2={scanX} y2={scanY} stroke={C.struct} strokeWidth={1} opacity={0.6} />
-                <circle cx={scanX} cy={scanY} r={3} fill={C.struct} opacity={0.8}>
-                  <animate attributeName="r" values="2;4;2" dur="0.5s" repeatCount="indefinite" />
+                <line x1={scanX} y1={24} x2={scanX} y2={scanY} stroke={C.struct} strokeWidth={1.2} opacity={0.65} />
+                <circle cx={scanX} cy={scanY} r={3.5} fill={C.struct} opacity={0.85}>
+                  <animate attributeName="r" values="2.5;4.5;2.5" dur="0.5s" repeatCount="indefinite" />
                 </circle>
-                <text x={scanX + 6} y={12} fontSize={8} fill={C.struct}>e-beam</text>
+                <text x={Math.min(340, scanX + 8)} y={20} fontSize={11.5} fill={C.struct} fontWeight={500}>e-beam</text>
               </g>
             );
           })()}
 
           {/* IPF triangle legend */}
-          <g transform="translate(352, 182)">
-            <polygon points="0,0 50,0 25,-43" fill="none" stroke={T.ink} strokeWidth={1} />
-            <circle cx={0} cy={0} r={3} fill="var(--ch-accent)" />
-            <circle cx={50} cy={0} r={3} fill="var(--ch-amber)" />
-            <circle cx={25} cy={-43} r={3} fill="var(--ch-sage)" />
-            <text x={-3} y={12} fontSize={7} fill={T.muted}>[001]</text>
-            <text x={43} y={12} fontSize={7} fill={T.muted}>[101]</text>
-            <text x={18} y={-47} fontSize={7} fill={T.muted}>[111]</text>
-            <text x={15} y={25} fontSize={8} fill={T.muted}>IPF key</text>
+          <g transform="translate(422, 182)">
+            <polygon points="0,0 70,0 35,-60" fill="none" stroke={T.ink} strokeWidth={1.2} />
+            <circle cx={0} cy={0} r={3.5} fill="var(--ch-accent)" />
+            <circle cx={70} cy={0} r={3.5} fill="var(--ch-amber)" />
+            <circle cx={35} cy={-60} r={3.5} fill="var(--ch-sage)" />
+            <text x={0} y={18} textAnchor="middle" fontSize={11} fill={T.muted}>[001]</text>
+            <text x={70} y={18} textAnchor="middle" fontSize={11} fill={T.muted}>[101]</text>
+            <text x={35} y={-68} textAnchor="middle" fontSize={11} fill={T.muted}>[111]</text>
+            <text x={35} y={38} textAnchor="middle" fontSize={12} fill={T.muted} fontWeight={500}>IPF key</text>
           </g>
 
-          <text x={210} y={232} textAnchor="middle" fontSize={10} fill={T.muted}>
+          <text x={260} y={280} textAnchor="middle" fontSize={13} fill={T.muted}>
             Grain orientation map (misorientation threshold: {misor}°)
           </text>
         </svg>
@@ -789,11 +813,11 @@ function EBSDSection() {
 
         <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr 1fr", gap: 8, marginTop: 8 }}>
           <ResultBox label="Grains" value={grains.length} color={C.struct} sub="mapped" />
-          <ResultBox label="HIGH-ANGLE GBs" value={gbCount} color={C.accent} sub={`> ${misor}°`} />
+          <ResultBox label="High-angle GBs" value={gbCount} color={C.accent} sub={`> ${misor}°`} />
           <ResultBox label="Angular res." value="~0.5°" color={C.struct} sub="typical" />
         </div>
 
-        <div style={{ marginTop: 10, fontSize: 11, color: T.muted, lineHeight: 1.6 }}>
+        <div style={{ marginTop: 10 }}>
           <InfoRow label="What it measures" value="Crystal orientation, texture, grain boundaries" />
           <InfoRow label="Spatial resolution" value="~20-50 nm (FEG-SEM)" />
           <InfoRow label="Sample" value="Polished flat surface, conductive" />
@@ -802,20 +826,20 @@ function EBSDSection() {
       </Card>
 
       <Card title="Numerical Example: A Day in the EBSD Lab" color={C.struct} formula="Grain boundary character in Ni superalloy">
-        <div style={{ fontSize: 12, color: T.ink, lineHeight: 1.7, marginBottom: 14 }}>
+        <div style={{ fontSize: 16.5, color: T.ink, lineHeight: 1.78, marginBottom: 14 }}>
           <strong>The Experiment:</strong> You are studying a nickel-based superalloy (Inconel 718) turbine blade that was annealed at 800°C for 2 hours.
           Your goal: understand the grain boundary network, because high-angle grain boundaries are weak spots for creep failure at high temperature.
           You polish the sample down to 0.05 µm colloidal silica, mount it in the SEM at 70° tilt, and start the EBSD scan.
         </div>
 
         <div style={{ padding: "3px 0", marginBottom: 14 }}>
-          <div style={{ fontSize: 10, fontWeight: 500, color: C.struct, marginBottom: 6 }}>Think of it this way:</div>
-          <div style={{ fontSize: 11, color: T.ink, lineHeight: 1.7 }}>
+          <div style={{ fontSize: 14.5, fontWeight: 500, color: C.struct, marginBottom: 6 }}>Think of it this way:</div>
+          <div style={{ fontSize: 16.5, color: T.ink, lineHeight: 1.78 }}>
             Imagine each grain is a book lying on a table. Two books lying almost flat but tilted slightly differently (say 5° apart) -- that is a low-angle boundary. Two books where one is flat and one is standing up (45° apart) -- that is a high-angle boundary. EBSD reads the exact "tilt" of every book across the entire table.
           </div>
         </div>
 
-        <div style={{ fontSize: 11, color: T.muted, marginBottom: 8 }}>
+        <div style={{ fontSize: 14.5, color: T.muted, marginBottom: 8 }}>
           <strong style={{ color: T.ink }}>Step 1 -- Set Up the Scan:</strong>
         </div>
         <div style={{ display: "flex", flexDirection: "column", gap: 4, marginBottom: 14 }}>
@@ -827,7 +851,7 @@ function EBSDSection() {
           <InfoRow label="Time per point" value="~30 ms (total scan: ~80 min)" />
         </div>
 
-        <div style={{ fontSize: 11, color: T.muted, marginBottom: 8 }}>
+        <div style={{ fontSize: 14.5, color: T.muted, marginBottom: 8 }}>
           <strong style={{ color: T.ink }}>Step 2 -- What the Detector Records (at each of 160,000 points):</strong>
         </div>
         <div style={{ display: "flex", flexDirection: "column", gap: 4, marginBottom: 14 }}>
@@ -838,7 +862,7 @@ function EBSDSection() {
           <InfoRow label="Image Quality (IQ)" value="Higher = sharper Kikuchi bands = less deformation" />
         </div>
 
-        <div style={{ fontSize: 11, color: T.muted, marginBottom: 8 }}>
+        <div style={{ fontSize: 14.5, color: T.muted, marginBottom: 8 }}>
           <strong style={{ color: T.ink }}>Step 3 -- Example: Two Adjacent Grains from Your Map:</strong>
         </div>
         <div style={{ display: "flex", flexDirection: "column", gap: 4, marginBottom: 14 }}>
@@ -847,7 +871,7 @@ function EBSDSection() {
           <InfoRow label="Both grains" value="Indexed as FCC Ni (CI > 0.9)" />
         </div>
 
-        <div style={{ fontSize: 11, color: T.muted, marginBottom: 8 }}>
+        <div style={{ fontSize: 14.5, color: T.muted, marginBottom: 8 }}>
           <strong style={{ color: T.ink }}>Step 4 -- Calculate the Misorientation:</strong>
         </div>
         <div style={{ display: "flex", flexDirection: "column", gap: 2, marginBottom: 14 }}>
@@ -859,7 +883,7 @@ function EBSDSection() {
           <CalcRow eq="Apply FCC crystal symmetry (24 operators)" result="Minimum angle = 5.0°" color={C.struct} />
         </div>
 
-        <div style={{ fontSize: 11, color: T.muted, marginBottom: 8 }}>
+        <div style={{ fontSize: 14.5, color: T.muted, marginBottom: 8 }}>
           <strong style={{ color: T.ink }}>Step 5 -- Classify the Boundary:</strong>
         </div>
         <div style={{ display: "flex", flexDirection: "column", gap: 2, marginBottom: 14 }}>
@@ -869,7 +893,7 @@ function EBSDSection() {
           <CalcRow eq="Not a special CSL boundary (Σ3, Σ5, etc.)" result="General LAGB" color={C.struct} />
         </div>
 
-        <div style={{ fontSize: 11, color: T.muted, marginBottom: 8 }}>
+        <div style={{ fontSize: 14.5, color: T.muted, marginBottom: 8 }}>
           <strong style={{ color: T.ink }}>Step 6 -- Full Map Statistics (from all 160,000 scan points):</strong>
         </div>
         <div style={{ display: "flex", flexDirection: "column", gap: 4, marginBottom: 14 }}>
@@ -883,32 +907,32 @@ function EBSDSection() {
         </div>
 
         <div style={{ padding: "3px 0" }}>
-          <div style={{ fontSize: 9, letterSpacing: 2, color: C.struct, fontWeight: 500, marginBottom: 4, textTransform: "none" }}>Interpretation -- What This Tells the Engineer</div>
-          <div style={{ fontSize: 11, color: T.ink, lineHeight: 1.7 }}>
+          <div style={{ fontSize: 14, letterSpacing: 0.8, color: C.struct, fontWeight: 500, marginBottom: 6, textTransform: "none" }}>Interpretation -- What This Tells the Engineer</div>
+          <div style={{ fontSize: 16.5, color: T.ink, lineHeight: 1.78 }}>
             The specific boundary between Grain A and B has only 5° misorientation -- a low-angle grain boundary (LAGB). This means the two grains are almost the same crystal, separated by an array of dislocations that rearranged during the 800°C anneal (a process called recovery). LAGBs are desirable: they resist crack initiation and corrosion better than random high-angle boundaries.
           </div>
-          <div style={{ fontSize: 11, color: T.ink, lineHeight: 1.7, marginTop: 8 }}>
+          <div style={{ fontSize: 16.5, color: T.ink, lineHeight: 1.78, marginTop: 10 }}>
             Looking at the full map: 38% of all high-angle boundaries are Σ3 twins -- this is excellent. Σ3 twin boundaries have very low energy, resist oxidation, and don't contribute to intergranular cracking. This high twin fraction is a signature of the annealing treatment and is deliberately engineered in "grain boundary engineering" to improve creep life and corrosion resistance in turbine blades.
           </div>
-          <div style={{ fontSize: 11, color: T.ink, lineHeight: 1.7, marginTop: 8 }}>
+          <div style={{ fontSize: 16.5, color: T.ink, lineHeight: 1.78, marginTop: 10 }}>
             <strong>Bottom line:</strong> This alloy's grain boundary network looks healthy for high-temperature service. The combination of 28% LAGBs + 38% Σ3 twins means most boundaries are resistant to degradation. If you saw mostly random HAGBs with few twins, you would recommend a different heat treatment.
           </div>
         </div>
       </Card>
 
       <Card title="Numerical Example 2: Deformation and Recrystallization Mapping" color={C.struct} formula="KAM/GOS analysis of cold-rolled Al after annealing">
-        <div style={{ fontSize: 12, color: T.ink, lineHeight: 1.7, marginBottom: 14 }}>
+        <div style={{ fontSize: 16.5, color: T.ink, lineHeight: 1.78, marginBottom: 14 }}>
           <strong>The Experiment:</strong> A cold-rolled aluminum sheet (70% thickness reduction) was annealed at 300°C for 1 hour. You need to determine what fraction of the microstructure has recrystallized. EBSD can distinguish recrystallized grains (strain-free, sharp patterns) from deformed regions (high dislocation density, blurry patterns).
         </div>
 
         <div style={{ padding: "3px 0", marginBottom: 14 }}>
-          <div style={{ fontSize: 10, fontWeight: 500, color: C.struct, marginBottom: 6 }}>Think of it this way:</div>
-          <div style={{ fontSize: 11, color: T.ink, lineHeight: 1.7 }}>
+          <div style={{ fontSize: 14.5, fontWeight: 500, color: C.struct, marginBottom: 6 }}>Think of it this way:</div>
+          <div style={{ fontSize: 16.5, color: T.ink, lineHeight: 1.78 }}>
             Imagine a bookshelf after an earthquake. Some shelves are untouched (books perfectly aligned) while others are a mess (books tilted at random angles). After you start tidying up, some shelves are fully reorganized while others are still chaotic. EBSD sees this: recrystallized grains are the tidy shelves (uniform orientation within each grain) and deformed regions are the messy ones (orientation varies point to point within the grain).
           </div>
         </div>
 
-        <div style={{ fontSize: 11, color: T.muted, marginBottom: 8 }}>
+        <div style={{ fontSize: 14.5, color: T.muted, marginBottom: 8 }}>
           <strong style={{ color: T.ink }}>Step 1 -- Scan Setup:</strong>
         </div>
         <div style={{ display: "flex", flexDirection: "column", gap: 4, marginBottom: 14 }}>
@@ -918,7 +942,7 @@ function EBSDSection() {
           <InfoRow label="Crystal structure" value="FCC Al (a = 4.05 Å)" />
         </div>
 
-        <div style={{ fontSize: 11, color: T.muted, marginBottom: 8 }}>
+        <div style={{ fontSize: 14.5, color: T.muted, marginBottom: 8 }}>
           <strong style={{ color: T.ink }}>Step 2 -- What the Map Shows:</strong>
         </div>
         <div style={{ display: "flex", flexDirection: "column", gap: 4, marginBottom: 14 }}>
@@ -928,7 +952,7 @@ function EBSDSection() {
           <InfoRow label="GOS (Grain Orientation Spread)" value="Standard deviation of orientation within an entire grain" />
         </div>
 
-        <div style={{ fontSize: 11, color: T.muted, marginBottom: 8 }}>
+        <div style={{ fontSize: 14.5, color: T.muted, marginBottom: 8 }}>
           <strong style={{ color: T.ink }}>Step 3 -- Quantitative Metrics:</strong>
         </div>
         <div style={{ display: "flex", flexDirection: "column", gap: 2, marginBottom: 14 }}>
@@ -939,7 +963,7 @@ function EBSDSection() {
           <CalcRow eq="Grains with GOS ≥ 1° → still deformed" result="42% of area" color={C.struct} />
         </div>
 
-        <div style={{ fontSize: 11, color: T.muted, marginBottom: 8 }}>
+        <div style={{ fontSize: 14.5, color: T.muted, marginBottom: 8 }}>
           <strong style={{ color: T.ink }}>Step 4 -- Texture of Each Population:</strong>
         </div>
         <div style={{ display: "flex", flexDirection: "column", gap: 4, marginBottom: 14 }}>
@@ -949,26 +973,26 @@ function EBSDSection() {
         </div>
 
         <div style={{ padding: "3px 0" }}>
-          <div style={{ fontSize: 9, letterSpacing: 2, color: C.struct, fontWeight: 500, marginBottom: 4, textTransform: "none" }}>Interpretation -- What This Tells the Engineer</div>
-          <div style={{ fontSize: 11, color: T.ink, lineHeight: 1.7 }}>
+          <div style={{ fontSize: 14, letterSpacing: 0.8, color: C.struct, fontWeight: 500, marginBottom: 6, textTransform: "none" }}>Interpretation -- What This Tells the Engineer</div>
+          <div style={{ fontSize: 16.5, color: T.ink, lineHeight: 1.78 }}>
             At 300°C for 1 hour, recrystallization is 58% complete -- this is a partially recrystallized state. The cube texture developing in recrystallized grains is classic for FCC metals and originates from cube-oriented nuclei that grow preferentially. The deformed regions still retain the copper rolling texture. To achieve full recrystallization, either increase the time to ~3 hours at the same temperature or raise the temperature to 350°C. This matters for formability: fully recrystallized sheets with cube texture have better deep-drawing properties.
           </div>
         </div>
       </Card>
 
       <Card title="Numerical Example 3: Σ3 Twin Boundary Analysis in Copper" color={C.struct} formula="CSL boundary classification via Brandon criterion">
-        <div style={{ fontSize: 12, color: T.ink, lineHeight: 1.7, marginBottom: 14 }}>
+        <div style={{ fontSize: 16.5, color: T.ink, lineHeight: 1.78, marginBottom: 14 }}>
           <strong>The Experiment:</strong> You are performing grain boundary engineering on copper for microelectronic interconnects. The goal is to maximize Σ3 twin boundaries because they resist electromigration (atom transport under current), which is the main failure mode for Cu wiring. You thermomechanically processed the sample (cold roll 5%, anneal 400°C, repeat 3 cycles) and need to quantify the twin content.
         </div>
 
         <div style={{ padding: "3px 0", marginBottom: 14 }}>
-          <div style={{ fontSize: 10, fontWeight: 500, color: C.struct, marginBottom: 6 }}>Think of it this way:</div>
-          <div style={{ fontSize: 11, color: T.ink, lineHeight: 1.7 }}>
+          <div style={{ fontSize: 14.5, fontWeight: 500, color: C.struct, marginBottom: 6 }}>Think of it this way:</div>
+          <div style={{ fontSize: 16.5, color: T.ink, lineHeight: 1.78 }}>
             Think of a brick wall. Most joints between bricks are random and weak. But imagine some special joints where every third brick on one side perfectly matches bricks on the other side -- those are Σ3 boundaries. They are so well-ordered that atoms cannot easily slide or migrate along them. Grain boundary engineering is like rebuilding a wall to maximize these special joints.
           </div>
         </div>
 
-        <div style={{ fontSize: 11, color: T.muted, marginBottom: 8 }}>
+        <div style={{ fontSize: 14.5, color: T.muted, marginBottom: 8 }}>
           <strong style={{ color: T.ink }}>Step 1 -- Scan Setup:</strong>
         </div>
         <div style={{ display: "flex", flexDirection: "column", gap: 4, marginBottom: 14 }}>
@@ -978,7 +1002,7 @@ function EBSDSection() {
           <InfoRow label="Crystal structure" value="FCC Cu (a = 3.615 Å)" />
         </div>
 
-        <div style={{ fontSize: 11, color: T.muted, marginBottom: 8 }}>
+        <div style={{ fontSize: 14.5, color: T.muted, marginBottom: 8 }}>
           <strong style={{ color: T.ink }}>Step 2 -- csl Classification Using Brandon Criterion:</strong>
         </div>
         <div style={{ display: "flex", flexDirection: "column", gap: 2, marginBottom: 14 }}>
@@ -988,7 +1012,7 @@ function EBSDSection() {
           <CalcRow eq="Σ27 (31.6° about <110>): Δθ ≤ 15°/√27" result="≤ 2.89° tolerance" color={C.struct} />
         </div>
 
-        <div style={{ fontSize: 11, color: T.muted, marginBottom: 8 }}>
+        <div style={{ fontSize: 14.5, color: T.muted, marginBottom: 8 }}>
           <strong style={{ color: T.ink }}>Step 3 -- Boundary Census:</strong>
         </div>
         <div style={{ display: "flex", flexDirection: "column", gap: 4, marginBottom: 14 }}>
@@ -1000,7 +1024,7 @@ function EBSDSection() {
           <InfoRow label="LAGBs (< 15°)" value="328 segments" />
         </div>
 
-        <div style={{ fontSize: 11, color: T.muted, marginBottom: 8 }}>
+        <div style={{ fontSize: 14.5, color: T.muted, marginBottom: 8 }}>
           <strong style={{ color: T.ink }}>Step 4 -- Calculate Key Fractions:</strong>
         </div>
         <div style={{ display: "flex", flexDirection: "column", gap: 2, marginBottom: 14 }}>
@@ -1011,26 +1035,26 @@ function EBSDSection() {
         </div>
 
         <div style={{ padding: "3px 0" }}>
-          <div style={{ fontSize: 9, letterSpacing: 2, color: C.struct, fontWeight: 500, marginBottom: 4, textTransform: "none" }}>Interpretation -- What This Tells the Engineer</div>
-          <div style={{ fontSize: 11, color: T.ink, lineHeight: 1.7 }}>
+          <div style={{ fontSize: 14, letterSpacing: 0.8, color: C.struct, fontWeight: 500, marginBottom: 6, textTransform: "none" }}>Interpretation -- What This Tells the Engineer</div>
+          <div style={{ fontSize: 16.5, color: T.ink, lineHeight: 1.78 }}>
             The Σ3 fraction of 40% is excellent -- roughly 8× higher than an unprocessed random polycrystal (~5%). The three cycles of cold rolling and annealing successfully introduced a dense network of annealing twins. The 73% twin-related domain fraction means most grains are interconnected through Σ3 boundaries, forming a "twin-related domain" network. Electromigration voids nucleate at random HAGBs but cannot propagate across Σ3 boundaries, so this network acts as a barrier to void coalescence. This sample meets reliability targets for advanced Cu interconnects.
           </div>
         </div>
       </Card>
 
       <Card title="Numerical Example 4: Phase Mapping in Dual-Phase Steel" color={C.struct} formula="Ferrite/martensite discrimination via IQ contrast">
-        <div style={{ fontSize: 12, color: T.ink, lineHeight: 1.7, marginBottom: 14 }}>
+        <div style={{ fontSize: 16.5, color: T.ink, lineHeight: 1.78, marginBottom: 14 }}>
           <strong>The Experiment:</strong> A dual-phase (DP) steel was intercritically annealed at 780°C (in the α+γ two-phase region) and water-quenched to transform austenite to martensite. You need to map the spatial distribution of ferrite and martensite and measure the martensite volume fraction. The challenge: both ferrite and martensite are BCC (martensite is BCT but so close to BCC that EBSD cannot distinguish them by crystal structure alone).
         </div>
 
         <div style={{ padding: "3px 0", marginBottom: 14 }}>
-          <div style={{ fontSize: 10, fontWeight: 500, color: C.struct, marginBottom: 6 }}>Think of it this way:</div>
-          <div style={{ fontSize: 11, color: T.ink, lineHeight: 1.7 }}>
+          <div style={{ fontSize: 14.5, fontWeight: 500, color: C.struct, marginBottom: 6 }}>Think of it this way:</div>
+          <div style={{ fontSize: 16.5, color: T.ink, lineHeight: 1.78 }}>
             Imagine taking a class photo. Students who sit still produce sharp images, while students who fidget produce blurry ones. In EBSD, ferrite grains (low dislocation density) give crisp, sharp Kikuchi patterns, while martensite (extremely high dislocation density from the shear transformation) gives blurry, poor-quality patterns. You cannot tell the "subject" apart by face (both are BCC), but you can tell them apart by image quality.
           </div>
         </div>
 
-        <div style={{ fontSize: 11, color: T.muted, marginBottom: 8 }}>
+        <div style={{ fontSize: 14.5, color: T.muted, marginBottom: 8 }}>
           <strong style={{ color: T.ink }}>Step 1 -- Scan Setup:</strong>
         </div>
         <div style={{ display: "flex", flexDirection: "column", gap: 4, marginBottom: 14 }}>
@@ -1040,7 +1064,7 @@ function EBSDSection() {
           <InfoRow label="Scan area" value="100 × 100 µm" />
         </div>
 
-        <div style={{ fontSize: 11, color: T.muted, marginBottom: 8 }}>
+        <div style={{ fontSize: 14.5, color: T.muted, marginBottom: 8 }}>
           <strong style={{ color: T.ink }}>Step 2 -- Raw Map Observations:</strong>
         </div>
         <div style={{ display: "flex", flexDirection: "column", gap: 4, marginBottom: 14 }}>
@@ -1050,7 +1074,7 @@ function EBSDSection() {
           <InfoRow label="CI map" value="Ferrite: CI > 0.7. Martensite: CI = 0.2-0.5" />
         </div>
 
-        <div style={{ fontSize: 11, color: T.muted, marginBottom: 8 }}>
+        <div style={{ fontSize: 14.5, color: T.muted, marginBottom: 8 }}>
           <strong style={{ color: T.ink }}>Step 3 -- Partition Ferrite vs Martensite via IQ Threshold:</strong>
         </div>
         <div style={{ display: "flex", flexDirection: "column", gap: 2, marginBottom: 14 }}>
@@ -1061,7 +1085,7 @@ function EBSDSection() {
           <CalcRow eq="Pixels indexed as FCC → retained austenite" result="2.1% of area" color={C.struct} />
         </div>
 
-        <div style={{ fontSize: 11, color: T.muted, marginBottom: 8 }}>
+        <div style={{ fontSize: 14.5, color: T.muted, marginBottom: 8 }}>
           <strong style={{ color: T.ink }}>Step 4 -- Morphology and Distribution:</strong>
         </div>
         <div style={{ display: "flex", flexDirection: "column", gap: 4, marginBottom: 14 }}>
@@ -1072,8 +1096,8 @@ function EBSDSection() {
         </div>
 
         <div style={{ padding: "3px 0" }}>
-          <div style={{ fontSize: 9, letterSpacing: 2, color: C.struct, fontWeight: 500, marginBottom: 4, textTransform: "none" }}>Interpretation -- What This Tells the Engineer</div>
-          <div style={{ fontSize: 11, color: T.ink, lineHeight: 1.7 }}>
+          <div style={{ fontSize: 14, letterSpacing: 0.8, color: C.struct, fontWeight: 500, marginBottom: 6, textTransform: "none" }}>Interpretation -- What This Tells the Engineer</div>
+          <div style={{ fontSize: 16.5, color: T.ink, lineHeight: 1.78 }}>
             The 25.6% martensite fraction matches the DP780 grade target (20-30% martensite for ~780 MPa tensile strength). Martensite islands at grain boundaries is the desired morphology -- they act as hard reinforcing particles in the soft ferrite matrix, giving good strength-ductility balance. The 2.1% retained austenite is a bonus: it can transform to martensite during deformation (TRIP effect), improving uniform elongation and formability. If the martensite fraction were too high (say 40%), you could lower the intercritical annealing temperature to reduce the austenite fraction before quenching.
           </div>
         </div>
@@ -1102,73 +1126,76 @@ function TEMDiffractionSection() {
       <AnalogyBox text="Like a projector shining through an ultra-thin slide -- the electrons pass through and form a pattern of dots on the screen, each dot revealing a set of crystal planes." />
 
       <Card title="Selected Area Electron Diffraction" color={C.struct} formula="Rd = λL (camera equation)">
-        <div style={{ fontSize: 12, color: T.ink, lineHeight: 1.7, marginBottom: 10 }}>
+        <div style={{ fontSize: 16.5, color: T.ink, lineHeight: 1.78, marginBottom: 10 }}>
           In SAED, a parallel electron beam passes through a thin specimen. The diffracted beams form spots on the
           screen at distance R from the central beam. The reciprocal lattice is directly imaged: Rd = λL where
-          R = spot distance, d = plane spacing, λ = electron wavelength, L = camera length.
+          R is spot distance, d is plane spacing, λ is electron wavelength, and L is camera length.
         </div>
 
         {/* SVG: Diffraction pattern */}
-        <svg viewBox="0 0 420 260" style={{ width: "100%", background: T.surface, borderRadius: 8, border: `1px solid ${T.border}` }}>
+        <svg viewBox="0 0 520 310" style={{ width: "100%", background: T.surface, borderRadius: 8, border: `1px solid ${T.border}` }}>
           {/* TEM column schematic - left */}
-          <g transform="translate(30, 10)">
-            <text x={40} y={10} textAnchor="middle" fontSize={9} fill={C.struct} fontWeight={500}>TEM Column</text>
+          <g transform="translate(36, 22)">
+            <text x={65} y={0} textAnchor="middle" fontSize={13.5} fill={C.struct} fontWeight={500}>TEM Column</text>
             {/* Electron gun */}
-            <polygon points="25,20 55,20 40,30" fill={tint(C.struct, "44")} stroke={C.struct} strokeWidth={1} />
-            <text x={70} y={28} fontSize={7} fill={T.muted}>gun</text>
+            <polygon points="35,16 75,16 55,32" fill={tint(C.struct, "44")} stroke={C.struct} strokeWidth={1.2} />
+            <text x={88} y={28} fontSize={11.5} fill={T.muted}>Gun</text>
             {/* Beam */}
-            <line x1={40} y1={30} x2={40} y2={90} stroke={C.struct} strokeWidth={1.5} />
+            <line x1={55} y1={32} x2={55} y2={104} stroke={C.struct} strokeWidth={1.6} />
             {/* Condenser lens */}
-            <ellipse cx={40} cy={50} rx={20} ry={4} fill="none" stroke={C.accent} strokeWidth={1} />
-            <text x={70} y={53} fontSize={7} fill={T.muted}>cond.</text>
+            <ellipse cx={55} cy={60} rx={24} ry={5} fill="none" stroke={C.accent} strokeWidth={1.2} />
+            <text x={88} y={64} fontSize={11.5} fill={T.muted}>Condenser</text>
             {/* Specimen */}
-            <rect x={25} y={88} width={30} height={4} fill={tint(C.struct, "66")} stroke={C.struct} strokeWidth={1} />
-            <text x={70} y={93} fontSize={7} fill={T.muted}>specimen</text>
+            <rect x={35} y={102} width={40} height={6} fill={tint(C.struct, "66")} stroke={C.struct} strokeWidth={1.2} />
+            <text x={88} y={109} fontSize={11.5} fill={T.muted}>Specimen</text>
             {/* Objective lens */}
-            <ellipse cx={40} cy={110} rx={22} ry={4} fill="none" stroke={C.accent} strokeWidth={1} />
+            <ellipse cx={55} cy={132} rx={26} ry={5} fill="none" stroke={C.accent} strokeWidth={1.2} />
+            <text x={88} y={136} fontSize={11.5} fill={T.muted}>Objective</text>
             {/* SA aperture */}
-            <rect x={30} y={125} width={8} height={3} fill={T.ink} />
-            <rect x={42} y={125} width={8} height={3} fill={T.ink} />
-            <text x={70} y={130} fontSize={7} fill={T.muted}>SA apt.</text>
+            <rect x={41} y={158} width={10} height={4} fill={T.ink} />
+            <rect x={59} y={158} width={10} height={4} fill={T.ink} />
+            <text x={88} y={164} fontSize={11.5} fill={T.muted}>SA aperture</text>
             {/* Diffracted beams */}
-            <line x1={40} y1={92} x2={40} y2={200} stroke={C.struct} strokeWidth={1} />
-            <line x1={40} y1={92} x2={55} y2={200} stroke={C.accent} strokeWidth={0.8} opacity={0.6} />
-            <line x1={40} y1={92} x2={25} y2={200} stroke={C.accent} strokeWidth={0.8} opacity={0.6} />
+            <line x1={55} y1={108} x2={55} y2={232} stroke={C.struct} strokeWidth={1.2} />
+            <line x1={55} y1={108} x2={75} y2={232} stroke={C.accent} strokeWidth={1} opacity={0.65} />
+            <line x1={55} y1={108} x2={35} y2={232} stroke={C.accent} strokeWidth={1} opacity={0.65} />
             {/* Screen */}
-            <rect x={15} y={198} width={50} height={4} fill={tint(C.struct, "22")} stroke={C.struct} strokeWidth={1} />
-            <text x={70} y={204} fontSize={7} fill={T.muted}>screen</text>
-            {/* Labels */}
-            <text x={5} y={150} fontSize={7} fill={C.accent}>L</text>
-            <line x1={12} y1={95} x2={12} y2={198} stroke={C.accent} strokeWidth={0.5} strokeDasharray="2,2" />
+            <rect x={25} y={232} width={60} height={6} fill={tint(C.struct, "22")} stroke={C.struct} strokeWidth={1.2} />
+            <text x={88} y={239} fontSize={11.5} fill={T.muted}>Screen</text>
+            {/* Camera length L */}
+            <text x={4} y={175} fontSize={12.5} fill={C.accent} fontWeight={500}>L</text>
+            <line x1={18} y1={108} x2={18} y2={232} stroke={C.accent} strokeWidth={0.9} strokeDasharray="3,3" />
           </g>
 
           {/* Diffraction pattern - right */}
-          <g transform="translate(250, 130)">
-            <circle cx={0} cy={0} r={95} fill="#161411" stroke={T.border} strokeWidth={1} />
+          <text x={365} y={22} textAnchor="middle" fontSize={13.5} fill={C.struct} fontWeight={500}>SAED Pattern</text>
+          <g transform="translate(365, 148)">
+            <circle cx={0} cy={0} r={108} fill="#161411" stroke={T.border} strokeWidth={1.2} />
             {/* Reciprocal lattice spots */}
             {[-3, -2, -1, 0, 1, 2, 3].map(h =>
               [-3, -2, -1, 0, 1, 2, 3].map(k => {
                 const rr = Math.sqrt(h * h + k * k);
                 if (rr > 3.2) return null;
-                const spotR = rr * R * 0.15;
-                const spotX = h * R * 0.15;
-                const spotY = k * R * 0.15;
-                const intensity = Math.max(0.2, 1 - rr * 0.2);
+                const spotR = rr * R * 0.18;
+                if (spotR > 98) return null;
+                const spotX = h * R * 0.18;
+                const spotY = k * R * 0.18;
+                const intensity = Math.max(0.25, 1 - rr * 0.2);
                 const pulse = 1 + 0.15 * Math.sin(animFrame * 0.08 + h + k);
-                const size = h === 0 && k === 0 ? 5 : 3 * pulse * intensity;
+                const size = h === 0 && k === 0 ? 5.5 : 3.2 * pulse * intensity;
                 return (
                   <circle key={`${h}${k}`} cx={spotX} cy={spotY} r={size}
-                    fill={h === 0 && k === 0 ? "#ffffff" : C.accent}
+                    fill={h === 0 && k === 0 ? "#ffffff" : "#e5b554"}
                     opacity={intensity} />
                 );
               })
             )}
             {/* R measurement */}
-            <line x1={0} y1={0} x2={R * 0.15} y2={0} stroke={C.struct} strokeWidth={0.8} strokeDasharray="2,2" />
-            <text x={R * 0.075} y={-5} textAnchor="middle" fontSize={8} fill={C.struct}>R</text>
+            <line x1={0} y1={0} x2={Math.min(92, Math.max(24, R * 0.18))} y2={0} stroke="#9aa6d6" strokeWidth={1.2} strokeDasharray="3,2" />
+            <text x={Math.min(46, Math.max(16, R * 0.09))} y={-10} textAnchor="middle" fontSize={12} fill="#f1ece0" fontWeight={500}>R</text>
           </g>
 
-          <text x={250} y={248} textAnchor="middle" fontSize={9} fill={T.muted}>
+          <text x={260} y={294} textAnchor="middle" fontSize={13} fill={T.muted}>
             SAED pattern (R = {R.toFixed(1)} mm for d = {d} Å)
           </text>
         </svg>
@@ -1186,12 +1213,12 @@ function TEMDiffractionSection() {
         </div>
 
         <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr 1fr", gap: 8, marginTop: 10 }}>
-          <ResultBox label="λ ELECTRON" value={`${(lam * 1000).toFixed(3)} pm`} color={C.struct} sub={`at ${voltage} kV`} />
+          <ResultBox label="λ electron" value={`${(lam * 1000).toFixed(3)} pm`} color={C.struct} sub={`at ${voltage} kV`} />
           <ResultBox label="Spot distance R" value={`${R.toFixed(1)} mm`} color={C.accent} sub={`d = ${d} Å`} />
           <ResultBox label="Camera length" value={`${camL} mm`} color={C.struct} sub="adjustable" />
         </div>
 
-        <div style={{ marginTop: 10, fontSize: 11, color: T.muted, lineHeight: 1.6 }}>
+        <div style={{ marginTop: 10 }}>
           <InfoRow label="What it measures" value="Crystal structure, orientation, zone axis" />
           <InfoRow label="Resolution" value="~0.1 nm (HRTEM lattice fringes)" />
           <InfoRow label="Sample" value="<100 nm thin foil or particles" />
@@ -1200,18 +1227,18 @@ function TEMDiffractionSection() {
       </Card>
 
       <Card title="Numerical Example: A Day in the TEM Diffraction Lab" color={C.struct} formula="SAED of BCC iron at 200 kV">
-        <div style={{ fontSize: 12, color: T.ink, lineHeight: 1.7, marginBottom: 14 }}>
+        <div style={{ fontSize: 16.5, color: T.ink, lineHeight: 1.78, marginBottom: 14 }}>
           <strong>The Experiment:</strong> You are investigating the crystal structure of an iron thin foil that was electropolished from a bulk sample of what should be pure α-iron (BCC). You prepared the foil by jet electropolishing in a perchloric acid/ethanol solution until you got a small hole with electron-transparent edges. You insert the 3 mm disc into the TEM specimen holder, load it into a 200 kV JEOL TEM, and switch to diffraction mode.
         </div>
 
         <div style={{ padding: "3px 0", marginBottom: 14 }}>
-          <div style={{ fontSize: 10, fontWeight: 500, color: C.struct, marginBottom: 6 }}>Think of it this way:</div>
-          <div style={{ fontSize: 11, color: T.ink, lineHeight: 1.7 }}>
+          <div style={{ fontSize: 14.5, fontWeight: 500, color: C.struct, marginBottom: 6 }}>Think of it this way:</div>
+          <div style={{ fontSize: 16.5, color: T.ink, lineHeight: 1.78 }}>
             Imagine throwing a handful of pebbles at a picket fence. Most pebbles miss, but at certain angles they ricochet off the regularly spaced slats in a predictable pattern. In SAED, electrons are the pebbles and atomic planes are the slats. If you have a single crystal, you get an orderly pattern of bright dots (one for each set of planes). If you have many tiny crystals at random orientations, those dots smear into concentric rings.
           </div>
         </div>
 
-        <div style={{ fontSize: 11, color: T.muted, marginBottom: 8 }}>
+        <div style={{ fontSize: 14.5, color: T.muted, marginBottom: 8 }}>
           <strong style={{ color: T.ink }}>Step 1 -- Set Up the TEM:</strong>
         </div>
         <div style={{ display: "flex", flexDirection: "column", gap: 4, marginBottom: 14 }}>
@@ -1222,7 +1249,7 @@ function TEMDiffractionSection() {
           <InfoRow label="Why 200 kV?" value="Good penetration through ~100 nm foil; small λ for sharp spots" />
         </div>
 
-        <div style={{ fontSize: 11, color: T.muted, marginBottom: 8 }}>
+        <div style={{ fontSize: 14.5, color: T.muted, marginBottom: 8 }}>
           <strong style={{ color: T.ink }}>Step 2 -- What the Detector Records:</strong>
         </div>
         <div style={{ display: "flex", flexDirection: "column", gap: 4, marginBottom: 14 }}>
@@ -1234,7 +1261,7 @@ function TEMDiffractionSection() {
           <InfoRow label="Ring sharpness" value="Sharp, well-defined → crystalline grains (not amorphous)" />
         </div>
 
-        <div style={{ fontSize: 11, color: T.muted, marginBottom: 8 }}>
+        <div style={{ fontSize: 14.5, color: T.muted, marginBottom: 8 }}>
           <strong style={{ color: T.ink }}>Step 3 -- Measure the First Ring:</strong>
         </div>
         <div style={{ display: "flex", flexDirection: "column", gap: 4, marginBottom: 14 }}>
@@ -1242,7 +1269,7 @@ function TEMDiffractionSection() {
           <InfoRow label="Ring 1 intensity" value="Strong (consistent with (110) being BCC's strongest reflection)" />
         </div>
 
-        <div style={{ fontSize: 11, color: T.muted, marginBottom: 8 }}>
+        <div style={{ fontSize: 14.5, color: T.muted, marginBottom: 8 }}>
           <strong style={{ color: T.ink }}>Step 4 -- Calculate d-spacing (Camera Equation):</strong>
         </div>
         <div style={{ display: "flex", flexDirection: "column", gap: 2, marginBottom: 14 }}>
@@ -1251,7 +1278,7 @@ function TEMDiffractionSection() {
           <CalcRow eq="d₁ = 12.54 / 6.18" result="2.028 Å" color={C.struct} />
         </div>
 
-        <div style={{ fontSize: 11, color: T.muted, marginBottom: 8 }}>
+        <div style={{ fontSize: 14.5, color: T.muted, marginBottom: 8 }}>
           <strong style={{ color: T.ink }}>Step 5 -- Identify the Structure Using Ring Ratios:</strong>
         </div>
         <div style={{ display: "flex", flexDirection: "column", gap: 2, marginBottom: 14 }}>
@@ -1262,7 +1289,7 @@ function TEMDiffractionSection() {
           <CalcRow eq="√2, √3 sequence → BCC structure" result="Confirmed BCC!" color={C.struct} />
         </div>
 
-        <div style={{ fontSize: 11, color: T.muted, marginBottom: 8 }}>
+        <div style={{ fontSize: 14.5, color: T.muted, marginBottom: 8 }}>
           <strong style={{ color: T.ink }}>Step 6 -- Match to Reference (BCC Fe, a = 2.866 Å):</strong>
         </div>
         <div style={{ display: "flex", flexDirection: "column", gap: 4, marginBottom: 14 }}>
@@ -1274,32 +1301,32 @@ function TEMDiffractionSection() {
         </div>
 
         <div style={{ padding: "3px 0" }}>
-          <div style={{ fontSize: 9, letterSpacing: 2, color: C.struct, fontWeight: 500, marginBottom: 4, textTransform: "none" }}>Interpretation -- What This Tells the Engineer</div>
-          <div style={{ fontSize: 11, color: T.ink, lineHeight: 1.7 }}>
+          <div style={{ fontSize: 14, letterSpacing: 0.8, color: C.struct, fontWeight: 500, marginBottom: 6, textTransform: "none" }}>Interpretation -- What This Tells the Engineer</div>
+          <div style={{ fontSize: 16.5, color: T.ink, lineHeight: 1.78 }}>
             The ring pattern confirms this is polycrystalline (many small grains) rather than a single crystal (which would give discrete spots). The ring radii follow the √2, √3 ratio sequence, which is the fingerprint of a BCC structure. All three measured d-spacings match α-iron (BCC, a = 2.866 Å) to within measurement error.
           </div>
-          <div style={{ fontSize: 11, color: T.ink, lineHeight: 1.7, marginTop: 8 }}>
+          <div style={{ fontSize: 16.5, color: T.ink, lineHeight: 1.78, marginTop: 10 }}>
             The sharp rings (not diffuse halos) tell you the grains are crystalline, not amorphous. If you had tilted to a single grain and seen a spot pattern instead, you could index the zone axis and determine that specific grain's orientation. If unexpected extra rings appeared (say at d = 2.52 Å), you would suspect an oxide phase like Fe₃O₄ forming on the foil surface during preparation.
           </div>
-          <div style={{ fontSize: 11, color: T.ink, lineHeight: 1.7, marginTop: 8 }}>
+          <div style={{ fontSize: 16.5, color: T.ink, lineHeight: 1.78, marginTop: 10 }}>
             <strong>Bottom line:</strong> This is confirmed as polycrystalline α-iron (BCC) with no detectable secondary phases. The ring pattern also tells you the selected area contains enough randomly oriented grains to produce complete rings -- if you had only a few grains, you would see spotty, incomplete rings.
           </div>
         </div>
       </Card>
 
       <Card title="Numerical Example 2: FCC Aluminum [011] Zone Axis Pattern" color={C.struct} formula="SAED indexing of Al alloy 2024 at 200 kV">
-        <div style={{ fontSize: 12, color: T.ink, lineHeight: 1.7, marginBottom: 14 }}>
+        <div style={{ fontSize: 16.5, color: T.ink, lineHeight: 1.78, marginBottom: 14 }}>
           <strong>The Experiment:</strong> You have a TEM foil of aluminum alloy 2024 (Al-Cu) and need to orient it to a known zone axis for high-resolution imaging of precipitates. You tilt the specimen until you see a symmetric spot pattern (indicating you are looking down a zone axis) and now need to index it.
         </div>
 
         <div style={{ padding: "3px 0", marginBottom: 14 }}>
-          <div style={{ fontSize: 10, fontWeight: 500, color: C.struct, marginBottom: 6 }}>Think of it this way:</div>
-          <div style={{ fontSize: 11, color: T.ink, lineHeight: 1.7 }}>
+          <div style={{ fontSize: 14.5, fontWeight: 500, color: C.struct, marginBottom: 6 }}>Think of it this way:</div>
+          <div style={{ fontSize: 16.5, color: T.ink, lineHeight: 1.78 }}>
             Imagine looking straight down at a neatly tiled floor. Depending on which direction you look from -- directly overhead vs at an angle -- the tile pattern looks different. Each viewing direction gives a unique arrangement of tiles. Similarly, each zone axis of a crystal gives a unique arrangement of diffraction spots. The spacings and angles between spots are the "fingerprint" of that zone axis.
           </div>
         </div>
 
-        <div style={{ fontSize: 11, color: T.muted, marginBottom: 8 }}>
+        <div style={{ fontSize: 14.5, color: T.muted, marginBottom: 8 }}>
           <strong style={{ color: T.ink }}>Step 1 -- Setup:</strong>
         </div>
         <div style={{ display: "flex", flexDirection: "column", gap: 4, marginBottom: 14 }}>
@@ -1309,7 +1336,7 @@ function TEMDiffractionSection() {
           <InfoRow label="Crystal" value="FCC Al, a = 4.05 Å" />
         </div>
 
-        <div style={{ fontSize: 11, color: T.muted, marginBottom: 8 }}>
+        <div style={{ fontSize: 14.5, color: T.muted, marginBottom: 8 }}>
           <strong style={{ color: T.ink }}>Step 2 -- Measure Spot Spacings:</strong>
         </div>
         <div style={{ display: "flex", flexDirection: "column", gap: 4, marginBottom: 14 }}>
@@ -1318,7 +1345,7 @@ function TEMDiffractionSection() {
           <InfoRow label="Angle between R₁ and R₂" value="54.7°" />
         </div>
 
-        <div style={{ fontSize: 11, color: T.muted, marginBottom: 8 }}>
+        <div style={{ fontSize: 14.5, color: T.muted, marginBottom: 8 }}>
           <strong style={{ color: T.ink }}>Step 3 -- Calculate d-spacings:</strong>
         </div>
         <div style={{ display: "flex", flexDirection: "column", gap: 2, marginBottom: 14 }}>
@@ -1328,7 +1355,7 @@ function TEMDiffractionSection() {
           <CalcRow eq="Compare: d(111) = 4.05/√3 = 2.338 Å" result="→ R₂ = (111) ✓" color={C.struct} />
         </div>
 
-        <div style={{ fontSize: 11, color: T.muted, marginBottom: 8 }}>
+        <div style={{ fontSize: 14.5, color: T.muted, marginBottom: 8 }}>
           <strong style={{ color: T.ink }}>Step 4 -- Determine the Zone Axis:</strong>
         </div>
         <div style={{ display: "flex", flexDirection: "column", gap: 2, marginBottom: 14 }}>
@@ -1339,26 +1366,26 @@ function TEMDiffractionSection() {
         </div>
 
         <div style={{ padding: "3px 0" }}>
-          <div style={{ fontSize: 9, letterSpacing: 2, color: C.struct, fontWeight: 500, marginBottom: 4, textTransform: "none" }}>Interpretation -- What This Tells the Engineer</div>
-          <div style={{ fontSize: 11, color: T.ink, lineHeight: 1.7 }}>
+          <div style={{ fontSize: 14, letterSpacing: 0.8, color: C.struct, fontWeight: 500, marginBottom: 6, textTransform: "none" }}>Interpretation -- What This Tells the Engineer</div>
+          <div style={{ fontSize: 16.5, color: T.ink, lineHeight: 1.78 }}>
             The [011] zone axis of FCC Al is confirmed by matching both the d-spacings and the interspot angle. The rectangular pattern with 54.7° diagonals is the characteristic fingerprint of this orientation. Now that you know exactly which direction you are looking, you can interpret any extra spots: if you see faint streaks along the [100] direction, those are from θ' (Al₂Cu) precipitates lying on {'{'}100{'}'} habit planes -- a key strengthening phase in 2024 alloy.
           </div>
         </div>
       </Card>
 
       <Card title="Numerical Example 3: Superlattice Reflections from Ordered Precipitate" color={C.struct} formula="γ' (L1₂) ordering in Ni-base superalloy">
-        <div style={{ fontSize: 12, color: T.ink, lineHeight: 1.7, marginBottom: 14 }}>
+        <div style={{ fontSize: 16.5, color: T.ink, lineHeight: 1.78, marginBottom: 14 }}>
           <strong>The Experiment:</strong> A Ni-base superalloy contains γ' precipitates (Ni₃Al, L1₂ ordered structure) in a γ matrix (FCC disordered). Both have the same FCC lattice, but γ' has Ni and Al atoms on specific sites. You need SAED to prove the precipitates are ordered -- this is critical because ordering is what makes γ' so strong at high temperature.
         </div>
 
         <div style={{ padding: "3px 0", marginBottom: 14 }}>
-          <div style={{ fontSize: 10, fontWeight: 500, color: C.struct, marginBottom: 6 }}>Think of it this way:</div>
-          <div style={{ fontSize: 11, color: T.ink, lineHeight: 1.7 }}>
+          <div style={{ fontSize: 14.5, fontWeight: 500, color: C.struct, marginBottom: 6 }}>Think of it this way:</div>
+          <div style={{ fontSize: 16.5, color: T.ink, lineHeight: 1.78 }}>
             Imagine a checkerboard. If all squares are the same color (disordered), you only see the big grid pattern. But if black and white squares alternate in an orderly pattern (ordered), you see an additional, finer pattern superimposed on the grid. In SAED, the "big grid" spots come from the average FCC lattice (fundamental reflections), while the extra "superlattice" spots appear only when atoms are ordered on specific sites.
           </div>
         </div>
 
-        <div style={{ fontSize: 11, color: T.muted, marginBottom: 8 }}>
+        <div style={{ fontSize: 14.5, color: T.muted, marginBottom: 8 }}>
           <strong style={{ color: T.ink }}>Step 1 -- Setup:</strong>
         </div>
         <div style={{ display: "flex", flexDirection: "column", gap: 4, marginBottom: 14 }}>
@@ -1368,7 +1395,7 @@ function TEMDiffractionSection() {
           <InfoRow label="Lattice parameter" value="a = 3.56 Å (γ/γ' nearly identical)" />
         </div>
 
-        <div style={{ fontSize: 11, color: T.muted, marginBottom: 8 }}>
+        <div style={{ fontSize: 14.5, color: T.muted, marginBottom: 8 }}>
           <strong style={{ color: T.ink }}>Step 2 -- What the Pattern Shows:</strong>
         </div>
         <div style={{ display: "flex", flexDirection: "column", gap: 4, marginBottom: 14 }}>
@@ -1378,7 +1405,7 @@ function TEMDiffractionSection() {
           <InfoRow label="Why forbidden in FCC?" value="FCC structure factor: h,k,l must be all odd or all even" />
         </div>
 
-        <div style={{ fontSize: 11, color: T.muted, marginBottom: 8 }}>
+        <div style={{ fontSize: 14.5, color: T.muted, marginBottom: 8 }}>
           <strong style={{ color: T.ink }}>Step 3 -- Calculate and Verify Spot Positions:</strong>
         </div>
         <div style={{ display: "flex", flexDirection: "column", gap: 2, marginBottom: 14 }}>
@@ -1389,7 +1416,7 @@ function TEMDiffractionSection() {
           <CalcRow eq="Ratio: R(200)/R(100) = 7.05/3.52" result="2.00 (exactly 2×, confirming superlattice)" color={C.struct} />
         </div>
 
-        <div style={{ fontSize: 11, color: T.muted, marginBottom: 8 }}>
+        <div style={{ fontSize: 14.5, color: T.muted, marginBottom: 8 }}>
           <strong style={{ color: T.ink }}>Step 4 -- Why These Extra Spots Prove Ordering:</strong>
         </div>
         <div style={{ display: "flex", flexDirection: "column", gap: 4, marginBottom: 14 }}>
@@ -1400,26 +1427,26 @@ function TEMDiffractionSection() {
         </div>
 
         <div style={{ padding: "3px 0" }}>
-          <div style={{ fontSize: 9, letterSpacing: 2, color: C.struct, fontWeight: 500, marginBottom: 4, textTransform: "none" }}>Interpretation -- What This Tells the Engineer</div>
-          <div style={{ fontSize: 11, color: T.ink, lineHeight: 1.7 }}>
+          <div style={{ fontSize: 14, letterSpacing: 0.8, color: C.struct, fontWeight: 500, marginBottom: 6, textTransform: "none" }}>Interpretation -- What This Tells the Engineer</div>
+          <div style={{ fontSize: 16.5, color: T.ink, lineHeight: 1.78 }}>
             The half-integer superlattice reflections at (100), (110), etc., unambiguously confirm L1₂ ordering of the γ' precipitates. Sharp superlattice spots mean the precipitates are well-ordered with a high degree of long-range order and are coherent with the γ matrix (no misfit or interface distortion). If the superlattice spots were streaked, it would indicate anti-phase boundaries (APBs) within the γ' particles -- which are actually common and affect mechanical behavior. The ordering is what gives γ' its anomalous yield strength increase with temperature, making these superalloys viable for turbine service at 800-1000°C.
           </div>
         </div>
       </Card>
 
       <Card title="Numerical Example 4: Ring Pattern from Nanocrystalline Material" color={C.struct} formula="SAED ring analysis of sputtered TiO₂ thin film">
-        <div style={{ fontSize: 12, color: T.ink, lineHeight: 1.7, marginBottom: 14 }}>
+        <div style={{ fontSize: 16.5, color: T.ink, lineHeight: 1.78, marginBottom: 14 }}>
           <strong>The Experiment:</strong> You deposited a thin film of TiO₂ by reactive sputtering for a photocatalysis application. The key question: is the film crystalline (active for photocatalysis) or amorphous (inactive)? And if crystalline, is it anatase (good) or rutile (less active)? SAED from a large area will tell you immediately.
         </div>
 
         <div style={{ padding: "3px 0", marginBottom: 14 }}>
-          <div style={{ fontSize: 10, fontWeight: 500, color: C.struct, marginBottom: 6 }}>Think of it this way:</div>
-          <div style={{ fontSize: 11, color: T.ink, lineHeight: 1.7 }}>
+          <div style={{ fontSize: 14.5, fontWeight: 500, color: C.struct, marginBottom: 6 }}>Think of it this way:</div>
+          <div style={{ fontSize: 16.5, color: T.ink, lineHeight: 1.78 }}>
             Imagine shining a laser pointer at a disco ball (many tiny mirrors at random angles). Each mirror reflects the laser in a different direction, but all at the same distance from center -- so you see a ring of bright dots on the wall. If the mirrors are really tiny and numerous, the individual dots merge into a continuous ring. This is exactly what happens in SAED of nanocrystalline material: each tiny crystal contributes spots, and the random orientations smear them into rings.
           </div>
         </div>
 
-        <div style={{ fontSize: 11, color: T.muted, marginBottom: 8 }}>
+        <div style={{ fontSize: 14.5, color: T.muted, marginBottom: 8 }}>
           <strong style={{ color: T.ink }}>Step 1 -- Setup:</strong>
         </div>
         <div style={{ display: "flex", flexDirection: "column", gap: 4, marginBottom: 14 }}>
@@ -1429,7 +1456,7 @@ function TEMDiffractionSection() {
           <InfoRow label="Expected outcome" value="Spots = single crystal, rings = polycrystalline, halos = amorphous" />
         </div>
 
-        <div style={{ fontSize: 11, color: T.muted, marginBottom: 8 }}>
+        <div style={{ fontSize: 14.5, color: T.muted, marginBottom: 8 }}>
           <strong style={{ color: T.ink }}>Step 2 -- What the Pattern Shows:</strong>
         </div>
         <div style={{ display: "flex", flexDirection: "column", gap: 4, marginBottom: 14 }}>
@@ -1441,7 +1468,7 @@ function TEMDiffractionSection() {
           <InfoRow label="Ring character" value="Continuous but slightly grainy → very small crystallites" />
         </div>
 
-        <div style={{ fontSize: 11, color: T.muted, marginBottom: 8 }}>
+        <div style={{ fontSize: 14.5, color: T.muted, marginBottom: 8 }}>
           <strong style={{ color: T.ink }}>Step 3 -- Calculate d-spacings and Match to Phases:</strong>
         </div>
         <div style={{ display: "flex", flexDirection: "column", gap: 2, marginBottom: 14 }}>
@@ -1452,7 +1479,7 @@ function TEMDiffractionSection() {
           <CalcRow eq="Compare rutile strongest: d(110) = 3.25 Å" result="No ring at 3.25 Å → no rutile" color={C.struct} />
         </div>
 
-        <div style={{ fontSize: 11, color: T.muted, marginBottom: 8 }}>
+        <div style={{ fontSize: 14.5, color: T.muted, marginBottom: 8 }}>
           <strong style={{ color: T.ink }}>Step 4 -- Estimate Grain Size from Ring Broadening:</strong>
         </div>
         <div style={{ display: "flex", flexDirection: "column", gap: 4, marginBottom: 14 }}>
@@ -1464,8 +1491,8 @@ function TEMDiffractionSection() {
         </div>
 
         <div style={{ padding: "3px 0" }}>
-          <div style={{ fontSize: 9, letterSpacing: 2, color: C.struct, fontWeight: 500, marginBottom: 4, textTransform: "none" }}>Interpretation -- What This Tells the Engineer</div>
-          <div style={{ fontSize: 11, color: T.ink, lineHeight: 1.7 }}>
+          <div style={{ fontSize: 14, letterSpacing: 0.8, color: C.struct, fontWeight: 500, marginBottom: 6, textTransform: "none" }}>Interpretation -- What This Tells the Engineer</div>
+          <div style={{ fontSize: 16.5, color: T.ink, lineHeight: 1.78 }}>
             The continuous ring pattern confirms the film is nanocrystalline (not amorphous, not single-crystal). All four measured rings match anatase TiO₂ with no rutile detected -- this is the preferred phase for photocatalysis because anatase has a wider bandgap (3.2 eV) and longer electron-hole recombination lifetime than rutile. The broad rings indicate grain sizes of 5-8 nm, which provides high surface area for catalytic reactions. If the pattern had shown only diffuse halos with no distinct rings, the film would be amorphous and you would need to anneal it (typically 300-500°C) to crystallize it into anatase. If you annealed too aggressively (above 600°C), the rings would sharpen but you would also see rutile rings appearing.
           </div>
         </div>
@@ -1524,29 +1551,35 @@ function XPSSection() {
       <AnalogyBox text="Einstein's photoelectric effect with X-rays -- shine X-rays on a surface, knock out core electrons, and measure their kinetic energy to figure out which elements are there and their chemical state." />
 
       <Card title="X-ray Photoelectron Spectroscopy" color={C.surface} formula="E_bind = hν - E_kin - φ">
-        <div style={{ fontSize: 12, color: T.ink, lineHeight: 1.7, marginBottom: 10 }}>
+        <div style={{ fontSize: 16.5, color: T.ink, lineHeight: 1.78, marginBottom: 10 }}>
           XPS irradiates a surface with monochromatic X-rays. Core electrons are ejected with kinetic energy
-          E_kin = hν - E_bind - φ (work function). By measuring E_kin, we determine binding energy,
+          E<sub>kin</sub> = hν − E<sub>bind</sub> − φ (work function). By measuring E<sub>kin</sub>, we determine binding energy,
           identifying elements and their oxidation states. Surface-sensitive: top ~5-10 nm.
         </div>
 
-        <svg viewBox="0 0 420 280" style={{ width: "100%", background: T.surface, borderRadius: 8, border: `1px solid ${T.border}` }}>
+        <svg viewBox="0 0 540 365" style={{ width: "100%", background: T.surface, borderRadius: 8, border: `1px solid ${T.border}` }}>
+          <defs>
+            <marker id="xpsArrow1" markerWidth={6} markerHeight={4} refX={3} refY={2} orient="auto">
+              <path d="M0,0 L6,2 L0,4" fill={C.accent} />
+            </marker>
+          </defs>
+          <text x={115} y={24} textAnchor="middle" fontSize={13.5} fill={C.surface} fontWeight={500}>Photoemission</text>
           {/* Atom model */}
-          <g transform="translate(120, 140)">
+          <g transform="translate(115, 198)">
             {/* Nucleus */}
-            <circle cx={0} cy={0} r={12} fill={tint(C.surface, "44")} stroke={C.surface} strokeWidth={1.5} />
-            <text x={0} y={3} textAnchor="middle" fontSize={8} fill={C.surface} fontWeight={500}>+</text>
+            <circle cx={0} cy={0} r={14} fill={tint(C.surface, "44")} stroke={C.surface} strokeWidth={1.5} />
+            <text x={0} y={5} textAnchor="middle" fontSize={13} fill={C.surface} fontWeight={500}>+</text>
             {/* Core shell */}
-            <circle cx={0} cy={0} r={30} fill="none" stroke={tint(C.surface, "44")} strokeWidth={1} strokeDasharray="3,3" />
-            <text x={35} y={-25} fontSize={7} fill={T.muted}>1s (core)</text>
+            <circle cx={0} cy={0} r={34} fill="none" stroke={tint(C.surface, "44")} strokeWidth={1.2} strokeDasharray="3,3" />
+            <text x={38} y={-24} fontSize={11.5} fill={T.muted}>1s (core)</text>
             {/* Valence shell */}
-            <circle cx={0} cy={0} r={55} fill="none" stroke={tint(C.spec, "44")} strokeWidth={1} strokeDasharray="3,3" />
-            <text x={55} y={-50} fontSize={7} fill={T.muted}>valence</text>
+            <circle cx={0} cy={0} r={62} fill="none" stroke={tint(C.spec, "44")} strokeWidth={1.2} strokeDasharray="3,3" />
+            <text x={44} y={-58} fontSize={11.5} fill={T.muted}>Valence</text>
             {/* Core electrons */}
             {[0, 180].map((ang, i) => {
               const rad = (ang * Math.PI) / 180;
               return (
-                <circle key={i} cx={30 * Math.cos(rad)} cy={30 * Math.sin(rad)} r={3}
+                <circle key={i} cx={34 * Math.cos(rad)} cy={34 * Math.sin(rad)} r={3.5}
                   fill={C.surface} opacity={i === 0 ? 0.3 + 0.7 * Math.max(0, 1 - animFrame / 40) : 1} />
               );
             })}
@@ -1554,33 +1587,32 @@ function XPSSection() {
             {[0, 72, 144, 216, 288].map((ang, i) => {
               const rad = ((ang + animFrame * 0.5) * Math.PI) / 180;
               return (
-                <circle key={i} cx={55 * Math.cos(rad)} cy={55 * Math.sin(rad)} r={2.5} fill={C.spec} opacity={0.7} />
+                <circle key={i} cx={62 * Math.cos(rad)} cy={62 * Math.sin(rad)} r={3} fill={C.spec} opacity={0.75} />
               );
             })}
           </g>
 
           {/* X-ray photon incoming */}
+          <text x={16} y={56} fontSize={12} fill={C.accent} fontWeight={500}>hν = {source} eV</text>
           {(() => {
             const phase = animFrame % 60;
-            const startX = 10;
-            const startY = 70;
-            const endX = 95;
-            const endY = 130;
+            const startX = 18;
+            const startY = 76;
+            const endX = 88;
+            const endY = 178;
             if (phase < 30) {
               const t = phase / 30;
               const cx = startX + (endX - startX) * t;
               const cy = startY + (endY - startY) * t;
               return (
                 <g>
-                  <line x1={startX} y1={startY} x2={endX} y2={endY} stroke={C.accent} strokeWidth={1} strokeDasharray="4,4" />
-                  {/* Wavy photon */}
+                  <line x1={startX} y1={startY} x2={endX} y2={endY} stroke={C.accent} strokeWidth={1.2} strokeDasharray="4,4" />
                   {[0, 1, 2, 3].map(i => {
                     const px = cx - i * 8 * (endX - startX) / 80;
                     const py = cy - i * 8 * (endY - startY) / 80;
                     const off = Math.sin(i * 2 + animFrame * 0.3) * 4;
-                    return <circle key={i} cx={px + off} cy={py} r={2} fill={C.accent} opacity={0.7 - i * 0.15} />;
+                    return <circle key={i} cx={px + off} cy={py} r={2.2} fill={C.accent} opacity={0.7 - i * 0.15} />;
                   })}
-                  <text x={startX + 5} y={startY - 5} fontSize={9} fill={C.accent} fontWeight={500}>hν = {source} eV</text>
                 </g>
               );
             }
@@ -1592,74 +1624,81 @@ function XPSSection() {
             const phase = animFrame % 60;
             if (phase >= 25 && valid) {
               const t = Math.min(1, (phase - 25) / 25);
-              const ex = 90 + t * 180;
-              const ey = 130 - t * 100;
+              const ex = 88 + t * 110;
+              const ey = 178 - t * 105;
               return (
                 <g>
-                  <circle cx={ex} cy={ey} r={3} fill={C.surface} />
-                  <line x1={90} y1={130} x2={ex} y2={ey} stroke={C.surface} strokeWidth={1} strokeDasharray="2,2" opacity={0.5} />
-                  <text x={ex + 5} y={ey - 5} fontSize={8} fill={C.surface}>e⁻ (E_kin = {eKin.toFixed(1)} eV)</text>
+                  <circle cx={ex} cy={ey} r={3.5} fill={C.surface} />
+                  <line x1={88} y1={178} x2={ex} y2={ey} stroke={C.surface} strokeWidth={1.2} strokeDasharray="3,2" opacity={0.55} />
                 </g>
               );
             }
             return null;
           })()}
+          <text x={115} y={306} textAnchor="middle" fontSize={12} fill={C.surface} fontWeight={500}>
+            {valid ? svgFx(`e⁻ E_kin = ${eKin.toFixed(1)} eV`) : "No photoemission"}
+          </text>
 
           {/* XPS Spectrum */}
-          <g transform="translate(240, 30)">
-            <text x={80} y={0} textAnchor="middle" fontSize={9} fill={C.surface} fontWeight={500}>XPS Spectrum</text>
-            <rect x={0} y={5} width={160} height={100} fill={T.panel} stroke={T.border} strokeWidth={1} rx={4} />
+          <g transform="translate(256, 24)">
+            <text x={132} y={0} textAnchor="middle" fontSize={13.5} fill={C.surface} fontWeight={500}>XPS Spectrum</text>
+            <rect x={0} y={10} width={264} height={128} fill={T.panel} stroke={T.border} strokeWidth={1} rx={4} />
             {/* Axes */}
-            <line x1={15} y1={95} x2={150} y2={95} stroke={T.ink} strokeWidth={0.8} />
-            <line x1={15} y1={95} x2={15} y2={15} stroke={T.ink} strokeWidth={0.8} />
-            <text x={80} y={108} textAnchor="middle" fontSize={7} fill={T.muted}>Binding Energy (eV)</text>
-            <text x={5} y={55} fontSize={7} fill={T.muted} transform="rotate(-90,5,55)">Counts</text>
+            <line x1={28} y1={124} x2={252} y2={124} stroke={T.ink} strokeWidth={0.9} />
+            <line x1={28} y1={124} x2={28} y2={22} stroke={T.ink} strokeWidth={0.9} />
+            <text x={132} y={156} textAnchor="middle" fontSize={12} fill={T.muted}>Binding Energy (eV)</text>
+            <text x={14} y={74} textAnchor="middle" fontSize={11} fill={T.muted} transform="rotate(-90,14,74)">Counts</text>
             {/* Peaks */}
-            {[
-              { be: 284.6, h: 60, label: "C 1s", w: 6 },
-              { be: 530, h: 45, label: "O 1s", w: 7 },
-              { be: 100, h: 30, label: "Si 2p", w: 5 },
-              { be: eBind, h: 55, label: "selected", w: 6, highlight: true },
-            ].map((pk, i) => {
-              const x = 15 + (1 - pk.be / 600) * 130;
-              if (x < 15 || x > 150) return null;
-              return (
-                <g key={i}>
-                  <path d={`M${x - pk.w} 90 Q${x} ${90 - pk.h} ${x + pk.w} 90`}
-                    fill={pk.highlight ? tint(C.surface, "44") : tint(C.surface, "22")} stroke={pk.highlight ? C.surface : tint(C.surface, "66")} strokeWidth={pk.highlight ? 1.5 : 0.8} />
-                  {(pk.highlight || Math.abs(pk.be - eBind) > 55) && (
-                    <text x={x} y={85 - pk.h} textAnchor="middle" fontSize={6} fill={pk.highlight ? C.surface : T.muted}>{pk.label}</text>
-                  )}
-                </g>
-              );
-            })}
+            {(() => {
+              const selX = 36 + (1 - Math.min(600, eBind) / 600) * 208;
+              return [
+                { be: 284.6, h: 66, label: "C 1s", w: 8 },
+                { be: 530, h: 52, label: "O 1s", w: 9 },
+                { be: 100, h: 38, label: "Si 2p", w: 7 },
+                { be: eBind, h: 72, label: "Selected", w: 8, highlight: true },
+              ].map((pk, i) => {
+                const x = 36 + (1 - pk.be / 600) * 208;
+                if (x < 34 || x > 246) return null;
+                const showLbl = pk.highlight || Math.abs(x - selX) > 56;
+                const lblX = Math.max(54, Math.min(224, x));
+                return (
+                  <g key={i}>
+                    <path d={`M${x - pk.w} 124 Q${x} ${124 - pk.h} ${x + pk.w} 124`}
+                      fill={pk.highlight ? tint(C.surface, "44") : tint(C.surface, "22")} stroke={pk.highlight ? C.surface : tint(C.surface, "66")} strokeWidth={pk.highlight ? 1.6 : 0.9} />
+                    {showLbl && (
+                      <text x={lblX} y={118 - pk.h} textAnchor="middle" fontSize={11} fill={pk.highlight ? C.surface : T.muted} fontWeight={pk.highlight ? 500 : 400}>{pk.label}</text>
+                    )}
+                  </g>
+                );
+              });
+            })()}
           </g>
 
           {/* Energy level diagram */}
-          <g transform="translate(240, 155)">
-            <text x={80} y={0} textAnchor="middle" fontSize={9} fill={T.ink} fontWeight={500}>Energy Levels</text>
-            <rect x={30} y={10} width={100} height={90} fill={T.panel} stroke={T.border} strokeWidth={0.8} rx={4} />
+          <g transform="translate(256, 206)">
+            <text x={132} y={0} textAnchor="middle" fontSize={13.5} fill={T.ink} fontWeight={500}>Energy Levels</text>
+            <rect x={0} y={10} width={264} height={134} fill={T.panel} stroke={T.border} strokeWidth={1} rx={4} />
             {/* Vacuum */}
-            <line x1={35} y1={15} x2={125} y2={15} stroke={T.ink} strokeWidth={0.8} />
-            <text x={128} y={18} fontSize={7} fill={T.muted}>vacuum</text>
+            <line x1={18} y1={46} x2={192} y2={46} stroke={T.ink} strokeWidth={0.9} />
+            <text x={198} y={50} fontSize={11.5} fill={T.muted}>Vacuum</text>
             {/* Fermi */}
-            <line x1={35} y1={25} x2={125} y2={25} stroke={C.accent} strokeWidth={0.8} strokeDasharray="3,3" />
-            <text x={128} y={28} fontSize={7} fill={C.accent}>E_F</text>
+            <line x1={18} y1={72} x2={192} y2={72} stroke={C.accent} strokeWidth={0.9} strokeDasharray="3,3" />
+            <text x={198} y={76} fontSize={11.5} fill={C.accent}>{svgFx("E_F")}</text>
             {/* phi arrow */}
-            <line x1={40} y1={15} x2={40} y2={25} stroke={C.accent} strokeWidth={0.8} />
-            <text x={28} y={22} fontSize={6} fill={C.accent}>φ</text>
+            <line x1={32} y1={46} x2={32} y2={72} stroke={C.accent} strokeWidth={1} />
+            <text x={16} y={63} fontSize={12} fill={C.accent}>φ</text>
             {/* Core level */}
-            <line x1={35} y1={85} x2={125} y2={85} stroke={C.surface} strokeWidth={1.2} />
-            <text x={128} y={88} fontSize={7} fill={C.surface}>core</text>
+            <line x1={18} y1={130} x2={192} y2={130} stroke={C.surface} strokeWidth={1.5} />
+            <text x={198} y={134} fontSize={11.5} fill={C.surface}>Core</text>
             {/* E_bind arrow */}
-            <line x1={60} y1={25} x2={60} y2={85} stroke={C.surface} strokeWidth={0.8} />
-            <text x={50} y={58} fontSize={7} fill={C.surface} transform="rotate(-90,50,58)">E_bind</text>
+            <line x1={58} y1={72} x2={58} y2={130} stroke={C.surface} strokeWidth={1.1} />
+            <text x={65} y={106} fontSize={11.5} fill={C.surface}>{svgFx("E_bind")}</text>
             {/* hv arrow */}
-            <line x1={80} y1={85} x2={80} y2={15} stroke={C.accent} strokeWidth={1} markerEnd="url(#arrow)" />
-            <text x={85} y={50} fontSize={7} fill={C.accent}>hν</text>
+            <line x1={124} y1={130} x2={124} y2={22} stroke={C.accent} strokeWidth={1.3} markerEnd="url(#xpsArrow1)" />
+            <text x={131} y={106} fontSize={12} fill={C.accent}>hν</text>
             {/* E_kin arrow */}
-            <line x1={100} y1={15} x2={100} y2={25} stroke={C.spec} strokeWidth={1} />
-            <text x={105} y={22} fontSize={6} fill={C.spec}>E_kin</text>
+            <line x1={146} y1={46} x2={146} y2={22} stroke={C.spec} strokeWidth={1.2} />
+            <text x={153} y={37} fontSize={11.5} fill={C.spec}>{svgFx("E_kin")}</text>
           </g>
         </svg>
 
@@ -1684,7 +1723,7 @@ function XPSSection() {
           <ResultBox label="Sensitivity" value="~0.1 at%" color={C.surface} sub="except H, He" />
         </div>
 
-        <div style={{ marginTop: 10, fontSize: 11, color: T.muted, lineHeight: 1.6 }}>
+        <div style={{ marginTop: 10 }}>
           <InfoRow label="What it measures" value="Elemental composition, oxidation state, bonding" />
           <InfoRow label="Resolution" value="~0.1-0.5 eV energy; ~10 μm spatial" />
           <InfoRow label="Sample" value="UHV compatible solids; conductive or charge-neutralized" />
@@ -1694,14 +1733,14 @@ function XPSSection() {
 
       {/* ─── Element Selector & Chemical Shift ─── */}
       <Card title="Element Explorer" color={C.surface} formula="Binding Energy Lookup">
-        <div style={{ fontSize: 12, color: T.ink, lineHeight: 1.7, marginBottom: 10 }}>
+        <div style={{ fontSize: 16.5, color: T.ink, lineHeight: 1.78, marginBottom: 10 }}>
           Click an element to see its core-level binding energy and where the peak appears in the XPS spectrum.
         </div>
         {/* Element buttons */}
         <div style={{ display: "flex", gap: 6, flexWrap: "wrap", marginBottom: 10 }}>
           {Object.entries(xpsElements).map(([key, el]) => (
             <button key={key} onClick={() => setXpsElement(key)} style={{
-              padding: "5px 10px", borderRadius: 6, fontSize: 10, fontWeight: 500, cursor: "pointer", fontFamily: "inherit",
+              padding: "7px 13px", borderRadius: 6, fontSize: 14, fontWeight: 500, cursor: "pointer", fontFamily: "inherit", textAlign: "center",
               background: xpsElement === key ? tint(C.surface, "18") : T.surface,
               border: xpsElement === key ? `1.5px solid ${C.surface}` : `1px solid ${T.border}`,
               color: xpsElement === key ? C.surface : T.muted
@@ -1710,42 +1749,55 @@ function XPSSection() {
         </div>
 
         {/* XPS Survey Spectrum with selected element highlighted */}
-        <svg viewBox="0 0 500 192" style={{ width: "100%", background: T.surface, borderRadius: 8, border: `1px solid ${T.border}` }}>
-          <text x={250} y={15} textAnchor="middle" fontSize={10} fill={C.surface} fontWeight={500}>XPS Survey — {xpsElements[xpsElement].label} highlighted</text>
-          <line x1={40} y1={155} x2={470} y2={155} stroke={T.ink} strokeWidth={1} />
-          <line x1={40} y1={155} x2={40} y2={25} stroke={T.ink} strokeWidth={1} />
-          <text x={250} y={184} textAnchor="middle" fontSize={9} fill={T.muted}>Binding Energy (eV)</text>
+        <svg viewBox="0 0 540 245" style={{ width: "100%", background: T.surface, borderRadius: 8, border: `1px solid ${T.border}` }}>
+          <text x={270} y={22} textAnchor="middle" fontSize={14} fill={C.surface} fontWeight={500}>XPS Survey — {xpsElements[xpsElement].label} highlighted</text>
+          <line x1={52} y1={188} x2={512} y2={188} stroke={T.ink} strokeWidth={1} />
+          <line x1={52} y1={188} x2={52} y2={42} stroke={T.ink} strokeWidth={1} />
+          <text x={282} y={232} textAnchor="middle" fontSize={13} fill={T.muted}>Binding Energy (eV)</text>
           {/* Scale: 0 to 1200 eV, note XPS plots right-to-left */}
           {[0, 200, 400, 600, 800, 1000, 1200].map(e => {
-            const x = 40 + (1 - e / 1200) * 430;
-            return <text key={e} x={x} y={166} textAnchor="middle" fontSize={7} fill={T.muted}>{e}</text>;
+            const x = 52 + (1 - e / 1200) * 460;
+            return <text key={e} x={x} y={206} textAnchor="middle" fontSize={11.5} fill={T.muted}>{e}</text>;
           })}
           {/* Background peaks */}
           {[
-            { be: 284.6, h: 40, label: "C 1s", w: 6 },
-            { be: 531, h: 35, label: "O 1s", w: 7 },
-            { be: 99.3, h: 20, label: "Si 2p", w: 5 },
+            { be: 284.6, h: 48, label: "C 1s", w: 7 },
+            { be: 531, h: 42, label: "O 1s", w: 8 },
+            { be: 99.3, h: 28, label: "Si 2p", w: 6 },
           ].map((pk, i) => {
-            const x = 40 + (1 - pk.be / 1200) * 430;
+            const x = 52 + (1 - pk.be / 1200) * 460;
+            const overlapsSel = xpsElements[xpsElement].peaks.some(sp => Math.abs((52 + (1 - sp.be / 1200) * 460) - x) < 65);
             return (
               <g key={`bg${i}`}>
-                <path d={`M${x - pk.w} 155 Q${x} ${155 - pk.h} ${x + pk.w} 155`}
-                  fill={tint(C.surface, "15")} stroke={tint(C.surface, "44")} strokeWidth={0.8} />
-                <text x={x} y={150 - pk.h} textAnchor="middle" fontSize={6} fill={T.muted}>{pk.label}</text>
+                <path d={`M${x - pk.w} 188 Q${x} ${188 - pk.h} ${x + pk.w} 188`}
+                  fill={tint(C.surface, "15")} stroke={tint(C.surface, "44")} strokeWidth={0.9} />
+                {!overlapsSel && (
+                  <text x={x} y={180 - pk.h} textAnchor="middle" fontSize={11} fill={T.muted}>{pk.label}</text>
+                )}
               </g>
             );
           })}
           {/* Selected element peaks */}
           {xpsElements[xpsElement].peaks.map((pk, i) => {
-            const x = 40 + (1 - pk.be / 1200) * 430;
-            const h = i === 0 ? 60 : 40;
-            if (x < 40 || x > 470) return null;
+            const x = 52 + (1 - pk.be / 1200) * 460;
+            const h = i === 0 ? 86 : 54;
+            if (x < 52 || x > 512) return null;
+            const safeX = Math.max(96, Math.min(468, x));
+            const rightSide = x < 260;
             return (
               <g key={`sel${i}`}>
-                <path d={`M${x - 8} 155 Q${x} ${155 - h} ${x + 8} 155`}
-                  fill={tint(C.surface, "33")} stroke={C.surface} strokeWidth={1.5} />
-                <text x={x} y={148 - h} textAnchor="middle" fontSize={8} fill={C.surface} fontWeight={500}>{pk.label}</text>
-                <text x={x} y={138 - h} textAnchor="middle" fontSize={7} fill={T.muted}>{pk.be} eV</text>
+                <path d={`M${x - 9} 188 Q${x} ${188 - h} ${x + 9} 188`}
+                  fill={tint(C.surface, "33")} stroke={C.surface} strokeWidth={1.6} />
+                {i === 0 ? (
+                  <>
+                    <text x={safeX} y={92} textAnchor="middle" fontSize={12} fill={C.surface} fontWeight={500}>{pk.label}</text>
+                    <text x={safeX} y={76} textAnchor="middle" fontSize={11} fill={T.muted}>{pk.be} eV</text>
+                  </>
+                ) : (
+                  <text x={rightSide ? x + 22 : x - 22} y={132} textAnchor={rightSide ? "start" : "end"} fontSize={11} fill={C.surface} fontWeight={500}>
+                    {pk.label} ({pk.be} eV)
+                  </text>
+                )}
               </g>
             );
           })}
@@ -1754,7 +1806,7 @@ function XPSSection() {
         {/* Chemical Shift Toggle */}
         <div style={{ marginTop: 12 }}>
           <button onClick={() => setShowChemShift(!showChemShift)} style={{
-            padding: "5px 10px", borderRadius: 6, fontSize: 10, fontWeight: 500, cursor: "pointer", fontFamily: "inherit",
+            padding: "7px 13px", borderRadius: 6, fontSize: 14, fontWeight: 500, cursor: "pointer", fontFamily: "inherit", textAlign: "center",
             background: showChemShift ? tint(C.accent, "18") : T.surface,
             border: showChemShift ? `1.5px solid ${C.accent}` : `1px solid ${T.border}`,
             color: showChemShift ? C.accent : T.muted
@@ -1765,61 +1817,67 @@ function XPSSection() {
 
         {showChemShift && (
           <div style={{ marginTop: 10 }}>
-            <div style={{ fontSize: 11, color: T.ink, marginBottom: 6 }}>
+            <div style={{ fontSize: 16.5, color: T.ink, lineHeight: 1.78, marginBottom: 8 }}>
               The C 1s peak shifts depending on the chemical environment. More electronegative neighbors pull electron density away, increasing binding energy:
             </div>
-            <svg viewBox="0 0 500 160" style={{ width: "100%", background: T.surface, borderRadius: 8, border: `1px solid ${T.border}` }}>
-              <text x={250} y={15} textAnchor="middle" fontSize={10} fill={C.accent} fontWeight={500}>C 1s Chemical Shift</text>
-              <line x1={40} y1={130} x2={470} y2={130} stroke={T.ink} strokeWidth={1} />
-              <line x1={40} y1={130} x2={40} y2={25} stroke={T.ink} strokeWidth={1} />
-              <text x={250} y={150} textAnchor="middle" fontSize={9} fill={T.muted}>Binding Energy (eV)</text>
+            <svg viewBox="0 0 540 245" style={{ width: "100%", background: T.surface, borderRadius: 8, border: `1px solid ${T.border}` }}>
+              <defs>
+                <marker id="xpsArrow3" markerWidth={6} markerHeight={4} refX={3} refY={2} orient="auto">
+                  <path d="M0,0 L6,2 L0,4" fill={C.accent} />
+                </marker>
+              </defs>
+              <text x={270} y={22} textAnchor="middle" fontSize={14} fill={C.accent} fontWeight={500}>C 1s Chemical Shift</text>
+              <line x1={52} y1={192} x2={492} y2={192} stroke={T.ink} strokeWidth={1} />
+              <line x1={52} y1={192} x2={52} y2={40} stroke={T.ink} strokeWidth={1} />
+              <text x={272} y={234} textAnchor="middle" fontSize={13} fill={T.muted}>Binding Energy (eV)</text>
               {/* Scale 282 to 292 */}
               {[282, 284, 286, 288, 290, 292].map(e => {
-                const x = 40 + (1 - (e - 282) / 10) * 430;
-                return <text key={e} x={x} y={142} textAnchor="middle" fontSize={7} fill={T.dim}>{e}</text>;
+                const x = 52 + (1 - (e - 282) / 10) * 440;
+                return <text key={e} x={x} y={210} textAnchor="middle" fontSize={11.5} fill={T.muted}>{e}</text>;
               })}
               {/* Chemical shift peaks */}
               {chemShiftPeaks.map((pk, i) => {
-                const x = 40 + (1 - (pk.be - 282) / 10) * 430;
-                const h = 70 - i * 12;
+                const x = 52 + (1 - (pk.be - 282) / 10) * 440;
+                const h = 80 - i * 13;
+                const shortDesc = pk.desc === "alcohol/ether" ? "alcohol" : pk.desc === "sp³ carbon" ? "sp³ C" : pk.desc;
                 return (
                   <g key={i}>
-                    <path d={`M${x - 12} 130 Q${x} ${130 - h} ${x + 12} 130`}
+                    <path d={`M${x - 14} 192 Q${x} ${192 - h} ${x + 14} 192`}
                       fill={tint(pk.color, "22")} stroke={pk.color} strokeWidth={1.5} />
-                    <text x={x} y={122 - h} textAnchor="middle" fontSize={8} fill={pk.color} fontWeight={500}>{pk.label}</text>
-                    <text x={x} y={112 - h} textAnchor="middle" fontSize={7} fill={T.muted}>{pk.be} eV</text>
-                    <text x={x} y={102 - h} textAnchor="middle" fontSize={6} fill={T.muted}>{pk.desc}</text>
+                    <text x={x} y={184 - h} textAnchor="middle" fontSize={11.5} fill={pk.color} fontWeight={500}>{pk.label}</text>
+                    <text x={x} y={170 - h} textAnchor="middle" fontSize={11} fill={T.muted}>{pk.be} eV</text>
+                    <text x={x} y={156 - h} textAnchor="middle" fontSize={11} fill={T.muted}>{shortDesc}</text>
                   </g>
                 );
               })}
               {/* Arrow showing shift direction */}
-              <line x1={380} y1={35} x2={100} y2={35} stroke={C.accent} strokeWidth={1} markerEnd="url(#arrow)" />
-              <text x={240} y={30} textAnchor="middle" fontSize={8} fill={C.accent}>increasing oxidation →</text>
+              <line x1={400} y1={52} x2={130} y2={52} stroke={C.accent} strokeWidth={1.3} markerEnd="url(#xpsArrow3)" />
+              <text x={265} y={44} textAnchor="middle" fontSize={11.5} fill={C.accent} fontWeight={500}>← increasing oxidation</text>
             </svg>
           </div>
         )}
 
-        <div style={{ padding: "3px 0", marginTop: 10 }}>
-          <div style={{ fontSize: 9, letterSpacing: 2, color: C.surface, fontWeight: 500, marginBottom: 4, textTransform: "none" }}>Did You Know?</div>
-          <div style={{ fontSize: 11, color: T.ink, lineHeight: 1.6 }}>
+        <div style={{ padding: "4px 0", marginTop: 10 }}>
+          <div style={{ fontSize: 14, letterSpacing: 0.8, color: C.surface, fontWeight: 500, marginBottom: 5, textTransform: "none" }}>Did You Know?</div>
+          <div style={{ fontSize: 16.5, color: T.ink, lineHeight: 1.78 }}>
             XPS can distinguish between the same element in different chemical environments. For example, carbon bonded to oxygen (C-O at 286.5 eV) has a higher binding energy than carbon bonded to carbon (C-C at 284.6 eV) because oxygen's electronegativity pulls electron density away from the carbon atom, making its core electrons harder to eject.
           </div>
         </div>
       </Card>
 
       <Card title="Numerical Example: A Day in the XPS Lab" color={C.surface} formula="XPS of CdTe solar cell surface">
-        <div style={{ fontSize: 12, color: T.ink, lineHeight: 1.7, marginBottom: 14 }}>
+        <div style={{ fontSize: 16.5, color: T.ink, lineHeight: 1.78, marginBottom: 14 }}>
           <strong>The Experiment:</strong> Your CdTe thin-film solar cell has been sitting in a drawer for two weeks and the efficiency dropped from 14.2% to 12.8%. You suspect the CdTe surface oxidized during storage, which would create a resistive barrier at the back contact. You load the sample into the XPS ultra-high vacuum (UHV) chamber through the loadlock, pump down, and wait for the pressure to reach &lt; 5 × 10⁻⁹ torr before transferring to the analysis chamber.
         </div>
 
         <div style={{ padding: "3px 0", marginBottom: 14 }}>
-          <div style={{ fontSize: 10, fontWeight: 500, color: C.surface, marginBottom: 6 }}>Think of it this way:</div>
-          <div style={{ fontSize: 11, color: T.ink, lineHeight: 1.7 }}>
+          <div style={{ fontSize: 14.5, fontWeight: 500, color: C.surface, marginBottom: 6 }}>Think of it this way:</div>
+          <div style={{ fontSize: 16.5, color: T.ink, lineHeight: 1.78 }}>
             Imagine throwing tennis balls (X-ray photons) at a wall of differently-weighted bricks. Each brick type needs a specific amount of energy to knock it loose. By measuring how fast the knocked-out bricks fly, you figure out how tightly each one was held -- and that tells you exactly what material the wall is made of and whether it has rusted (oxidized).
           </div>
         </div>
 
-        <div style={{ fontSize: 11, color: T.muted, marginBottom: 8 }}>
+        <div style={{ fontSize: 14.5, color: T.muted, marginBottom: 8 }}>
           <strong style={{ color: T.ink }}>Step 1 -- Set Up the Measurement:</strong>
         </div>
         <div style={{ display: "flex", flexDirection: "column", gap: 4, marginBottom: 14 }}>
@@ -1831,7 +1889,7 @@ function XPSSection() {
           <InfoRow label="Work function (φ)" value="4.5 eV (instrument-calibrated)" />
         </div>
 
-        <div style={{ fontSize: 11, color: T.muted, marginBottom: 8 }}>
+        <div style={{ fontSize: 14.5, color: T.muted, marginBottom: 8 }}>
           <strong style={{ color: T.ink }}>Step 2 -- What the Detector Records:</strong>
         </div>
         <div style={{ display: "flex", flexDirection: "column", gap: 4, marginBottom: 14 }}>
@@ -1843,7 +1901,7 @@ function XPSSection() {
           <InfoRow label="Analysis depth" value="~5-10 nm (only the top few atomic layers)" />
         </div>
 
-        <div style={{ fontSize: 11, color: T.muted, marginBottom: 8 }}>
+        <div style={{ fontSize: 14.5, color: T.muted, marginBottom: 8 }}>
           <strong style={{ color: T.ink }}>Step 3 -- Check for Oxidation (High-Res Te 3d Region):</strong>
         </div>
         <div style={{ display: "flex", flexDirection: "column", gap: 4, marginBottom: 14 }}>
@@ -1852,7 +1910,7 @@ function XPSSection() {
           <InfoRow label="Any shoulder at 576.4 eV?" value="None detected -- no TeO₂!" />
         </div>
 
-        <div style={{ fontSize: 11, color: T.muted, marginBottom: 8 }}>
+        <div style={{ fontSize: 14.5, color: T.muted, marginBottom: 8 }}>
           <strong style={{ color: T.ink }}>Step 4 -- Calculate Kinetic Energy:</strong>
         </div>
         <div style={{ display: "flex", flexDirection: "column", gap: 2, marginBottom: 14 }}>
@@ -1861,7 +1919,7 @@ function XPSSection() {
           <CalcRow eq="E_kin(Te 3d₅/₂) = 1486.6 - 572.9 - 4.5" result="909.2 eV" color={C.surface} />
         </div>
 
-        <div style={{ fontSize: 11, color: T.muted, marginBottom: 8 }}>
+        <div style={{ fontSize: 14.5, color: T.muted, marginBottom: 8 }}>
           <strong style={{ color: T.ink }}>Step 5 -- Quantify Cd:Te Ratio (from Peak Areas):</strong>
         </div>
         <div style={{ display: "flex", flexDirection: "column", gap: 2, marginBottom: 14 }}>
@@ -1875,7 +1933,7 @@ function XPSSection() {
           <CalcRow eq="Cd:Te ratio" result="1.40 (Cd-rich surface)" color={C.surface} />
         </div>
 
-        <div style={{ fontSize: 11, color: T.muted, marginBottom: 8 }}>
+        <div style={{ fontSize: 14.5, color: T.muted, marginBottom: 8 }}>
           <strong style={{ color: T.ink }}>Full Surface Composition:</strong>
         </div>
         <div style={{ display: "flex", flexDirection: "column", gap: 4, marginBottom: 14 }}>
@@ -1887,32 +1945,32 @@ function XPSSection() {
         </div>
 
         <div style={{ padding: "3px 0" }}>
-          <div style={{ fontSize: 9, letterSpacing: 2, color: C.surface, fontWeight: 500, marginBottom: 4, textTransform: "none" }}>Interpretation -- What This Tells the Engineer</div>
-          <div style={{ fontSize: 11, color: T.ink, lineHeight: 1.7 }}>
+          <div style={{ fontSize: 14, letterSpacing: 0.8, color: C.surface, fontWeight: 500, marginBottom: 6, textTransform: "none" }}>Interpretation -- What This Tells the Engineer</div>
+          <div style={{ fontSize: 16.5, color: T.ink, lineHeight: 1.78 }}>
             The critical finding: no TeO₂ peak at 576.4 eV. The surface has NOT oxidized despite two weeks in air. The efficiency drop must be caused by something else (perhaps back contact degradation or moisture ingress at edges).
           </div>
-          <div style={{ fontSize: 11, color: T.ink, lineHeight: 1.7, marginTop: 8 }}>
+          <div style={{ fontSize: 16.5, color: T.ink, lineHeight: 1.78, marginTop: 10 }}>
             The Cd:Te ratio of 1.40 shows significant Cd enrichment at the surface. This is actually typical and expected after CdCl₂ treatment -- chlorine preferentially removes Te during the process, leaving a Cd-rich surface layer. For the back contact, this Cd-rich surface may need etching with a bromine-methanol solution to restore a Te-rich surface that makes better ohmic contact.
           </div>
-          <div style={{ fontSize: 11, color: T.ink, lineHeight: 1.7, marginTop: 8 }}>
+          <div style={{ fontSize: 16.5, color: T.ink, lineHeight: 1.78, marginTop: 10 }}>
             <strong>Bottom line:</strong> Surface oxidation is ruled out as the cause of efficiency loss. The Cd-rich surface is normal for CdCl₂-treated CdTe. If you HAD seen a TeO₂ shoulder, you would recommend storing the samples in a nitrogen glovebox or applying the back contact immediately after CdCl₂ treatment.
           </div>
         </div>
       </Card>
 
       <Card title="Numerical Example 2: Ti 2p Chemical State Analysis in TiO₂/Ti Stack" color={C.surface} formula="XPS angle-resolved oxide thickness">
-        <div style={{ fontSize: 12, color: T.ink, lineHeight: 1.7, marginBottom: 14 }}>
+        <div style={{ fontSize: 16.5, color: T.ink, lineHeight: 1.78, marginBottom: 14 }}>
           <strong>The Experiment:</strong> You deposited TiO₂ on Ti metal by reactive sputtering and need to verify the oxide formed completely and measure its thickness. You load the sample into the XPS chamber and plan angle-resolved measurements at 0° (normal) and 60° takeoff to exploit the surface sensitivity enhancement at grazing angles.
         </div>
 
         <div style={{ padding: "3px 0", marginBottom: 14 }}>
-          <div style={{ fontSize: 10, fontWeight: 500, color: C.surface, marginBottom: 6 }}>Think of it this way:</div>
-          <div style={{ fontSize: 11, color: T.ink, lineHeight: 1.7 }}>
+          <div style={{ fontSize: 14.5, fontWeight: 500, color: C.surface, marginBottom: 6 }}>Think of it this way:</div>
+          <div style={{ fontSize: 16.5, color: T.ink, lineHeight: 1.78 }}>
             Imagine looking at a layer of ice on a lake. Looking straight down, you see through the ice to the water below. But look at a steep angle and the ice appears thicker -- you see mostly ice, not water. Angle-resolved XPS works the same way: tilting the sample makes the surface oxide dominate the signal and suppresses the metal underneath.
           </div>
         </div>
 
-        <div style={{ fontSize: 11, color: T.muted, marginBottom: 8 }}>
+        <div style={{ fontSize: 14.5, color: T.muted, marginBottom: 8 }}>
           <strong style={{ color: T.ink }}>Setup:</strong>
         </div>
         <div style={{ display: "flex", flexDirection: "column", gap: 4, marginBottom: 14 }}>
@@ -1922,7 +1980,7 @@ function XPSSection() {
           <InfoRow label="Region scanned" value="Ti 2p (450-470 eV binding energy)" />
         </div>
 
-        <div style={{ fontSize: 11, color: T.muted, marginBottom: 8 }}>
+        <div style={{ fontSize: 14.5, color: T.muted, marginBottom: 8 }}>
           <strong style={{ color: T.ink }}>Raw Data -- Ti 2p Region Shows two Doublets:</strong>
         </div>
         <div style={{ display: "flex", flexDirection: "column", gap: 4, marginBottom: 14 }}>
@@ -1933,7 +1991,7 @@ function XPSSection() {
           <InfoRow label="At 60° takeoff" value="Ti⁰ peaks disappear (more surface sensitive)" />
         </div>
 
-        <div style={{ fontSize: 11, color: T.muted, marginBottom: 8 }}>
+        <div style={{ fontSize: 14.5, color: T.muted, marginBottom: 8 }}>
           <strong style={{ color: T.ink }}>Calculations:</strong>
         </div>
         <div style={{ display: "flex", flexDirection: "column", gap: 2, marginBottom: 14 }}>
@@ -1946,26 +2004,26 @@ function XPSSection() {
         </div>
 
         <div style={{ padding: "3px 0" }}>
-          <div style={{ fontSize: 9, letterSpacing: 2, color: C.surface, fontWeight: 500, marginBottom: 4, textTransform: "none" }}>Interpretation</div>
-          <div style={{ fontSize: 11, color: T.ink, lineHeight: 1.7 }}>
+          <div style={{ fontSize: 14, letterSpacing: 0.8, color: C.surface, fontWeight: 500, marginBottom: 6, textTransform: "none" }}>Interpretation</div>
+          <div style={{ fontSize: 16.5, color: T.ink, lineHeight: 1.78 }}>
             Ti is fully oxidized to Ti⁴⁺ (TiO₂) at the surface. The metallic Ti⁰ underneath is visible at normal emission but suppressed at grazing angle -- confirming a layered structure, not a mixed phase. The oxide is ~4.2 nm thick. Critically, no Ti³⁺ or Ti²⁺ sub-oxide peaks were detected, meaning the oxide is stoichiometric TiO₂ with no oxygen-deficient transition layer.
           </div>
         </div>
       </Card>
 
       <Card title="Numerical Example 3: Carbon Contamination and Chemical Shifts" color={C.surface} formula="XPS high-res C 1s deconvolution">
-        <div style={{ fontSize: 12, color: T.ink, lineHeight: 1.7, marginBottom: 14 }}>
+        <div style={{ fontSize: 16.5, color: T.ink, lineHeight: 1.78, marginBottom: 14 }}>
           <strong>The Experiment:</strong> Your sample shows unexpected carbon in the survey scan. Before dismissing it as routine adventitious contamination, you run a high-resolution C 1s scan to determine what kind of carbon species are present -- the chemical shifts will tell you exactly which functional groups are on the surface.
         </div>
 
         <div style={{ padding: "3px 0", marginBottom: 14 }}>
-          <div style={{ fontSize: 10, fontWeight: 500, color: C.surface, marginBottom: 6 }}>Think of it this way:</div>
-          <div style={{ fontSize: 11, color: T.ink, lineHeight: 1.7 }}>
+          <div style={{ fontSize: 14.5, fontWeight: 500, color: C.surface, marginBottom: 6 }}>Think of it this way:</div>
+          <div style={{ fontSize: 16.5, color: T.ink, lineHeight: 1.78 }}>
             Carbon is like a chameleon -- the same element looks different depending on its chemical neighbors. A carbon bonded to oxygen is slightly easier to ionize (higher binding energy) than a carbon bonded to hydrogen. XPS can distinguish C-C from C-O from C=O from O-C=O, each shifted by a precise amount. It is chemical forensics at the atomic level.
           </div>
         </div>
 
-        <div style={{ fontSize: 11, color: T.muted, marginBottom: 8 }}>
+        <div style={{ fontSize: 14.5, color: T.muted, marginBottom: 8 }}>
           <strong style={{ color: T.ink }}>Setup:</strong>
         </div>
         <div style={{ display: "flex", flexDirection: "column", gap: 4, marginBottom: 14 }}>
@@ -1975,7 +2033,7 @@ function XPSSection() {
           <InfoRow label="Peak fitting" value="Gaussian-Lorentzian mix, Shirley background" />
         </div>
 
-        <div style={{ fontSize: 11, color: T.muted, marginBottom: 8 }}>
+        <div style={{ fontSize: 14.5, color: T.muted, marginBottom: 8 }}>
           <strong style={{ color: T.ink }}>Raw Data -- Peak Fitting Reveals 4 Components:</strong>
         </div>
         <div style={{ display: "flex", flexDirection: "column", gap: 4, marginBottom: 14 }}>
@@ -1985,7 +2043,7 @@ function XPSSection() {
           <InfoRow label="Component 4" value="289.0 eV (weak)" />
         </div>
 
-        <div style={{ fontSize: 11, color: T.muted, marginBottom: 8 }}>
+        <div style={{ fontSize: 14.5, color: T.muted, marginBottom: 8 }}>
           <strong style={{ color: T.ink }}>Chemical Shift Assignments:</strong>
         </div>
         <div style={{ display: "flex", flexDirection: "column", gap: 2, marginBottom: 14 }}>
@@ -1996,26 +2054,26 @@ function XPSSection() {
         </div>
 
         <div style={{ padding: "3px 0" }}>
-          <div style={{ fontSize: 9, letterSpacing: 2, color: C.surface, fontWeight: 500, marginBottom: 4, textTransform: "none" }}>Interpretation</div>
-          <div style={{ fontSize: 11, color: T.ink, lineHeight: 1.7 }}>
+          <div style={{ fontSize: 14, letterSpacing: 0.8, color: C.surface, fontWeight: 500, marginBottom: 6, textTransform: "none" }}>Interpretation</div>
+          <div style={{ fontSize: 16.5, color: T.ink, lineHeight: 1.78 }}>
             This is adventitious carbon contamination with organic functional groups. The dominant C-C/C-H at 284.8 eV is typical of hydrocarbon contamination from air exposure. The C-O and O-C=O components suggest carboxylic acid contamination -- likely from fingerprints during sample handling. A 5-minute Ar⁺ sputter at 500 eV removed it completely, confirming it was surface contamination only and not a bulk carbon phase. Lesson: always wear gloves when handling XPS samples.
           </div>
         </div>
       </Card>
 
       <Card title="Numerical Example 4: Cu 2p Satellite Analysis for Oxidation State" color={C.surface} formula="XPS Auger parameter α' = BE + KE">
-        <div style={{ fontSize: 12, color: T.ink, lineHeight: 1.7, marginBottom: 14 }}>
+        <div style={{ fontSize: 16.5, color: T.ink, lineHeight: 1.78, marginBottom: 14 }}>
           <strong>The Experiment:</strong> A copper catalyst was used for CO₂ electrochemical reduction. After the reaction, you need to determine whether the Cu stayed metallic (Cu⁰) or oxidized to Cu⁺ (Cu₂O) or Cu²⁺ (CuO). This matters because only metallic Cu is active for the desired product selectivity.
         </div>
 
         <div style={{ padding: "3px 0", marginBottom: 14 }}>
-          <div style={{ fontSize: 10, fontWeight: 500, color: C.surface, marginBottom: 6 }}>Think of it this way:</div>
-          <div style={{ fontSize: 11, color: T.ink, lineHeight: 1.7 }}>
+          <div style={{ fontSize: 14.5, fontWeight: 500, color: C.surface, marginBottom: 6 }}>Think of it this way:</div>
+          <div style={{ fontSize: 16.5, color: T.ink, lineHeight: 1.78 }}>
             Copper is the trickiest element in XPS because Cu⁰ and Cu⁺ have nearly the same binding energy -- like two suspects with the same height. You need a second measurement (the Auger parameter) to distinguish them, like checking their weight too. The combination of XPS binding energy plus Auger kinetic energy creates a unique fingerprint for each oxidation state.
           </div>
         </div>
 
-        <div style={{ fontSize: 11, color: T.muted, marginBottom: 8 }}>
+        <div style={{ fontSize: 14.5, color: T.muted, marginBottom: 8 }}>
           <strong style={{ color: T.ink }}>Setup:</strong>
         </div>
         <div style={{ display: "flex", flexDirection: "column", gap: 4, marginBottom: 14 }}>
@@ -2024,7 +2082,7 @@ function XPSSection() {
           <InfoRow label="Critical check" value="Shake-up satellite region 940-945 eV" />
         </div>
 
-        <div style={{ fontSize: 11, color: T.muted, marginBottom: 8 }}>
+        <div style={{ fontSize: 14.5, color: T.muted, marginBottom: 8 }}>
           <strong style={{ color: T.ink }}>Raw Data:</strong>
         </div>
         <div style={{ display: "flex", flexDirection: "column", gap: 4, marginBottom: 14 }}>
@@ -2033,7 +2091,7 @@ function XPSSection() {
           <InfoRow label="Cu LMM Auger kinetic energy" value="918.6 eV" />
         </div>
 
-        <div style={{ fontSize: 11, color: T.muted, marginBottom: 8 }}>
+        <div style={{ fontSize: 14.5, color: T.muted, marginBottom: 8 }}>
           <strong style={{ color: T.ink }}>Modified Auger Parameter Calculation:</strong>
         </div>
         <div style={{ display: "flex", flexDirection: "column", gap: 2, marginBottom: 14 }}>
@@ -2045,9 +2103,9 @@ function XPSSection() {
         </div>
 
         <div style={{ padding: "3px 0" }}>
-          <div style={{ fontSize: 9, letterSpacing: 2, color: C.surface, fontWeight: 500, marginBottom: 4, textTransform: "none" }}>Interpretation</div>
-          <div style={{ fontSize: 11, color: T.ink, lineHeight: 1.7 }}>
-            The modified Auger parameter α' = 1851.2 eV combined with the absence of shake-up satellites unambiguously identifies metallic Cu⁰. The catalyst remained reduced during CO₂ reduction -- good news for maintaining selectivity. If you had seen intense satellites at 940-945 eV, it would be Cu²⁺ (CuO). If α' were 1849.2 eV with no satellites, it would be Cu⁺ (Cu₂O). The Auger parameter resolves the Cu⁰/Cu⁺ ambiguity that binding energy alone cannot.
+          <div style={{ fontSize: 14, letterSpacing: 0.8, color: C.surface, fontWeight: 500, marginBottom: 6, textTransform: "none" }}>Interpretation</div>
+          <div style={{ fontSize: 16.5, color: T.ink, lineHeight: 1.78 }}>
+            The modified Auger parameter α' of 1851.2 eV combined with the absence of shake-up satellites unambiguously identifies metallic Cu⁰. The catalyst remained reduced during CO₂ reduction -- good news for maintaining selectivity. If you had seen intense satellites at 940-945 eV, it would be Cu²⁺ (CuO). If α' were 1849.2 eV with no satellites, it would be Cu⁺ (Cu₂O). The Auger parameter resolves the Cu⁰/Cu⁺ ambiguity that binding energy alone cannot.
           </div>
         </div>
       </Card>
@@ -2076,53 +2134,54 @@ function AESSection() {
       <AnalogyBox text="A chain reaction -- one event triggers two more. An incoming electron knocks out a core electron, a higher electron fills the hole, and the released energy ejects yet another electron (the Auger electron)." />
 
       <Card title="Auger Electron Spectroscopy" color={C.surface} formula="E_Auger = E_K - E_L1 - E_L2">
-        <div style={{ fontSize: 12, color: T.ink, lineHeight: 1.7, marginBottom: 10 }}>
+        <div style={{ fontSize: 16.5, color: T.ink, lineHeight: 1.78, marginBottom: 10 }}>
           AES is a 3-step process: (1) Primary beam ionizes a core level K, (2) electron from L1 fills the hole,
           (3) energy released ejects an Auger electron from L2. The Auger energy is element-specific and independent
           of primary beam energy. Extremely surface-sensitive (~1-3 nm).
         </div>
 
-        <svg viewBox="0 0 420 278" style={{ width: "100%", background: T.surface, borderRadius: 8, border: `1px solid ${T.border}` }}>
+        <svg viewBox="0 0 540 355" style={{ width: "100%", background: T.surface, borderRadius: 8, border: `1px solid ${T.border}` }}>
+          <defs>
+            <marker id="aesArrow" markerWidth={6} markerHeight={4} refX={3} refY={2} orient="auto">
+              <path d="M0,0 L6,2 L0,4" fill={C.accent} />
+            </marker>
+          </defs>
           {/* Energy level diagram */}
-          <g transform="translate(30, 20)">
-            <text x={70} y={0} textAnchor="middle" fontSize={10} fill={C.surface} fontWeight={500}>Auger Process (Step {step}/3)</text>
+          <g transform="translate(24, 24)">
+            <text x={105} y={0} textAnchor="middle" fontSize={13.5} fill={C.surface} fontWeight={500}>Auger Process (Step {step}/3)</text>
 
             {/* Levels */}
             {[
-              { y: 40, label: "Vacuum", col: T.ink },
-              { y: 80, label: "L2,3", col: C.spec },
-              { y: 110, label: "L1", col: C.spec },
-              { y: 190, label: "K", col: C.surface },
+              { y: 46, label: "Vacuum", col: T.ink },
+              { y: 96, label: "L2,3", col: C.spec },
+              { y: 136, label: "L1", col: C.spec },
+              { y: 224, label: "K", col: C.surface },
             ].map((lv, i) => (
               <g key={i}>
-                <line x1={30} y1={lv.y} x2={130} y2={lv.y} stroke={lv.col} strokeWidth={1.2} />
-                <text x={140} y={lv.y + 4} fontSize={8} fill={lv.col}>{lv.label}</text>
+                <line x1={26} y1={lv.y} x2={156} y2={lv.y} stroke={lv.col} strokeWidth={1.3} />
+                <text x={164} y={lv.y + 4} fontSize={11.5} fill={lv.col}>{lv.label}</text>
               </g>
             ))}
 
             {/* Electrons on levels */}
-            {/* K electrons */}
-            <circle cx={50} cy={190} r={4} fill={C.surface} opacity={step >= 2 ? 0.2 : 1} />
-            <circle cx={70} cy={190} r={4} fill={C.surface} />
-            {/* L1 electrons */}
-            <circle cx={50} cy={110} r={4} fill={C.spec} opacity={step >= 2 ? 0.2 : 1} />
-            <circle cx={70} cy={110} r={4} fill={C.spec} />
-            {/* L2 electrons */}
-            <circle cx={50} cy={80} r={4} fill={C.spec} opacity={step >= 3 ? 0.2 : 1} />
-            <circle cx={70} cy={80} r={4} fill={C.spec} />
-            <circle cx={90} cy={80} r={4} fill={C.spec} />
+            <circle cx={52} cy={224} r={4.5} fill={C.surface} opacity={step >= 2 ? 0.2 : 1} />
+            <circle cx={78} cy={224} r={4.5} fill={C.surface} />
+            <circle cx={52} cy={136} r={4.5} fill={C.spec} opacity={step >= 2 ? 0.2 : 1} />
+            <circle cx={78} cy={136} r={4.5} fill={C.spec} />
+            <circle cx={52} cy={96} r={4.5} fill={C.spec} opacity={step >= 3 ? 0.2 : 1} />
+            <circle cx={78} cy={96} r={4.5} fill={C.spec} />
+            <circle cx={104} cy={96} r={4.5} fill={C.spec} />
 
             {/* Step 1: ionization */}
             {step === 1 && (
               <g>
-                <line x1={50} y1={220} x2={50} y2={195} stroke={C.accent} strokeWidth={2} markerEnd="url(#arrow)" />
-                <text x={55} y={215} fontSize={8} fill={C.accent}>e⁻ (primary)</text>
-                {/* Ejected core e */}
+                <line x1={52} y1={264} x2={52} y2={232} stroke={C.accent} strokeWidth={2} markerEnd="url(#aesArrow)" />
+                <text x={64} y={260} fontSize={11.5} fill={C.accent} fontWeight={500}>e⁻ (primary)</text>
                 {animFrame > 25 && (
                   <g>
-                    <line x1={50} y1={190} x2={50} y2={40 - (animFrame - 25) * 0.5} stroke={C.surface} strokeWidth={1} strokeDasharray="2,2" />
-                    <circle cx={50} cy={Math.max(20, 40 - (animFrame - 25) * 0.5)} r={3} fill={C.surface} />
-                    <text x={5} y={Math.max(20, 40 - (animFrame - 25) * 0.5)} fontSize={7} fill={C.surface}>ejected K</text>
+                    <line x1={52} y1={224} x2={52} y2={46 - (animFrame - 25) * 0.6} stroke={C.surface} strokeWidth={1.2} strokeDasharray="3,2" />
+                    <circle cx={52} cy={Math.max(24, 46 - (animFrame - 25) * 0.6)} r={3.5} fill={C.surface} />
+                    <text x={66} y={32} fontSize={11.5} fill={C.surface} fontWeight={500}>ejected K</text>
                   </g>
                 )}
               </g>
@@ -2131,13 +2190,12 @@ function AESSection() {
             {/* Step 2: relaxation */}
             {step === 2 && (
               <g>
-                <line x1={50} y1={110} x2={50} y2={190} stroke={C.spec} strokeWidth={2} markerEnd="url(#arrow)" />
-                <text x={55} y={155} fontSize={8} fill={C.spec}>L1 → K</text>
-                <text x={55} y={167} fontSize={7} fill={C.accent}>ΔE released</text>
-                {/* Wavy arrow showing energy */}
+                <line x1={52} y1={136} x2={52} y2={218} stroke={C.spec} strokeWidth={2} markerEnd="url(#aesArrow)" />
+                <text x={64} y={176} fontSize={11.5} fill={C.spec} fontWeight={500}>L1 → K</text>
+                <text x={64} y={194} fontSize={11.5} fill={C.accent}>ΔE released</text>
                 {[0, 1, 2, 3].map(i => (
-                  <circle key={i} cx={90 + Math.sin(i * 2 + animFrame * 0.1) * 5} cy={130 + i * 10}
-                    r={2} fill={C.accent} opacity={0.6} />
+                  <circle key={i} cx={130 + Math.sin(i * 2 + animFrame * 0.1) * 5} cy={150 + i * 14}
+                    r={2.4} fill={C.accent} opacity={0.65} />
                 ))}
               </g>
             )}
@@ -2145,60 +2203,59 @@ function AESSection() {
             {/* Step 3: Auger emission */}
             {step === 3 && (
               <g>
-                <line x1={50} y1={80} x2={50 + (animFrame - 100) * 1.5} y2={80 - (animFrame - 100) * 1.2}
-                  stroke={C.surface} strokeWidth={1.5} strokeDasharray="2,2" />
-                <circle cx={50 + Math.min(50, (animFrame - 100) * 1.5)} cy={80 - Math.min(50, (animFrame - 100) * 1.2)}
+                <line x1={52} y1={96} x2={52 + Math.min(62, (animFrame - 100) * 1.4)} y2={96 - Math.min(62, (animFrame - 100) * 1.4)}
+                  stroke={C.surface} strokeWidth={1.6} strokeDasharray="3,2" />
+                <circle cx={52 + Math.min(62, (animFrame - 100) * 1.4)} cy={96 - Math.min(62, (animFrame - 100) * 1.4)}
                   r={4} fill={C.surface} />
-                <text x={50 + Math.min(50, (animFrame - 100) * 1.5) + 5}
-                  y={80 - Math.min(50, (animFrame - 100) * 1.2) - 5}
-                  fontSize={8} fill={C.surface} fontWeight={500}>Auger e⁻</text>
-                <text x={55} y={95} fontSize={7} fill={C.accent}>E = E_K - E_L1 - E_L2</text>
+                <text x={94} y={32} fontSize={11.5} fill={C.surface} fontWeight={500}>Auger e⁻</text>
+                <text x={18} y={262} fontSize={11.5} fill={C.accent}>{svgFx("E = E_K − E_L1 − E_L2")}</text>
               </g>
             )}
           </g>
 
           {/* Auger spectrum */}
-          <g transform="translate(230, 30)">
-            <text x={80} y={0} textAnchor="middle" fontSize={9} fill={C.surface} fontWeight={500}>dN/dE Spectrum</text>
-            <rect x={0} y={8} width={160} height={100} fill={T.panel} stroke={T.border} strokeWidth={1} rx={4} />
-            <line x1={15} y1={60} x2={150} y2={60} stroke={T.ink} strokeWidth={0.5} />
-            <line x1={15} y1={98} x2={15} y2={15} stroke={T.ink} strokeWidth={0.8} />
-            <text x={80} y={118} textAnchor="middle" fontSize={7} fill={T.muted}>Kinetic Energy (eV)</text>
+          <g transform="translate(264, 24)">
+            <text x={126} y={0} textAnchor="middle" fontSize={13.5} fill={C.surface} fontWeight={500}>dN/dE Spectrum</text>
+            <rect x={0} y={10} width={252} height={132} fill={T.panel} stroke={T.border} strokeWidth={1} rx={4} />
+            <line x1={20} y1={78} x2={236} y2={78} stroke={T.ink} strokeWidth={0.7} />
+            <line x1={20} y1={130} x2={20} y2={22} stroke={T.ink} strokeWidth={0.9} />
+            <text x={126} y={160} textAnchor="middle" fontSize={12} fill={T.muted}>Kinetic Energy (eV)</text>
 
             {/* Auger peaks (derivative form) */}
             {[
-              { e: 272, label: "C KLL" },
-              { e: 510, label: "O KLL" },
-              { e: eAuger > 0 ? eAuger * 0.15 + 50 : 120, label: "KL1L2" },
+              { e: 272, label: "C KLL", lblY: 46 },
+              { e: 560, label: "O KLL", lblY: 124 },
+              { e: eAuger > 0 ? Math.min(1300, Math.max(120, eAuger * 0.18 + 200)) : 980, label: "KL1L2", lblY: 28 },
             ].map((pk, i) => {
-              const x = 15 + (pk.e / 1500) * 130;
+              const x = 20 + (pk.e / 1500) * 212;
+              const safeX = Math.max(46, Math.min(216, x));
               return (
                 <g key={i}>
-                  <path d={`M${x - 6} 60 Q${x - 2} 35 ${x} 60 Q${x + 2} 80 ${x + 6} 60`}
-                    fill="none" stroke={i === 2 ? C.surface : tint(C.surface, "66")} strokeWidth={i === 2 ? 1.5 : 0.8} />
-                  <text x={x} y={i === 2 ? 20 : 32} textAnchor="middle" fontSize={6} fill={C.surface}>{pk.label}</text>
+                  <path d={`M${x - 8} 78 Q${x - 3} 48 ${x} 78 Q${x + 3} 102 ${x + 8} 78`}
+                    fill="none" stroke={i === 2 ? C.surface : tint(C.surface, "77")} strokeWidth={i === 2 ? 1.6 : 1} />
+                  <text x={safeX} y={pk.lblY} textAnchor="middle" fontSize={11} fill={i === 2 ? C.surface : T.muted} fontWeight={i === 2 ? 500 : 400}>{pk.label}</text>
                 </g>
               );
             })}
           </g>
 
           {/* Step indicators */}
-          <g transform="translate(230, 150)">
+          <g transform="translate(264, 214)">
             {[
               { n: 1, label: "Ionization", active: step === 1 },
               { n: 2, label: "Relaxation", active: step === 2 },
               { n: 3, label: "Emission", active: step === 3 },
             ].map((s, i) => (
-              <g key={i} transform={`translate(${i * 55}, 0)`}>
-                <circle cx={15} cy={15} r={12} fill={s.active ? C.surface : T.surface} stroke={C.surface} strokeWidth={1.5} />
-                <text x={15} y={19} textAnchor="middle" fontSize={10} fill={s.active ? "#fff" : C.surface} fontWeight={500}>{s.n}</text>
-                <text x={15} y={35} textAnchor="middle" fontSize={7} fill={s.active ? C.surface : T.muted}>{s.label}</text>
+              <g key={i} transform={`translate(${38 + i * 86}, 0)`}>
+                <circle cx={0} cy={18} r={16} fill={s.active ? C.surface : T.surface} stroke={C.surface} strokeWidth={1.6} />
+                <text x={0} y={23} textAnchor="middle" fontSize={13} fill={s.active ? "#fff" : C.surface} fontWeight={500}>{s.n}</text>
+                <text x={0} y={50} textAnchor="middle" fontSize={11.5} fill={s.active ? C.surface : T.muted} fontWeight={s.active ? 500 : 400}>{s.label}</text>
               </g>
             ))}
           </g>
 
-          <text x={210} y={250} textAnchor="middle" fontSize={10} fill={T.muted}>
-            Auger process animated (E_Auger = {eAuger > 0 ? eAuger : "---"} eV)
+          <text x={270} y={338} textAnchor="middle" fontSize={13} fill={T.muted}>
+            {svgFx(`Auger process animated (E_Auger = ${eAuger > 0 ? eAuger : "---"} eV)`)}
           </text>
         </svg>
 
@@ -2222,7 +2279,7 @@ function AESSection() {
           <ResultBox label="Sensitivity" value="~0.1 at%" color={C.surface} sub="except H, He" />
         </div>
 
-        <div style={{ marginTop: 10, fontSize: 11, color: T.muted, lineHeight: 1.6 }}>
+        <div style={{ marginTop: 10 }}>
           <InfoRow label="What it measures" value="Surface composition, depth profiles" />
           <InfoRow label="Resolution" value="~10 nm spatial (scanning Auger)" />
           <InfoRow label="Sample" value="UHV; conductive surfaces" />
@@ -2231,18 +2288,18 @@ function AESSection() {
       </Card>
 
       <Card title="Numerical Example: A Day in the AES Lab" color={C.surface} formula="AES of S segregation on steel grain boundary">
-        <div style={{ fontSize: 12, color: T.ink, lineHeight: 1.7, marginBottom: 14 }}>
+        <div style={{ fontSize: 16.5, color: T.ink, lineHeight: 1.78, marginBottom: 14 }}>
           <strong>The Experiment:</strong> A stainless steel pipe in a chemical plant failed catastrophically along grain boundaries after 15 years of service at 500°C. The failure investigation team sends you a piece of the pipe. You need to determine WHY the grain boundaries failed -- the prime suspect is sulfur segregation, which is known to embrittle steel grain boundaries. You notch the sample and fracture it inside the UHV AES chamber to expose fresh grain boundary surfaces that have never seen air.
         </div>
 
         <div style={{ padding: "3px 0", marginBottom: 14 }}>
-          <div style={{ fontSize: 10, fontWeight: 500, color: C.surface, marginBottom: 6 }}>Think of it this way:</div>
-          <div style={{ fontSize: 11, color: T.ink, lineHeight: 1.7 }}>
+          <div style={{ fontSize: 14.5, fontWeight: 500, color: C.surface, marginBottom: 6 }}>Think of it this way:</div>
+          <div style={{ fontSize: 16.5, color: T.ink, lineHeight: 1.78 }}>
             Imagine a crime scene investigator dusting a doorknob for fingerprints. AES does something similar -- it scans a freshly broken surface with an electron beam and "dusts" for chemical fingerprints. But instead of ink powder, it detects Auger electrons that carry the unique energy signature of each element. The key advantage: you can point the beam at a specific spot (like a grain boundary facet) with ~10 nm precision.
           </div>
         </div>
 
-        <div style={{ fontSize: 11, color: T.muted, marginBottom: 8 }}>
+        <div style={{ fontSize: 14.5, color: T.muted, marginBottom: 8 }}>
           <strong style={{ color: T.ink }}>Step 1 -- Set Up the Measurement:</strong>
         </div>
         <div style={{ display: "flex", flexDirection: "column", gap: 4, marginBottom: 14 }}>
@@ -2253,7 +2310,7 @@ function AESSection() {
           <InfoRow label="Why fracture in UHV?" value="Air exposure would instantly oxidize S and mask the signal" />
         </div>
 
-        <div style={{ fontSize: 11, color: T.muted, marginBottom: 8 }}>
+        <div style={{ fontSize: 14.5, color: T.muted, marginBottom: 8 }}>
           <strong style={{ color: T.ink }}>Step 2 -- What the Detector Records:</strong>
         </div>
         <div style={{ display: "flex", flexDirection: "column", gap: 4, marginBottom: 14 }}>
@@ -2263,7 +2320,7 @@ function AESSection() {
           <InfoRow label="S peak" value="Clearly visible at 152 eV -- sulfur is present!" />
         </div>
 
-        <div style={{ fontSize: 11, color: T.muted, marginBottom: 8 }}>
+        <div style={{ fontSize: 14.5, color: T.muted, marginBottom: 8 }}>
           <strong style={{ color: T.ink }}>Step 3 -- Measure Peak-to-Peak Heights:</strong>
         </div>
         <div style={{ display: "flex", flexDirection: "column", gap: 4, marginBottom: 14 }}>
@@ -2272,7 +2329,7 @@ function AESSection() {
           <InfoRow label="Cr LMM peak-to-peak (dN/dE)" value="22 units" />
         </div>
 
-        <div style={{ fontSize: 11, color: T.muted, marginBottom: 8 }}>
+        <div style={{ fontSize: 14.5, color: T.muted, marginBottom: 8 }}>
           <strong style={{ color: T.ink }}>Step 4 -- Calculate Concentrations:</strong>
         </div>
         <div style={{ display: "flex", flexDirection: "column", gap: 2, marginBottom: 14 }}>
@@ -2287,7 +2344,7 @@ function AESSection() {
           <CalcRow eq="Cr at% = 75.9 / 499.0 × 100" result="15.2 at%" color={C.surface} />
         </div>
 
-        <div style={{ fontSize: 11, color: T.muted, marginBottom: 8 }}>
+        <div style={{ fontSize: 14.5, color: T.muted, marginBottom: 8 }}>
           <strong style={{ color: T.ink }}>Full Grain Boundary Composition:</strong>
         </div>
         <div style={{ display: "flex", flexDirection: "column", gap: 4, marginBottom: 14 }}>
@@ -2298,32 +2355,32 @@ function AESSection() {
         </div>
 
         <div style={{ padding: "3px 0" }}>
-          <div style={{ fontSize: 9, letterSpacing: 2, color: C.surface, fontWeight: 500, marginBottom: 4, textTransform: "none" }}>Interpretation -- What This Tells the Engineer</div>
-          <div style={{ fontSize: 11, color: T.ink, lineHeight: 1.7 }}>
+          <div style={{ fontSize: 14, letterSpacing: 0.8, color: C.surface, fontWeight: 500, marginBottom: 6, textTransform: "none" }}>Interpretation -- What This Tells the Engineer</div>
+          <div style={{ fontSize: 16.5, color: T.ink, lineHeight: 1.78 }}>
             The smoking gun: 3.7 at% sulfur at the grain boundary is ~370 times the bulk level. This is classic temper embrittlement. During 15 years at 500°C, sulfur atoms diffused from the grain interiors and segregated to the grain boundaries, weakening the atomic bonds across the boundary. This explains the intergranular fracture mode.
           </div>
-          <div style={{ fontSize: 11, color: T.ink, lineHeight: 1.7, marginTop: 8 }}>
+          <div style={{ fontSize: 16.5, color: T.ink, lineHeight: 1.78, marginTop: 10 }}>
             The slight Cr depletion (15.2 vs 18 at% bulk) at the boundary is also concerning -- it suggests the boundary may also be sensitized (Cr-depleted), making it vulnerable to intergranular corrosion on top of the embrittlement.
           </div>
-          <div style={{ fontSize: 11, color: T.ink, lineHeight: 1.7, marginTop: 8 }}>
+          <div style={{ fontSize: 16.5, color: T.ink, lineHeight: 1.78, marginTop: 10 }}>
             <strong>Bottom line:</strong> Sulfur segregation caused this failure. The recommendation: use a lower-sulfur steel grade (&lt; 0.005 wt% S), or add elements like Ce or La that bind sulfur as harmless precipitates in the grain interior rather than letting it migrate to boundaries.
           </div>
         </div>
       </Card>
 
       <Card title="Numerical Example 2: Thin Film Multilayer Depth Profile" color={C.surface} formula="AES depth profile of Cr/Cu/Si stack">
-        <div style={{ fontSize: 12, color: T.ink, lineHeight: 1.7, marginBottom: 14 }}>
+        <div style={{ fontSize: 16.5, color: T.ink, lineHeight: 1.78, marginBottom: 14 }}>
           <strong>The Experiment:</strong> A Cr/Cu/Si multilayer stack for a microelectronic interconnect needs verification. The Cr barrier layer should be ~12 nm and the Cu conductor ~24 nm. You load the sample and set up AES depth profiling with Ar⁺ ion sputtering to peel the stack layer by layer while monitoring element signals.
         </div>
 
         <div style={{ padding: "3px 0", marginBottom: 14 }}>
-          <div style={{ fontSize: 10, fontWeight: 500, color: C.surface, marginBottom: 6 }}>Think of it this way:</div>
-          <div style={{ fontSize: 11, color: T.ink, lineHeight: 1.7 }}>
+          <div style={{ fontSize: 14.5, fontWeight: 500, color: C.surface, marginBottom: 6 }}>Think of it this way:</div>
+          <div style={{ fontSize: 16.5, color: T.ink, lineHeight: 1.78 }}>
             Imagine peeling a three-layer cake with a tiny sandblaster while tasting each layer as you go. AES depth profiling does exactly this: the Ar⁺ ion beam sputters away material atom by atom, and the Auger electron detector "tastes" the composition at each depth. You build a layer-by-layer composition map of the entire stack.
           </div>
         </div>
 
-        <div style={{ fontSize: 11, color: T.muted, marginBottom: 8 }}>
+        <div style={{ fontSize: 14.5, color: T.muted, marginBottom: 8 }}>
           <strong style={{ color: T.ink }}>Setup:</strong>
         </div>
         <div style={{ display: "flex", flexDirection: "column", gap: 4, marginBottom: 14 }}>
@@ -2333,7 +2390,7 @@ function AESSection() {
           <InfoRow label="Auger peaks monitored" value="Cr LMM (529 eV), Cu LMM (920 eV), Si LVV (92 eV), O KLL (510 eV)" />
         </div>
 
-        <div style={{ fontSize: 11, color: T.muted, marginBottom: 8 }}>
+        <div style={{ fontSize: 14.5, color: T.muted, marginBottom: 8 }}>
           <strong style={{ color: T.ink }}>Raw Data -- Peak-to-Peak Heights vs Sputter Time:</strong>
         </div>
         <div style={{ display: "flex", flexDirection: "column", gap: 4, marginBottom: 14 }}>
@@ -2343,7 +2400,7 @@ function AESSection() {
           <InfoRow label="O signal" value="Only at interfaces (~2 min each transition)" />
         </div>
 
-        <div style={{ fontSize: 11, color: T.muted, marginBottom: 8 }}>
+        <div style={{ fontSize: 14.5, color: T.muted, marginBottom: 8 }}>
           <strong style={{ color: T.ink }}>Layer Thickness Calculations:</strong>
         </div>
         <div style={{ display: "flex", flexDirection: "column", gap: 2, marginBottom: 14 }}>
@@ -2354,26 +2411,26 @@ function AESSection() {
         </div>
 
         <div style={{ padding: "3px 0" }}>
-          <div style={{ fontSize: 9, letterSpacing: 2, color: C.surface, fontWeight: 500, marginBottom: 4, textTransform: "none" }}>Interpretation</div>
-          <div style={{ fontSize: 11, color: T.ink, lineHeight: 1.7 }}>
+          <div style={{ fontSize: 14, letterSpacing: 0.8, color: C.surface, fontWeight: 500, marginBottom: 6, textTransform: "none" }}>Interpretation</div>
+          <div style={{ fontSize: 16.5, color: T.ink, lineHeight: 1.78 }}>
             Cr barrier ~12 nm and Cu conductor ~24 nm match the deposition targets within 10%. The interfaces are ~6 nm wide -- some intermixing or sputter-induced roughening is present. The oxygen signal at interfaces indicates brief air exposure between depositions, suggesting the wafer was transferred through ambient between deposition chambers. Recommend improving the vacuum transfer to eliminate interfacial oxidation.
           </div>
         </div>
       </Card>
 
       <Card title="Numerical Example 3: Oxidation Layer on Aluminum" color={C.surface} formula="AES depth profile of native Al₂O₃">
-        <div style={{ fontSize: 12, color: T.ink, lineHeight: 1.7, marginBottom: 14 }}>
+        <div style={{ fontSize: 16.5, color: T.ink, lineHeight: 1.78, marginBottom: 14 }}>
           <strong>The Experiment:</strong> You need to measure the native oxide thickness on freshly polished aluminum. This matters because the oxide thickness controls adhesion of subsequent coatings and corrosion resistance. You use gentle AES depth profiling with low-energy sputtering to minimize artifacts.
         </div>
 
         <div style={{ padding: "3px 0", marginBottom: 14 }}>
-          <div style={{ fontSize: 10, fontWeight: 500, color: C.surface, marginBottom: 6 }}>Think of it this way:</div>
-          <div style={{ fontSize: 11, color: T.ink, lineHeight: 1.7 }}>
+          <div style={{ fontSize: 14.5, fontWeight: 500, color: C.surface, marginBottom: 6 }}>Think of it this way:</div>
+          <div style={{ fontSize: 16.5, color: T.ink, lineHeight: 1.78 }}>
             Aluminum in air instantly grows a thin protective skin of oxide -- like a scab that protects a wound. This oxide is self-limiting at a few nanometers. AES can measure exactly how thick this invisible armor is by gently sanding through it with ions and watching when the oxygen signal vanishes. Bonus: the Auger peak shape itself changes between oxide and metal.
           </div>
         </div>
 
-        <div style={{ fontSize: 11, color: T.muted, marginBottom: 8 }}>
+        <div style={{ fontSize: 14.5, color: T.muted, marginBottom: 8 }}>
           <strong style={{ color: T.ink }}>Setup:</strong>
         </div>
         <div style={{ display: "flex", flexDirection: "column", gap: 4, marginBottom: 14 }}>
@@ -2383,7 +2440,7 @@ function AESSection() {
           <InfoRow label="Peaks monitored" value="O KLL (510 eV), Al LVV (check peak shape)" />
         </div>
 
-        <div style={{ fontSize: 11, color: T.muted, marginBottom: 8 }}>
+        <div style={{ fontSize: 14.5, color: T.muted, marginBottom: 8 }}>
           <strong style={{ color: T.ink }}>Raw Data:</strong>
         </div>
         <div style={{ display: "flex", flexDirection: "column", gap: 4, marginBottom: 14 }}>
@@ -2392,7 +2449,7 @@ function AESSection() {
           <InfoRow label="Al LVV chemical state indicator" value="56 eV = Al₂O₃, 68 eV = Al metal" />
         </div>
 
-        <div style={{ fontSize: 11, color: T.muted, marginBottom: 8 }}>
+        <div style={{ fontSize: 14.5, color: T.muted, marginBottom: 8 }}>
           <strong style={{ color: T.ink }}>Oxide Thickness Calculation:</strong>
         </div>
         <div style={{ display: "flex", flexDirection: "column", gap: 2, marginBottom: 14 }}>
@@ -2402,26 +2459,26 @@ function AESSection() {
         </div>
 
         <div style={{ padding: "3px 0" }}>
-          <div style={{ fontSize: 9, letterSpacing: 2, color: C.surface, fontWeight: 500, marginBottom: 4, textTransform: "none" }}>Interpretation</div>
-          <div style={{ fontSize: 11, color: T.ink, lineHeight: 1.7 }}>
+          <div style={{ fontSize: 14, letterSpacing: 0.8, color: C.surface, fontWeight: 500, marginBottom: 6, textTransform: "none" }}>Interpretation</div>
+          <div style={{ fontSize: 16.5, color: T.ink, lineHeight: 1.78 }}>
             Native oxide ~4 nm, consistent with the 2-4 nm self-limiting Al₂O₃ expected on polished aluminum. The sharp O/Al transition indicates a well-defined oxide/metal interface (not graded composition). This passivation layer protects the aluminum from further corrosion. The Al LVV peak shape change (56 → 68 eV) is a chemical state indicator unique to AES -- it provides oxidation state information even without XPS.
           </div>
         </div>
       </Card>
 
       <Card title="Numerical Example 4: Carbon Contamination Check on Semiconductor Wafer" color={C.surface} formula="AES surface cleanliness verification">
-        <div style={{ fontSize: 12, color: T.ink, lineHeight: 1.7, marginBottom: 14 }}>
+        <div style={{ fontSize: 16.5, color: T.ink, lineHeight: 1.78, marginBottom: 14 }}>
           <strong>The Experiment:</strong> A silicon wafer must have less than 0.1 monolayer of carbon before epitaxial growth can begin. Any more carbon will cause crystal defects in the epi layer. You use AES point analysis (no sputtering -- surface only) to check if the wafer meets the cleanliness specification.
         </div>
 
         <div style={{ padding: "3px 0", marginBottom: 14 }}>
-          <div style={{ fontSize: 10, fontWeight: 500, color: C.surface, marginBottom: 6 }}>Think of it this way:</div>
-          <div style={{ fontSize: 11, color: T.ink, lineHeight: 1.7 }}>
+          <div style={{ fontSize: 14.5, fontWeight: 500, color: C.surface, marginBottom: 6 }}>Think of it this way:</div>
+          <div style={{ fontSize: 16.5, color: T.ink, lineHeight: 1.78 }}>
             Think of a surgeon checking a scalpel for contamination before an operation. Even a microscopic amount of grease could cause infection. Similarly, even a fraction of a monolayer of carbon on a silicon wafer will ruin the crystal growth. AES is the quality-control inspector that can detect contamination at the sub-monolayer level.
           </div>
         </div>
 
-        <div style={{ fontSize: 11, color: T.muted, marginBottom: 8 }}>
+        <div style={{ fontSize: 14.5, color: T.muted, marginBottom: 8 }}>
           <strong style={{ color: T.ink }}>Setup:</strong>
         </div>
         <div style={{ display: "flex", flexDirection: "column", gap: 4, marginBottom: 14 }}>
@@ -2430,7 +2487,7 @@ function AESSection() {
           <InfoRow label="Spectrum type" value="dN/dE differentiated spectrum" />
         </div>
 
-        <div style={{ fontSize: 11, color: T.muted, marginBottom: 8 }}>
+        <div style={{ fontSize: 14.5, color: T.muted, marginBottom: 8 }}>
           <strong style={{ color: T.ink }}>Raw Data -- Peak-to-Peak Heights:</strong>
         </div>
         <div style={{ display: "flex", flexDirection: "column", gap: 4, marginBottom: 14 }}>
@@ -2439,7 +2496,7 @@ function AESSection() {
           <InfoRow label="O KLL at 510 eV" value="0.8 units (negligible)" />
         </div>
 
-        <div style={{ fontSize: 11, color: T.muted, marginBottom: 8 }}>
+        <div style={{ fontSize: 14.5, color: T.muted, marginBottom: 8 }}>
           <strong style={{ color: T.ink }}>Surface Concentration Calculation:</strong>
         </div>
         <div style={{ display: "flex", flexDirection: "column", gap: 2, marginBottom: 14 }}>
@@ -2453,8 +2510,8 @@ function AESSection() {
         </div>
 
         <div style={{ padding: "3px 0" }}>
-          <div style={{ fontSize: 9, letterSpacing: 2, color: C.surface, fontWeight: 500, marginBottom: 4, textTransform: "none" }}>Interpretation</div>
-          <div style={{ fontSize: 11, color: T.ink, lineHeight: 1.7 }}>
+          <div style={{ fontSize: 14, letterSpacing: 0.8, color: C.surface, fontWeight: 500, marginBottom: 6, textTransform: "none" }}>Interpretation</div>
+          <div style={{ fontSize: 16.5, color: T.ink, lineHeight: 1.78 }}>
             Carbon at 0.14 monolayers exceeds the 0.1 ML specification -- the wafer fails the cleanliness check. Recommend UV-ozone cleaning for 10 minutes followed by an HF dip to remove any re-grown oxide, then re-measure. The oxygen at 0.8 units is negligible (the native oxide was already removed by a previous HF dip). After cleaning, aim for a C peak-to-peak height below 1.5 units to meet the spec.
           </div>
         </div>
@@ -2482,77 +2539,76 @@ function SIMSSection() {
       <AnalogyBox text="Ping-pong balls bombarding a sand castle -- the primary ions slam into the surface, knocking off atoms and small clusters. A mass spectrometer catches the debris and identifies every element and isotope." />
 
       <Card title="Secondary Ion Mass Spectrometry" color={C.surface} formula="m/q from TOF or magnetic sector">
-        <div style={{ fontSize: 12, color: T.ink, lineHeight: 1.7, marginBottom: 10 }}>
-          A focused primary ion beam (Cs+, O2+, Ga+, Bi+) bombards the sample surface. Sputtered secondary ions
+        <div style={{ fontSize: 16.5, color: T.ink, lineHeight: 1.78, marginBottom: 10 }}>
+          A focused primary ion beam (Cs⁺, O₂⁺, Ga⁺, Bi⁺) bombards the sample surface. Sputtered secondary ions
           are analyzed by mass spectrometry. Depth profiling: track composition vs depth with nm resolution.
           Sensitivity down to ppb for some elements.
         </div>
 
-        <svg viewBox="0 0 420 250" style={{ width: "100%", background: T.surface, borderRadius: 8, border: `1px solid ${T.border}` }}>
+        <svg viewBox="0 0 540 325" style={{ width: "100%", background: T.surface, borderRadius: 8, border: `1px solid ${T.border}` }}>
           {/* Surface cross-section */}
-          <rect x={80} y={140} width={260} height={60} fill={tint(C.surface, "11")} stroke={tint(C.surface, "44")} strokeWidth={1} />
+          <rect x={84} y={182} width={352} height={92} fill={tint(C.surface, "11")} stroke={tint(C.surface, "44")} strokeWidth={1.2} />
           {/* Layers */}
-          <rect x={80} y={150} width={260} height={10} fill={tint(C.spec, "22")} />
-          <rect x={80} y={160} width={260} height={15} fill={tint(C.accent, "22")} />
-          <rect x={80} y={175} width={260} height={25} fill={tint(C.struct, "22")} />
-          <text x={350} y={158} fontSize={7} fill={C.spec}>Layer A</text>
-          <text x={350} y={170} fontSize={7} fill={C.accent}>Layer B</text>
-          <text x={350} y={188} fontSize={7} fill={C.struct}>Substrate</text>
+          <rect x={84} y={194} width={352} height={24} fill={tint(C.spec, "22")} />
+          <rect x={84} y={218} width={352} height={26} fill={tint(C.accent, "22")} />
+          <rect x={84} y={244} width={352} height={30} fill={tint(C.struct, "22")} />
+          <text x={448} y={210} fontSize={12} fill={C.spec} fontWeight={500}>Layer A</text>
+          <text x={448} y={235} fontSize={12} fill={C.accent} fontWeight={500}>Layer B</text>
+          <text x={448} y={264} fontSize={12} fill={C.struct} fontWeight={500}>Substrate</text>
 
           {/* Sputter crater */}
           {(() => {
-            const craterDepth = Math.min(30, animFrame * 0.3);
+            const craterDepth = Math.min(40, animFrame * 0.4);
             return (
-              <path d={`M 170 140 Q 210 ${140 + craterDepth} 250 140`}
-                fill={T.bg} stroke={C.surface} strokeWidth={1} />
+              <path d={`M 244 182 Q 292 ${182 + craterDepth} 340 182`}
+                fill={T.bg} stroke={C.surface} strokeWidth={1.2} />
             );
           })()}
 
           {/* Primary ion beam */}
-          <line x1={210} y1={20} x2={210} y2={135} stroke={C.surface} strokeWidth={2} />
+          <line x1={292} y1={24} x2={292} y2={178} stroke={C.surface} strokeWidth={2.2} />
           {[0, 1, 2].map(i => {
-            const y = 20 + ((animFrame * 2 + i * 30) % 100);
+            const y = 24 + ((animFrame * 2 + i * 38) % 140);
             return (
-              <circle key={i} cx={210} cy={y} r={3} fill={C.surface}>
+              <circle key={i} cx={292} cy={y} r={3.5} fill={C.surface}>
                 <animate attributeName="opacity" values="1;0.3;1" dur="0.5s" repeatCount="indefinite" />
               </circle>
             );
           })}
-          <text x={220} y={30} fontSize={9} fill={C.surface} fontWeight={500}>Primary ions</text>
-          <text x={220} y={42} fontSize={7} fill={T.muted}>{ionE} keV</text>
+          <text x={306} y={38} fontSize={12.5} fill={C.surface} fontWeight={500}>Primary ions</text>
+          <text x={306} y={56} fontSize={12} fill={T.muted}>{ionE} keV</text>
 
           {/* Sputtered secondary ions */}
           {animFrame > 20 && [0, 1, 2, 3, 4].map(i => {
             const t = ((animFrame - 20 + i * 15) % 60) / 60;
             const angle = -Math.PI / 2 + (i - 2) * 0.4;
-            const dist = t * 80;
-            const sx = 210 + Math.cos(angle) * dist;
-            const sy = 135 - Math.sin(Math.abs(angle)) * dist;
+            const dist = t * 92;
+            const sx = 292 + Math.cos(angle) * dist;
+            const sy = 178 - Math.sin(Math.abs(angle)) * dist;
             const cols = [C.spec, C.accent, C.struct, C.surface, C.accent];
             return (
               <g key={i} opacity={1 - t}>
-                <circle cx={sx} cy={sy} r={2} fill={cols[i]} />
-                {i === 0 && t < 0.3 && <text x={sx + 5} y={sy} fontSize={7} fill={cols[i]}>+</text>}
+                <circle cx={sx} cy={sy} r={2.5} fill={cols[i]} />
               </g>
             );
           })}
 
           {/* Mass spec / detector */}
-          <rect x={100} y={20} width={50} height={25} fill={T.panel} stroke={C.surface} strokeWidth={1} rx={4} />
-          <text x={125} y={36} textAnchor="middle" fontSize={7} fill={C.surface}>Detector</text>
+          <rect x={168} y={28} width={82} height={32} fill={T.panel} stroke={C.surface} strokeWidth={1.2} rx={5} />
+          <text x={209} y={49} textAnchor="middle" fontSize={12} fill={C.surface} fontWeight={500}>Detector</text>
 
           {/* Depth profile chart */}
-          <g transform="translate(20, 30)">
-            <text x={30} y={0} fontSize={8} fill={T.ink} fontWeight={500}>Depth Profile</text>
-            <rect x={0} y={5} width={60} height={70} fill={T.panel} stroke={T.border} strokeWidth={0.8} rx={3} />
-            <text x={30} y={82} textAnchor="middle" fontSize={6} fill={T.muted}>Depth (nm)</text>
+          <g transform="translate(18, 22)">
+            <text x={62} y={0} textAnchor="middle" fontSize={12.5} fill={T.ink} fontWeight={500}>Depth Profile</text>
+            <rect x={0} y={10} width={124} height={96} fill={T.panel} stroke={T.border} strokeWidth={1} rx={4} />
+            <text x={62} y={124} textAnchor="middle" fontSize={11.5} fill={T.muted}>Depth (nm)</text>
             {/* Simulated profile lines */}
-            <polyline points="5,60 15,58 20,30 25,15 30,55 40,65 50,68 55,68" fill="none" stroke={C.spec} strokeWidth={1} />
-            <polyline points="5,68 15,65 20,60 25,50 30,20 40,55 50,67 55,68" fill="none" stroke={C.accent} strokeWidth={1} />
-            <polyline points="5,70 15,70 20,68 25,65 30,50 40,25 50,15 55,15" fill="none" stroke={C.struct} strokeWidth={1} />
+            <polyline points="10,82 28,79 40,42 52,22 64,74 82,88 102,92 114,92" fill="none" stroke={C.spec} strokeWidth={1.5} />
+            <polyline points="10,92 28,88 40,82 52,68 64,28 82,74 102,90 114,92" fill="none" stroke={C.accent} strokeWidth={1.5} />
+            <polyline points="10,95 28,95 40,92 52,88 64,68 82,36 102,22 114,22" fill="none" stroke={C.struct} strokeWidth={1.5} />
           </g>
 
-          <text x={210} y={240} textAnchor="middle" fontSize={10} fill={T.muted}>
+          <text x={270} y={310} textAnchor="middle" fontSize={13} fill={T.muted}>
             SIMS depth profiling (sputter rate: {sputterRate.toFixed(1)} nm/min)
           </text>
         </svg>
@@ -2570,12 +2626,12 @@ function SIMSSection() {
         </div>
 
         <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr 1fr", gap: 8, marginTop: 10 }}>
-          <ResultBox label="DEPTH (10 min)" value={`${depth.toFixed(0)} nm`} color={C.surface} sub="sputtered" />
+          <ResultBox label="Depth (10 min)" value={`${depth.toFixed(0)} nm`} color={C.surface} sub="sputtered" />
           <ResultBox label="Mass res." value={`${massRes.toFixed(0)}`} color={C.accent} sub="M/ΔM (TOF)" />
           <ResultBox label="Sensitivity" value="ppb" color={C.surface} sub="best case" />
         </div>
 
-        <div style={{ marginTop: 10, fontSize: 11, color: T.muted, lineHeight: 1.6 }}>
+        <div style={{ marginTop: 10 }}>
           <InfoRow label="What it measures" value="Elemental/isotopic depth profiles, trace impurities" />
           <InfoRow label="Resolution" value="~1 nm depth; ~50 nm lateral (nanoSIMS)" />
           <InfoRow label="Sample" value="Solids (destructive)" />
@@ -2584,18 +2640,18 @@ function SIMSSection() {
       </Card>
 
       <Card title="Numerical Example: A Day in the SIMS Lab" color={C.surface} formula="SIMS depth profile of B implant in Si">
-        <div style={{ fontSize: 12, color: T.ink, lineHeight: 1.7, marginBottom: 14 }}>
+        <div style={{ fontSize: 16.5, color: T.ink, lineHeight: 1.78, marginBottom: 14 }}>
           <strong>The Experiment:</strong> A semiconductor fab just implanted boron into silicon wafers at 10 keV with a target dose of 1 × 10¹⁵ atoms/cm². Before they build transistors on these wafers, they need to verify that the boron went to the correct depth and the dose is right. You load one of the test wafers into the SIMS instrument (a CAMECA IMS-7f) and set up an O₂⁺ primary beam -- oxygen primary ions are chosen because they enhance the ionization probability of electropositive elements like boron, giving much better sensitivity.
         </div>
 
         <div style={{ padding: "3px 0", marginBottom: 14 }}>
-          <div style={{ fontSize: 10, fontWeight: 500, color: C.surface, marginBottom: 6 }}>Think of it this way:</div>
-          <div style={{ fontSize: 11, color: T.ink, lineHeight: 1.7 }}>
+          <div style={{ fontSize: 14.5, fontWeight: 500, color: C.surface, marginBottom: 6 }}>Think of it this way:</div>
+          <div style={{ fontSize: 16.5, color: T.ink, lineHeight: 1.78 }}>
             Imagine a sandblaster slowly eroding a painted wall layer by layer, and a camera catching each chip of paint as it flies off to identify the color. SIMS works the same way: primary ions sandblast the sample surface atom by atom, and a mass spectrometer catches and identifies each sputtered ion. By tracking how the composition changes as you dig deeper, you build a depth profile.
           </div>
         </div>
 
-        <div style={{ fontSize: 11, color: T.muted, marginBottom: 8 }}>
+        <div style={{ fontSize: 14.5, color: T.muted, marginBottom: 8 }}>
           <strong style={{ color: T.ink }}>Step 1 -- Set Up the Measurement:</strong>
         </div>
         <div style={{ display: "flex", flexDirection: "column", gap: 4, marginBottom: 14 }}>
@@ -2607,7 +2663,7 @@ function SIMSSection() {
           <InfoRow label="Why O₂⁺ for boron?" value="O₂⁺ oxidizes the surface, boosting B⁺ ion yield by ~100×" />
         </div>
 
-        <div style={{ fontSize: 11, color: T.muted, marginBottom: 8 }}>
+        <div style={{ fontSize: 14.5, color: T.muted, marginBottom: 8 }}>
           <strong style={{ color: T.ink }}>Step 2 -- What the Detector Records:</strong>
         </div>
         <div style={{ display: "flex", flexDirection: "column", gap: 4, marginBottom: 14 }}>
@@ -2619,7 +2675,7 @@ function SIMSSection() {
           <InfoRow label="B signal after peak" value="Drops off as you pass through the implant" />
         </div>
 
-        <div style={{ fontSize: 11, color: T.muted, marginBottom: 8 }}>
+        <div style={{ fontSize: 14.5, color: T.muted, marginBottom: 8 }}>
           <strong style={{ color: T.ink }}>Step 3 -- Convert Time to Depth:</strong>
         </div>
         <div style={{ display: "flex", flexDirection: "column", gap: 2, marginBottom: 14 }}>
@@ -2628,7 +2684,7 @@ function SIMSSection() {
           <CalcRow eq="Total crater depth after 20 min = 1.5 × 20" result="30 nm" color={C.surface} />
         </div>
 
-        <div style={{ fontSize: 11, color: T.muted, marginBottom: 8 }}>
+        <div style={{ fontSize: 14.5, color: T.muted, marginBottom: 8 }}>
           <strong style={{ color: T.ink }}>Step 4 -- Convert Counts to Concentration (Using rsf):</strong>
         </div>
         <div style={{ display: "flex", flexDirection: "column", gap: 2, marginBottom: 14 }}>
@@ -2638,7 +2694,7 @@ function SIMSSection() {
           <CalcRow eq="[B] at peak = 5.89×10²⁷ / 2.8×10⁶" result="2.1 × 10¹⁸ atoms/cm³" color={C.surface} />
         </div>
 
-        <div style={{ fontSize: 11, color: T.muted, marginBottom: 8 }}>
+        <div style={{ fontSize: 14.5, color: T.muted, marginBottom: 8 }}>
           <strong style={{ color: T.ink }}>Full Profile Results:</strong>
         </div>
         <div style={{ display: "flex", flexDirection: "column", gap: 4, marginBottom: 14 }}>
@@ -2650,32 +2706,32 @@ function SIMSSection() {
         </div>
 
         <div style={{ padding: "3px 0" }}>
-          <div style={{ fontSize: 9, letterSpacing: 2, color: C.surface, fontWeight: 500, marginBottom: 4, textTransform: "none" }}>Interpretation -- What This Tells the Engineer</div>
-          <div style={{ fontSize: 11, color: T.ink, lineHeight: 1.7 }}>
+          <div style={{ fontSize: 14, letterSpacing: 0.8, color: C.surface, fontWeight: 500, marginBottom: 6, textTransform: "none" }}>Interpretation -- What This Tells the Engineer</div>
+          <div style={{ fontSize: 16.5, color: T.ink, lineHeight: 1.78 }}>
             The boron implant profile matches the specification: peak depth ~8 nm agrees with SRIM simulation for 10 keV, and the integrated dose of 1.05 × 10¹⁵ is within 5% of the target 1 × 10¹⁵ atoms/cm². The implanter is performing correctly.
           </div>
-          <div style={{ fontSize: 11, color: T.ink, lineHeight: 1.7, marginTop: 8 }}>
+          <div style={{ fontSize: 16.5, color: T.ink, lineHeight: 1.78, marginTop: 10 }}>
             The profile shape (Gaussian-like with a slight tail toward the surface) is expected for low-energy implants. After subsequent annealing to activate the dopant, you would re-measure by SIMS to check for diffusion broadening -- if the profile spreads too much, the transistor junction depth would be wrong.
           </div>
-          <div style={{ fontSize: 11, color: T.ink, lineHeight: 1.7, marginTop: 8 }}>
+          <div style={{ fontSize: 16.5, color: T.ink, lineHeight: 1.78, marginTop: 10 }}>
             <strong>Bottom line:</strong> Implant verified. If the dose were off by &gt; 10%, you would recalibrate the ion implanter. If the depth were wrong, you would check the implant energy. SIMS is the gold standard for dopant profiling because it can detect B down to ~10¹⁵ atoms/cm³ -- that is parts per billion sensitivity, far beyond what any other technique can do.
           </div>
         </div>
       </Card>
 
       <Card title="Numerical Example 2: Arsenic Implant Profile Verification" color={C.surface} formula="SIMS depth profile of As implant in Si">
-        <div style={{ fontSize: 12, color: T.ink, lineHeight: 1.7, marginBottom: 14 }}>
+        <div style={{ fontSize: 16.5, color: T.ink, lineHeight: 1.78, marginBottom: 14 }}>
           <strong>The Experiment:</strong> The semiconductor fab implanted arsenic at 50 keV with a target dose of 5 × 10¹⁵ ions/cm² to form the source/drain junctions of NMOS transistors. Before proceeding to annealing, you need to verify the implant profile matches the process specification. You load the test wafer into the SIMS and select a Cs⁺ primary beam -- cesium enhances the yield of electronegative secondary ions like As⁻.
         </div>
 
         <div style={{ padding: "3px 0", marginBottom: 14 }}>
-          <div style={{ fontSize: 10, fontWeight: 500, color: C.surface, marginBottom: 6 }}>Think of it this way:</div>
-          <div style={{ fontSize: 11, color: T.ink, lineHeight: 1.7 }}>
+          <div style={{ fontSize: 14.5, fontWeight: 500, color: C.surface, marginBottom: 6 }}>Think of it this way:</div>
+          <div style={{ fontSize: 16.5, color: T.ink, lineHeight: 1.78 }}>
             If boron SIMS was like catching paint chips from a sandblasted wall, arsenic SIMS is like searching for rare gold flecks in the same wall. You switch from an oxygen sandblaster (O₂⁺) to a cesium one (Cs⁺) because cesium makes electronegative elements like arsenic fly off as negative ions, boosting detection by orders of magnitude.
           </div>
         </div>
 
-        <div style={{ fontSize: 11, color: T.muted, marginBottom: 8 }}>
+        <div style={{ fontSize: 14.5, color: T.muted, marginBottom: 8 }}>
           <strong style={{ color: T.ink }}>Setup:</strong>
         </div>
         <div style={{ display: "flex", flexDirection: "column", gap: 4, marginBottom: 14 }}>
@@ -2685,7 +2741,7 @@ function SIMSSection() {
           <InfoRow label="Crater depth after 45 min" value="180 nm (profilometer) → sputter rate = 4.0 nm/min" />
         </div>
 
-        <div style={{ fontSize: 11, color: T.muted, marginBottom: 8 }}>
+        <div style={{ fontSize: 14.5, color: T.muted, marginBottom: 8 }}>
           <strong style={{ color: T.ink }}>Raw Data:</strong>
         </div>
         <div style={{ display: "flex", flexDirection: "column", gap: 4, marginBottom: 14 }}>
@@ -2694,7 +2750,7 @@ function SIMSSection() {
           <InfoRow label="Si₂⁻ matrix signal" value="1.5 × 10⁶ counts/s (constant)" />
         </div>
 
-        <div style={{ fontSize: 11, color: T.muted, marginBottom: 8 }}>
+        <div style={{ fontSize: 14.5, color: T.muted, marginBottom: 8 }}>
           <strong style={{ color: T.ink }}>Calculations:</strong>
         </div>
         <div style={{ display: "flex", flexDirection: "column", gap: 2, marginBottom: 14 }}>
@@ -2707,26 +2763,26 @@ function SIMSSection() {
         </div>
 
         <div style={{ padding: "3px 0" }}>
-          <div style={{ fontSize: 9, letterSpacing: 2, color: C.surface, fontWeight: 500, marginBottom: 4, textTransform: "none" }}>Interpretation</div>
-          <div style={{ fontSize: 11, color: T.ink, lineHeight: 1.7 }}>
+          <div style={{ fontSize: 14, letterSpacing: 0.8, color: C.surface, fontWeight: 500, marginBottom: 6, textTransform: "none" }}>Interpretation</div>
+          <div style={{ fontSize: 16.5, color: T.ink, lineHeight: 1.78 }}>
             Dose within 4% of target -- the implanter is calibrated correctly. Peak at 60 nm matches the SRIM prediction of 57 nm. The trailing edge steepness (1 decade per 12 nm) indicates minimal channeling, which is good for forming a well-defined shallow junction. This profile will produce the correct transistor characteristics after activation annealing.
           </div>
         </div>
       </Card>
 
       <Card title="Numerical Example 3: III-V Heterostructure Depth Profile (AlGaAs/GaAs)" color={C.surface} formula="SIMS of MBE-grown laser structure">
-        <div style={{ fontSize: 12, color: T.ink, lineHeight: 1.7, marginBottom: 14 }}>
+        <div style={{ fontSize: 16.5, color: T.ink, lineHeight: 1.78, marginBottom: 14 }}>
           <strong>The Experiment:</strong> An MBE-grown laser structure consists of alternating AlGaAs barrier and GaAs quantum well layers. Before fabricating laser devices, you need to verify that the aluminum composition and layer thicknesses match the design. SIMS depth profiling can resolve the individual layers with nanometer precision.
         </div>
 
         <div style={{ padding: "3px 0", marginBottom: 14 }}>
-          <div style={{ fontSize: 10, fontWeight: 500, color: C.surface, marginBottom: 6 }}>Think of it this way:</div>
-          <div style={{ fontSize: 11, color: T.ink, lineHeight: 1.7 }}>
+          <div style={{ fontSize: 14.5, fontWeight: 500, color: C.surface, marginBottom: 6 }}>Think of it this way:</div>
+          <div style={{ fontSize: 16.5, color: T.ink, lineHeight: 1.78 }}>
             Imagine reading a barcode by slowly scraping across it with a razor blade and analyzing each stripe. The AlGaAs/GaAs superlattice is like a nanoscale barcode -- alternating stripes of different composition. SIMS reads this barcode by sputtering through it and watching the Al signal go up and down with each layer.
           </div>
         </div>
 
-        <div style={{ fontSize: 11, color: T.muted, marginBottom: 8 }}>
+        <div style={{ fontSize: 14.5, color: T.muted, marginBottom: 8 }}>
           <strong style={{ color: T.ink }}>Setup:</strong>
         </div>
         <div style={{ display: "flex", flexDirection: "column", gap: 4, marginBottom: 14 }}>
@@ -2736,7 +2792,7 @@ function SIMSSection() {
           <InfoRow label="Total periods measured" value="5 repeating AlGaAs/GaAs periods" />
         </div>
 
-        <div style={{ fontSize: 11, color: T.muted, marginBottom: 8 }}>
+        <div style={{ fontSize: 14.5, color: T.muted, marginBottom: 8 }}>
           <strong style={{ color: T.ink }}>Raw Data:</strong>
         </div>
         <div style={{ display: "flex", flexDirection: "column", gap: 4, marginBottom: 14 }}>
@@ -2746,7 +2802,7 @@ function SIMSSection() {
           <InfoRow label="Ga signal" value="Inversely correlated with Al (as expected)" />
         </div>
 
-        <div style={{ fontSize: 11, color: T.muted, marginBottom: 8 }}>
+        <div style={{ fontSize: 14.5, color: T.muted, marginBottom: 8 }}>
           <strong style={{ color: T.ink }}>Layer Thickness and Composition Calculations:</strong>
         </div>
         <div style={{ display: "flex", flexDirection: "column", gap: 2, marginBottom: 14 }}>
@@ -2758,26 +2814,26 @@ function SIMSSection() {
         </div>
 
         <div style={{ padding: "3px 0" }}>
-          <div style={{ fontSize: 9, letterSpacing: 2, color: C.surface, fontWeight: 500, marginBottom: 4, textTransform: "none" }}>Interpretation</div>
-          <div style={{ fontSize: 11, color: T.ink, lineHeight: 1.7 }}>
+          <div style={{ fontSize: 14, letterSpacing: 0.8, color: C.surface, fontWeight: 500, marginBottom: 6, textTransform: "none" }}>Interpretation</div>
+          <div style={{ fontSize: 16.5, color: T.ink, lineHeight: 1.78 }}>
             Layer thicknesses match the MBE growth targets (10 nm barrier, 6 nm well) within 5%. The Al composition x = 0.30 is correct for the designed Al₀.₃Ga₀.₇As barriers. Interface sharpness looks excellent (~1 nm transition width), indicating minimal interdiffusion during growth. All five periods are uniform, confirming stable MBE shutter timing. The structure is ready for device fabrication.
           </div>
         </div>
       </Card>
 
       <Card title="Numerical Example 4: Hydrogen Depth Profiling in Steel" color={C.surface} formula="SIMS detection of H embrittlement">
-        <div style={{ fontSize: 12, color: T.ink, lineHeight: 1.7, marginBottom: 14 }}>
+        <div style={{ fontSize: 16.5, color: T.ink, lineHeight: 1.78, marginBottom: 14 }}>
           <strong>The Experiment:</strong> A high-strength steel bolt in a bridge failed unexpectedly by hydrogen embrittlement. You need to detect and map the hydrogen distribution near the fracture surface to confirm the failure mechanism. SIMS is one of the very few analytical techniques that can detect hydrogen with depth resolution -- most other methods cannot see H at all.
         </div>
 
         <div style={{ padding: "3px 0", marginBottom: 14 }}>
-          <div style={{ fontSize: 10, fontWeight: 500, color: C.surface, marginBottom: 6 }}>Think of it this way:</div>
-          <div style={{ fontSize: 11, color: T.ink, lineHeight: 1.7 }}>
+          <div style={{ fontSize: 14.5, fontWeight: 500, color: C.surface, marginBottom: 6 }}>Think of it this way:</div>
+          <div style={{ fontSize: 16.5, color: T.ink, lineHeight: 1.78 }}>
             Hydrogen is the invisible saboteur of metals -- individual atoms sneak into the steel, gather at grain boundaries like termites weakening a wooden beam, and cause sudden catastrophic fracture without warning. Most analytical techniques are blind to hydrogen because it is so light. SIMS can catch this invisible culprit because it physically sputters atoms off the surface and weighs them one by one.
           </div>
         </div>
 
-        <div style={{ fontSize: 11, color: T.muted, marginBottom: 8 }}>
+        <div style={{ fontSize: 14.5, color: T.muted, marginBottom: 8 }}>
           <strong style={{ color: T.ink }}>Setup:</strong>
         </div>
         <div style={{ display: "flex", flexDirection: "column", gap: 4, marginBottom: 14 }}>
@@ -2787,7 +2843,7 @@ function SIMSSection() {
           <InfoRow label="Why SIMS for H?" value="One of the few techniques with H sensitivity + depth resolution" />
         </div>
 
-        <div style={{ fontSize: 11, color: T.muted, marginBottom: 8 }}>
+        <div style={{ fontSize: 14.5, color: T.muted, marginBottom: 8 }}>
           <strong style={{ color: T.ink }}>Raw Data:</strong>
         </div>
         <div style={{ display: "flex", flexDirection: "column", gap: 4, marginBottom: 14 }}>
@@ -2797,7 +2853,7 @@ function SIMSSection() {
           <InfoRow label="Matrix Fe₂⁻ signal" value="1 × 10⁶ counts/s" />
         </div>
 
-        <div style={{ fontSize: 11, color: T.muted, marginBottom: 8 }}>
+        <div style={{ fontSize: 14.5, color: T.muted, marginBottom: 8 }}>
           <strong style={{ color: T.ink }}>Calculations:</strong>
         </div>
         <div style={{ display: "flex", flexDirection: "column", gap: 2, marginBottom: 14 }}>
@@ -2809,8 +2865,8 @@ function SIMSSection() {
         </div>
 
         <div style={{ padding: "3px 0" }}>
-          <div style={{ fontSize: 9, letterSpacing: 2, color: C.surface, fontWeight: 500, marginBottom: 4, textTransform: "none" }}>Interpretation</div>
-          <div style={{ fontSize: 11, color: T.ink, lineHeight: 1.7 }}>
+          <div style={{ fontSize: 14, letterSpacing: 0.8, color: C.surface, fontWeight: 500, marginBottom: 6, textTransform: "none" }}>Interpretation</div>
+          <div style={{ fontSize: 16.5, color: T.ink, lineHeight: 1.78 }}>
             Hydrogen is 4.25× enriched at grain boundaries compared to bulk -- the classic signature of hydrogen embrittlement. The total content of 1.2 wppm exceeds the critical threshold of ~0.5 wppm for this high-strength steel grade. The source is likely cathodic hydrogen charging from corrosion in the service environment. Recommendations: bake the remaining bolts at 200°C for 24 hours to desorb trapped hydrogen, apply a protective coating to prevent further hydrogen ingress, or switch to a more hydrogen-resistant steel grade with lower strength and higher fracture toughness.
           </div>
         </div>
@@ -2841,130 +2897,131 @@ function EDSSection() {
       <AnalogyBox text="Each element sings its own note -- when a high-energy electron knocks out an inner electron, the atom emits an X-ray at a characteristic frequency unique to that element, like a musical fingerprint." />
 
       <Card title="Energy Dispersive X-ray Spectroscopy" color={C.surface} formula="E ∝ (Z - σ)² (Moseley's law)">
-        <div style={{ fontSize: 12, color: T.ink, lineHeight: 1.7, marginBottom: 10 }}>
+        <div style={{ fontSize: 16.5, color: T.ink, lineHeight: 1.78, marginBottom: 10 }}>
           EDS detects characteristic X-rays emitted when an electron beam ionizes inner-shell electrons.
           The emitted X-ray energy follows Moseley's law: E ∝ (Z-σ)². Typically coupled with SEM or TEM
           for elemental mapping. K, L, M line series correspond to which shell was ionized.
         </div>
 
-        <svg viewBox="0 0 420 260" style={{ width: "100%", background: T.surface, borderRadius: 8, border: `1px solid ${T.border}` }}>
+        <svg viewBox="0 0 540 345" style={{ width: "100%", background: T.surface, borderRadius: 8, border: `1px solid ${T.border}` }}>
           {/* Atom with shells */}
-          <g transform="translate(100, 130)">
-            <circle cx={0} cy={0} r={10} fill={tint(C.surface, "44")} stroke={C.surface} strokeWidth={1} />
-            <text x={0} y={3} textAnchor="middle" fontSize={8} fill={C.surface}>Z={zElement}</text>
+          <text x={112} y={24} textAnchor="middle" fontSize={13.5} fill={C.surface} fontWeight={500}>X-ray Emission</text>
+          <g transform="translate(112, 165)">
+            <circle cx={0} cy={0} r={19} fill={tint(C.surface, "44")} stroke={C.surface} strokeWidth={1.2} />
+            <text x={0} y={4} textAnchor="middle" fontSize={11.5} fill={C.surface} fontWeight={500}>Z={zElement}</text>
             {/* K shell */}
-            <circle cx={0} cy={0} r={25} fill="none" stroke={tint(C.surface, "66")} strokeWidth={1} />
-            <text x={28} y={-20} fontSize={7} fill={T.muted}>K</text>
+            <circle cx={0} cy={0} r={36} fill="none" stroke={tint(C.surface, "66")} strokeWidth={1.1} />
+            <text x={32} y={-24} fontSize={11.5} fill={T.muted}>K</text>
             {/* L shell */}
-            <circle cx={0} cy={0} r={42} fill="none" stroke={tint(C.spec, "66")} strokeWidth={1} />
-            <text x={45} y={-37} fontSize={7} fill={T.muted}>L</text>
+            <circle cx={0} cy={0} r={56} fill="none" stroke={tint(C.spec, "66")} strokeWidth={1.1} />
+            <text x={50} y={-40} fontSize={11.5} fill={T.muted}>L</text>
             {/* M shell */}
-            <circle cx={0} cy={0} r={58} fill="none" stroke={tint(C.accent, "66")} strokeWidth={1} />
-            <text x={60} y={-53} fontSize={7} fill={T.muted}>M</text>
+            <circle cx={0} cy={0} r={78} fill="none" stroke={tint(C.accent, "66")} strokeWidth={1.1} />
+            <text x={68} y={-58} fontSize={11.5} fill={T.muted}>M</text>
 
             {/* Electrons */}
             {[0, 180].map((ang, i) => {
-              const r = 25;
+              const r = 36;
               const rad = ((ang + animFrame * 0.5) * Math.PI) / 180;
               const ejected = i === 0 && animFrame > 30 && animFrame < 70;
               return (
-                <circle key={`k${i}`} cx={r * Math.cos(rad)} cy={r * Math.sin(rad)} r={3}
+                <circle key={`k${i}`} cx={r * Math.cos(rad)} cy={r * Math.sin(rad)} r={3.5}
                   fill={C.surface} opacity={ejected ? 0.2 : 0.9} />
               );
             })}
             {[0, 120, 240].map((ang, i) => {
-              const r = 42;
+              const r = 56;
               const rad = ((ang + animFrame * 0.3) * Math.PI) / 180;
-              return <circle key={`l${i}`} cx={r * Math.cos(rad)} cy={r * Math.sin(rad)} r={2.5} fill={C.spec} opacity={0.7} />;
+              return <circle key={`l${i}`} cx={r * Math.cos(rad)} cy={r * Math.sin(rad)} r={3} fill={C.spec} opacity={0.75} />;
             })}
 
             {/* Incoming e-beam */}
             {animFrame < 40 && (
               <g>
-                <line x1={-80} y1={-80} x2={-25 * (1 - animFrame / 40)} y2={-25 * (1 - animFrame / 40)}
-                  stroke={C.micro} strokeWidth={1.5} />
-                <circle cx={-80 + 55 * (animFrame / 40)} cy={-80 + 55 * (animFrame / 40)} r={3} fill={C.micro} />
+                <line x1={-88} y1={-88} x2={-36 * (1 - animFrame / 40)} y2={-36 * (1 - animFrame / 40)}
+                  stroke={C.micro} strokeWidth={1.6} />
+                <circle cx={-88 + 52 * (animFrame / 40)} cy={-88 + 52 * (animFrame / 40)} r={3.5} fill={C.micro} />
               </g>
             )}
 
             {/* X-ray emission */}
             {animFrame >= 40 && animFrame < 80 && (
               <g>
-                {/* L to K transition */}
-                <line x1={42 * Math.cos(Math.PI)} y1={42 * Math.sin(Math.PI)} x2={0} y2={25}
-                  stroke={C.spec} strokeWidth={1} opacity={0.5} strokeDasharray="2,2" />
-                {/* X-ray photon */}
+                <line x1={-56} y1={0} x2={0} y2={36} stroke={C.spec} strokeWidth={1.1} opacity={0.55} strokeDasharray="3,2" />
                 {(() => {
                   const t = (animFrame - 40) / 40;
-                  const xr = t * 120;
-                  const yr = -t * 60;
+                  const xr = t * 92;
+                  const yr = t * 50;
                   return (
                     <g>
-                      <line x1={0} y1={0} x2={xr} y2={yr} stroke={C.accent} strokeWidth={1} strokeDasharray="3,3" />
+                      <line x1={0} y1={0} x2={xr} y2={yr} stroke={C.accent} strokeWidth={1.2} strokeDasharray="3,3" />
                       {[0, 1, 2].map(i => (
-                        <circle key={i} cx={xr - i * 15 * Math.cos(0.46)} cy={yr + i * 15 * Math.sin(0.46)}
-                          r={2} fill={C.accent} opacity={0.8 - i * 0.2} />
+                        <circle key={i} cx={xr - i * 14 * Math.cos(0.5)} cy={yr - i * 14 * Math.sin(0.5)}
+                          r={2.5} fill={C.accent} opacity={0.8 - i * 0.2} />
                       ))}
-                      <text x={xr + 5} y={yr - 5} fontSize={8} fill={C.accent} fontWeight={500}>
-                        Kα X-ray ({eKalpha.toFixed(2)} keV)
-                      </text>
                     </g>
                   );
                 })()}
               </g>
             )}
           </g>
+          <text x={112} y={272} textAnchor="middle" fontSize={12} fill={C.accent} fontWeight={500}>
+            Kα X-ray ({eKalpha.toFixed(2)} keV)
+          </text>
 
           {/* EDS Spectrum */}
-          <g transform="translate(230, 20)">
-            <text x={80} y={10} textAnchor="middle" fontSize={9} fill={C.surface} fontWeight={500}>EDS Spectrum</text>
-            <rect x={0} y={15} width={170} height={110} fill={T.panel} stroke={T.border} strokeWidth={1} rx={4} />
-            <line x1={20} y1={115} x2={160} y2={115} stroke={T.ink} strokeWidth={0.8} />
-            <line x1={20} y1={115} x2={20} y2={25} stroke={T.ink} strokeWidth={0.8} />
-            <text x={90} y={132} textAnchor="middle" fontSize={7} fill={T.muted}>Energy (keV)</text>
+          <g transform="translate(238, 24)">
+            <text x={140} y={0} textAnchor="middle" fontSize={13.5} fill={C.surface} fontWeight={500}>EDS Spectrum</text>
+            <rect x={0} y={10} width={280} height={162} fill={T.panel} stroke={T.border} strokeWidth={1} rx={4} />
+            <line x1={22} y1={142} x2={266} y2={142} stroke={T.ink} strokeWidth={0.9} />
+            <line x1={22} y1={142} x2={22} y2={24} stroke={T.ink} strokeWidth={0.9} />
+            <text x={144} y={190} textAnchor="middle" fontSize={12} fill={T.muted}>Energy (keV)</text>
 
-            {/* Peaks for several elements */}
+            {/* Peaks on sqrt energy scale for clear spacing */}
             {[
-              { e: 0.277, h: 30, label: "C K" },
-              { e: 0.525, h: 40, label: "O K" },
-              { e: 1.74, h: 35, label: "Si K" },
-              { e: eKalpha, h: 55, label: `Z=${zElement} Kα`, highlight: true },
-              { e: eLalpha, h: eLalpha > 0 ? 25 : 0, label: `Lα` },
+              { e: 0.277, h: 34, label: "C", anchor: "end", dx: -4, dy: 0 },
+              { e: 0.525, h: 56, label: "O", anchor: "middle", dx: 2, dy: 0 },
+              { e: 1.74, h: 44, label: "Si", anchor: "middle", dx: 4, dy: 0 },
+              { e: eKalpha, h: 88, label: `Z=${zElement} Kα`, anchor: "middle", dx: 0, dy: 0, highlight: true },
+              { e: eLalpha, h: eLalpha > 0 ? 28 : 0, label: "", anchor: "middle", dx: 0, dy: 0 },
             ].filter(p => p.h > 0 && p.e > 0 && p.e < 20).map((pk, i) => {
-              const x = 20 + (pk.e / 20) * 135;
-              if (x > 160) return null;
+              const x = 24 + Math.sqrt(pk.e / 20) * 236;
+              if (x > 266) return null;
+              const lblX = pk.highlight ? Math.max(76, Math.min(224, x)) : Math.max(32, Math.min(252, x + pk.dx));
               return (
                 <g key={i}>
-                  <path d={`M${x - 4} 115 Q${x} ${115 - pk.h} ${x + 4} 115`}
-                    fill={pk.highlight ? tint(C.surface, "44") : tint(C.surface, "22")} stroke={pk.highlight ? C.surface : tint(C.surface, "66")} strokeWidth={pk.highlight ? 1.5 : 0.8} />
-                  <text
-                    x={pk.label === "Lα" ? x + 10 : pk.label === "Si K" ? x + 12 : x}
-                    y={pk.label === "Lα" ? 115 - pk.h - 2 : pk.label === "O K" ? 102 - pk.h : 110 - pk.h}
-                    textAnchor="middle"
-                    fontSize={6}
-                    fill={pk.highlight ? C.surface : T.muted}
-                  >
-                    {pk.label}
-                  </text>
+                  <path d={`M${x - 5} 142 Q${x} ${142 - pk.h} ${x + 5} 142`}
+                    fill={pk.highlight ? tint(C.surface, "44") : tint(C.surface, "22")} stroke={pk.highlight ? C.surface : tint(C.surface, "66")} strokeWidth={pk.highlight ? 1.6 : 0.9} />
+                  {pk.label && (
+                    <text
+                      x={lblX}
+                      y={134 - pk.h + pk.dy}
+                      textAnchor={pk.anchor}
+                      fontSize={pk.highlight ? 11.5 : 11}
+                      fontWeight={pk.highlight ? 500 : 400}
+                      fill={pk.highlight ? C.surface : T.muted}
+                    >
+                      {pk.label}
+                    </text>
+                  )}
                 </g>
               );
             })}
 
             {/* Energy scale */}
-            {[0, 5, 10, 15, 20].map(e => {
-              const x = 20 + (e / 20) * 135;
-              return <text key={e} x={x} y={124} textAnchor="middle" fontSize={6} fill={T.dim}>{e}</text>;
+            {[0, 1, 5, 10, 20].map(e => {
+              const x = 24 + Math.sqrt(e / 20) * 236;
+              return <text key={e} x={x} y={160} textAnchor="middle" fontSize={11} fill={T.muted}>{e}</text>;
             })}
           </g>
 
           {/* Detector */}
-          <g transform="translate(310, 150)">
-            <rect x={0} y={0} width={40} height={30} fill={T.panel} stroke={C.surface} strokeWidth={1} rx={4} />
-            <text x={20} y={18} textAnchor="middle" fontSize={7} fill={C.surface}>SDD</text>
-            <text x={20} y={40} textAnchor="middle" fontSize={7} fill={T.muted}>detector</text>
+          <g transform="translate(318, 240)">
+            <rect x={0} y={0} width={120} height={42} fill={T.panel} stroke={C.surface} strokeWidth={1.2} rx={5} />
+            <text x={60} y={26} textAnchor="middle" fontSize={12.5} fill={C.surface} fontWeight={500}>SDD Detector</text>
           </g>
 
-          <text x={210} y={250} textAnchor="middle" fontSize={10} fill={T.muted}>
+          <text x={270} y={330} textAnchor="middle" fontSize={13} fill={T.muted}>
             EDS: characteristic X-ray emission from Z = {zElement} ({elements[zElement] || "?"})
           </text>
         </svg>
@@ -2976,7 +3033,7 @@ function EDSSection() {
               format={v => `${v} (${elements[v] || "?"})`} />
           </div>
           <div>
-            <CalcRow eq={`E_Kα ≈ 0.0136(Z-σ)²`} result={`${eKalpha.toFixed(2)} keV`} color={C.surface} />
+            <CalcRow eq={`E_{Kα} ≈ 0.0136(Z-σ)²`} result={`${eKalpha.toFixed(2)} keV`} color={C.surface} />
             <CalcRow eq={`Overvoltage = V/E_K`} result={overvoltage > 0 ? `${overvoltage.toFixed(1)}x` : "---"} color={C.accent} />
             <CalcRow eq="Need overvoltage" result="> 2x for good signal" color={T.muted} />
             <CalcRow eq="Energy resolution" result="~130 eV (SDD)" color={T.muted} />
@@ -2984,12 +3041,12 @@ function EDSSection() {
         </div>
 
         <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr 1fr", gap: 8, marginTop: 10 }}>
-          <ResultBox label="Kα ENERGY" value={`${eKalpha.toFixed(2)} keV`} color={C.surface} sub={`Z = ${zElement}`} />
+          <ResultBox label="Kα energy" value={`${eKalpha.toFixed(2)} keV`} color={C.surface} sub={`Z = ${zElement}`} />
           <ResultBox label="Overvoltage" value={`${overvoltage.toFixed(1)}x`} color={overvoltage >= 2 ? C.spec : C.adv} sub={overvoltage >= 2 ? "sufficient" : "too low!"} />
           <ResultBox label="Detection" value="~0.1 wt%" color={C.surface} sub="typical" />
         </div>
 
-        <div style={{ marginTop: 10, fontSize: 11, color: T.muted, lineHeight: 1.6 }}>
+        <div style={{ marginTop: 10 }}>
           <InfoRow label="What it measures" value="Elemental composition, mapping" />
           <InfoRow label="Resolution" value="~130 eV energy; ~1 μm spatial (SEM-EDS)" />
           <InfoRow label="Sample" value="Bulk or thin; conductive preferred" />
@@ -2998,18 +3055,18 @@ function EDSSection() {
       </Card>
 
       <Card title="Numerical Example: A Day in the EDS Lab" color={C.surface} formula="EDS of 304 stainless steel">
-        <div style={{ fontSize: 12, color: T.ink, lineHeight: 1.7, marginBottom: 14 }}>
+        <div style={{ fontSize: 16.5, color: T.ink, lineHeight: 1.78, marginBottom: 14 }}>
           <strong>The Experiment:</strong> Your company received a shipment of stainless steel plate labeled "304 grade" for a food processing application. Before accepting the material, you need to verify the composition meets the AISI 304 specification (17-20 wt% Cr, 8-11 wt% Ni). You cut a small coupon, polish it to 1 µm diamond finish, and load it into the SEM. The SDD (silicon drift detector) EDS system is already cooled and ready.
         </div>
 
         <div style={{ padding: "3px 0", marginBottom: 14 }}>
-          <div style={{ fontSize: 10, fontWeight: 500, color: C.surface, marginBottom: 6 }}>Think of it this way:</div>
-          <div style={{ fontSize: 11, color: T.ink, lineHeight: 1.7 }}>
+          <div style={{ fontSize: 14.5, fontWeight: 500, color: C.surface, marginBottom: 6 }}>Think of it this way:</div>
+          <div style={{ fontSize: 16.5, color: T.ink, lineHeight: 1.78 }}>
             When you hit a piano key, you get a note at a specific frequency. Each element is like a different piano -- when the electron beam "plays" it, the element sings its own characteristic X-ray frequency. Iron sings at 6.40 keV, chromium at 5.41 keV, nickel at 7.47 keV. The EDS detector listens to all these notes simultaneously and tells you how much of each element is present.
           </div>
         </div>
 
-        <div style={{ fontSize: 11, color: T.muted, marginBottom: 8 }}>
+        <div style={{ fontSize: 14.5, color: T.muted, marginBottom: 8 }}>
           <strong style={{ color: T.ink }}>Step 1 -- Set Up the SEM-EDS:</strong>
         </div>
         <div style={{ display: "flex", flexDirection: "column", gap: 4, marginBottom: 14 }}>
@@ -3021,7 +3078,7 @@ function EDSSection() {
           <InfoRow label="Dead time" value="~25% (healthy -- not too high, not too low)" />
         </div>
 
-        <div style={{ fontSize: 11, color: T.muted, marginBottom: 8 }}>
+        <div style={{ fontSize: 14.5, color: T.muted, marginBottom: 8 }}>
           <strong style={{ color: T.ink }}>Step 2 -- What the Detector Records:</strong>
         </div>
         <div style={{ display: "flex", flexDirection: "column", gap: 4, marginBottom: 14 }}>
@@ -3033,7 +3090,7 @@ function EDSSection() {
           <InfoRow label="Total counts in spectrum" value="~450,000 (good statistics)" />
         </div>
 
-        <div style={{ fontSize: 11, color: T.muted, marginBottom: 8 }}>
+        <div style={{ fontSize: 14.5, color: T.muted, marginBottom: 8 }}>
           <strong style={{ color: T.ink }}>Step 3 -- Raw Peak Intensities:</strong>
         </div>
         <div style={{ display: "flex", flexDirection: "column", gap: 4, marginBottom: 14 }}>
@@ -3043,7 +3100,7 @@ function EDSSection() {
           <InfoRow label="Si Kα net counts" value="320" />
         </div>
 
-        <div style={{ fontSize: 11, color: T.muted, marginBottom: 8 }}>
+        <div style={{ fontSize: 14.5, color: T.muted, marginBottom: 8 }}>
           <strong style={{ color: T.ink }}>Step 4 -- Apply zaf Corrections:</strong>
         </div>
         <div style={{ display: "flex", flexDirection: "column", gap: 2, marginBottom: 14 }}>
@@ -3057,7 +3114,7 @@ function EDSSection() {
           <CalcRow eq="Total" result="100.0 wt% (normalized)" color={C.surface} />
         </div>
 
-        <div style={{ fontSize: 11, color: T.muted, marginBottom: 8 }}>
+        <div style={{ fontSize: 14.5, color: T.muted, marginBottom: 8 }}>
           <strong style={{ color: T.ink }}>Full Results vs aisi 304 Specification:</strong>
         </div>
         <div style={{ display: "flex", flexDirection: "column", gap: 4, marginBottom: 14 }}>
@@ -3069,32 +3126,32 @@ function EDSSection() {
         </div>
 
         <div style={{ padding: "3px 0" }}>
-          <div style={{ fontSize: 9, letterSpacing: 2, color: C.surface, fontWeight: 500, marginBottom: 4, textTransform: "none" }}>Interpretation -- What This Tells the Engineer</div>
-          <div style={{ fontSize: 11, color: T.ink, lineHeight: 1.7 }}>
+          <div style={{ fontSize: 14, letterSpacing: 0.8, color: C.surface, fontWeight: 500, marginBottom: 6, textTransform: "none" }}>Interpretation -- What This Tells the Engineer</div>
+          <div style={{ fontSize: 16.5, color: T.ink, lineHeight: 1.78 }}>
             The composition (Fe-17.5Cr-8.2Ni-0.5Si) falls within the AISI 304 specification on all measurable elements. The shipment is genuine 304 stainless steel. The Si at 0.5 wt% is from deoxidation during steelmaking and is normal.
           </div>
-          <div style={{ fontSize: 11, color: T.ink, lineHeight: 1.7, marginTop: 8 }}>
+          <div style={{ fontSize: 16.5, color: T.ink, lineHeight: 1.78, marginTop: 10 }}>
             One limitation: EDS cannot reliably measure carbon (the C Kα peak at 0.277 keV is heavily absorbed and overlaps with background). To verify the carbon content (&lt; 0.08 wt% for 304, &lt; 0.03 wt% for 304L), you would need WDS (wavelength dispersive spectroscopy) or combustion analysis.
           </div>
-          <div style={{ fontSize: 11, color: T.ink, lineHeight: 1.7, marginTop: 8 }}>
+          <div style={{ fontSize: 16.5, color: T.ink, lineHeight: 1.78, marginTop: 10 }}>
             <strong>Bottom line:</strong> Material accepted. If the Cr had been below 17% or Ni below 8%, you would reject the shipment -- it could be a cheaper grade like 430 (ferritic, no Ni) sold as 304, which would corrode in the food processing environment.
           </div>
         </div>
       </Card>
 
       <Card title="Numerical Example 2: Mineral Identification in Geological Thin Section" color={C.surface} formula="SEM-EDS mineral identification">
-        <div style={{ fontSize: 12, color: T.ink, lineHeight: 1.7, marginBottom: 14 }}>
+        <div style={{ fontSize: 16.5, color: T.ink, lineHeight: 1.78, marginBottom: 14 }}>
           <strong>The Experiment:</strong> A geology student found an unknown mineral grain in a rock thin section while studying a potential gabbro sample. Optical microscopy alone cannot confirm the mineral identity. You place the thin section in the SEM, navigate to the unknown grain, and collect an EDS spectrum to determine its elemental composition and match it to a known mineral formula.
         </div>
 
         <div style={{ padding: "3px 0", marginBottom: 14 }}>
-          <div style={{ fontSize: 10, fontWeight: 500, color: C.surface, marginBottom: 6 }}>Think of it this way:</div>
-          <div style={{ fontSize: 11, color: T.ink, lineHeight: 1.7 }}>
+          <div style={{ fontSize: 14.5, fontWeight: 500, color: C.surface, marginBottom: 6 }}>Think of it this way:</div>
+          <div style={{ fontSize: 16.5, color: T.ink, lineHeight: 1.78 }}>
             Identifying minerals under a microscope is like identifying a car by its color and shape -- you can make a guess, but you might be wrong. EDS is like reading the VIN number: it tells you the exact chemical composition, which uniquely identifies the mineral. A geologist can go from "I think it is a feldspar" to "it is anorthite, CaAl₂Si₂O₈" in 60 seconds.
           </div>
         </div>
 
-        <div style={{ fontSize: 11, color: T.muted, marginBottom: 8 }}>
+        <div style={{ fontSize: 14.5, color: T.muted, marginBottom: 8 }}>
           <strong style={{ color: T.ink }}>Setup:</strong>
         </div>
         <div style={{ display: "flex", flexDirection: "column", gap: 4, marginBottom: 14 }}>
@@ -3104,7 +3161,7 @@ function EDSSection() {
           <InfoRow label="Acquisition time" value="60 seconds live time on the unknown grain" />
         </div>
 
-        <div style={{ fontSize: 11, color: T.muted, marginBottom: 8 }}>
+        <div style={{ fontSize: 14.5, color: T.muted, marginBottom: 8 }}>
           <strong style={{ color: T.ink }}>Raw Data -- Peaks Detected:</strong>
         </div>
         <div style={{ display: "flex", flexDirection: "column", gap: 4, marginBottom: 14 }}>
@@ -3115,7 +3172,7 @@ function EDSSection() {
           <InfoRow label="Fe, Mg, Na, K" value="Not detected" />
         </div>
 
-        <div style={{ fontSize: 11, color: T.muted, marginBottom: 8 }}>
+        <div style={{ fontSize: 14.5, color: T.muted, marginBottom: 8 }}>
           <strong style={{ color: T.ink }}>Zaf-Corrected Composition and Formula Calculation:</strong>
         </div>
         <div style={{ display: "flex", flexDirection: "column", gap: 2, marginBottom: 14 }}>
@@ -3127,26 +3184,26 @@ function EDSSection() {
         </div>
 
         <div style={{ padding: "3px 0" }}>
-          <div style={{ fontSize: 9, letterSpacing: 2, color: C.surface, fontWeight: 500, marginBottom: 4, textTransform: "none" }}>Interpretation</div>
-          <div style={{ fontSize: 11, color: T.ink, lineHeight: 1.7 }}>
+          <div style={{ fontSize: 14, letterSpacing: 0.8, color: C.surface, fontWeight: 500, marginBottom: 6, textTransform: "none" }}>Interpretation</div>
+          <div style={{ fontSize: 16.5, color: T.ink, lineHeight: 1.78 }}>
             The composition Ca₁Al₂Si₂O₈ matches anorthite -- the calcium-rich end member of the plagioclase feldspar series. The complete absence of sodium rules out albite (NaAlSi₃O₈) or intermediate compositions. This is consistent with the host rock being a gabbro (mafic intrusive), where calcic plagioclase is expected. EDS identified the mineral faster and more definitively than optical methods alone.
           </div>
         </div>
       </Card>
 
       <Card title="Numerical Example 3: Elemental Mapping of a Weld Cross-Section" color={C.surface} formula="EDS mapping of dissimilar metal weld">
-        <div style={{ fontSize: 12, color: T.ink, lineHeight: 1.7, marginBottom: 14 }}>
+        <div style={{ fontSize: 16.5, color: T.ink, lineHeight: 1.78, marginBottom: 14 }}>
           <strong>The Experiment:</strong> A dissimilar metal weld joining stainless steel to carbon steel failed in service. You need to map the element distribution across the weld zone to find where the composition drops below critical levels. You mount and polish the weld cross-section, then run an EDS elemental map spanning the entire fusion zone.
         </div>
 
         <div style={{ padding: "3px 0", marginBottom: 14 }}>
-          <div style={{ fontSize: 10, fontWeight: 500, color: C.surface, marginBottom: 6 }}>Think of it this way:</div>
-          <div style={{ fontSize: 11, color: T.ink, lineHeight: 1.7 }}>
+          <div style={{ fontSize: 14.5, fontWeight: 500, color: C.surface, marginBottom: 6 }}>Think of it this way:</div>
+          <div style={{ fontSize: 16.5, color: T.ink, lineHeight: 1.78 }}>
             An EDS elemental map is like a heat map of a city showing population density -- except instead of people, each pixel shows how much of a particular element is present. You can literally see the chromium fade from high (stainless side) to near-zero (carbon steel side) and spot exactly where the corrosion-resistant zone ends. It turns invisible chemistry into a color picture.
           </div>
         </div>
 
-        <div style={{ fontSize: 11, color: T.muted, marginBottom: 8 }}>
+        <div style={{ fontSize: 14.5, color: T.muted, marginBottom: 8 }}>
           <strong style={{ color: T.ink }}>Setup:</strong>
         </div>
         <div style={{ display: "flex", flexDirection: "column", gap: 4, marginBottom: 14 }}>
@@ -3157,7 +3214,7 @@ function EDSSection() {
           <InfoRow label="Elements mapped" value="Fe, Cr, Ni, Mn, C (qualitative)" />
         </div>
 
-        <div style={{ fontSize: 11, color: T.muted, marginBottom: 8 }}>
+        <div style={{ fontSize: 14.5, color: T.muted, marginBottom: 8 }}>
           <strong style={{ color: T.ink }}>Line Scan Data Across Fusion Zone:</strong>
         </div>
         <div style={{ display: "flex", flexDirection: "column", gap: 4, marginBottom: 14 }}>
@@ -3167,7 +3224,7 @@ function EDSSection() {
           <InfoRow label="Unmixed zone (50 µm wide)" value="8% Cr at carbon steel fusion line" />
         </div>
 
-        <div style={{ fontSize: 11, color: T.muted, marginBottom: 8 }}>
+        <div style={{ fontSize: 14.5, color: T.muted, marginBottom: 8 }}>
           <strong style={{ color: T.ink }}>Critical Threshold Analysis:</strong>
         </div>
         <div style={{ display: "flex", flexDirection: "column", gap: 2, marginBottom: 14 }}>
@@ -3178,26 +3235,26 @@ function EDSSection() {
         </div>
 
         <div style={{ padding: "3px 0" }}>
-          <div style={{ fontSize: 9, letterSpacing: 2, color: C.surface, fontWeight: 500, marginBottom: 4, textTransform: "none" }}>Interpretation</div>
-          <div style={{ fontSize: 11, color: T.ink, lineHeight: 1.7 }}>
+          <div style={{ fontSize: 14, letterSpacing: 0.8, color: C.surface, fontWeight: 500, marginBottom: 6, textTransform: "none" }}>Interpretation</div>
+          <div style={{ fontSize: 16.5, color: T.ink, lineHeight: 1.78 }}>
             The weld metal at 12% Cr is diluted from both base metals but still above the 10.5% minimum for corrosion resistance. However, the 50 µm unmixed zone at the carbon steel fusion line has only 8% Cr -- below the passivation threshold. This narrow zone is the likely failure initiation site where preferential corrosion began. Recommend post-weld heat treatment to promote diffusion, or apply a nickel butter layer before welding to prevent this composition dip.
           </div>
         </div>
       </Card>
 
       <Card title="Numerical Example 4: Contamination Analysis -- Unknown Particles on Semiconductor" color={C.surface} formula="EDS particle identification on wafer">
-        <div style={{ fontSize: 12, color: T.ink, lineHeight: 1.7, marginBottom: 14 }}>
+        <div style={{ fontSize: 16.5, color: T.ink, lineHeight: 1.78, marginBottom: 14 }}>
           <strong>The Experiment:</strong> A chip fab is experiencing sudden yield loss. Inspection found particles on wafers after a specific process step. You grab a wafer, load it in the SEM, locate three representative particles, and hit each one with an EDS spot analysis to identify the contamination source. Knowing the composition tells you which piece of equipment is shedding material.
         </div>
 
         <div style={{ padding: "3px 0", marginBottom: 14 }}>
-          <div style={{ fontSize: 10, fontWeight: 500, color: C.surface, marginBottom: 6 }}>Think of it this way:</div>
-          <div style={{ fontSize: 11, color: T.ink, lineHeight: 1.7 }}>
+          <div style={{ fontSize: 14.5, fontWeight: 500, color: C.surface, marginBottom: 6 }}>Think of it this way:</div>
+          <div style={{ fontSize: 16.5, color: T.ink, lineHeight: 1.78 }}>
             Particle contamination analysis is forensic science for semiconductors. Each particle is a clue -- its composition points to the guilty piece of equipment. A stainless steel particle means something metal is rubbing. A glass particle means a quartz tube cracked. A CaF₂ particle means the etch chamber has a problem. EDS is the detective that reads each clue in seconds.
           </div>
         </div>
 
-        <div style={{ fontSize: 11, color: T.muted, marginBottom: 8 }}>
+        <div style={{ fontSize: 14.5, color: T.muted, marginBottom: 8 }}>
           <strong style={{ color: T.ink }}>Setup:</strong>
         </div>
         <div style={{ display: "flex", flexDirection: "column", gap: 4, marginBottom: 14 }}>
@@ -3206,7 +3263,7 @@ function EDSSection() {
           <InfoRow label="Interaction volume at 5 kV" value="~200 nm (keeps signal in the particle, not substrate)" />
         </div>
 
-        <div style={{ fontSize: 11, color: T.muted, marginBottom: 8 }}>
+        <div style={{ fontSize: 14.5, color: T.muted, marginBottom: 8 }}>
           <strong style={{ color: T.ink }}>Raw Data and Composition:</strong>
         </div>
         <div style={{ display: "flex", flexDirection: "column", gap: 4, marginBottom: 14 }}>
@@ -3215,7 +3272,7 @@ function EDSSection() {
           <InfoRow label="Particle 3 peaks" value="F + Ca" />
         </div>
 
-        <div style={{ fontSize: 11, color: T.muted, marginBottom: 8 }}>
+        <div style={{ fontSize: 14.5, color: T.muted, marginBottom: 8 }}>
           <strong style={{ color: T.ink }}>Composition and Identification:</strong>
         </div>
         <div style={{ display: "flex", flexDirection: "column", gap: 2, marginBottom: 14 }}>
@@ -3225,8 +3282,8 @@ function EDSSection() {
         </div>
 
         <div style={{ padding: "3px 0" }}>
-          <div style={{ fontSize: 9, letterSpacing: 2, color: C.surface, fontWeight: 500, marginBottom: 4, textTransform: "none" }}>Interpretation</div>
-          <div style={{ fontSize: 11, color: T.ink, lineHeight: 1.7 }}>
+          <div style={{ fontSize: 14, letterSpacing: 0.8, color: C.surface, fontWeight: 500, marginBottom: 6, textTransform: "none" }}>Interpretation</div>
+          <div style={{ fontSize: 16.5, color: T.ink, lineHeight: 1.78 }}>
             Three distinct contamination sources identified. (1) Stainless steel particles (Fe-18Cr-10Ni = 304 SS) from equipment abrasion -- check robot arms and chamber walls for wear marks. (2) SiO₂ from a broken quartz furnace tube or CMP slurry residue. (3) CaF₂ from the etch chamber (CaF₂ viewport window degradation or residual fluorine reacting with calcium). The stainless steel particles are most harmful to device yield. Immediate action: inspect the wafer transfer robot end-effector for scratches and replace worn components.
           </div>
         </div>
@@ -3274,92 +3331,97 @@ function XANESSection() {
       <AnalogyBox text="Tuning a radio past a station -- the signal wobbles because the outgoing photoelectron wave bounces off neighboring atoms and interferes with itself, creating oscillations (EXAFS) that encode neighbor distances." />
 
       <Card title="X-ray Absorption Spectroscopy" color={C.spec} formula="χ(k) = Σ N·sin(2kR+φ) / kR²">
-        <div style={{ fontSize: 12, color: T.ink, lineHeight: 1.7, marginBottom: 10 }}>
+        <div style={{ fontSize: 16.5, color: T.ink, lineHeight: 1.78, marginBottom: 10 }}>
           XAS measures X-ray absorption vs energy near an absorption edge. XANES (near-edge) gives oxidation state
           and coordination geometry. EXAFS (extended fine structure) oscillations arise from photoelectron scattering
           off neighbors, encoding bond distances R, coordination N, and disorder σ².
         </div>
 
-        <svg viewBox="0 0 420 278" style={{ width: "100%", background: T.surface, borderRadius: 8, border: `1px solid ${T.border}` }}>
+        <svg viewBox="0 0 540 370" style={{ width: "100%", background: T.surface, borderRadius: 8, border: `1px solid ${T.border}` }}>
           {/* Absorption spectrum */}
-          <g transform="translate(20, 15)">
-            <text x={190} y={0} textAnchor="middle" fontSize={9} fill={C.spec} fontWeight={500}>X-ray Absorption Spectrum</text>
-            <rect x={0} y={8} width={380} height={100} fill={T.panel} stroke={T.border} strokeWidth={1} rx={4} />
-            <line x1={20} y1={95} x2={370} y2={95} stroke={T.ink} strokeWidth={0.8} />
-            <line x1={20} y1={95} x2={20} y2={18} stroke={T.ink} strokeWidth={0.8} />
-            <text x={190} y={115} textAnchor="middle" fontSize={7} fill={T.muted}>Energy (eV)</text>
-            <text x={8} y={55} fontSize={7} fill={T.muted} transform="rotate(-90,8,55)">μ(E)</text>
+          <g transform="translate(24, 24)">
+            <text x={246} y={0} textAnchor="middle" fontSize={13.5} fill={C.spec} fontWeight={500}>X-ray Absorption Spectrum</text>
+            <rect x={0} y={10} width={492} height={130} fill={T.panel} stroke={T.border} strokeWidth={1} rx={4} />
+            <line x1={38} y1={124} x2={474} y2={124} stroke={T.ink} strokeWidth={0.9} />
+            <line x1={38} y1={124} x2={38} y2={24} stroke={T.ink} strokeWidth={0.9} />
+            <text x={246} y={158} textAnchor="middle" fontSize={12} fill={T.muted}>Energy (eV)</text>
+            <text x={18} y={74} textAnchor="middle" fontSize={11.5} fill={T.muted} transform="rotate(-90,18,74)">μ(E)</text>
 
             {/* Pre-edge */}
             <polyline points={Array.from({ length: 40 }, (_, i) => {
-              const x = 25 + i * 2;
-              const y = 85 - i * 0.3;
+              const x = 42 + i * 2.5;
+              const y = 112 - i * 0.35;
               return `${x},${y}`;
-            }).join(" ")} fill="none" stroke={C.spec} strokeWidth={1.5} />
+            }).join(" ")} fill="none" stroke={C.spec} strokeWidth={1.6} />
 
             {/* Edge jump */}
             <polyline points={Array.from({ length: 20 }, (_, i) => {
-              const x = 105 + i * 1.5;
-              const y = 73 - 40 * (1 / (1 + Math.exp(-(i - 10) * 0.8)));
+              const x = 140 + i * 1.9;
+              const y = 98 - 52 * (1 / (1 + Math.exp(-(i - 10) * 0.8)));
               return `${x},${y}`;
-            }).join(" ")} fill="none" stroke={C.spec} strokeWidth={1.5} />
+            }).join(" ")} fill="none" stroke={C.spec} strokeWidth={1.6} />
 
             {/* EXAFS oscillations */}
             <polyline points={Array.from({ length: 200 }, (_, i) => {
-              const x = 135 + i * 1.2;
+              const x = 176 + i * 1.46;
               const k = (i / 200) * kMax;
               const chi = N * Math.sin(2 * k * R) * Math.exp(-2 * k * k * sigma2) / (k * R * R + 0.01);
-              const y = 33 - chi * 15;
+              const y = Math.max(26, Math.min(118, 46 - chi * 18));
               return `${x},${y}`;
-            }).join(" ")} fill="none" stroke={C.spec} strokeWidth={1.2} />
+            }).join(" ")} fill="none" stroke={C.spec} strokeWidth={1.3} />
 
             {/* Labels */}
-            <text x={60} y={80} fontSize={7} fill={T.muted}>pre-edge</text>
-            <text x={105} y={65} fontSize={7} fill={C.spec} fontWeight={500}>XANES</text>
-            <text x={250} y={25} fontSize={7} fill={C.spec} fontWeight={500}>EXAFS</text>
+            <text x={86} y={94} textAnchor="middle" fontSize={11.5} fill={T.muted}>pre-edge</text>
+            <text x={176} y={84} fontSize={11.5} fill={C.spec} fontWeight={500}>XANES</text>
+            <text x={356} y={32} textAnchor="middle" fontSize={11.5} fill={C.spec} fontWeight={500}>EXAFS</text>
 
             {/* Animated scanning line */}
             {(() => {
-              const scanX = 25 + (animFrame / 120) * 350;
-              return <line x1={scanX} y1={15} x2={scanX} y2={100} stroke={C.accent} strokeWidth={0.5} opacity={0.5} />;
+              const scanX = 42 + (animFrame / 120) * 426;
+              return <line x1={scanX} y1={20} x2={scanX} y2={132} stroke={C.accent} strokeWidth={0.8} opacity={0.5} />;
             })()}
           </g>
 
           {/* Scattering diagram */}
-          <g transform="translate(100, 180)">
-            {/* Central absorbing atom */}
-            <circle cx={0} cy={0} r={10} fill={tint(C.spec, "44")} stroke={C.spec} strokeWidth={1.5} />
-            <text x={0} y={3} textAnchor="middle" fontSize={7} fill={C.spec}>abs.</text>
-            {/* Neighbor atoms */}
-            {Array.from({ length: N }, (_, i) => {
-              const angle = (i * 2 * Math.PI) / N;
-              const nx = R * 25 * Math.cos(angle);
-              const ny = R * 25 * Math.sin(angle);
-              return (
-                <g key={i}>
-                  <circle cx={nx} cy={ny} r={7} fill={tint(C.accent, "44")} stroke={C.accent} strokeWidth={1} />
-                  <text x={nx} y={ny + 3} textAnchor="middle" fontSize={6} fill={C.accent}>nb</text>
-                </g>
-              );
-            })}
-            {/* Photoelectron wave */}
-            {(() => {
-              const waveR = (animFrame % 40) * 2;
-              return (
-                <circle cx={0} cy={0} r={waveR} fill="none" stroke={C.spec} strokeWidth={0.8}
-                  opacity={Math.max(0, 1 - waveR / 80)} />
-              );
-            })()}
-            {/* R label */}
-            <line x1={12} y1={0} x2={R * 25 - 9} y2={0} stroke={C.accent} strokeWidth={0.8} strokeDasharray="2,2" />
-            <text x={R * 12.5} y={-5} textAnchor="middle" fontSize={7} fill={C.accent}>R = {R.toFixed(1)} Å</text>
-          </g>
+          {(() => {
+            const rad = Math.min(58, 26 + R * 10);
+            return (
+              <g transform="translate(150, 260)">
+                {/* Central absorbing atom */}
+                <circle cx={0} cy={0} r={16} fill={tint(C.spec, "44")} stroke={C.spec} strokeWidth={1.5} />
+                <text x={0} y={4} textAnchor="middle" fontSize={11} fill={C.spec} fontWeight={500}>abs.</text>
+                {/* Neighbor atoms */}
+                {Array.from({ length: N }, (_, i) => {
+                  const angle = (i * 2 * Math.PI) / N;
+                  const nx = rad * Math.cos(angle);
+                  const ny = rad * Math.sin(angle);
+                  return (
+                    <g key={i}>
+                      <circle cx={nx} cy={ny} r={11} fill={tint(C.accent, "44")} stroke={C.accent} strokeWidth={1.2} />
+                      <text x={nx} y={ny + 4} textAnchor="middle" fontSize={11} fill={C.accent}>nb</text>
+                    </g>
+                  );
+                })}
+                {/* Photoelectron wave */}
+                {(() => {
+                  const waveR = (animFrame % 40) * 1.65;
+                  return (
+                    <circle cx={0} cy={0} r={waveR} fill="none" stroke={C.spec} strokeWidth={1}
+                      opacity={Math.max(0, 1 - waveR / 66)} />
+                  );
+                })()}
+                {/* R label */}
+                <line x1={18} y1={0} x2={Math.max(22, rad - 13)} y2={0} stroke={C.accent} strokeWidth={1} strokeDasharray="3,2" />
+                <text x={(18 + Math.max(22, rad - 13)) / 2} y={-8} textAnchor="middle" fontSize={11} fill={C.accent} fontWeight={500}>R</text>
+              </g>
+            );
+          })()}
 
-          <text x={320} y={200} fontSize={8} fill={T.muted}>N = {N} neighbors</text>
-          <text x={320} y={215} fontSize={8} fill={T.muted}>σ² = {sigma2.toFixed(3)} Å²</text>
-          <text x={320} y={230} fontSize={8} fill={T.muted}>R = {R.toFixed(2)} Å</text>
+          <text x={330} y={238} fontSize={12.5} fill={T.muted}>N = {N} neighbors</text>
+          <text x={330} y={262} fontSize={12.5} fill={T.muted}>σ² = {sigma2.toFixed(3)} Å²</text>
+          <text x={330} y={286} fontSize={12.5} fill={T.muted}>R = {R.toFixed(2)} Å</text>
 
-          <text x={210} y={270} textAnchor="middle" fontSize={10} fill={T.muted}>
+          <text x={270} y={354} textAnchor="middle" fontSize={13} fill={T.muted}>
             EXAFS: photoelectron backscattering from {N} neighbors at R = {R.toFixed(2)} Å
           </text>
         </svg>
@@ -3381,10 +3443,10 @@ function XANESSection() {
         <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr 1fr", gap: 8, marginTop: 10 }}>
           <ResultBox label="Bond distance" value={`${R.toFixed(2)} Å`} color={C.spec} sub="from EXAFS" />
           <ResultBox label="Coordination" value={N.toString()} color={C.accent} sub="nearest neighbors" />
-          <ResultBox label="σ² DISORDER" value={`${(sigma2 * 1000).toFixed(1)} ×10⁻³ Å²`} color={C.spec} sub="thermal + static" />
+          <ResultBox label="σ² disorder" value={`${(sigma2 * 1000).toFixed(1)} ×10⁻³ Å²`} color={C.spec} sub="thermal + static" />
         </div>
 
-        <div style={{ marginTop: 10, fontSize: 11, color: T.muted, lineHeight: 1.6 }}>
+        <div style={{ marginTop: 10 }}>
           <InfoRow label="What it measures" value="Oxidation state, local structure, bond distances" />
           <InfoRow label="Resolution" value="±0.01 Å for distances" />
           <InfoRow label="Source" value="Synchrotron radiation (tunable)" />
@@ -3394,13 +3456,13 @@ function XANESSection() {
 
       {/* ─── XANES Edge Selector & Oxidation State ─── */}
       <Card title="XANES Edge Explorer" color={C.spec} formula="Absorption edge position → element & oxidation state">
-        <div style={{ fontSize: 12, color: T.ink, lineHeight: 1.7, marginBottom: 10 }}>
+        <div style={{ fontSize: 16.5, color: T.ink, lineHeight: 1.78, marginBottom: 10 }}>
           Select an element edge to see its absorption energy. The XANES region is extremely sensitive to oxidation state and local coordination.
         </div>
         <div style={{ display: "flex", gap: 6, flexWrap: "wrap", marginBottom: 10 }}>
           {Object.entries(xanesEdges).map(([key, edge]) => (
             <button key={key} onClick={() => setXanesEdge(key)} style={{
-              padding: "5px 10px", borderRadius: 6, fontSize: 10, fontWeight: 500, cursor: "pointer", fontFamily: "inherit",
+              padding: "7px 13px", borderRadius: 6, fontSize: 14, fontWeight: 500, cursor: "pointer", fontFamily: "inherit", textAlign: "center",
               background: xanesEdge === key ? tint(edge.color, "18") : T.surface,
               border: xanesEdge === key ? `1.5px solid ${edge.color}` : `1px solid ${T.border}`,
               color: xanesEdge === key ? edge.color : T.muted
@@ -3408,40 +3470,41 @@ function XANESSection() {
           ))}
         </div>
 
-        <svg viewBox="0 0 500 200" style={{ width: "100%", background: T.surface, borderRadius: 8, border: `1px solid ${T.border}` }}>
-          <text x={250} y={18} textAnchor="middle" fontSize={11} fill={xanesEdges[xanesEdge].color} fontWeight={500}>
+        <svg viewBox="0 0 540 245" style={{ width: "100%", background: T.surface, borderRadius: 8, border: `1px solid ${T.border}` }}>
+          <text x={270} y={22} textAnchor="middle" fontSize={14} fill={xanesEdges[xanesEdge].color} fontWeight={500}>
             {xanesEdges[xanesEdge].label} — XANES Region ({xanesEdges[xanesEdge].energy} eV)
           </text>
-          <line x1={50} y1={170} x2={470} y2={170} stroke={T.ink} strokeWidth={1} />
-          <line x1={50} y1={170} x2={50} y2={30} stroke={T.ink} strokeWidth={1} />
-          <text x={260} y={193} textAnchor="middle" fontSize={9} fill={T.muted}>Energy (eV)</text>
-          <text x={15} y={100} fontSize={8} fill={T.muted} transform="rotate(-90,15,100)">μ(E)</text>
+          <line x1={56} y1={196} x2={504} y2={196} stroke={T.ink} strokeWidth={1} />
+          <line x1={56} y1={196} x2={56} y2={48} stroke={T.ink} strokeWidth={1} />
+          <text x={280} y={232} textAnchor="middle" fontSize={13} fill={T.muted}>Energy (eV)</text>
+          <text x={20} y={122} textAnchor="middle" fontSize={12.5} fill={T.muted} transform="rotate(-90,20,122)">μ(E)</text>
 
           {/* XANES spectrum */}
           {(() => {
             const e0 = xanesEdges[xanesEdge].energy;
             const col = xanesEdges[xanesEdge].color;
+            const edgeX = 56 + (30 / 120) * 448;
             return (
               <g>
                 <polyline points={Array.from({ length: 200 }, (_, i) => {
                   const e = e0 - 30 + i * 0.6;
-                  const x = 50 + (i / 200) * 420;
+                  const x = 56 + (i / 200) * 448;
                   const rel = e - e0;
                   let mu;
                   if (rel < -5) mu = 0.1 + rel * 0.001;
                   else if (rel < 0) mu = 0.1 + (rel + 5) * 0.15;
                   else if (rel < 5) mu = 0.85 + 0.15 * Math.sin(rel * 1.2) * Math.exp(-rel * 0.1);
                   else mu = 0.85 + 0.1 * Math.sin(rel * 0.3) * Math.exp(-rel * 0.05);
-                  const y = 170 - mu * 130;
-                  return `${x},${Math.max(30, y)}`;
+                  const y = 196 - mu * 130;
+                  return `${x},${Math.max(48, y)}`;
                 }).join(" ")} fill="none" stroke={col} strokeWidth={2} />
                 {/* Edge position marker */}
-                <line x1={50 + (30 / 120) * 420} y1={30} x2={50 + (30 / 120) * 420} y2={170} stroke={tint(col, "44")} strokeWidth={1} strokeDasharray="3,3" />
-                <text x={50 + (30 / 120) * 420} y={28} textAnchor="middle" fontSize={8} fill={col}>E₀ = {e0} eV</text>
+                <line x1={edgeX} y1={48} x2={edgeX} y2={196} stroke={tint(col, "44")} strokeWidth={1} strokeDasharray="3,3" />
+                <text x={edgeX} y={42} textAnchor="middle" fontSize={12} fill={col} fontWeight={500}>E₀ = {e0} eV</text>
                 {/* Pre-edge feature */}
-                <text x={80} y={155} fontSize={7} fill={T.muted}>pre-edge</text>
-                <text x={50 + (30 / 120) * 420 - 15} y={65} fontSize={7} fill={col}>white line</text>
-                <text x={350} y={60} fontSize={7} fill={T.muted}>post-edge (exafs)</text>
+                <text x={108} y={168} textAnchor="middle" fontSize={11.5} fill={T.muted}>pre-edge</text>
+                <text x={edgeX + 56} y={76} fontSize={11.5} fill={col} fontWeight={500}>white line</text>
+                <text x={410} y={120} textAnchor="middle" fontSize={11.5} fill={T.muted}>post-edge (EXAFS)</text>
               </g>
             );
           })()}
@@ -3450,7 +3513,7 @@ function XANESSection() {
         {/* Oxidation state comparison */}
         <div style={{ marginTop: 10 }}>
           <button onClick={() => setShowOxComparison(!showOxComparison)} style={{
-            padding: "5px 10px", borderRadius: 6, fontSize: 10, fontWeight: 500, cursor: "pointer", fontFamily: "inherit",
+            padding: "7px 13px", borderRadius: 6, fontSize: 14, fontWeight: 500, cursor: "pointer", fontFamily: "inherit", textAlign: "center",
             background: showOxComparison ? tint(C.adv, "18") : T.surface,
             border: showOxComparison ? `1.5px solid ${C.adv}` : `1px solid ${T.border}`,
             color: showOxComparison ? C.adv : T.muted
@@ -3460,17 +3523,22 @@ function XANESSection() {
         </div>
 
         {showOxComparison && (
-          <svg viewBox="0 0 500 180" style={{ width: "100%", background: T.surface, borderRadius: 8, border: `1px solid ${T.border}`, marginTop: 8 }}>
-            <text x={250} y={18} textAnchor="middle" fontSize={11} fill={C.adv} fontWeight={500}>
+          <svg viewBox="0 0 540 225" style={{ width: "100%", background: T.surface, borderRadius: 8, border: `1px solid ${T.border}`, marginTop: 8 }}>
+            <defs>
+              <marker id="xanesArrow" markerWidth={6} markerHeight={4} refX={3} refY={2} orient="auto">
+                <path d="M0,0 L6,2 L0,4" fill={C.accent} />
+              </marker>
+            </defs>
+            <text x={270} y={22} textAnchor="middle" fontSize={14} fill={C.adv} fontWeight={500}>
               Fe K-edge: Fe²⁺ vs Fe³⁺ Oxidation State Shift
             </text>
-            <line x1={50} y1={150} x2={470} y2={150} stroke={T.ink} strokeWidth={1} />
-            <line x1={50} y1={150} x2={50} y2={30} stroke={T.ink} strokeWidth={1} />
-            <text x={260} y={173} textAnchor="middle" fontSize={9} fill={T.muted}>Energy (eV)</text>
+            <line x1={56} y1={182} x2={504} y2={182} stroke={T.ink} strokeWidth={1} />
+            <line x1={56} y1={182} x2={56} y2={44} stroke={T.ink} strokeWidth={1} />
+            <text x={280} y={214} textAnchor="middle" fontSize={13} fill={T.muted}>Energy (eV)</text>
             {/* Fe2+ spectrum */}
             <polyline points={Array.from({ length: 150 }, (_, i) => {
               const e = 7100 + i * 0.5;
-              const x = 50 + (i / 150) * 420;
+              const x = 56 + (i / 150) * 448;
               const e0 = 7112;
               const rel = e - e0;
               let mu;
@@ -3478,12 +3546,12 @@ function XANESSection() {
               else if (rel < 0) mu = 0.1 + (rel + 3) * 0.2;
               else if (rel < 5) mu = 0.7 + 0.15 * Math.sin(rel * 1.0);
               else mu = 0.75 + 0.08 * Math.sin(rel * 0.3) * Math.exp(-rel * 0.05);
-              return `${x},${150 - mu * 110}`;
+              return `${x},${182 - mu * 112}`;
             }).join(" ")} fill="none" stroke="var(--ch-indigo)" strokeWidth={1.8} />
             {/* Fe3+ spectrum (shifted ~3 eV higher) */}
             <polyline points={Array.from({ length: 150 }, (_, i) => {
               const e = 7100 + i * 0.5;
-              const x = 50 + (i / 150) * 420;
+              const x = 56 + (i / 150) * 448;
               const e0 = 7115;
               const rel = e - e0;
               let mu;
@@ -3491,40 +3559,40 @@ function XANESSection() {
               else if (rel < 0) mu = 0.1 + (rel + 3) * 0.25;
               else if (rel < 5) mu = 0.85 + 0.2 * Math.sin(rel * 1.2);
               else mu = 0.85 + 0.08 * Math.sin(rel * 0.3) * Math.exp(-rel * 0.05);
-              return `${x},${150 - mu * 110}`;
+              return `${x},${182 - mu * 112}`;
             }).join(" ")} fill="none" stroke="var(--ch-sage)" strokeWidth={1.8} />
             {/* Legend */}
-            <line x1={350} y1={40} x2={380} y2={40} stroke="var(--ch-indigo)" strokeWidth={2} />
-            <text x={385} y={43} fontSize={8} fill="var(--ch-indigo)">Fe²⁺ (7112 eV)</text>
-            <line x1={350} y1={55} x2={380} y2={55} stroke="var(--ch-sage)" strokeWidth={2} />
-            <text x={385} y={58} fontSize={8} fill="var(--ch-sage)">Fe³⁺ (7115 eV)</text>
+            <line x1={346} y1={46} x2={376} y2={46} stroke="var(--ch-indigo)" strokeWidth={2} />
+            <text x={384} y={50} fontSize={11.5} fill="var(--ch-indigo)" fontWeight={500}>Fe²⁺ (7112 eV)</text>
+            <line x1={346} y1={64} x2={376} y2={64} stroke="var(--ch-sage)" strokeWidth={2} />
+            <text x={384} y={68} fontSize={11.5} fill="var(--ch-sage)" fontWeight={500}>Fe³⁺ (7115 eV)</text>
             {/* Shift arrow */}
-            <line x1={50 + (12 / 75) * 420} y1={130} x2={50 + (15 / 75) * 420} y2={130} stroke={C.accent} strokeWidth={2} markerEnd="url(#arrow)" />
-            <text x={50 + (13.5 / 75) * 420} y={126} textAnchor="middle" fontSize={7} fill={C.accent}>~3 eV shift</text>
+            <line x1={56 + (12 / 75) * 448} y1={154} x2={56 + (15 / 75) * 448} y2={154} stroke={C.accent} strokeWidth={2} markerEnd="url(#xanesArrow)" />
+            <text x={56 + (16 / 75) * 448 + 8} y={158} fontSize={11.5} fill={C.accent} fontWeight={500}>~3 eV shift</text>
           </svg>
         )}
 
-        <div style={{ padding: "3px 0", marginTop: 10 }}>
-          <div style={{ fontSize: 9, letterSpacing: 2, color: C.spec, fontWeight: 500, marginBottom: 4, textTransform: "none" }}>Did You Know?</div>
-          <div style={{ fontSize: 11, color: T.ink, lineHeight: 1.6 }}>
+        <div style={{ padding: "4px 0", marginTop: 10 }}>
+          <div style={{ fontSize: 14, letterSpacing: 0.8, color: C.spec, fontWeight: 500, marginBottom: 5, textTransform: "none" }}>Did You Know?</div>
+          <div style={{ fontSize: 16.5, color: T.ink, lineHeight: 1.78 }}>
             The XANES edge shifts ~1-3 eV per oxidation state change. Fe²⁺ absorbs at ~7112 eV while Fe³⁺ absorbs at ~7115 eV. This makes XANES one of the most reliable ways to determine oxidation state in complex materials, even in amorphous or nanocrystalline samples where XRD fails.
           </div>
         </div>
       </Card>
 
       <Card title="Numerical Example: A Day at the Synchrotron XANES Beamline" color={C.spec} formula="Fe K-edge XANES of iron oxide">
-        <div style={{ fontSize: 12, color: T.ink, lineHeight: 1.7, marginBottom: 14 }}>
+        <div style={{ fontSize: 16.5, color: T.ink, lineHeight: 1.78, marginBottom: 14 }}>
           <strong>The Experiment:</strong> An archaeologist brings you a rust-colored powder scraped from an ancient Roman nail found in a waterlogged site. They need to know the exact iron oxide phase -- is it hematite (α-Fe₂O₃), magnetite (Fe₃O₄), or goethite (α-FeOOH)? This matters because the oxide phase tells them about the burial environment (oxidizing vs reducing). You take the sample to a synchrotron beamline for Fe K-edge XANES, which can precisely determine the iron oxidation state and coordination geometry.
         </div>
 
         <div style={{ padding: "3px 0", marginBottom: 14 }}>
-          <div style={{ fontSize: 10, fontWeight: 500, color: C.spec, marginBottom: 6 }}>Think of it this way:</div>
-          <div style={{ fontSize: 11, color: T.ink, lineHeight: 1.7 }}>
+          <div style={{ fontSize: 14.5, fontWeight: 500, color: C.spec, marginBottom: 6 }}>Think of it this way:</div>
+          <div style={{ fontSize: 16.5, color: T.ink, lineHeight: 1.78 }}>
             Think of tuning a radio dial past a station. Below the station frequency, you hear nothing. Right at the frequency, you hear a loud burst. Past it, the signal wobbles. In XANES, you tune X-ray energy past an element's absorption edge. The exact energy where absorption jumps tells you the oxidation state (like which station you are on), and the shape of the "wobbles" tells you the local atomic arrangement.
           </div>
         </div>
 
-        <div style={{ fontSize: 11, color: T.muted, marginBottom: 8 }}>
+        <div style={{ fontSize: 14.5, color: T.muted, marginBottom: 8 }}>
           <strong style={{ color: T.ink }}>Step 1 -- Set Up at the Beamline:</strong>
         </div>
         <div style={{ display: "flex", flexDirection: "column", gap: 4, marginBottom: 14 }}>
@@ -3536,7 +3604,7 @@ function XANESSection() {
           <InfoRow label="Energy calibration" value="Fe metal foil edge defined as 7112.0 eV" />
         </div>
 
-        <div style={{ fontSize: 11, color: T.muted, marginBottom: 8 }}>
+        <div style={{ fontSize: 14.5, color: T.muted, marginBottom: 8 }}>
           <strong style={{ color: T.ink }}>Step 2 -- What the Detector Records:</strong>
         </div>
         <div style={{ display: "flex", flexDirection: "column", gap: 4, marginBottom: 14 }}>
@@ -3547,7 +3615,7 @@ function XANESSection() {
           <InfoRow label="Post-edge oscillations" value="EXAFS wiggles extending to ~7400 eV" />
         </div>
 
-        <div style={{ fontSize: 11, color: T.muted, marginBottom: 8 }}>
+        <div style={{ fontSize: 14.5, color: T.muted, marginBottom: 8 }}>
           <strong style={{ color: T.ink }}>Step 3 -- Compare Edge Position to Standards:</strong>
         </div>
         <div style={{ display: "flex", flexDirection: "column", gap: 4, marginBottom: 14 }}>
@@ -3558,7 +3626,7 @@ function XANESSection() {
           <InfoRow label="Your sample E₀" value="7126 eV" />
         </div>
 
-        <div style={{ fontSize: 11, color: T.muted, marginBottom: 8 }}>
+        <div style={{ fontSize: 14.5, color: T.muted, marginBottom: 8 }}>
           <strong style={{ color: T.ink }}>Step 4 -- Determine Oxidation State:</strong>
         </div>
         <div style={{ display: "flex", flexDirection: "column", gap: 2, marginBottom: 14 }}>
@@ -3569,7 +3637,7 @@ function XANESSection() {
           <CalcRow eq="Oxidation state conclusion" result="Fe³⁺" color={C.spec} />
         </div>
 
-        <div style={{ fontSize: 11, color: T.muted, marginBottom: 8 }}>
+        <div style={{ fontSize: 14.5, color: T.muted, marginBottom: 8 }}>
           <strong style={{ color: T.ink }}>Step 5 -- Determine Coordination from Pre-edge:</strong>
         </div>
         <div style={{ display: "flex", flexDirection: "column", gap: 2, marginBottom: 14 }}>
@@ -3580,7 +3648,7 @@ function XANESSection() {
           <CalcRow eq="Your sample matches" result="Octahedral Fe³⁺" color={C.spec} />
         </div>
 
-        <div style={{ fontSize: 11, color: T.muted, marginBottom: 8 }}>
+        <div style={{ fontSize: 14.5, color: T.muted, marginBottom: 8 }}>
           <strong style={{ color: T.ink }}>Full xanes Fingerprinting:</strong>
         </div>
         <div style={{ display: "flex", flexDirection: "column", gap: 4, marginBottom: 14 }}>
@@ -3592,29 +3660,29 @@ function XANESSection() {
         </div>
 
         <div style={{ padding: "3px 0" }}>
-          <div style={{ fontSize: 9, letterSpacing: 2, color: C.spec, fontWeight: 500, marginBottom: 4, textTransform: "none" }}>Interpretation -- What This Tells the Scientist</div>
-          <div style={{ fontSize: 11, color: T.ink, lineHeight: 1.7 }}>
+          <div style={{ fontSize: 14, letterSpacing: 0.8, color: C.spec, fontWeight: 500, marginBottom: 6, textTransform: "none" }}>Interpretation -- What This Tells the Scientist</div>
+          <div style={{ fontSize: 16.5, color: T.ink, lineHeight: 1.78 }}>
             The powder is hematite (α-Fe₂O₃): pure Fe³⁺ in octahedral coordination. For the archaeologist, this means the burial environment was oxidizing (access to air or oxygenated water). If the nail had been in a reducing environment (deep waterlogged anaerobic sediment), you would expect magnetite (Fe₃O₄) with its mixed Fe²⁺/Fe³⁺ edge at 7122 eV.
           </div>
-          <div style={{ fontSize: 11, color: T.ink, lineHeight: 1.7, marginTop: 8 }}>
+          <div style={{ fontSize: 16.5, color: T.ink, lineHeight: 1.78, marginTop: 10 }}>
             The power of XANES here is that it works on powders, amorphous materials, and mixtures -- unlike XRD, which requires crystallinity, XANES gives oxidation state information regardless of crystallographic order. If the sample were a mixture of hematite and magnetite, you could do linear combination fitting of the XANES spectra to determine the fraction of each phase.
           </div>
         </div>
       </Card>
 
       <Card title="Numerical Example 2: Mn Valence in Battery Cathode (LiMn₂O₄)" color={C.spec} formula="Mn K-edge XANES before/after cycling">
-        <div style={{ fontSize: 12, color: T.ink, lineHeight: 1.7, marginBottom: 14 }}>
+        <div style={{ fontSize: 16.5, color: T.ink, lineHeight: 1.78, marginBottom: 14 }}>
           <strong>The Experiment:</strong> A Li-ion battery cathode is losing capacity after extended cycling. You suspect Mn is reducing from Mn⁴⁺ to Mn³⁺ during charge-discharge, causing Jahn-Teller distortion of the MnO₆ octahedra and structural degradation. You measure Mn K-edge XANES on the cathode material before and after 500 cycles to quantify the Mn valence change.
         </div>
 
         <div style={{ padding: "3px 0", marginBottom: 14 }}>
-          <div style={{ fontSize: 10, fontWeight: 500, color: C.spec, marginBottom: 6 }}>Think of it this way:</div>
-          <div style={{ fontSize: 11, color: T.ink, lineHeight: 1.7 }}>
+          <div style={{ fontSize: 14.5, fontWeight: 500, color: C.spec, marginBottom: 6 }}>Think of it this way:</div>
+          <div style={{ fontSize: 16.5, color: T.ink, lineHeight: 1.78 }}>
             Imagine a stack of identical boxes (Mn⁴⁺ octahedra) forming a stable wall. If some boxes start swelling unevenly on one axis (Jahn-Teller distortion from Mn³⁺), the wall buckles and cracks. XANES measures how many boxes have swollen by tracking the Mn oxidation state -- more Mn³⁺ means more distorted boxes and more structural damage.
           </div>
         </div>
 
-        <div style={{ fontSize: 11, color: T.muted, marginBottom: 8 }}>
+        <div style={{ fontSize: 14.5, color: T.muted, marginBottom: 8 }}>
           <strong style={{ color: T.ink }}>Setup:</strong>
         </div>
         <div style={{ display: "flex", flexDirection: "column", gap: 4, marginBottom: 14 }}>
@@ -3624,7 +3692,7 @@ function XANESSection() {
           <InfoRow label="Samples" value="Fresh cathode + cathode after 500 cycles" />
         </div>
 
-        <div style={{ fontSize: 11, color: T.muted, marginBottom: 8 }}>
+        <div style={{ fontSize: 14.5, color: T.muted, marginBottom: 8 }}>
           <strong style={{ color: T.ink }}>Raw Data -- Edge Positions:</strong>
         </div>
         <div style={{ display: "flex", flexDirection: "column", gap: 4, marginBottom: 14 }}>
@@ -3635,7 +3703,7 @@ function XANESSection() {
           <InfoRow label="After 500 cycles E₀" value="6550.8 eV" />
         </div>
 
-        <div style={{ fontSize: 11, color: T.muted, marginBottom: 8 }}>
+        <div style={{ fontSize: 14.5, color: T.muted, marginBottom: 8 }}>
           <strong style={{ color: T.ink }}>Calculations -- Linear Combination Fitting:</strong>
         </div>
         <div style={{ display: "flex", flexDirection: "column", gap: 2, marginBottom: 14 }}>
@@ -3646,26 +3714,26 @@ function XANESSection() {
         </div>
 
         <div style={{ padding: "3px 0" }}>
-          <div style={{ fontSize: 9, letterSpacing: 2, color: C.spec, fontWeight: 500, marginBottom: 4, textTransform: "none" }}>Interpretation</div>
-          <div style={{ fontSize: 11, color: T.ink, lineHeight: 1.7 }}>
+          <div style={{ fontSize: 14, letterSpacing: 0.8, color: C.spec, fontWeight: 500, marginBottom: 6, textTransform: "none" }}>Interpretation</div>
+          <div style={{ fontSize: 16.5, color: T.ink, lineHeight: 1.78 }}>
             28% of Mn reduced to Mn³⁺ after 500 cycles. Mn³⁺ is Jahn-Teller active (the d⁴ high-spin configuration distorts the octahedral site), causing structural degradation and capacity loss. This explains the observed 15% capacity fade. Solution: dope with Al or Mg to suppress Mn³⁺ formation and stabilize the spinel framework.
           </div>
         </div>
       </Card>
 
       <Card title="Numerical Example 3: Cu Oxidation State in a Catalyst (Cu/ZnO/Al₂O₃)" color={C.spec} formula="Cu K-edge XANES of methanol synthesis catalyst">
-        <div style={{ fontSize: 12, color: T.ink, lineHeight: 1.7, marginBottom: 14 }}>
+        <div style={{ fontSize: 16.5, color: T.ink, lineHeight: 1.78, marginBottom: 14 }}>
           <strong>The Experiment:</strong> A methanol synthesis catalyst (Cu/ZnO/Al₂O₃) must have Cu reduced to metallic Cu⁰ after activation in H₂. You need to confirm the reduction is complete and check whether Cu re-oxidizes during 100 hours on stream.
         </div>
 
         <div style={{ padding: "3px 0", marginBottom: 14 }}>
-          <div style={{ fontSize: 10, fontWeight: 500, color: C.spec, marginBottom: 6 }}>Think of it this way:</div>
-          <div style={{ fontSize: 11, color: T.ink, lineHeight: 1.7 }}>
+          <div style={{ fontSize: 14.5, fontWeight: 500, color: C.spec, marginBottom: 6 }}>Think of it this way:</div>
+          <div style={{ fontSize: 16.5, color: T.ink, lineHeight: 1.78 }}>
             Think of a rusty iron nail being cleaned with sandpaper (reduction). You want to confirm all the rust is gone (fully metallic) and that it does not rust again while in use. XANES checks if the Cu atoms are still "clean" (metallic Cu⁰) or if some have "rusted back" (oxidized to Cu⁺ or Cu²⁺) during catalytic operation.
           </div>
         </div>
 
-        <div style={{ fontSize: 11, color: T.muted, marginBottom: 8 }}>
+        <div style={{ fontSize: 14.5, color: T.muted, marginBottom: 8 }}>
           <strong style={{ color: T.ink }}>Setup:</strong>
         </div>
         <div style={{ display: "flex", flexDirection: "column", gap: 4, marginBottom: 14 }}>
@@ -3674,7 +3742,7 @@ function XANESSection() {
           <InfoRow label="Standards" value="Cu foil, Cu₂O, CuO" />
         </div>
 
-        <div style={{ fontSize: 11, color: T.muted, marginBottom: 8 }}>
+        <div style={{ fontSize: 14.5, color: T.muted, marginBottom: 8 }}>
           <strong style={{ color: T.ink }}>Raw Data -- Edge Positions:</strong>
         </div>
         <div style={{ display: "flex", flexDirection: "column", gap: 4, marginBottom: 14 }}>
@@ -3685,7 +3753,7 @@ function XANESSection() {
           <InfoRow label="After 100 hr on stream E₀" value="8979.2 eV" />
         </div>
 
-        <div style={{ fontSize: 11, color: T.muted, marginBottom: 8 }}>
+        <div style={{ fontSize: 14.5, color: T.muted, marginBottom: 8 }}>
           <strong style={{ color: T.ink }}>Calculations -- exafs Fitting:</strong>
         </div>
         <div style={{ display: "flex", flexDirection: "column", gap: 2, marginBottom: 14 }}>
@@ -3697,26 +3765,26 @@ function XANESSection() {
         </div>
 
         <div style={{ padding: "3px 0" }}>
-          <div style={{ fontSize: 9, letterSpacing: 2, color: C.spec, fontWeight: 500, marginBottom: 4, textTransform: "none" }}>Interpretation</div>
-          <div style={{ fontSize: 11, color: T.ink, lineHeight: 1.7 }}>
+          <div style={{ fontSize: 14, letterSpacing: 0.8, color: C.spec, fontWeight: 500, marginBottom: 6, textTransform: "none" }}>Interpretation</div>
+          <div style={{ fontSize: 16.5, color: T.ink, lineHeight: 1.78 }}>
             Cu nanoparticles (~3 nm) remain fully metallic after 100 hr reaction -- excellent stability. The reduced coordination number (8.2 vs 12 for bulk) confirms the nanoparticle size. No Cu₂O or CuO detected. The ZnO support is stabilizing Cu particles against sintering and oxidation, which is critical for maintaining catalytic activity over the catalyst lifetime.
           </div>
         </div>
       </Card>
 
       <Card title="Numerical Example 4: Ti L-edge XANES for TiO₂ Polymorph Identification" color={C.spec} formula="Ti L₂,₃-edge fine structure: anatase vs rutile">
-        <div style={{ fontSize: 12, color: T.ink, lineHeight: 1.7, marginBottom: 14 }}>
+        <div style={{ fontSize: 16.5, color: T.ink, lineHeight: 1.78, marginBottom: 14 }}>
           <strong>The Experiment:</strong> You deposited a 5 nm TiO₂ thin film and need to distinguish anatase from rutile. At this thickness, XRD gives no usable signal. Ti L₂,₃-edge XANES is far more sensitive for thin films because the crystal field splitting fingerprint directly probes the TiO₆ octahedral distortion.
         </div>
 
         <div style={{ padding: "3px 0", marginBottom: 14 }}>
-          <div style={{ fontSize: 10, fontWeight: 500, color: C.spec, marginBottom: 6 }}>Think of it this way:</div>
-          <div style={{ fontSize: 11, color: T.ink, lineHeight: 1.7 }}>
+          <div style={{ fontSize: 14.5, fontWeight: 500, color: C.spec, marginBottom: 6 }}>Think of it this way:</div>
+          <div style={{ fontSize: 16.5, color: T.ink, lineHeight: 1.78 }}>
             Think of two different-shaped drums. Both are drums (TiO₂), but they produce slightly different sounds (peak splittings) when struck. Anatase has a more symmetric "drum" (less octahedral distortion) producing a smaller pitch split, while rutile has a more distorted "drum" producing a larger split. XANES listens to these subtle differences in the crystal field.
           </div>
         </div>
 
-        <div style={{ fontSize: 11, color: T.muted, marginBottom: 8 }}>
+        <div style={{ fontSize: 14.5, color: T.muted, marginBottom: 8 }}>
           <strong style={{ color: T.ink }}>Setup:</strong>
         </div>
         <div style={{ display: "flex", flexDirection: "column", gap: 4, marginBottom: 14 }}>
@@ -3725,7 +3793,7 @@ function XANESSection() {
           <InfoRow label="Features" value="L₃ (~458 eV) and L₂ (~464 eV), each split into t₂g and eg" />
         </div>
 
-        <div style={{ fontSize: 11, color: T.muted, marginBottom: 8 }}>
+        <div style={{ fontSize: 14.5, color: T.muted, marginBottom: 8 }}>
           <strong style={{ color: T.ink }}>Raw Data -- Peak Splittings:</strong>
         </div>
         <div style={{ display: "flex", flexDirection: "column", gap: 4, marginBottom: 14 }}>
@@ -3735,7 +3803,7 @@ function XANESSection() {
           <InfoRow label="Rutile reference: eg splitting" value="1.20 eV, ratio 0.82" />
         </div>
 
-        <div style={{ fontSize: 11, color: T.muted, marginBottom: 8 }}>
+        <div style={{ fontSize: 14.5, color: T.muted, marginBottom: 8 }}>
           <strong style={{ color: T.ink }}>Calculations -- Phase Assignment:</strong>
         </div>
         <div style={{ display: "flex", flexDirection: "column", gap: 2, marginBottom: 14 }}>
@@ -3747,8 +3815,8 @@ function XANESSection() {
         </div>
 
         <div style={{ padding: "3px 0" }}>
-          <div style={{ fontSize: 9, letterSpacing: 2, color: C.spec, fontWeight: 500, marginBottom: 4, textTransform: "none" }}>Interpretation</div>
-          <div style={{ fontSize: 11, color: T.ink, lineHeight: 1.7 }}>
+          <div style={{ fontSize: 14, letterSpacing: 0.8, color: C.spec, fontWeight: 500, marginBottom: 6, textTransform: "none" }}>Interpretation</div>
+          <div style={{ fontSize: 16.5, color: T.ink, lineHeight: 1.78 }}>
             Crystal field splitting fingerprint confirms anatase phase even in a 5 nm thin film -- too thin for reliable XRD. The t₂g/eg splitting directly probes the TiO₆ octahedral coordination and distortion. Rutile would show larger eg splitting (1.2 eV) because its octahedra share edges and are more distorted, whereas anatase octahedra share corners with less distortion (0.8 eV splitting).
           </div>
         </div>
@@ -3803,114 +3871,115 @@ function RamanSection() {
       <AnalogyBox text="A rubber ball bouncing off a vibrating wall -- most photons bounce back unchanged (Rayleigh), but a few gain or lose energy from molecular vibrations (Raman scattering), revealing the molecule's fingerprint." />
 
       <Card title="Raman Spectroscopy" color={C.spec} formula="Δν = 1/λ_in - 1/λ_out">
-        <div style={{ fontSize: 12, color: T.ink, lineHeight: 1.7, marginBottom: 10 }}>
+        <div style={{ fontSize: 16.5, color: T.ink, lineHeight: 1.78, marginBottom: 10 }}>
           Raman spectroscopy measures inelastic light scattering. A laser photon excites a molecule to a virtual state;
           it then relaxes emitting a photon shifted in energy. Stokes (lower E) and anti-Stokes (higher E) shifts
           correspond to vibrational modes. The Stokes/anti-Stokes ratio gives temperature via Boltzmann.
         </div>
 
-        <svg viewBox="0 0 420 278" style={{ width: "100%", background: T.surface, borderRadius: 8, border: `1px solid ${T.border}` }}>
+        <svg viewBox="0 0 540 365" style={{ width: "100%", background: T.surface, borderRadius: 8, border: `1px solid ${T.border}` }}>
           {/* Energy level diagram */}
-          <g transform="translate(30, 20)">
-            <text x={80} y={0} textAnchor="middle" fontSize={9} fill={C.spec} fontWeight={500}>Raman Energy Diagram</text>
+          <g transform="translate(22, 24)">
+            <text x={106} y={0} textAnchor="middle" fontSize={13.5} fill={C.spec} fontWeight={500}>Raman Energy Diagram</text>
             {/* Ground vibrational levels */}
-            <line x1={10} y1={200} x2={160} y2={200} stroke={T.ink} strokeWidth={1.5} />
-            <text x={170} y={203} fontSize={7} fill={T.ink}>v=0</text>
-            <line x1={10} y1={175} x2={160} y2={175} stroke={T.ink} strokeWidth={1} />
-            <text x={170} y={178} fontSize={7} fill={T.ink}>v=1</text>
-            <line x1={10} y1={155} x2={160} y2={155} stroke={"color-mix(in srgb, var(--ink) 40%, transparent)"} strokeWidth={0.8} />
-            <text x={170} y={158} fontSize={7} fill={T.muted}>v=2</text>
+            <line x1={8} y1={244} x2={174} y2={244} stroke={T.ink} strokeWidth={1.5} />
+            <text x={182} y={248} fontSize={11.5} fill={T.ink}>v=0</text>
+            <line x1={8} y1={210} x2={174} y2={210} stroke={T.ink} strokeWidth={1.1} />
+            <text x={182} y={214} fontSize={11.5} fill={T.ink}>v=1</text>
+            <line x1={8} y1={178} x2={174} y2={178} stroke={"color-mix(in srgb, var(--ink) 40%, transparent)"} strokeWidth={0.9} />
+            <text x={182} y={182} fontSize={11.5} fill={T.muted}>v=2</text>
 
             {/* Virtual state */}
-            <line x1={10} y1={60} x2={160} y2={60} stroke={C.spec} strokeWidth={1} strokeDasharray="4,4" />
-            <text x={170} y={63} fontSize={7} fill={C.spec}>virtual</text>
+            <line x1={8} y1={56} x2={174} y2={56} stroke={C.spec} strokeWidth={1.1} strokeDasharray="4,4" />
+            <text x={182} y={60} fontSize={11.5} fill={C.spec}>virtual</text>
 
             {/* Rayleigh */}
-            <g transform="translate(30, 0)">
-              <line x1={0} y1={200} x2={0} y2={60} stroke={tint(C.spec, "88")} strokeWidth={1.5} />
-              <line x1={0} y1={60} x2={0} y2={200} stroke={tint(C.spec, "88")} strokeWidth={1.5} strokeDasharray="4,2" />
-              <circle cx={0} cy={60 + (animFrame % 30) * 4.7} r={3} fill={C.spec} opacity={0.6} />
-              <text x={0} y={215} textAnchor="middle" fontSize={7} fill={T.muted}>Rayleigh</text>
+            <g transform="translate(34, 0)">
+              <line x1={0} y1={244} x2={0} y2={56} stroke={tint(C.spec, "88")} strokeWidth={1.6} />
+              <line x1={0} y1={56} x2={0} y2={244} stroke={tint(C.spec, "88")} strokeWidth={1.6} strokeDasharray="4,2" />
+              <circle cx={0} cy={56 + (animFrame % 30) * 6.2} r={3.5} fill={C.spec} opacity={0.7} />
+              <text x={0} y={266} textAnchor="middle" fontSize={11} fill={T.muted}>Rayleigh</text>
             </g>
 
             {/* Stokes */}
-            <g transform="translate(75, 0)">
-              <line x1={0} y1={200} x2={0} y2={60} stroke={C.accent} strokeWidth={1.5} />
-              <line x1={0} y1={60} x2={0} y2={175} stroke="var(--ch-sage)" strokeWidth={1.5} strokeDasharray="4,2" />
-              <circle cx={0} cy={60 + Math.min(115, (animFrame % 40) * 3.5)} r={3} fill={C.accent} opacity={0.6} />
-              <text x={0} y={215} textAnchor="middle" fontSize={7} fill={C.accent}>Stokes</text>
-              <text x={0} y={225} textAnchor="middle" fontSize={6} fill={T.muted}>(-ΔE)</text>
+            <g transform="translate(90, 0)">
+              <line x1={0} y1={244} x2={0} y2={56} stroke={C.accent} strokeWidth={1.6} />
+              <line x1={0} y1={56} x2={0} y2={210} stroke="var(--ch-sage)" strokeWidth={1.6} strokeDasharray="4,2" />
+              <circle cx={0} cy={56 + Math.min(154, (animFrame % 40) * 4.5)} r={3.5} fill={C.accent} opacity={0.7} />
+              <text x={0} y={266} textAnchor="middle" fontSize={11} fill={C.accent} fontWeight={500}>Stokes</text>
+              <text x={0} y={282} textAnchor="middle" fontSize={11} fill={T.muted}>(−ΔE)</text>
             </g>
 
             {/* Anti-Stokes */}
-            <g transform="translate(120, 0)">
-              <line x1={0} y1={175} x2={0} y2={60} stroke="var(--ch-indigo)" strokeWidth={1.5} />
-              <line x1={0} y1={60} x2={0} y2={200} stroke="var(--ch-amber)" strokeWidth={1.5} strokeDasharray="4,2" />
-              <circle cx={0} cy={Math.max(60, 175 - (animFrame % 40) * 3.5)} r={3} fill="var(--ch-indigo)" opacity={0.6} />
-              <text x={0} y={215} textAnchor="middle" fontSize={7} fill="var(--ch-indigo)">Anti-Stokes</text>
-              <text x={0} y={225} textAnchor="middle" fontSize={6} fill={T.muted}>(+ΔE)</text>
+            <g transform="translate(152, 0)">
+              <line x1={0} y1={210} x2={0} y2={56} stroke="var(--ch-indigo)" strokeWidth={1.6} />
+              <line x1={0} y1={56} x2={0} y2={244} stroke="var(--ch-amber)" strokeWidth={1.6} strokeDasharray="4,2" />
+              <circle cx={0} cy={Math.max(56, 210 - (animFrame % 40) * 4.5)} r={3.5} fill="var(--ch-indigo)" opacity={0.7} />
+              <text x={0} y={266} textAnchor="middle" fontSize={11} fill="var(--ch-indigo)" fontWeight={500}>Anti-Stokes</text>
+              <text x={0} y={282} textAnchor="middle" fontSize={11} fill={T.muted}>(+ΔE)</text>
             </g>
           </g>
 
           {/* Raman Spectrum */}
-          <g transform="translate(220, 20)">
-            <text x={90} y={0} textAnchor="middle" fontSize={9} fill={C.spec} fontWeight={500}>Raman Spectrum</text>
-            <rect x={0} y={8} width={180} height={110} fill={T.panel} stroke={T.border} strokeWidth={1} rx={4} />
-            <line x1={90} y1={105} x2={90} y2={20} stroke={T.ink} strokeWidth={1.5} />
-            <line x1={15} y1={105} x2={170} y2={105} stroke={T.ink} strokeWidth={0.8} />
-            <text x={90} y={126} textAnchor="middle" fontSize={7} fill={T.muted}>Raman Shift (cm⁻¹)</text>
+          <g transform="translate(256, 24)">
+            <text x={132} y={0} textAnchor="middle" fontSize={13.5} fill={C.spec} fontWeight={500}>Raman Spectrum</text>
+            <rect x={0} y={10} width={264} height={140} fill={T.panel} stroke={T.border} strokeWidth={1} rx={4} />
+            <line x1={132} y1={136} x2={132} y2={38} stroke={T.ink} strokeWidth={1.2} />
+            <line x1={16} y1={136} x2={248} y2={136} stroke={T.ink} strokeWidth={0.9} />
+            <text x={132} y={168} textAnchor="middle" fontSize={12} fill={T.muted}>Raman Shift (cm⁻¹)</text>
 
             {/* Rayleigh peak (center) */}
-            <path d={`M85 105 Q90 30 95 105`} fill={tint(C.spec, "22")} stroke={C.spec} strokeWidth={1} />
-            <text x={90} y={25} textAnchor="middle" fontSize={6} fill={C.spec}>Rayleigh</text>
+            <path d="M126 136 Q132 46 138 136" fill={tint(C.spec, "22")} stroke={C.spec} strokeWidth={1.2} />
+            <text x={132} y={30} textAnchor="middle" fontSize={11} fill={C.spec} fontWeight={500}>Rayleigh</text>
 
             {/* Stokes peaks */}
             {[ramanShift, ramanShift * 1.5, ramanShift * 0.6].map((shift, i) => {
-              const x = 90 + (shift / 1500) * 70;
-              const h = i === 0 ? 50 : 25;
-              if (x > 168) return null;
+              const x = 132 + (shift / 1600) * 104;
+              const h = i === 0 ? 54 : 26;
+              if (x > 246) return null;
+              const lblX = Math.max(176, Math.min(224, x));
               return (
                 <g key={`s${i}`}>
-                  <path d={`M${x - 3} 105 Q${x} ${105 - h} ${x + 3} 105`}
-                    fill={tint(C.accent, "22")} stroke={C.accent} strokeWidth={i === 0 ? 1.2 : 0.8} />
-                  {i === 0 && <text x={x} y={105 - h - 4} textAnchor="middle" fontSize={6} fill={C.accent}>{shift} cm⁻¹</text>}
+                  <path d={`M${x - 4} 136 Q${x} ${136 - h} ${x + 4} 136`}
+                    fill={tint(C.accent, "22")} stroke={C.accent} strokeWidth={i === 0 ? 1.4 : 0.9} />
+                  {i === 0 && <text x={lblX} y={136 - h - 8} textAnchor="middle" fontSize={11} fill={C.accent} fontWeight={500}>{shift} cm⁻¹</text>}
                 </g>
               );
             })}
 
             {/* Anti-Stokes (weaker) */}
             {[ramanShift].map((shift, i) => {
-              const x = 90 - (shift / 1500) * 70;
-              const h = 50 * ratio;
+              const x = 132 - (shift / 1600) * 104;
+              const h = 54 * ratio;
               return (
                 <g key={`as${i}`}>
-                  <path d={`M${x - 3} 105 Q${x} ${105 - h} ${x + 3} 105`}
-                    fill={"color-mix(in srgb, var(--ch-indigo) 13%, transparent)"} stroke={"var(--ch-indigo)"} strokeWidth={0.8} />
+                  <path d={`M${x - 4} 136 Q${x} ${136 - h} ${x + 4} 136`}
+                    fill={"color-mix(in srgb, var(--ch-indigo) 13%, transparent)"} stroke={"var(--ch-indigo)"} strokeWidth={1} />
                 </g>
               );
             })}
 
-            <text x={130} y={100} fontSize={6} fill={C.accent}>Stokes</text>
-            <text x={45} y={100} fontSize={6} fill={"var(--ch-indigo)"}>Anti-Stokes</text>
+            <text x={224} y={30} textAnchor="middle" fontSize={11} fill={C.accent} fontWeight={500}>Stokes</text>
+            <text x={50} y={30} textAnchor="middle" fontSize={11} fill={"var(--ch-indigo)"} fontWeight={500}>Anti-Stokes</text>
           </g>
 
           {/* Molecule vibration */}
-          <g transform="translate(280, 170)">
-            <text x={40} y={0} textAnchor="middle" fontSize={8} fill={T.ink}>Molecular vibration</text>
+          <g transform="translate(310, 224)">
+            <text x={78} y={0} textAnchor="middle" fontSize={12.5} fill={T.ink} fontWeight={500}>Molecular vibration</text>
             {(() => {
-              const dx = Math.sin(animFrame * 0.15) * 8;
+              const dx = Math.sin(animFrame * 0.15) * 10;
               return (
                 <g>
-                  <circle cx={20 - dx} cy={30} r={8} fill={tint(C.spec, "44")} stroke={C.spec} strokeWidth={1} />
-                  <line x1={28 - dx} y1={30} x2={52 + dx} y2={30} stroke={T.ink} strokeWidth={2} />
-                  <circle cx={60 + dx} cy={30} r={8} fill={tint(C.accent, "44")} stroke={C.accent} strokeWidth={1} />
-                  <text x={40} y={55} textAnchor="middle" fontSize={7} fill={T.muted}>stretch mode</text>
+                  <circle cx={42 - dx} cy={36} r={11} fill={tint(C.spec, "44")} stroke={C.spec} strokeWidth={1.2} />
+                  <line x1={53 - dx} y1={36} x2={103 + dx} y2={36} stroke={T.ink} strokeWidth={2.2} />
+                  <circle cx={114 + dx} cy={36} r={11} fill={tint(C.accent, "44")} stroke={C.accent} strokeWidth={1.2} />
+                  <text x={78} y={68} textAnchor="middle" fontSize={11.5} fill={T.muted}>stretch mode</text>
                 </g>
               );
             })()}
           </g>
 
-          <text x={210} y={268} textAnchor="middle" fontSize={10} fill={T.muted}>
+          <text x={270} y={350} textAnchor="middle" fontSize={13} fill={T.muted}>
             Raman: {ramanShift} cm⁻¹ shift, λ = {laserWL} nm, T = {temp} K
           </text>
         </svg>
@@ -3931,11 +4000,11 @@ function RamanSection() {
 
         <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr 1fr", gap: 8, marginTop: 10 }}>
           <ResultBox label="Raman shift" value={`${ramanShift} cm⁻¹`} color={C.spec} sub="vibration frequency" />
-          <ResultBox label="STOKES λ" value={`${stokesWL.toFixed(1)} nm`} color={C.accent} sub="scattered light" />
+          <ResultBox label="Stokes λ" value={`${stokesWL.toFixed(1)} nm`} color={C.accent} sub="scattered light" />
           <ResultBox label="As/S ratio" value={ratio.toFixed(4)} color={C.spec} sub={`T = ${temp} K`} />
         </div>
 
-        <div style={{ marginTop: 10, fontSize: 11, color: T.muted, lineHeight: 1.6 }}>
+        <div style={{ marginTop: 10 }}>
           <InfoRow label="What it measures" value="Vibrational modes, phase ID, stress/strain" />
           <InfoRow label="Resolution" value="~1 cm⁻¹; ~1 μm spatial (confocal)" />
           <InfoRow label="Sample" value="Non-destructive; liquids, solids, gases" />
@@ -3945,13 +4014,13 @@ function RamanSection() {
 
       {/* ─── Raman Material Presets ─── */}
       <Card title="Material Raman Spectra" color={C.spec} formula="Characteristic peaks for common materials">
-        <div style={{ fontSize: 12, color: T.ink, lineHeight: 1.7, marginBottom: 10 }}>
+        <div style={{ fontSize: 16.5, color: T.ink, lineHeight: 1.78, marginBottom: 10 }}>
           Select a material to see its characteristic Raman spectrum with labeled peaks.
         </div>
         <div style={{ display: "flex", gap: 6, flexWrap: "wrap", marginBottom: 10 }}>
           {Object.entries(ramanMaterials).map(([key, mat]) => (
             <button key={key} onClick={() => setRamanPreset(key)} style={{
-              padding: "5px 10px", borderRadius: 6, fontSize: 10, fontWeight: 500, cursor: "pointer", fontFamily: "inherit",
+              padding: "7px 13px", borderRadius: 6, fontSize: 14, fontWeight: 500, cursor: "pointer", fontFamily: "inherit", textAlign: "center",
               background: ramanPreset === key ? tint(mat.color, "18") : T.surface,
               border: ramanPreset === key ? `1.5px solid ${mat.color}` : `1px solid ${T.border}`,
               color: ramanPreset === key ? mat.color : T.muted
@@ -3959,59 +4028,60 @@ function RamanSection() {
           ))}
         </div>
 
-        <svg viewBox="0 0 500 200" style={{ width: "100%", background: T.surface, borderRadius: 8, border: `1px solid ${T.border}` }}>
-          <text x={250} y={15} textAnchor="middle" fontSize={11} fill={ramanMaterials[ramanPreset].color} fontWeight={500}>
+        <svg viewBox="0 0 540 250" style={{ width: "100%", background: T.surface, borderRadius: 8, border: `1px solid ${T.border}` }}>
+          <text x={270} y={22} textAnchor="middle" fontSize={14} fill={ramanMaterials[ramanPreset].color} fontWeight={500}>
             {ramanMaterials[ramanPreset].label} — Raman Spectrum
           </text>
           {/* Axes */}
-          <line x1={50} y1={170} x2={470} y2={170} stroke={T.ink} strokeWidth={1} />
-          <line x1={50} y1={170} x2={50} y2={25} stroke={T.ink} strokeWidth={1} />
-          <text x={260} y={193} textAnchor="middle" fontSize={9} fill={T.muted}>Raman Shift (cm⁻¹)</text>
-          <text x={15} y={100} fontSize={8} fill={T.muted} transform="rotate(-90,15,100)">Intensity</text>
+          <line x1={56} y1={194} x2={512} y2={194} stroke={T.ink} strokeWidth={1} />
+          <line x1={56} y1={194} x2={56} y2={42} stroke={T.ink} strokeWidth={1} />
+          <text x={284} y={238} textAnchor="middle" fontSize={13} fill={T.muted}>Raman Shift (cm⁻¹)</text>
+          <text x={19} y={118} textAnchor="middle" fontSize={12.5} fill={T.muted} transform="rotate(-90,19,118)">Intensity</text>
           {/* Scale */}
           {[0, 500, 1000, 1500, 2000, 2500, 3000].map(s => {
-            const x = 50 + (s / 3000) * 420;
+            const x = 56 + (s / 3000) * 456;
             return (
               <g key={s}>
-                <line x1={x} y1={170} x2={x} y2={173} stroke={T.ink} strokeWidth={0.5} />
-                <text x={x} y={183} textAnchor="middle" fontSize={7} fill={T.dim}>{s}</text>
+                <line x1={x} y1={194} x2={x} y2={198} stroke={T.ink} strokeWidth={0.8} />
+                <text x={x} y={212} textAnchor="middle" fontSize={11.5} fill={T.muted}>{s}</text>
               </g>
             );
           })}
           {/* Rayleigh line */}
-          <path d="M50 170 Q53 60 56 170" fill={tint(C.spec, "11")} stroke={tint(C.spec, "44")} strokeWidth={0.8} />
-          <text x={53} y={55} textAnchor="middle" fontSize={6} fill={T.dim}>Rayleigh</text>
+          <path d="M56 194 Q60 132 64 194" fill={tint(C.spec, "11")} stroke={tint(C.spec, "44")} strokeWidth={0.9} />
+          <text x={62} y={124} fontSize={11} fill={T.muted}>Rayleigh</text>
           {/* Material peaks */}
           {ramanMaterials[ramanPreset].peaks.map((pk, i) => {
-            const x = 50 + (pk.shift / 3000) * 420;
-            const h = (pk.intensity / 100) * 120;
-            const w = 8 + (pk.shift > 2000 ? 4 : 0);
+            const x = 56 + (pk.shift / 3000) * 456;
+            const h = (pk.intensity / 100) * 116;
+            const w = 9 + (pk.shift > 2000 ? 4 : 0);
             const matCol = ramanMaterials[ramanPreset].color;
+            const safeX = Math.max(96, Math.min(476, x));
             return (
               <g key={i}>
-                <path d={`M${x - w} 170 Q${x} ${170 - h} ${x + w} 170`}
+                <path d={`M${x - w} 194 Q${x} ${194 - h} ${x + w} 194`}
                   fill={tint(matCol, "33")} stroke={matCol} strokeWidth={1.5} />
-                <text x={x} y={170 - h - 8} textAnchor="middle" fontSize={9} fill={matCol} fontWeight={500}>{pk.label}</text>
-                <text x={x} y={170 - h - 18} textAnchor="middle" fontSize={7} fill={T.muted}>{pk.shift} cm⁻¹</text>
+                <text x={safeX} y={194 - h - 10} textAnchor="middle" fontSize={12} fill={matCol} fontWeight={500}>{pk.label}</text>
+                <text x={safeX} y={194 - h - 25} textAnchor="middle" fontSize={11} fill={T.muted}>{pk.shift} cm⁻¹</text>
               </g>
             );
           })}
         </svg>
 
         {/* Peak info boxes */}
-        <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(100px, 1fr))", gap: 4, marginTop: 8 }}>
+        <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(110px, 1fr))", gap: 6, marginTop: 8 }}>
           {ramanMaterials[ramanPreset].peaks.map((pk, i) => (
             <div key={i} style={{ padding: "6px 8px", textAlign: "center" }}>
-              <div style={{ fontWeight: 500, color: ramanMaterials[ramanPreset].color, fontSize: 11 }}>{pk.label}</div>
-              <div style={{ fontSize: 10, color: T.ink }}>{pk.shift} cm⁻¹</div>
-              <div style={{ fontSize: 9, color: T.muted }}>I = {pk.intensity}%</div>
+              <div style={{ fontWeight: 500, color: ramanMaterials[ramanPreset].color, fontSize: 14.5 }}>{pk.label}</div>
+              <div style={{ fontSize: 14, color: T.ink }}>{pk.shift} cm⁻¹</div>
+              <div style={{ fontSize: 14, color: T.muted }}>I = {pk.intensity}%</div>
             </div>
           ))}
         </div>
 
-        <div style={{ padding: "3px 0", marginTop: 10 }}>
-          <div style={{ fontSize: 9, letterSpacing: 2, color: C.spec, fontWeight: 500, marginBottom: 4, textTransform: "none" }}>Key Insight</div>
-          <div style={{ fontSize: 11, color: T.ink, lineHeight: 1.6 }}>
+        <div style={{ padding: "4px 0", marginTop: 10 }}>
+          <div style={{ fontSize: 14, letterSpacing: 0.8, color: C.spec, fontWeight: 500, marginBottom: 5, textTransform: "none" }}>Key Insight</div>
+          <div style={{ fontSize: 16.5, color: T.ink, lineHeight: 1.78 }}>
             {ramanPreset === "Si" && "The 520 cm⁻¹ peak of silicon is the most commonly used calibration standard in Raman spectroscopy. Stress in thin films shifts this peak: compressive stress shifts it up, tensile stress shifts it down."}
             {ramanPreset === "Diamond" && "Diamond's sharp 1332 cm⁻¹ peak distinguishes it from graphite. The sp³ bonding gives a single strong peak, making Raman the gold standard for verifying diamond quality."}
             {ramanPreset === "Graphene" && "The 2D/G peak ratio identifies the number of graphene layers: monolayer has I(2D)/I(G) > 2. The D peak only appears with defects -- a pristine graphene sheet has no D peak at all."}
@@ -4021,18 +4091,18 @@ function RamanSection() {
       </Card>
 
       <Card title="Numerical Example: A Day in the Raman Lab" color={C.spec} formula="Raman spectroscopy of TiO₂ film">
-        <div style={{ fontSize: 12, color: T.ink, lineHeight: 1.7, marginBottom: 14 }}>
+        <div style={{ fontSize: 16.5, color: T.ink, lineHeight: 1.78, marginBottom: 14 }}>
           <strong>The Experiment:</strong> You deposited a TiO₂ thin film by sol-gel on a glass substrate and annealed it at 450°C for 2 hours. The film is intended for photocatalytic water purification, which requires the anatase phase (not rutile -- anatase has better photocatalytic activity). Before testing the photocatalysis, you need to confirm the film crystallized into anatase. You place the sample under the confocal Raman microscope, focus the 532 nm laser through the 50× objective, and acquire a spectrum.
         </div>
 
         <div style={{ padding: "3px 0", marginBottom: 14 }}>
-          <div style={{ fontSize: 10, fontWeight: 500, color: C.spec, marginBottom: 6 }}>Think of it this way:</div>
-          <div style={{ fontSize: 11, color: T.ink, lineHeight: 1.7 }}>
+          <div style={{ fontSize: 14.5, fontWeight: 500, color: C.spec, marginBottom: 6 }}>Think of it this way:</div>
+          <div style={{ fontSize: 16.5, color: T.ink, lineHeight: 1.78 }}>
             Imagine bouncing a ball off a trampoline. Most of the time the ball bounces back with the same energy (Rayleigh scattering). But occasionally the trampoline is vibrating, and the ball picks up or loses a tiny bit of energy from the vibration. By measuring how much energy the ball gained or lost, you can figure out how fast the trampoline was vibrating. Raman does this with photons and molecular vibrations -- each crystal phase has its own vibration frequencies.
           </div>
         </div>
 
-        <div style={{ fontSize: 11, color: T.muted, marginBottom: 8 }}>
+        <div style={{ fontSize: 14.5, color: T.muted, marginBottom: 8 }}>
           <strong style={{ color: T.ink }}>Step 1 -- Set Up the Raman Microscope:</strong>
         </div>
         <div style={{ display: "flex", flexDirection: "column", gap: 4, marginBottom: 14 }}>
@@ -4044,7 +4114,7 @@ function RamanSection() {
           <InfoRow label="Why 532 nm?" value="Good efficiency; minimal fluorescence for oxides" />
         </div>
 
-        <div style={{ fontSize: 11, color: T.muted, marginBottom: 8 }}>
+        <div style={{ fontSize: 14.5, color: T.muted, marginBottom: 8 }}>
           <strong style={{ color: T.ink }}>Step 2 -- What the Detector Records:</strong>
         </div>
         <div style={{ display: "flex", flexDirection: "column", gap: 4, marginBottom: 14 }}>
@@ -4055,7 +4125,7 @@ function RamanSection() {
           <InfoRow label="Glass substrate signal?" value="Minimal (confocal rejects out-of-focus signal)" />
         </div>
 
-        <div style={{ fontSize: 11, color: T.muted, marginBottom: 8 }}>
+        <div style={{ fontSize: 14.5, color: T.muted, marginBottom: 8 }}>
           <strong style={{ color: T.ink }}>Step 3 -- Measure Peak Positions Precisely:</strong>
         </div>
         <div style={{ display: "flex", flexDirection: "column", gap: 4, marginBottom: 14 }}>
@@ -4066,7 +4136,7 @@ function RamanSection() {
           <InfoRow label="FWHM of 144 cm⁻¹ peak" value="8 cm⁻¹" />
         </div>
 
-        <div style={{ fontSize: 11, color: T.muted, marginBottom: 8 }}>
+        <div style={{ fontSize: 14.5, color: T.muted, marginBottom: 8 }}>
           <strong style={{ color: T.ink }}>Step 4 -- Phase Identification by Peak Matching:</strong>
         </div>
         <div style={{ display: "flex", flexDirection: "column", gap: 2, marginBottom: 14 }}>
@@ -4077,7 +4147,7 @@ function RamanSection() {
           <CalcRow eq="Phase conclusion" result="Pure anatase TiO₂" color={C.spec} />
         </div>
 
-        <div style={{ fontSize: 11, color: T.muted, marginBottom: 8 }}>
+        <div style={{ fontSize: 14.5, color: T.muted, marginBottom: 8 }}>
           <strong style={{ color: T.ink }}>Step 5 -- Assess Crystallinity from fwhm:</strong>
         </div>
         <div style={{ display: "flex", flexDirection: "column", gap: 2, marginBottom: 14 }}>
@@ -4087,7 +4157,7 @@ function RamanSection() {
           <CalcRow eq="Estimated grain size from correlation" result="~15 nm" color={C.spec} />
         </div>
 
-        <div style={{ fontSize: 11, color: T.muted, marginBottom: 8 }}>
+        <div style={{ fontSize: 14.5, color: T.muted, marginBottom: 8 }}>
           <strong style={{ color: T.ink }}>Full Results:</strong>
         </div>
         <div style={{ display: "flex", flexDirection: "column", gap: 4, marginBottom: 14 }}>
@@ -4099,29 +4169,29 @@ function RamanSection() {
         </div>
 
         <div style={{ padding: "3px 0" }}>
-          <div style={{ fontSize: 9, letterSpacing: 2, color: C.spec, fontWeight: 500, marginBottom: 4, textTransform: "none" }}>Interpretation -- What This Tells the Engineer</div>
-          <div style={{ fontSize: 11, color: T.ink, lineHeight: 1.7 }}>
+          <div style={{ fontSize: 14, letterSpacing: 0.8, color: C.spec, fontWeight: 500, marginBottom: 6, textTransform: "none" }}>Interpretation -- What This Tells the Engineer</div>
+          <div style={{ fontSize: 16.5, color: T.ink, lineHeight: 1.78 }}>
             The 450°C anneal successfully crystallized the sol-gel film into pure anatase -- exactly the phase needed for photocatalysis. No rutile peaks means the annealing temperature was well below the anatase-to-rutile transition (typically 600-700°C). The ~15 nm grain size from FWHM analysis is reasonable for a sol-gel film annealed at 450°C.
           </div>
-          <div style={{ fontSize: 11, color: T.ink, lineHeight: 1.7, marginTop: 8 }}>
+          <div style={{ fontSize: 16.5, color: T.ink, lineHeight: 1.78, marginTop: 10 }}>
             <strong>What if the results were different?</strong> If you saw peaks at 447 and 612 cm⁻¹ alongside the anatase peaks, the film would be a mixed anatase/rutile phase -- you could estimate the ratio from relative peak intensities. If the 144 cm⁻¹ peak were very broad (FWHM &gt; 20 cm⁻¹) or absent entirely, the film would be amorphous and you would need a higher annealing temperature.
           </div>
         </div>
       </Card>
 
       <Card title="Numerical Example 2: Carbon Allotrope Identification (Graphene vs Graphite)" color={C.spec} formula="Raman spectroscopy of exfoliated graphene on SiO₂/Si">
-        <div style={{ fontSize: 12, color: T.ink, lineHeight: 1.7, marginBottom: 14 }}>
+        <div style={{ fontSize: 16.5, color: T.ink, lineHeight: 1.78, marginBottom: 14 }}>
           <strong>The Experiment:</strong> You exfoliated graphite hoping to get single-layer graphene on a SiO₂/Si substrate. Raman spectroscopy is the definitive tool for counting graphene layers -- the 2D peak shape and intensity ratio are unambiguous fingerprints of layer number.
         </div>
 
         <div style={{ padding: "3px 0", marginBottom: 14 }}>
-          <div style={{ fontSize: 10, fontWeight: 500, color: C.spec, marginBottom: 6 }}>Think of it this way:</div>
-          <div style={{ fontSize: 11, color: T.ink, lineHeight: 1.7 }}>
+          <div style={{ fontSize: 14.5, fontWeight: 500, color: C.spec, marginBottom: 6 }}>Think of it this way:</div>
+          <div style={{ fontSize: 16.5, color: T.ink, lineHeight: 1.78 }}>
             Imagine plucking a single guitar string versus two strings together. A single string gives one clean note (single Lorentzian 2D peak), while two strings produce a more complex chord (multiple overlapping Lorentzians). Raman "listens" to the graphene layers the same way -- monolayer gives one pure tone, bilayer gives a richer but broader chord.
           </div>
         </div>
 
-        <div style={{ fontSize: 11, color: T.muted, marginBottom: 8 }}>
+        <div style={{ fontSize: 14.5, color: T.muted, marginBottom: 8 }}>
           <strong style={{ color: T.ink }}>Setup:</strong>
         </div>
         <div style={{ display: "flex", flexDirection: "column", gap: 4, marginBottom: 14 }}>
@@ -4130,7 +4200,7 @@ function RamanSection() {
           <InfoRow label="Acquisition" value="10 s" />
         </div>
 
-        <div style={{ fontSize: 11, color: T.muted, marginBottom: 8 }}>
+        <div style={{ fontSize: 14.5, color: T.muted, marginBottom: 8 }}>
           <strong style={{ color: T.ink }}>Raw Data:</strong>
         </div>
         <div style={{ display: "flex", flexDirection: "column", gap: 4, marginBottom: 14 }}>
@@ -4142,7 +4212,7 @@ function RamanSection() {
           <InfoRow label="2D peak shape" value="Fitted with single Lorentzian" />
         </div>
 
-        <div style={{ fontSize: 11, color: T.muted, marginBottom: 8 }}>
+        <div style={{ fontSize: 14.5, color: T.muted, marginBottom: 8 }}>
           <strong style={{ color: T.ink }}>Calculations -- Layer Determination:</strong>
         </div>
         <div style={{ display: "flex", flexDirection: "column", gap: 2, marginBottom: 14 }}>
@@ -4153,26 +4223,26 @@ function RamanSection() {
         </div>
 
         <div style={{ padding: "3px 0" }}>
-          <div style={{ fontSize: 9, letterSpacing: 2, color: C.spec, fontWeight: 500, marginBottom: 4, textTransform: "none" }}>Interpretation</div>
-          <div style={{ fontSize: 11, color: T.ink, lineHeight: 1.7 }}>
+          <div style={{ fontSize: 14, letterSpacing: 0.8, color: C.spec, fontWeight: 500, marginBottom: 6, textTransform: "none" }}>Interpretation</div>
+          <div style={{ fontSize: 16.5, color: T.ink, lineHeight: 1.78 }}>
             Confirmed single-layer graphene. The absent D peak means no edges, vacancies, or disorder in the probed area. The 2D peak shape is the most reliable indicator: single Lorentzian = monolayer, whereas bilayer shows a broader, asymmetric peak requiring 4 Lorentzian components. This flake is suitable for device fabrication.
           </div>
         </div>
       </Card>
 
       <Card title="Numerical Example 3: Stress Measurement in Silicon (Strained Si)" color={C.spec} formula="Raman peak shift → mechanical stress in MOSFET channel">
-        <div style={{ fontSize: 12, color: T.ink, lineHeight: 1.7, marginBottom: 14 }}>
+        <div style={{ fontSize: 16.5, color: T.ink, lineHeight: 1.78, marginBottom: 14 }}>
           <strong>The Experiment:</strong> A strained-Si MOSFET channel should be under tensile stress to boost electron mobility. SiGe source/drain stressors are designed to induce this strain. Raman micro-spectroscopy can measure the stress non-destructively with ~1 µm spatial resolution.
         </div>
 
         <div style={{ padding: "3px 0", marginBottom: 14 }}>
-          <div style={{ fontSize: 10, fontWeight: 500, color: C.spec, marginBottom: 6 }}>Think of it this way:</div>
-          <div style={{ fontSize: 11, color: T.ink, lineHeight: 1.7 }}>
+          <div style={{ fontSize: 14.5, fontWeight: 500, color: C.spec, marginBottom: 6 }}>Think of it this way:</div>
+          <div style={{ fontSize: 16.5, color: T.ink, lineHeight: 1.78 }}>
             Think of tuning a guitar string. Tightening the string (tension) raises the pitch. Loosening it (compression) lowers the pitch. In the same way, tensile stress in silicon shifts its Raman "note" (520.7 cm⁻¹) to a lower frequency, and compressive stress shifts it higher. By measuring the shift, you measure the stress.
           </div>
         </div>
 
-        <div style={{ fontSize: 11, color: T.muted, marginBottom: 8 }}>
+        <div style={{ fontSize: 14.5, color: T.muted, marginBottom: 8 }}>
           <strong style={{ color: T.ink }}>Setup:</strong>
         </div>
         <div style={{ display: "flex", flexDirection: "column", gap: 4, marginBottom: 14 }}>
@@ -4181,7 +4251,7 @@ function RamanSection() {
           <InfoRow label="Stress-shift coefficient" value="Δω = -2.3 cm⁻¹/GPa (tension shifts peak down)" />
         </div>
 
-        <div style={{ fontSize: 11, color: T.muted, marginBottom: 8 }}>
+        <div style={{ fontSize: 14.5, color: T.muted, marginBottom: 8 }}>
           <strong style={{ color: T.ink }}>Raw Data:</strong>
         </div>
         <div style={{ display: "flex", flexDirection: "column", gap: 4, marginBottom: 14 }}>
@@ -4189,7 +4259,7 @@ function RamanSection() {
           <InfoRow label="Reference bulk Si peak" value="520.7 cm⁻¹" />
         </div>
 
-        <div style={{ fontSize: 11, color: T.muted, marginBottom: 8 }}>
+        <div style={{ fontSize: 14.5, color: T.muted, marginBottom: 8 }}>
           <strong style={{ color: T.ink }}>Calculations -- Stress from Peak Shift:</strong>
         </div>
         <div style={{ display: "flex", flexDirection: "column", gap: 2, marginBottom: 14 }}>
@@ -4199,26 +4269,26 @@ function RamanSection() {
         </div>
 
         <div style={{ padding: "3px 0" }}>
-          <div style={{ fontSize: 9, letterSpacing: 2, color: C.spec, fontWeight: 500, marginBottom: 4, textTransform: "none" }}>Interpretation</div>
-          <div style={{ fontSize: 11, color: T.ink, lineHeight: 1.7 }}>
+          <div style={{ fontSize: 14, letterSpacing: 0.8, color: C.spec, fontWeight: 500, marginBottom: 6, textTransform: "none" }}>Interpretation</div>
+          <div style={{ fontSize: 16.5, color: T.ink, lineHeight: 1.78 }}>
             The Si channel is under 0.78 GPa uniaxial tensile stress (or ~0.45 GPa biaxial), confirming the SiGe source/drain stressors are working as designed. This level of strain should increase electron mobility by ~30%. If the peak had shifted up (to higher cm⁻¹), it would indicate compressive stress -- wrong direction for NMOS (but correct for PMOS hole mobility enhancement).
           </div>
         </div>
       </Card>
 
       <Card title="Numerical Example 4: Polymer Identification (Unknown Plastic)" color={C.spec} formula="Raman fingerprinting of unknown medical device material">
-        <div style={{ fontSize: 12, color: T.ink, lineHeight: 1.7, marginBottom: 14 }}>
+        <div style={{ fontSize: 16.5, color: T.ink, lineHeight: 1.78, marginBottom: 14 }}>
           <strong>The Experiment:</strong> A failure analysis lab receives unknown plastic debris from a medical device failure. The material must be identified to determine if it matches the specified biocompatible polymer. Raman spectroscopy can identify polymers in seconds by matching their vibrational fingerprint to a spectral database.
         </div>
 
         <div style={{ padding: "3px 0", marginBottom: 14 }}>
-          <div style={{ fontSize: 10, fontWeight: 500, color: C.spec, marginBottom: 6 }}>Think of it this way:</div>
-          <div style={{ fontSize: 11, color: T.ink, lineHeight: 1.7 }}>
+          <div style={{ fontSize: 14.5, fontWeight: 500, color: C.spec, marginBottom: 6 }}>Think of it this way:</div>
+          <div style={{ fontSize: 16.5, color: T.ink, lineHeight: 1.78 }}>
             Like identifying a person by their voice -- every polymer has a unique set of vibrational "tones" that make up its Raman fingerprint. You record the unknown material's voice and compare it to a database of known polymer voices. A match score above 0.95 is a positive ID.
           </div>
         </div>
 
-        <div style={{ fontSize: 11, color: T.muted, marginBottom: 8 }}>
+        <div style={{ fontSize: 14.5, color: T.muted, marginBottom: 8 }}>
           <strong style={{ color: T.ink }}>Setup:</strong>
         </div>
         <div style={{ display: "flex", flexDirection: "column", gap: 4, marginBottom: 14 }}>
@@ -4228,7 +4298,7 @@ function RamanSection() {
           <InfoRow label="Database" value="Commercial spectral library (KnowItAll)" />
         </div>
 
-        <div style={{ fontSize: 11, color: T.muted, marginBottom: 8 }}>
+        <div style={{ fontSize: 14.5, color: T.muted, marginBottom: 8 }}>
           <strong style={{ color: T.ink }}>Raw Data -- Observed Peaks:</strong>
         </div>
         <div style={{ display: "flex", flexDirection: "column", gap: 4, marginBottom: 14 }}>
@@ -4240,7 +4310,7 @@ function RamanSection() {
           <InfoRow label="2904, 3054 cm⁻¹" value="C-H stretches" />
         </div>
 
-        <div style={{ fontSize: 11, color: T.muted, marginBottom: 8 }}>
+        <div style={{ fontSize: 14.5, color: T.muted, marginBottom: 8 }}>
           <strong style={{ color: T.ink }}>Calculations -- Database Matching:</strong>
         </div>
         <div style={{ display: "flex", flexDirection: "column", gap: 2, marginBottom: 14 }}>
@@ -4251,8 +4321,8 @@ function RamanSection() {
         </div>
 
         <div style={{ padding: "3px 0" }}>
-          <div style={{ fontSize: 9, letterSpacing: 2, color: C.spec, fontWeight: 500, marginBottom: 4, textTransform: "none" }}>Interpretation</div>
-          <div style={{ fontSize: 11, color: T.ink, lineHeight: 1.7 }}>
+          <div style={{ fontSize: 14, letterSpacing: 0.8, color: C.spec, fontWeight: 500, marginBottom: 6, textTransform: "none" }}>Interpretation</div>
+          <div style={{ fontSize: 16.5, color: T.ink, lineHeight: 1.78 }}>
             Material is polystyrene (PS). PS is NOT approved for this implantable medical device application -- the specification calls for PEEK or UHMWPE. This material mismatch explains the device failure, as PS has poor fatigue resistance and is not biocompatible for long-term implantation. Escalate to the quality assurance team immediately.
           </div>
         </div>
@@ -4287,93 +4357,105 @@ function PLSection() {
     <div style={{ display: "flex", flexDirection: "column", gap: 14 }}>
       <AnalogyBox text='A UV flashlight on a white T-shirt -- the shirt absorbs UV (invisible) and re-emits visible light (glows). Similarly, PL excites above the bandgap and captures emission at the bandgap energy.' />
 
-      <Card title="Photoluminescence" color={C.spec} formula="Excite above Eg → Emit at Eg">
-        <div style={{ fontSize: 12, color: T.ink, lineHeight: 1.7, marginBottom: 10 }}>
+      <Card title="Photoluminescence" color={C.spec} formula="Excite above E_g → Emit at E_g">
+        <div style={{ fontSize: 16.5, color: T.ink, lineHeight: 1.78, marginBottom: 10 }}>
           PL excites electrons above the bandgap with a laser. Electrons thermalize to the conduction band edge,
           then recombine radiatively, emitting photons at the bandgap energy. Defect emissions appear at sub-bandgap
           energies. Temperature quenching reduces intensity at high T.
         </div>
 
-        <svg viewBox="0 0 420 260" style={{ width: "100%", background: T.surface, borderRadius: 8, border: `1px solid ${T.border}` }}>
+        <svg viewBox="0 0 540 368" style={{ width: "100%", background: T.surface, borderRadius: 8, border: `1px solid ${T.border}` }}>
+          <defs>
+            <marker id="plArrow" markerWidth={6} markerHeight={4} refX={3} refY={2} orient="auto">
+              <path d="M0,0 L6,2 L0,4" fill={C.accent} />
+            </marker>
+          </defs>
           {/* Band diagram */}
-          <g transform="translate(30, 20)">
-            <text x={75} y={0} textAnchor="middle" fontSize={9} fill={C.spec} fontWeight={500}>Band Diagram</text>
+          <g transform="translate(26, 24)">
+            <text x={106} y={0} textAnchor="middle" fontSize={13.5} fill={C.spec} fontWeight={500}>Band Diagram</text>
 
             {/* Conduction band */}
-            <rect x={10} y={30} width={140} height={8} fill={tint(C.micro, "22")} stroke={C.micro} strokeWidth={1} />
-            <text x={160} y={37} fontSize={7} fill={C.micro}>CB</text>
+            <rect x={30} y={42} width={152} height={12} fill={tint(C.micro, "22")} stroke={C.micro} strokeWidth={1.1} />
+            <text x={188} y={52} fontSize={11.5} fill={C.micro} fontWeight={500}>CB</text>
 
             {/* Valence band */}
-            <rect x={10} y={130} width={140} height={8} fill={tint(C.spec, "22")} stroke={C.spec} strokeWidth={1} />
-            <text x={160} y={137} fontSize={7} fill={C.spec}>VB</text>
+            <rect x={30} y={182} width={152} height={12} fill={tint(C.spec, "22")} stroke={C.spec} strokeWidth={1.1} />
+            <text x={188} y={192} fontSize={11.5} fill={C.spec} fontWeight={500}>VB</text>
 
             {/* Bandgap */}
-            <line x1={5} y1={38} x2={5} y2={130} stroke={C.accent} strokeWidth={0.8} strokeDasharray="2,2" />
-            <text x={2} y={85} fontSize={7} fill={C.accent} transform="rotate(-90,2,85)">Eg = {bandgap} eV</text>
+            <line x1={20} y1={54} x2={20} y2={182} stroke={C.accent} strokeWidth={1} strokeDasharray="3,2" />
+            <text x={10} y={118} textAnchor="middle" fontSize={11.5} fill={C.accent} transform="rotate(-90,10,118)">{svgFx(`E_g = ${bandgap} eV`)}</text>
 
             {/* Defect level */}
-            <line x1={30} y1={130 - (bandgap - defectLvl) / bandgap * 92} x2={120} y2={130 - (bandgap - defectLvl) / bandgap * 92}
-              stroke={C.adv} strokeWidth={1} strokeDasharray="3,3" />
-            <text x={125} y={130 - (bandgap - defectLvl) / bandgap * 92 + 3} fontSize={6} fill={C.adv}>defect</text>
+            {(() => {
+              const defY = Math.max(76, Math.min(164, 182 - (bandgap - defectLvl) / bandgap * 128));
+              return (
+                <g>
+                  <line x1={44} y1={defY} x2={156} y2={defY} stroke={C.adv} strokeWidth={1.2} strokeDasharray="4,3" />
+                  <text x={162} y={defY + 4} fontSize={11} fill={C.adv} fontWeight={500}>defect</text>
+                </g>
+              );
+            })()}
 
             {/* Excitation arrow */}
             {canExcite && (
               <g>
-                <line x1={40} y1={134} x2={40} y2={25} stroke={C.surface} strokeWidth={1.5} markerEnd="url(#arrow)" />
-                <text x={25} y={80} fontSize={7} fill={C.surface}>hν_exc</text>
+                <line x1={74} y1={186} x2={74} y2={34} stroke={C.surface} strokeWidth={1.8} markerEnd="url(#plArrow)" />
+                <text x={68} y={120} textAnchor="end" fontSize={11} fill={C.surface} fontWeight={500}>{svgFx("hν_exc")}</text>
               </g>
             )}
 
             {/* Thermalization */}
             {canExcite && (
               <g>
-                <path d="M45,25 Q55,28 45,33 Q55,36 48,38" fill="none" stroke={C.accent} strokeWidth={0.8} />
-                <text x={60} y={28} fontSize={6} fill={C.accent}>therm.</text>
+                <path d="M78,34 Q88,37 78,42 Q88,45 81,48" fill="none" stroke={C.accent} strokeWidth={1} />
+                <text x={88} y={32} fontSize={11} fill={C.accent}>therm.</text>
               </g>
             )}
 
             {/* Radiative recombination */}
             {canExcite && animFrame > 30 && (
               <g>
-                <line x1={80} y1={38} x2={80} y2={130} stroke={C.spec} strokeWidth={2} markerEnd="url(#arrow)" />
+                <line x1={116} y1={54} x2={116} y2={182} stroke={C.spec} strokeWidth={2} markerEnd="url(#plArrow)" />
                 {/* Wavy photon */}
                 {[0, 1, 2].map(i => {
-                  const py = 84 + i * 5;
-                  const px = 85 + Math.sin(animFrame * 0.2 + i) * 4;
-                  return <circle key={i} cx={px} cy={py} r={1.5} fill={C.spec} opacity={0.7} />;
+                  const py = 114 + i * 7;
+                  const px = 123 + Math.sin(animFrame * 0.2 + i) * 4;
+                  return <circle key={i} cx={px} cy={py} r={2} fill={C.spec} opacity={0.75} />;
                 })}
-                <text x={95} y={90} fontSize={7} fill={C.spec} fontWeight={500}>PL</text>
-                <text x={95} y={100} fontSize={6} fill={C.spec}>{emWL.toFixed(0)} nm</text>
+                <text x={132} y={122} fontSize={11.5} fill={C.spec} fontWeight={500}>PL</text>
+                <text x={132} y={138} fontSize={11} fill={C.spec}>{emWL.toFixed(0)} nm</text>
               </g>
             )}
 
             {/* Electron */}
             {canExcite && (() => {
               const t = (animFrame % 60) / 60;
-              const ey = t < 0.4 ? 134 - t * (134 - 25) / 0.4 : t < 0.5 ? 25 + (t - 0.4) * 130 : 38;
-              return <circle cx={t < 0.5 ? 40 : 80} cy={ey} r={3} fill={C.micro} opacity={0.8} />;
+              const ey = t < 0.4 ? 186 - t * (186 - 34) / 0.4 : t < 0.5 ? 34 + (t - 0.4) * 200 : 54;
+              return <circle cx={t < 0.5 ? 74 : 116} cy={ey} r={3.8} fill={C.micro} opacity={0.85} />;
             })()}
           </g>
 
           {/* PL Spectrum */}
-          <g transform="translate(220, 20)">
-            <text x={85} y={0} textAnchor="middle" fontSize={9} fill={C.spec} fontWeight={500}>PL Spectrum</text>
-            <rect x={0} y={8} width={180} height={110} fill={T.panel} stroke={T.border} strokeWidth={1} rx={4} />
-            <line x1={15} y1={105} x2={170} y2={105} stroke={T.ink} strokeWidth={0.8} />
-            <line x1={15} y1={105} x2={15} y2={18} stroke={T.ink} strokeWidth={0.8} />
-            <text x={90} y={126} textAnchor="middle" fontSize={7} fill={T.muted}>Wavelength (nm)</text>
+          <g transform="translate(260, 24)">
+            <text x={130} y={0} textAnchor="middle" fontSize={13.5} fill={C.spec} fontWeight={500}>PL Spectrum</text>
+            <rect x={0} y={10} width={260} height={140} fill={T.panel} stroke={T.border} strokeWidth={1} rx={4} />
+            <line x1={18} y1={134} x2={244} y2={134} stroke={T.ink} strokeWidth={0.9} />
+            <line x1={18} y1={134} x2={18} y2={24} stroke={T.ink} strokeWidth={0.9} />
+            <text x={130} y={168} textAnchor="middle" fontSize={12} fill={T.muted}>Wavelength (nm)</text>
 
             {canExcite && (
               <g>
                 {/* Band-edge emission */}
                 {(() => {
-                  const px = 15 + (emWL - 300) / 900 * 150;
-                  const h = 60 * parseFloat(plIntensity);
+                  const px = 24 + Math.max(0, Math.min(1, (emWL - 200) / 1100)) * 212;
+                  const h = 70 * parseFloat(plIntensity);
+                  const lblX = Math.max(46, Math.min(218, px));
                   return (
                     <g>
-                      <path d={`M${px - 10} 105 Q${px} ${105 - h} ${px + 10} 105`}
-                        fill={tint(C.spec, "33")} stroke={C.spec} strokeWidth={1.5} />
-                      <text x={px} y={100 - h} textAnchor="middle" fontSize={6} fill={C.spec}>
+                      <path d={`M${px - 12} 134 Q${px} ${134 - h} ${px + 12} 134`}
+                        fill={tint(C.spec, "33")} stroke={C.spec} strokeWidth={1.6} />
+                      <text x={lblX} y={126 - h} textAnchor="middle" fontSize={11} fill={C.spec} fontWeight={500}>
                         {emWL.toFixed(0)} nm
                       </text>
                     </g>
@@ -4381,14 +4463,15 @@ function PLSection() {
                 })()}
                 {/* Defect emission */}
                 {(() => {
-                  const px = 15 + (defectWL - 300) / 900 * 150;
-                  const h = 25;
-                  if (px > 15 && px < 170) {
+                  const px = 24 + Math.max(0, Math.min(1, (defectWL - 200) / 1100)) * 212;
+                  const h = 30;
+                  const lblX = Math.max(46, Math.min(224, px));
+                  if (px > 24 && px < 240) {
                     return (
                       <g>
-                        <path d={`M${px - 12} 105 Q${px} ${105 - h} ${px + 12} 105`}
-                          fill={tint(C.adv, "22")} stroke={C.adv} strokeWidth={0.8} />
-                        <text x={px} y={100 - h} textAnchor="middle" fontSize={6} fill={C.adv}>defect</text>
+                        <path d={`M${px - 14} 134 Q${px} ${134 - h} ${px + 14} 134`}
+                          fill={tint(C.adv, "22")} stroke={C.adv} strokeWidth={1} />
+                        <text x={lblX} y={126 - h} textAnchor="middle" fontSize={11} fill={C.adv} fontWeight={500}>defect</text>
                       </g>
                     );
                   }
@@ -4397,43 +4480,44 @@ function PLSection() {
 
                 {/* Excitation marker */}
                 {(() => {
-                  const px = 15 + (excWL - 300) / 900 * 150;
+                  const px = 24 + Math.max(0, Math.min(1, (excWL - 200) / 1100)) * 212;
+                  const lblX = Math.max(54, Math.min(210, px));
                   return (
                     <g>
-                      <line x1={px} y1={105} x2={px} y2={20} stroke={C.surface} strokeWidth={0.8} strokeDasharray="2,2" />
-                      <text x={px} y={16} textAnchor="middle" fontSize={6} fill={C.surface}>exc. {excWL}nm</text>
+                      <line x1={px} y1={134} x2={px} y2={34} stroke={C.surface} strokeWidth={1} strokeDasharray="3,2" />
+                      <text x={lblX} y={28} textAnchor="middle" fontSize={11} fill={C.surface} fontWeight={500}>exc. {excWL}nm</text>
                     </g>
                   );
                 })()}
               </g>
             )}
             {!canExcite && (
-              <text x={90} y={60} textAnchor="middle" fontSize={10} fill={C.adv}>Excitation below bandgap!</text>
+              <text x={130} y={80} textAnchor="middle" fontSize={12.5} fill={C.adv} fontWeight={500}>Excitation below bandgap!</text>
             )}
           </g>
 
           {/* Temperature quenching note */}
-          <g transform="translate(220, 155)">
-            <text x={85} y={0} textAnchor="middle" fontSize={8} fill={T.ink}>Temperature effect on PL</text>
-            <rect x={0} y={5} width={170} height={50} fill={T.panel} stroke={T.border} strokeWidth={0.8} rx={3} />
+          <g transform="translate(260, 224)">
+            <text x={130} y={0} textAnchor="middle" fontSize={12.5} fill={T.ink} fontWeight={500}>Temperature effect on PL</text>
+            <rect x={0} y={10} width={260} height={74} fill={T.panel} stroke={T.border} strokeWidth={0.9} rx={4} />
             {/* Simple intensity vs T */}
             <polyline points={Array.from({ length: 50 }, (_, i) => {
               const t = 77 + i * 20;
-              const x = 10 + i * 3;
+              const x = 16 + i * 4.6;
               const inten = (1 - Math.exp(-0.1 / (0.0000862 * t)) * 0.3);
-              const y = 50 - inten * 35;
+              const y = 76 - inten * 52;
               return `${x},${y}`;
-            }).join(" ")} fill="none" stroke={C.spec} strokeWidth={1} />
-            <text x={80} y={62} textAnchor="middle" fontSize={6} fill={T.muted}>77 K → 1000 K</text>
+            }).join(" ")} fill="none" stroke={C.spec} strokeWidth={1.4} />
+            <text x={130} y={102} textAnchor="middle" fontSize={11.5} fill={T.muted}>77 K → 1000 K</text>
             {/* Current T marker */}
             {(() => {
-              const x = 10 + ((temperature - 77) / (1000 - 77)) * 150;
-              return <circle cx={x} cy={50 - parseFloat(plIntensity) * 35} r={3} fill={C.accent} />;
+              const x = 16 + Math.max(0, Math.min(1, (temperature - 77) / (1000 - 77))) * 226;
+              return <circle cx={x} cy={76 - parseFloat(plIntensity) * 52} r={4} fill={C.accent} />;
             })()}
           </g>
 
-          <text x={210} y={252} textAnchor="middle" fontSize={10} fill={T.muted}>
-            PL: Eg = {bandgap} eV, emit at {canExcite ? `${emWL.toFixed(0)} nm` : "---"}
+          <text x={270} y={354} textAnchor="middle" fontSize={13} fill={T.muted}>
+            {svgFx(`PL: E_g = ${bandgap} eV, emit at ${canExcite ? `${emWL.toFixed(0)} nm` : "---"}`)}
           </text>
         </svg>
 
@@ -4453,12 +4537,12 @@ function PLSection() {
         </div>
 
         <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr 1fr", gap: 8, marginTop: 10 }}>
-          <ResultBox label="EMISSION λ" value={canExcite ? `${emWL.toFixed(0)} nm` : "---"} color={C.spec} sub="band-edge" />
+          <ResultBox label="Emission λ" value={canExcite ? `${emWL.toFixed(0)} nm` : "---"} color={C.spec} sub="band-edge" />
           <ResultBox label="Defect emission" value={`${defectWL.toFixed(0)} nm`} color={C.adv} sub={`${defectLvl} eV below CB`} />
           <ResultBox label="PL Intensity" value={`${(parseFloat(plIntensity) * 100).toFixed(0)}%`} color={C.accent} sub={`T = ${temperature} K`} />
         </div>
 
-        <div style={{ marginTop: 10, fontSize: 11, color: T.muted, lineHeight: 1.6 }}>
+        <div style={{ marginTop: 10 }}>
           <InfoRow label="What it measures" value="Bandgap, defect states, recombination dynamics" />
           <InfoRow label="Resolution" value="~1 meV (low-T); ~1 μm spatial" />
           <InfoRow label="Sample" value="Semiconductors, quantum dots, phosphors" />
@@ -4468,12 +4552,12 @@ function PLSection() {
 
       {/* ─── Temperature-Dependent PL & Defect Toggle ─── */}
       <Card title="Temperature-Dependent PL" color={C.spec} formula="Peak broadening, shift & quenching with T">
-        <div style={{ fontSize: 12, color: T.ink, lineHeight: 1.7, marginBottom: 10 }}>
+        <div style={{ fontSize: 16.5, color: T.ink, lineHeight: 1.78, marginBottom: 10 }}>
           Observe how the PL spectrum changes with temperature: peak broadens, red-shifts, and quenches. Toggle the defect emission to see sub-bandgap luminescence.
         </div>
         <div style={{ display: "flex", gap: 6, marginBottom: 10 }}>
           <button onClick={() => setShowDefectPL(!showDefectPL)} style={{
-            padding: "5px 10px", borderRadius: 6, fontSize: 10, fontWeight: 500, cursor: "pointer", fontFamily: "inherit",
+            padding: "7px 13px", borderRadius: 6, fontSize: 14, fontWeight: 500, cursor: "pointer", fontFamily: "inherit", textAlign: "center",
             background: showDefectPL ? tint(C.adv, "18") : T.surface,
             border: showDefectPL ? `1.5px solid ${C.adv}` : `1px solid ${T.border}`,
             color: showDefectPL ? C.adv : T.muted
@@ -4482,18 +4566,18 @@ function PLSection() {
 
         <SliderRow label="Temperature" value={plTempDemo} min={10} max={600} step={5} onChange={setPlTempDemo} color={C.accent} unit=" K" format={v => v.toString()} />
 
-        <svg viewBox="0 0 500 232" style={{ width: "100%", background: T.surface, borderRadius: 8, border: `1px solid ${T.border}` }}>
-          <text x={250} y={18} textAnchor="middle" fontSize={11} fill={C.spec} fontWeight={500}>
-            PL Spectrum at {plTempDemo} K (Eg = {bandgap} eV)
+        <svg viewBox="0 0 540 278" style={{ width: "100%", background: T.surface, borderRadius: 8, border: `1px solid ${T.border}` }}>
+          <text x={270} y={22} textAnchor="middle" fontSize={14} fill={C.spec} fontWeight={500}>
+            {svgFx(`PL Spectrum at ${plTempDemo} K (E_g = ${bandgap} eV)`)}
           </text>
-          <line x1={50} y1={190} x2={470} y2={190} stroke={T.ink} strokeWidth={1} />
-          <line x1={50} y1={190} x2={50} y2={30} stroke={T.ink} strokeWidth={1} />
-          <text x={260} y={222} textAnchor="middle" fontSize={9} fill={T.muted}>Energy (eV)</text>
-          <text x={15} y={110} fontSize={8} fill={T.muted} transform="rotate(-90,15,110)">PL Intensity</text>
+          <line x1={56} y1={220} x2={512} y2={220} stroke={T.ink} strokeWidth={1} />
+          <line x1={56} y1={220} x2={56} y2={42} stroke={T.ink} strokeWidth={1} />
+          <text x={284} y={264} textAnchor="middle" fontSize={13} fill={T.muted}>Energy (eV)</text>
+          <text x={19} y={131} textAnchor="middle" fontSize={12.5} fill={T.muted} transform="rotate(-90,19,131)">PL Intensity</text>
           {/* Energy scale */}
           {[0.5, 1.0, 1.5, 2.0, 2.5, 3.0, 3.5].map(e => {
-            const x = 50 + (e - 0.3) / 3.7 * 420;
-            return x <= 470 ? <text key={e} x={x} y={202} textAnchor="middle" fontSize={7} fill={T.muted}>{e}</text> : null;
+            const x = 56 + (e - 0.3) / 3.7 * 456;
+            return x <= 512 ? <text key={e} x={x} y={238} textAnchor="middle" fontSize={11.5} fill={T.muted}>{e}</text> : null;
           })}
 
           {/* Band-edge PL peak */}
@@ -4502,23 +4586,23 @@ function PLSection() {
             const peakE = bandgap + thermalShift;
             const fwhm = 0.02 + plTempDemo * 0.0003;
             const intensity = Math.max(0.05, 1 - 0.5 * (1 - Math.exp(-500 / plTempDemo)));
-            const peakX = 50 + (peakE - 0.3) / 3.7 * 420;
-            const peakH = intensity * 140;
-            const peakW = fwhm * 420 / 3.7;
+            const peakX = 56 + (peakE - 0.3) / 3.7 * 456;
+            const peakH = intensity * 144;
+            const lblX = Math.max(120, Math.min(286, peakX));
 
             return (
               <g>
                 <path d={Array.from({ length: 80 }, (_, i) => {
                   const e = peakE - fwhm * 3 + i * fwhm * 6 / 80;
-                  const x = 50 + (e - 0.3) / 3.7 * 420;
+                  const x = 56 + (e - 0.3) / 3.7 * 456;
                   const gauss = intensity * Math.exp(-0.5 * Math.pow((e - peakE) / (fwhm * 0.5), 2));
-                  const y = 190 - gauss * 140;
+                  const y = 220 - gauss * 144;
                   return (i === 0 ? "M" : "L") + `${x},${y}`;
-                }).join(" ")} fill={tint(C.spec, "33")} stroke={C.spec} strokeWidth={1.5} />
-                <text x={peakX} y={190 - peakH - 8} textAnchor="middle" fontSize={8} fill={C.spec} fontWeight={500}>
+                }).join(" ")} fill={tint(C.spec, "33")} stroke={C.spec} strokeWidth={1.6} />
+                <text x={lblX} y={Math.max(66, 220 - peakH - 10)} textAnchor="middle" fontSize={11.5} fill={C.spec} fontWeight={500}>
                   Band-edge: {peakE.toFixed(3)} eV
                 </text>
-                <text x={peakX} y={190 - peakH - 18} textAnchor="middle" fontSize={7} fill={T.muted}>
+                <text x={lblX} y={Math.max(50, 220 - peakH - 26)} textAnchor="middle" fontSize={11} fill={T.muted}>
                   FWHM: {(fwhm * 1000).toFixed(0)} meV
                 </text>
               </g>
@@ -4528,54 +4612,55 @@ function PLSection() {
           {/* Defect peak */}
           {showDefectPL && (() => {
             const defE = bandgap - defectLvl;
-            const defX = 50 + (defE - 0.3) / 3.7 * 420;
+            const defX = 56 + (defE - 0.3) / 3.7 * 456;
             const defFwhm = 0.08 + plTempDemo * 0.0002;
             const defInt = 0.3 * Math.exp(-plTempDemo * 0.002);
-            if (defX < 50 || defX > 470) return null;
+            if (defX < 56 || defX > 512) return null;
+            const lblX = Math.max(110, Math.min(300, defX));
             return (
               <g>
                 <path d={Array.from({ length: 60 }, (_, i) => {
                   const e = defE - defFwhm * 3 + i * defFwhm * 6 / 60;
-                  const x = 50 + (e - 0.3) / 3.7 * 420;
+                  const x = 56 + (e - 0.3) / 3.7 * 456;
                   const gauss = defInt * Math.exp(-0.5 * Math.pow((e - defE) / (defFwhm * 0.5), 2));
-                  const y = 190 - gauss * 140;
+                  const y = 220 - gauss * 144;
                   return (i === 0 ? "M" : "L") + `${x},${y}`;
-                }).join(" ")} fill={tint(C.adv, "22")} stroke={C.adv} strokeWidth={1.2} />
-                <text x={defX} y={190 - defInt * 140 - 8} textAnchor="middle" fontSize={8} fill={C.adv}>Defect: {defE.toFixed(2)} eV</text>
+                }).join(" ")} fill={tint(C.adv, "22")} stroke={C.adv} strokeWidth={1.3} />
+                <text x={lblX} y={Math.min(208, 220 - defInt * 144 - 10)} textAnchor="middle" fontSize={11} fill={C.adv} fontWeight={500}>Defect: {defE.toFixed(2)} eV</text>
               </g>
             );
           })()}
 
           {/* Temperature indicators */}
-          <g transform="translate(380, 40)">
-            <text x={0} y={0} fontSize={8} fill={T.ink} fontWeight={500}>Effects at {plTempDemo} K:</text>
-            <text x={0} y={15} fontSize={7} fill={C.spec}>Peak shift: {(-0.0004 * plTempDemo * 1000).toFixed(0)} meV</text>
-            <text x={0} y={28} fontSize={7} fill={C.accent}>Broadening: {(20 + plTempDemo * 0.3).toFixed(0)} meV</text>
-            <text x={0} y={41} fontSize={7} fill={C.adv}>Quenching: {((1 - Math.max(0.05, 1 - 0.5 * (1 - Math.exp(-500 / plTempDemo)))) * 100).toFixed(0)}%</text>
+          <g transform="translate(362, 52)">
+            <text x={0} y={0} fontSize={12} fill={T.ink} fontWeight={500}>Effects at {plTempDemo} K:</text>
+            <text x={0} y={20} fontSize={11.5} fill={C.spec}>Peak shift: {(-0.0004 * plTempDemo * 1000).toFixed(0)} meV</text>
+            <text x={0} y={38} fontSize={11.5} fill={C.accent}>Broadening: {(20 + plTempDemo * 0.3).toFixed(0)} meV</text>
+            <text x={0} y={56} fontSize={11.5} fill={C.adv}>Quenching: {((1 - Math.max(0.05, 1 - 0.5 * (1 - Math.exp(-500 / plTempDemo)))) * 100).toFixed(0)}%</text>
           </g>
         </svg>
 
-        <div style={{ padding: "3px 0", marginTop: 10 }}>
-          <div style={{ fontSize: 9, letterSpacing: 2, color: C.spec, fontWeight: 500, marginBottom: 4, textTransform: "none" }}>Key Insight</div>
-          <div style={{ fontSize: 11, color: T.ink, lineHeight: 1.6 }}>
+        <div style={{ padding: "4px 0", marginTop: 10 }}>
+          <div style={{ fontSize: 14, letterSpacing: 0.8, color: C.spec, fontWeight: 500, marginBottom: 5, textTransform: "none" }}>Key Insight</div>
+          <div style={{ fontSize: 16.5, color: T.ink, lineHeight: 1.78 }}>
             Low-temperature PL (4-10 K) is a powerful diagnostic: sharp peaks reveal bound excitons, donor-acceptor pairs, and specific defect identities. At room temperature, thermal broadening washes out these details. The defect peak often dominates at low T because non-radiative pathways are frozen out.
           </div>
         </div>
       </Card>
 
       <Card title="Numerical Example: A Day in the PL Lab" color={C.spec} formula="PL of GaAs wafer at 10 K">
-        <div style={{ fontSize: 12, color: T.ink, lineHeight: 1.7, marginBottom: 14 }}>
+        <div style={{ fontSize: 16.5, color: T.ink, lineHeight: 1.78, marginBottom: 14 }}>
           <strong>The Experiment:</strong> A GaAs wafer supplier claims their new wafer has "ultra-high purity" suitable for high-electron-mobility transistor (HEMT) fabrication. Low-temperature PL is the gold standard for evaluating semiconductor crystal quality -- defects and impurities that are invisible to XRD or even TEM show up as telltale emission peaks. You mount the wafer on the cold finger of a closed-cycle helium cryostat, cool to 10 K, and focus a 532 nm laser on the surface.
         </div>
 
         <div style={{ padding: "3px 0", marginBottom: 14 }}>
-          <div style={{ fontSize: 10, fontWeight: 500, color: C.spec, marginBottom: 6 }}>Think of it this way:</div>
-          <div style={{ fontSize: 11, color: T.ink, lineHeight: 1.7 }}>
+          <div style={{ fontSize: 14.5, fontWeight: 500, color: C.spec, marginBottom: 6 }}>Think of it this way:</div>
+          <div style={{ fontSize: 16.5, color: T.ink, lineHeight: 1.78 }}>
             Imagine throwing a ball high into the air (excitation) and listening to the sound it makes when it lands (emission). A perfectly smooth floor makes one clean "thud" at a single pitch. But if there are holes or bumps (defects), the ball makes additional sounds at different pitches. Low-temperature PL works the same way: a perfect crystal emits one sharp peak at the bandgap energy, but defects create additional peaks at lower energies.
           </div>
         </div>
 
-        <div style={{ fontSize: 11, color: T.muted, marginBottom: 8 }}>
+        <div style={{ fontSize: 14.5, color: T.muted, marginBottom: 8 }}>
           <strong style={{ color: T.ink }}>Step 1 -- Set Up the Measurement:</strong>
         </div>
         <div style={{ display: "flex", flexDirection: "column", gap: 4, marginBottom: 14 }}>
@@ -4587,7 +4672,7 @@ function PLSection() {
           <InfoRow label="Why 10 K?" value="Thermal broadening frozen out; defect peaks resolved" />
         </div>
 
-        <div style={{ fontSize: 11, color: T.muted, marginBottom: 8 }}>
+        <div style={{ fontSize: 14.5, color: T.muted, marginBottom: 8 }}>
           <strong style={{ color: T.ink }}>Step 2 -- What the Detector Records:</strong>
         </div>
         <div style={{ display: "flex", flexDirection: "column", gap: 4, marginBottom: 14 }}>
@@ -4598,7 +4683,7 @@ function PLSection() {
           <InfoRow label="Peak 1 FWHM" value="3.2 meV (extremely narrow)" />
         </div>
 
-        <div style={{ fontSize: 11, color: T.muted, marginBottom: 8 }}>
+        <div style={{ fontSize: 14.5, color: T.muted, marginBottom: 8 }}>
           <strong style={{ color: T.ink }}>Step 3 -- Identify Peak 1 (the Dominant Emission):</strong>
         </div>
         <div style={{ display: "flex", flexDirection: "column", gap: 2, marginBottom: 14 }}>
@@ -4609,7 +4694,7 @@ function PLSection() {
           <CalcRow eq="5 meV ≈ exciton binding energy" result="→ Free exciton (FX) peak" color={C.spec} />
         </div>
 
-        <div style={{ fontSize: 11, color: T.muted, marginBottom: 8 }}>
+        <div style={{ fontSize: 14.5, color: T.muted, marginBottom: 8 }}>
           <strong style={{ color: T.ink }}>Step 4 -- Identify Peak 2:</strong>
         </div>
         <div style={{ display: "flex", flexDirection: "column", gap: 2, marginBottom: 14 }}>
@@ -4619,7 +4704,7 @@ function PLSection() {
           <CalcRow eq="DAP involves residual Si donor + C acceptor" result="Common in GaAs" color={C.spec} />
         </div>
 
-        <div style={{ fontSize: 11, color: T.muted, marginBottom: 8 }}>
+        <div style={{ fontSize: 14.5, color: T.muted, marginBottom: 8 }}>
           <strong style={{ color: T.ink }}>Full PL Assessment:</strong>
         </div>
         <div style={{ display: "flex", flexDirection: "column", gap: 4, marginBottom: 14 }}>
@@ -4631,32 +4716,32 @@ function PLSection() {
         </div>
 
         <div style={{ padding: "3px 0" }}>
-          <div style={{ fontSize: 9, letterSpacing: 2, color: C.spec, fontWeight: 500, marginBottom: 4, textTransform: "none" }}>Interpretation -- What This Tells the Engineer</div>
-          <div style={{ fontSize: 11, color: T.ink, lineHeight: 1.7 }}>
+          <div style={{ fontSize: 14, letterSpacing: 0.8, color: C.spec, fontWeight: 500, marginBottom: 6, textTransform: "none" }}>Interpretation -- What This Tells the Engineer</div>
+          <div style={{ fontSize: 16.5, color: T.ink, lineHeight: 1.78 }}>
             The dominant free exciton peak with FWHM of only 3.2 meV is the hallmark of a high-quality GaAs crystal. In poor material, the FX peak would be broad (&gt; 10 meV) or absent entirely, replaced by defect-related bands. The weak DAP peak tells you there are some residual Si and C impurities, but the high FX/DAP intensity ratio (&gt; 10) means these are at very low concentrations.
           </div>
-          <div style={{ fontSize: 11, color: T.ink, lineHeight: 1.7, marginTop: 8 }}>
+          <div style={{ fontSize: 16.5, color: T.ink, lineHeight: 1.78, marginTop: 10 }}>
             The absence of deep-level emission (no broad bands below 1.3 eV) means there are no significant EL2 deep traps or dislocation networks. This wafer is indeed high quality and suitable for HEMT epitaxy.
           </div>
-          <div style={{ fontSize: 11, color: T.ink, lineHeight: 1.7, marginTop: 8 }}>
+          <div style={{ fontSize: 16.5, color: T.ink, lineHeight: 1.78, marginTop: 10 }}>
             <strong>Bottom line:</strong> The supplier's claim holds up. If the FX peak had been absent and you saw only DAP or broad defect bands, you would reject the wafer. PL at 10 K is far more sensitive to crystal quality than room-temperature PL, where thermal broadening masks everything.
           </div>
         </div>
       </Card>
 
       <Card title="Numerical Example 2: CdTe Solar Cell Defect Analysis" color={C.spec} formula="PL mapping of good vs underperforming CdTe solar cells">
-        <div style={{ fontSize: 12, color: T.ink, lineHeight: 1.7, marginBottom: 14 }}>
+        <div style={{ fontSize: 16.5, color: T.ink, lineHeight: 1.78, marginBottom: 14 }}>
           <strong>The Experiment:</strong> Two CdTe solar cells from the same batch -- one achieves 15% efficiency, the other only 11%. PL mapping can reveal why one underperforms by visualizing defect distributions across the cell area with micrometer resolution.
         </div>
 
         <div style={{ padding: "3px 0", marginBottom: 14 }}>
-          <div style={{ fontSize: 10, fontWeight: 500, color: C.spec, marginBottom: 6 }}>Think of it this way:</div>
-          <div style={{ fontSize: 11, color: T.ink, lineHeight: 1.7 }}>
+          <div style={{ fontSize: 14.5, fontWeight: 500, color: C.spec, marginBottom: 6 }}>Think of it this way:</div>
+          <div style={{ fontSize: 16.5, color: T.ink, lineHeight: 1.78 }}>
             Imagine two glow-in-the-dark posters. One glows uniformly bright -- a healthy cell. The other has dark patches (defects eating the glow) and glows a slightly different color in places (wrong energy emission). PL mapping creates a glow-map of the solar cell, showing exactly where the defects are hiding and stealing energy.
           </div>
         </div>
 
-        <div style={{ fontSize: 11, color: T.muted, marginBottom: 8 }}>
+        <div style={{ fontSize: 14.5, color: T.muted, marginBottom: 8 }}>
           <strong style={{ color: T.ink }}>Setup:</strong>
         </div>
         <div style={{ display: "flex", flexDirection: "column", gap: 4, marginBottom: 14 }}>
@@ -4666,7 +4751,7 @@ function PLSection() {
           <InfoRow label="Also collected" value="Point spectra at selected locations" />
         </div>
 
-        <div style={{ fontSize: 11, color: T.muted, marginBottom: 8 }}>
+        <div style={{ fontSize: 14.5, color: T.muted, marginBottom: 8 }}>
           <strong style={{ color: T.ink }}>Raw Data:</strong>
         </div>
         <div style={{ display: "flex", flexDirection: "column", gap: 4, marginBottom: 14 }}>
@@ -4676,7 +4761,7 @@ function PLSection() {
           <InfoRow label="PL map of bad cell" value="Dark spots at grain boundaries" />
         </div>
 
-        <div style={{ fontSize: 11, color: T.muted, marginBottom: 8 }}>
+        <div style={{ fontSize: 14.5, color: T.muted, marginBottom: 8 }}>
           <strong style={{ color: T.ink }}>Calculations -- Defect Analysis:</strong>
         </div>
         <div style={{ display: "flex", flexDirection: "column", gap: 2, marginBottom: 14 }}>
@@ -4688,26 +4773,26 @@ function PLSection() {
         </div>
 
         <div style={{ padding: "3px 0" }}>
-          <div style={{ fontSize: 9, letterSpacing: 2, color: C.spec, fontWeight: 500, marginBottom: 4, textTransform: "none" }}>Interpretation</div>
-          <div style={{ fontSize: 11, color: T.ink, lineHeight: 1.7 }}>
+          <div style={{ fontSize: 14, letterSpacing: 0.8, color: C.spec, fontWeight: 500, marginBottom: 6, textTransform: "none" }}>Interpretation</div>
+          <div style={{ fontSize: 16.5, color: T.ink, lineHeight: 1.78 }}>
             The underperforming cell has extensive cadmium vacancy defects (0.26 eV level) acting as non-radiative and sub-gap recombination centers. The PL map shows these defects concentrate at grain boundaries -- consistent with Cd out-diffusion during CdCl₂ treatment. Fix: anneal in Cd-rich atmosphere to fill vacancies, or optimize CdCl₂ treatment temperature to reduce Cd loss.
           </div>
         </div>
       </Card>
 
       <Card title="Numerical Example 3: GaN LED Quality Assessment" color={C.spec} formula="Low-temperature PL of GaN LED wafer">
-        <div style={{ fontSize: 12, color: T.ink, lineHeight: 1.7, marginBottom: 14 }}>
+        <div style={{ fontSize: 16.5, color: T.ink, lineHeight: 1.78, marginBottom: 14 }}>
           <strong>The Experiment:</strong> A GaN LED wafer arrives from a new supplier. Before committing to fabrication, you assess material quality using low-temperature PL at 10 K, which resolves excitonic features and defect bands that room-temperature PL blurs together.
         </div>
 
         <div style={{ padding: "3px 0", marginBottom: 14 }}>
-          <div style={{ fontSize: 10, fontWeight: 500, color: C.spec, marginBottom: 6 }}>Think of it this way:</div>
-          <div style={{ fontSize: 11, color: T.ink, lineHeight: 1.7 }}>
+          <div style={{ fontSize: 14.5, fontWeight: 500, color: C.spec, marginBottom: 6 }}>Think of it this way:</div>
+          <div style={{ fontSize: 16.5, color: T.ink, lineHeight: 1.78 }}>
             Think of listening to an orchestra in a quiet concert hall vs a noisy street. At low temperature (quiet hall), you hear every instrument clearly -- the sharp violin (free exciton), the faint oboe (donor-bound exciton), and any off-key notes (defects). At room temperature (noisy street), everything blurs into a single hum and you miss the details.
           </div>
         </div>
 
-        <div style={{ fontSize: 11, color: T.muted, marginBottom: 8 }}>
+        <div style={{ fontSize: 14.5, color: T.muted, marginBottom: 8 }}>
           <strong style={{ color: T.ink }}>Setup:</strong>
         </div>
         <div style={{ display: "flex", flexDirection: "column", gap: 4, marginBottom: 14 }}>
@@ -4716,7 +4801,7 @@ function PLSection() {
           <InfoRow label="Spectrometer" value="High-resolution, 0.75 m focal length" />
         </div>
 
-        <div style={{ fontSize: 11, color: T.muted, marginBottom: 8 }}>
+        <div style={{ fontSize: 14.5, color: T.muted, marginBottom: 8 }}>
           <strong style={{ color: T.ink }}>Raw Data:</strong>
         </div>
         <div style={{ display: "flex", flexDirection: "column", gap: 4, marginBottom: 14 }}>
@@ -4726,7 +4811,7 @@ function PLSection() {
           <InfoRow label="Green band at 500 nm?" value="Not detected" />
         </div>
 
-        <div style={{ fontSize: 11, color: T.muted, marginBottom: 8 }}>
+        <div style={{ fontSize: 14.5, color: T.muted, marginBottom: 8 }}>
           <strong style={{ color: T.ink }}>Calculations -- Peak Identification:</strong>
         </div>
         <div style={{ display: "flex", flexDirection: "column", gap: 2, marginBottom: 14 }}>
@@ -4739,26 +4824,26 @@ function PLSection() {
         </div>
 
         <div style={{ padding: "3px 0" }}>
-          <div style={{ fontSize: 9, letterSpacing: 2, color: C.spec, fontWeight: 500, marginBottom: 4, textTransform: "none" }}>Interpretation</div>
-          <div style={{ fontSize: 11, color: T.ink, lineHeight: 1.7 }}>
-            Excellent material quality. The sharp D⁰X peak (FWHM = 2.1 meV) indicates low dislocation density (below 10⁸ cm⁻²). Yellow band is minimal (YB/NBE = 0.02 -- good wafers have less than 0.05). The dominant near-band-edge emission means radiative recombination will be efficient for LED operation. Approved for fabrication.
+          <div style={{ fontSize: 14, letterSpacing: 0.8, color: C.spec, fontWeight: 500, marginBottom: 6, textTransform: "none" }}>Interpretation</div>
+          <div style={{ fontSize: 16.5, color: T.ink, lineHeight: 1.78 }}>
+            Excellent material quality. The sharp D⁰X peak (FWHM of 2.1 meV) indicates low dislocation density (below 10⁸ cm⁻²). Yellow band is minimal (YB/NBE = 0.02 -- good wafers have less than 0.05). The dominant near-band-edge emission means radiative recombination will be efficient for LED operation. Approved for fabrication.
           </div>
         </div>
       </Card>
 
       <Card title="Numerical Example 4: Quantum Dot Size from PL Peak Position" color={C.spec} formula="CdSe QD sizing via quantum confinement blueshift">
-        <div style={{ fontSize: 12, color: T.ink, lineHeight: 1.7, marginBottom: 14 }}>
+        <div style={{ fontSize: 16.5, color: T.ink, lineHeight: 1.78, marginBottom: 14 }}>
           <strong>The Experiment:</strong> You synthesized CdSe quantum dots and need to measure their size. The PL peak position directly gives you the size through quantum confinement -- smaller dots have larger bandgaps and emit at shorter wavelengths. This is much faster than TEM for routine quality control.
         </div>
 
         <div style={{ padding: "3px 0", marginBottom: 14 }}>
-          <div style={{ fontSize: 10, fontWeight: 500, color: C.spec, marginBottom: 6 }}>Think of it this way:</div>
-          <div style={{ fontSize: 11, color: T.ink, lineHeight: 1.7 }}>
+          <div style={{ fontSize: 14.5, fontWeight: 500, color: C.spec, marginBottom: 6 }}>Think of it this way:</div>
+          <div style={{ fontSize: 16.5, color: T.ink, lineHeight: 1.78 }}>
             Think of organ pipes -- shorter pipes produce higher-pitched sounds, longer pipes produce lower-pitched sounds. Quantum dots work the same way: smaller dots confine electrons into a tighter space, raising the energy (blueshift), while larger dots let electrons spread out, lowering the energy (redshift). The color of the glow tells you the size.
           </div>
         </div>
 
-        <div style={{ fontSize: 11, color: T.muted, marginBottom: 8 }}>
+        <div style={{ fontSize: 14.5, color: T.muted, marginBottom: 8 }}>
           <strong style={{ color: T.ink }}>Setup:</strong>
         </div>
         <div style={{ display: "flex", flexDirection: "column", gap: 4, marginBottom: 14 }}>
@@ -4767,7 +4852,7 @@ function PLSection() {
           <InfoRow label="Measurement" value="PL peak wavelength and FWHM" />
         </div>
 
-        <div style={{ fontSize: 11, color: T.muted, marginBottom: 8 }}>
+        <div style={{ fontSize: 14.5, color: T.muted, marginBottom: 8 }}>
           <strong style={{ color: T.ink }}>Raw Data:</strong>
         </div>
         <div style={{ display: "flex", flexDirection: "column", gap: 4, marginBottom: 14 }}>
@@ -4776,7 +4861,7 @@ function PLSection() {
           <InfoRow label="Bulk CdSe bandgap (300 K)" value="1.74 eV" />
         </div>
 
-        <div style={{ fontSize: 11, color: T.muted, marginBottom: 8 }}>
+        <div style={{ fontSize: 14.5, color: T.muted, marginBottom: 8 }}>
           <strong style={{ color: T.ink }}>Calculations -- Size Determination:</strong>
         </div>
         <div style={{ display: "flex", flexDirection: "column", gap: 2, marginBottom: 14 }}>
@@ -4787,8 +4872,8 @@ function PLSection() {
         </div>
 
         <div style={{ padding: "3px 0" }}>
-          <div style={{ fontSize: 9, letterSpacing: 2, color: C.spec, fontWeight: 500, marginBottom: 4, textTransform: "none" }}>Interpretation</div>
-          <div style={{ fontSize: 11, color: T.ink, lineHeight: 1.7 }}>
+          <div style={{ fontSize: 14, letterSpacing: 0.8, color: C.spec, fontWeight: 500, marginBottom: 6, textTransform: "none" }}>Interpretation</div>
+          <div style={{ fontSize: 16.5, color: T.ink, lineHeight: 1.78 }}>
             CdSe quantum dots are ~2.9 nm diameter with narrow size distribution (5%). The green emission at 545 nm is useful for display applications. If you wanted red emission (620 nm), you would grow them larger (~4.5 nm). The narrow FWHM confirms excellent synthesis size control -- PL is much faster than TEM for routine QD size checking and can measure thousands of dots simultaneously (TEM measures them one at a time).
           </div>
         </div>
@@ -4822,109 +4907,110 @@ function UVVisSection() {
       <AnalogyBox text="Colored glass filtering white light -- the glass absorbs certain wavelengths and transmits others. UV-Vis measures which wavelengths are absorbed and by how much, revealing concentration (Beer-Lambert) or bandgap (Tauc)." />
 
       <Card title="UV-Vis Spectroscopy" color={C.spec} formula="A = εcl (Beer-Lambert)">
-        <div style={{ fontSize: 12, color: T.ink, lineHeight: 1.7, marginBottom: 10 }}>
+        <div style={{ fontSize: 16.5, color: T.ink, lineHeight: 1.78, marginBottom: 10 }}>
           UV-Vis measures absorption/transmission of light (200-800 nm). Beer-Lambert law relates absorbance to
-          concentration. For semiconductors, the Tauc plot extracts the bandgap: (αhν)^n vs hν,
+          concentration. For semiconductors, the Tauc plot extracts the bandgap: (αhν)<sup>n</sup> vs hν,
           where n = 2 (direct) or 1/2 (indirect).
         </div>
 
-        <svg viewBox="0 0 420 260" style={{ width: "100%", background: T.surface, borderRadius: 8, border: `1px solid ${T.border}` }}>
+        <svg viewBox="0 0 540 368" style={{ width: "100%", background: T.surface, borderRadius: 8, border: `1px solid ${T.border}` }}>
           {/* Cuvette diagram */}
-          <g transform="translate(30, 30)">
-            <text x={55} y={0} textAnchor="middle" fontSize={9} fill={C.spec} fontWeight={500}>Beer-Lambert</text>
+          <g transform="translate(24, 24)">
+            <text x={106} y={0} textAnchor="middle" fontSize={13.5} fill={C.spec} fontWeight={500}>Beer-Lambert</text>
 
             {/* Light source */}
-            <circle cx={0} cy={60} r={12} fill={tint(C.accent, "44")} stroke={C.accent} strokeWidth={1} />
-            <text x={0} y={63} textAnchor="middle" fontSize={7} fill={C.accent}>I₀</text>
+            <circle cx={24} cy={68} r={16} fill={tint(C.accent, "44")} stroke={C.accent} strokeWidth={1.2} />
+            <text x={24} y={72} textAnchor="middle" fontSize={12} fill={C.accent} fontWeight={500}>I₀</text>
 
             {/* Light beam going in */}
             {[0, 1, 2, 3].map(i => {
-              const x = 15 + ((animFrame * 1.5 + i * 20) % 80);
-              const opacity = x < 55 ? 1 : transmittance / 100;
+              const x = 44 + ((animFrame * 1.5 + i * 28) % 124);
+              const opacity = x < 105 ? 1 : Math.max(0.25, transmittance / 100);
               return (
-                <circle key={i} cx={x} cy={60} r={2} fill={C.accent} opacity={opacity * 0.8} />
+                <circle key={i} cx={x} cy={68} r={2.8} fill={C.accent} opacity={opacity * 0.85} />
               );
             })}
 
             {/* Cuvette */}
-            <rect x={30} y={35} width={50} height={50} fill={C.spec + `${Math.min(99, Math.floor(absorbance * 30))}`}
-              stroke={T.ink} strokeWidth={1} rx={2} />
-            <text x={55} y={60} textAnchor="middle" fontSize={7} fill={T.panel}>l = {pathLen} cm</text>
-            <text x={55} y={72} textAnchor="middle" fontSize={6} fill={T.panel}>c = {conc}</text>
+            <rect x={66} y={36} width={78} height={64} fill={tint(C.spec, Math.min(140, Math.max(24, Math.floor(absorbance * 35))).toString(16).padStart(2, "0"))}
+              stroke={T.ink} strokeWidth={1.2} rx={3} />
+            <text x={105} y={62} textAnchor="middle" fontSize={11} fill={T.ink} fontWeight={500}>l = {pathLen} cm</text>
+            <text x={105} y={80} textAnchor="middle" fontSize={11} fill={T.ink}>c = {conc}</text>
 
             {/* Transmitted light */}
-            <line x1={80} y1={60} x2={110} y2={60} stroke={C.accent} strokeWidth={1} opacity={transmittance / 100} />
-            <circle cx={115} cy={60} r={8} fill={tint(C.accent, "22")} stroke={C.accent} strokeWidth={0.8} />
-            <text x={115} y={63} textAnchor="middle" fontSize={6} fill={C.accent}>I</text>
+            <line x1={144} y1={68} x2={171} y2={68} stroke={C.accent} strokeWidth={1.3} opacity={Math.max(0.25, transmittance / 100)} />
+            <circle cx={186} cy={68} r={13} fill={tint(C.accent, "22")} stroke={C.accent} strokeWidth={1} />
+            <text x={186} y={72} textAnchor="middle" fontSize={12} fill={C.accent} fontWeight={500}>I</text>
 
             {/* Path length arrow */}
-            <line x1={30} y1={92} x2={80} y2={92} stroke={T.ink} strokeWidth={0.8} />
-            <text x={55} y={102} textAnchor="middle" fontSize={7} fill={T.muted}>l</text>
+            <line x1={66} y1={112} x2={144} y2={112} stroke={T.ink} strokeWidth={1} />
+            <text x={105} y={128} textAnchor="middle" fontSize={11.5} fill={T.muted}>l</text>
           </g>
 
           {/* Tauc plot */}
-          <g transform="translate(220, 20)">
-            <text x={85} y={0} textAnchor="middle" fontSize={9} fill={C.spec} fontWeight={500}>Tauc Plot</text>
-            <rect x={0} y={8} width={180} height={110} fill={T.panel} stroke={T.border} strokeWidth={1} rx={4} />
-            <line x1={20} y1={105} x2={170} y2={105} stroke={T.ink} strokeWidth={0.8} />
-            <line x1={20} y1={105} x2={20} y2={18} stroke={T.ink} strokeWidth={0.8} />
-            <text x={95} y={126} textAnchor="middle" fontSize={7} fill={T.muted}>hν (eV)</text>
-            <text x={8} y={60} fontSize={7} fill={T.muted} transform="rotate(-90,8,60)">(αhν)^n</text>
+          <g transform="translate(256, 24)">
+            <text x={132} y={0} textAnchor="middle" fontSize={13.5} fill={C.spec} fontWeight={500}>Tauc Plot</text>
+            <rect x={0} y={10} width={264} height={140} fill={T.panel} stroke={T.border} strokeWidth={1} rx={4} />
+            <line x1={38} y1={130} x2={248} y2={130} stroke={T.ink} strokeWidth={0.9} />
+            <line x1={38} y1={130} x2={38} y2={24} stroke={T.ink} strokeWidth={0.9} />
+            <text x={132} y={168} textAnchor="middle" fontSize={12} fill={T.muted}>hν (eV)</text>
+            <text x={18} y={77} textAnchor="middle" fontSize={11.5} fill={T.muted} transform="rotate(-90,18,77)">{svgFx("(αhν)^n")}</text>
 
             {/* Tauc curve */}
             <polyline points={Array.from({ length: 80 }, (_, i) => {
               const hv = 1.0 + i * 0.05;
-              const x = 20 + (hv - 1.0) / 4.0 * 145;
-              const alpha = hv > bg ? Math.pow(hv - bg, 1 / n) * 50 : 0;
-              const y = 105 - Math.min(85, alpha);
+              const x = 38 + (hv - 1.0) / 4.0 * 204;
+              const alpha = hv > bg ? Math.pow(hv - bg, 1 / n) * 56 : 0;
+              const y = 130 - Math.min(98, alpha);
               return `${x},${y}`;
-            }).join(" ")} fill="none" stroke={C.spec} strokeWidth={1.5} />
+            }).join(" ")} fill="none" stroke={C.spec} strokeWidth={1.6} />
 
             {/* Linear extrapolation */}
             {(() => {
-              const bgx = 20 + (bg - 1.0) / 4.0 * 145;
+              const bgx = Math.max(42, Math.min(242, 38 + (bg - 1.0) / 4.0 * 204));
+              const lblX = Math.max(76, Math.min(212, bgx));
               return (
                 <g>
-                  <line x1={bgx} y1={105} x2={bgx + 40} y2={60} stroke={C.adv} strokeWidth={1} strokeDasharray="3,3" />
-                  <circle cx={bgx} cy={105} r={3} fill={C.adv} />
-                  <text x={bgx} y={115} textAnchor="middle" fontSize={7} fill={C.adv} fontWeight={500}>Eg = {bg} eV</text>
+                  <line x1={bgx} y1={130} x2={Math.min(246, bgx + 48)} y2={76} stroke={C.adv} strokeWidth={1.2} strokeDasharray="3,3" />
+                  <circle cx={bgx} cy={130} r={3.5} fill={C.adv} />
+                  <text x={lblX} y={145} textAnchor="middle" fontSize={11} fill={C.adv} fontWeight={500}>{svgFx(`E_g = ${bg} eV`)}</text>
                 </g>
               );
             })()}
 
-            <text x={155} y={25} fontSize={7} fill={T.muted}>n = {n}</text>
-            <text x={155} y={35} fontSize={7} fill={T.muted}>{isDirect ? "direct" : "indirect"}</text>
+            <text x={248} y={32} textAnchor="end" fontSize={11.5} fill={T.muted}>n = {n}</text>
+            <text x={248} y={48} textAnchor="end" fontSize={11.5} fill={T.muted}>{isDirect ? "direct" : "indirect"}</text>
           </g>
 
           {/* Toggle direct/indirect */}
-          <g transform="translate(220, 150)">
-            <rect x={0} y={0} width={80} height={22} rx={11} fill={isDirect ? tint(C.spec, "22") : T.surface}
-              stroke={C.spec} strokeWidth={1} cursor="pointer"
+          <g transform="translate(324, 212)">
+            <rect x={0} y={0} width={128} height={30} rx={15} fill={isDirect ? tint(C.spec, "22") : T.surface}
+              stroke={C.spec} strokeWidth={1.2} cursor="pointer"
               onClick={() => setIsDirect(!isDirect)} />
-            <circle cx={isDirect ? 60 : 20} cy={11} r={8} fill={C.spec} />
-            <text x={isDirect ? 20 : 60} y={15} textAnchor="middle" fontSize={7} fill={C.spec}>
+            <circle cx={isDirect ? 110 : 18} cy={15} r={10} fill={C.spec} />
+            <text x={isDirect ? 52 : 76} y={20} textAnchor="middle" fontSize={12} fill={C.spec} fontWeight={500}>
               {isDirect ? "Direct" : "Indirect"}
             </text>
           </g>
 
           {/* Absorption spectrum */}
-          <g transform="translate(30, 130)">
-            <text x={80} y={0} textAnchor="middle" fontSize={8} fill={T.ink}>Absorbance Spectrum</text>
-            <rect x={0} y={5} width={160} height={70} fill={T.panel} stroke={T.border} strokeWidth={0.8} rx={3} />
-            <line x1={15} y1={65} x2={150} y2={65} stroke={T.ink} strokeWidth={0.5} />
+          <g transform="translate(24, 188)">
+            <text x={106} y={0} textAnchor="middle" fontSize={12.5} fill={T.ink} fontWeight={500}>Absorbance Spectrum</text>
+            <rect x={0} y={10} width={212} height={94} fill={T.panel} stroke={T.border} strokeWidth={0.9} rx={4} />
+            <line x1={18} y1={90} x2={196} y2={90} stroke={T.ink} strokeWidth={0.8} />
             <polyline points={Array.from({ length: 60 }, (_, i) => {
               const wl = 200 + i * 10;
-              const x = 15 + (wl - 200) / 600 * 130;
+              const x = 18 + (wl - 200) / 600 * 174;
               const hv = 1240 / wl;
               const abs = hv > bg ? Math.min(3, epsilon * conc * pathLen * (hv - bg) / bg) : 0.05;
-              const y = 65 - abs * 18;
+              const y = 90 - abs * 22;
               return `${x},${y}`;
-            }).join(" ")} fill="none" stroke={C.spec} strokeWidth={1} />
-            <text x={80} y={80} textAnchor="middle" fontSize={6} fill={T.muted}>Wavelength (nm)</text>
+            }).join(" ")} fill="none" stroke={C.spec} strokeWidth={1.4} />
+            <text x={106} y={122} textAnchor="middle" fontSize={11.5} fill={T.muted}>Wavelength (nm)</text>
           </g>
 
-          <text x={210} y={252} textAnchor="middle" fontSize={10} fill={T.muted}>
-            UV-Vis: A = {absorbance.toFixed(2)}, T = {transmittance.toFixed(1)}%, Eg = {bg} eV
+          <text x={270} y={352} textAnchor="middle" fontSize={13} fill={T.muted}>
+            {svgFx(`UV-Vis: A = ${absorbance.toFixed(2)}, T = ${transmittance.toFixed(1)}%, E_g = ${bg} eV`)}
           </text>
         </svg>
 
@@ -4937,8 +5023,8 @@ function UVVisSection() {
           <div>
             <CalcRow eq={`A = εcl = ${epsilon}×${conc.toFixed(3)}×${pathLen}`} result={absorbance.toFixed(3)} color={C.spec} />
             <CalcRow eq={`T = 10^(-A) × 100`} result={`${transmittance.toFixed(1)}%`} color={C.accent} />
-            <CalcRow eq={`Tauc: n = ${n} (${isDirect ? "direct" : "indirect"})`} result={`Eg = ${bg} eV`} color={C.spec} />
-            <CalcRow eq={`λ_edge = 1240/Eg`} result={`${(1240 / bg).toFixed(0)} nm`} color={T.muted} />
+            <CalcRow eq={`Tauc: n = ${n} (${isDirect ? "direct" : "indirect"})`} result={`E_g = ${bg} eV`} color={C.spec} />
+            <CalcRow eq={`λ_edge = 1240/E_g`} result={`${(1240 / bg).toFixed(0)} nm`} color={T.muted} />
           </div>
         </div>
 
@@ -4948,7 +5034,7 @@ function UVVisSection() {
           <ResultBox label="Bandgap" value={`${bg} eV`} color={C.spec} sub={isDirect ? "direct" : "indirect"} />
         </div>
 
-        <div style={{ marginTop: 10, fontSize: 11, color: T.muted, lineHeight: 1.6 }}>
+        <div style={{ marginTop: 10 }}>
           <InfoRow label="What it measures" value="Absorption, bandgap, concentration" />
           <InfoRow label="Resolution" value="~0.1 nm wavelength" />
           <InfoRow label="Sample" value="Solutions, thin films, powders (DRS)" />
@@ -4958,7 +5044,7 @@ function UVVisSection() {
 
       {/* ─── Material Presets & Interactive Tauc ─── */}
       <Card title="Interactive Tauc Plot" color={C.spec} formula="Extrapolate (αhν)^n → bandgap">
-        <div style={{ fontSize: 12, color: T.ink, lineHeight: 1.7, marginBottom: 10 }}>
+        <div style={{ fontSize: 16.5, color: T.ink, lineHeight: 1.78, marginBottom: 10 }}>
           Select a material preset or adjust the bandgap slider. Click on the Tauc plot to place an extrapolation line and determine the bandgap.
         </div>
         <div style={{ display: "flex", gap: 6, flexWrap: "wrap", marginBottom: 10 }}>
@@ -4969,7 +5055,7 @@ function UVVisSection() {
             { id: "TiO2", label: "TiO₂", eg: 3.2, direct: false, color: "var(--ch-accent)" },
           ].map(m => (
             <button key={m.id} onClick={() => { setUvPreset(m.id); setBg(m.eg); setIsDirect(m.direct); setTaucLineX(null); }} style={{
-              padding: "5px 10px", borderRadius: 6, fontSize: 10, fontWeight: 500, cursor: "pointer", fontFamily: "inherit",
+              padding: "7px 13px", borderRadius: 6, fontSize: 14, fontWeight: 500, cursor: "pointer", fontFamily: "inherit", textAlign: "center",
               background: uvPreset === m.id ? tint(m.color, "18") : T.surface,
               border: uvPreset === m.id ? `1.5px solid ${m.color}` : `1px solid ${T.border}`,
               color: uvPreset === m.id ? m.color : T.muted
@@ -4978,74 +5064,75 @@ function UVVisSection() {
         </div>
 
         {/* Interactive Tauc Plot */}
-        <svg viewBox="0 0 500 250" style={{ width: "100%", background: T.surface, borderRadius: 8, border: `1px solid ${T.border}`, cursor: "crosshair" }}
+        <svg viewBox="0 0 540 285" style={{ width: "100%", background: T.surface, borderRadius: 8, border: `1px solid ${T.border}`, cursor: "crosshair" }}
           onClick={(e) => {
             const svg = e.currentTarget;
             const rect = svg.getBoundingClientRect();
-            const x = ((e.clientX - rect.left) / rect.width) * 500;
-            if (x >= 50 && x <= 470) setTaucLineX(x);
+            const x = ((e.clientX - rect.left) / rect.width) * 540;
+            if (x >= 56 && x <= 512) setTaucLineX(x);
           }}>
-          <text x={250} y={18} textAnchor="middle" fontSize={11} fill={C.spec} fontWeight={500}>
+          <text x={270} y={22} textAnchor="middle" fontSize={14} fill={C.spec} fontWeight={500}>
             Tauc Plot — {uvPreset || "Custom"} ({isDirect ? "Direct" : "Indirect"}, n = {isDirect ? 2 : 0.5})
           </text>
           {/* Axes */}
-          <line x1={50} y1={220} x2={470} y2={220} stroke={T.ink} strokeWidth={1} />
-          <line x1={50} y1={220} x2={50} y2={30} stroke={T.ink} strokeWidth={1} />
-          <text x={260} y={245} textAnchor="middle" fontSize={9} fill={T.muted}>hν (eV)</text>
-          <text x={15} y={125} fontSize={9} fill={T.muted} transform="rotate(-90,15,125)">(αhν){isDirect ? "²" : "^½"}</text>
+          <line x1={56} y1={228} x2={512} y2={228} stroke={T.ink} strokeWidth={1} />
+          <line x1={56} y1={228} x2={56} y2={42} stroke={T.ink} strokeWidth={1} />
+          <text x={284} y={272} textAnchor="middle" fontSize={13} fill={T.muted}>hν (eV)</text>
+          <text x={19} y={135} textAnchor="middle" fontSize={12.5} fill={T.muted} transform="rotate(-90,19,135)">(αhν){isDirect ? "²" : <tspan baselineShift="super" fontSize="0.72em">½</tspan>}</text>
           {/* Energy scale */}
           {[1.0, 1.5, 2.0, 2.5, 3.0, 3.5, 4.0, 4.5, 5.0].map(e => {
-            const x = 50 + (e - 0.5) / 5.0 * 420;
-            return x <= 470 ? (
+            const x = 56 + (e - 0.5) / 5.0 * 456;
+            return x <= 512 ? (
               <g key={e}>
-                <line x1={x} y1={220} x2={x} y2={223} stroke={T.ink} strokeWidth={0.5} />
-                <text x={x} y={234} textAnchor="middle" fontSize={7} fill={T.dim}>{e}</text>
+                <line x1={x} y1={228} x2={x} y2={232} stroke={T.ink} strokeWidth={0.8} />
+                <text x={x} y={246} textAnchor="middle" fontSize={11.5} fill={T.muted}>{e}</text>
               </g>
             ) : null;
           })}
           {/* Tauc curve */}
           <polyline points={Array.from({ length: 120 }, (_, i) => {
             const hv = 0.5 + i * 0.04;
-            const x = 50 + (hv - 0.5) / 5.0 * 420;
+            const x = 56 + (hv - 0.5) / 5.0 * 456;
             const alpha = hv > bg ? Math.pow(hv - bg, 1 / n) * 80 : 0;
-            const y = 220 - Math.min(185, alpha);
+            const y = 228 - Math.min(180, alpha);
             return `${x},${y}`;
           }).join(" ")} fill="none" stroke={C.spec} strokeWidth={2} />
 
           {/* Bandgap marker */}
           {(() => {
-            const bgx = 50 + (bg - 0.5) / 5.0 * 420;
+            const bgx = 56 + (bg - 0.5) / 5.0 * 456;
+            const lblX = Math.max(96, Math.min(472, bgx));
             return (
               <g>
-                <line x1={bgx} y1={220} x2={bgx} y2={30} stroke={tint(C.adv, "44")} strokeWidth={1} strokeDasharray="4,4" />
-                <circle cx={bgx} cy={220} r={5} fill={C.adv} />
-                <text x={bgx} y={215} textAnchor="middle" fontSize={9} fill={C.adv} fontWeight={500}>Eg = {bg} eV</text>
+                <line x1={bgx} y1={228} x2={bgx} y2={42} stroke={tint(C.adv, "44")} strokeWidth={1} strokeDasharray="4,4" />
+                <circle cx={bgx} cy={228} r={5} fill={C.adv} />
+                <text x={lblX} y={216} textAnchor="middle" fontSize={12} fill={C.adv} fontWeight={500}>{svgFx(`E_g = ${bg} eV`)}</text>
               </g>
             );
           })()}
 
           {/* User extrapolation line */}
           {taucLineX !== null && (() => {
-            const clickHv = 0.5 + ((taucLineX - 50) / 420) * 5.0;
+            const clickHv = 0.5 + ((taucLineX - 56) / 456) * 5.0;
             const alpha = clickHv > bg ? Math.pow(clickHv - bg, 1 / n) * 80 : 0;
-            const clickY = 220 - Math.min(185, alpha);
-            const bgx = 50 + (bg - 0.5) / 5.0 * 420;
+            const clickY = 228 - Math.min(180, alpha);
+            const bgx = 56 + (bg - 0.5) / 5.0 * 456;
             return (
               <g>
-                <line x1={bgx} y1={220} x2={taucLineX + 30} y2={clickY - 30}
+                <line x1={bgx} y1={228} x2={Math.min(508, taucLineX + 30)} y2={Math.max(44, clickY - 30)}
                   stroke={C.accent} strokeWidth={2} strokeDasharray="5,3" />
                 <circle cx={taucLineX} cy={clickY} r={4} fill={C.accent} />
-                <text x={taucLineX + 8} y={clickY - 8} fontSize={8} fill={C.accent}>
+                <text x={Math.min(430, taucLineX + 10)} y={Math.max(58, clickY - 10)} fontSize={11.5} fill={C.accent} fontWeight={500}>
                   hν = {clickHv.toFixed(2)} eV
                 </text>
               </g>
             );
           })()}
 
-          <text x={400} y={45} fontSize={8} fill={T.muted}>Click to extrapolate</text>
+          <text x={504} y={58} textAnchor="end" fontSize={11.5} fill={T.muted}>Click to extrapolate</text>
 
           {/* Wavelength edge */}
-          <text x={100} y={45} fontSize={8} fill={C.spec}>λ_edge = {(1240 / bg).toFixed(0)} nm</text>
+          <text x={68} y={58} fontSize={12} fill={C.spec} fontWeight={500}>{svgFx(`λ_edge = ${(1240 / bg).toFixed(0)} nm`)}</text>
         </svg>
 
         <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr 1fr 1fr", gap: 6, marginTop: 8 }}>
@@ -5056,34 +5143,34 @@ function UVVisSection() {
             { label: "TiO₂", eg: "3.2 eV", lam: "388 nm", type: "Indirect" },
           ].map((m, i) => (
             <div key={i} style={{ padding: "6px 8px", textAlign: "center" }}>
-              <div style={{ fontWeight: 500, color: C.spec, fontSize: 11 }}>{m.label}</div>
-              <div style={{ fontSize: 10, color: T.ink }}>{m.eg}</div>
-              <div style={{ fontSize: 9, color: T.muted }}>{m.lam} | {m.type}</div>
+              <div style={{ fontWeight: 500, color: C.spec, fontSize: 14.5 }}>{m.label}</div>
+              <div style={{ fontSize: 14, color: T.ink }}>{m.eg}</div>
+              <div style={{ fontSize: 14, color: T.muted }}>{m.lam} | {m.type}</div>
             </div>
           ))}
         </div>
 
-        <div style={{ padding: "3px 0", marginTop: 10 }}>
-          <div style={{ fontSize: 9, letterSpacing: 2, color: C.spec, fontWeight: 500, marginBottom: 4, textTransform: "none" }}>Key Insight</div>
-          <div style={{ fontSize: 11, color: T.ink, lineHeight: 1.6 }}>
-            The Tauc plot method is the standard way to extract semiconductor bandgaps from UV-Vis data. The key is choosing the right exponent: n=2 for direct bandgap materials (like CdTe, GaAs, ZnO) and n=1/2 for indirect bandgap materials (like Si, TiO2). The bandgap is where the linear portion extrapolates to zero on the x-axis.
+        <div style={{ padding: "4px 0", marginTop: 10 }}>
+          <div style={{ fontSize: 14, letterSpacing: 0.8, color: C.spec, fontWeight: 500, marginBottom: 5, textTransform: "none" }}>Key Insight</div>
+          <div style={{ fontSize: 16.5, color: T.ink, lineHeight: 1.78 }}>
+            The Tauc plot method is the standard way to extract semiconductor bandgaps from UV-Vis data. The key is choosing the right exponent: n=2 for direct bandgap materials (like CdTe, GaAs, ZnO) and n=1/2 for indirect bandgap materials (like Si, TiO₂). The bandgap is where the linear portion extrapolates to zero on the x-axis.
           </div>
         </div>
       </Card>
 
       <Card title="Numerical Example: A Day in the UV-Vis Lab" color={C.spec} formula="UV-Vis of ZnO nanoparticles">
-        <div style={{ fontSize: 12, color: T.ink, lineHeight: 1.7, marginBottom: 14 }}>
+        <div style={{ fontSize: 16.5, color: T.ink, lineHeight: 1.78, marginBottom: 14 }}>
           <strong>The Experiment:</strong> You synthesized ZnO nanoparticles by a sol-gel method and need to confirm they have the right bandgap for UV-blocking sunscreen applications. If the particles are small enough (below ~5 nm), quantum confinement will blue-shift the bandgap above the bulk value of 3.37 eV. You disperse a small amount of your white nanoparticle powder in ethanol by ultrasonication, transfer the colloidal suspension to a quartz cuvette (glass absorbs UV!), and load it into the UV-Vis spectrophotometer.
         </div>
 
         <div style={{ padding: "3px 0", marginBottom: 14 }}>
-          <div style={{ fontSize: 10, fontWeight: 500, color: C.spec, marginBottom: 6 }}>Think of it this way:</div>
-          <div style={{ fontSize: 11, color: T.ink, lineHeight: 1.7 }}>
+          <div style={{ fontSize: 14.5, fontWeight: 500, color: C.spec, marginBottom: 6 }}>Think of it this way:</div>
+          <div style={{ fontSize: 16.5, color: T.ink, lineHeight: 1.78 }}>
             Think of a window with a colored tint. White light goes in, and some colors come out dimmer (absorbed) while others pass through freely (transmitted). UV-Vis shines every color of light (from UV through visible) through your sample one wavelength at a time, measuring how much is absorbed at each color. ZnO strongly absorbs UV but lets visible light through -- that is why it makes a good invisible sunscreen.
           </div>
         </div>
 
-        <div style={{ fontSize: 11, color: T.muted, marginBottom: 8 }}>
+        <div style={{ fontSize: 14.5, color: T.muted, marginBottom: 8 }}>
           <strong style={{ color: T.ink }}>Step 1 -- Set Up the Measurement:</strong>
         </div>
         <div style={{ display: "flex", flexDirection: "column", gap: 4, marginBottom: 14 }}>
@@ -5095,7 +5182,7 @@ function UVVisSection() {
           <InfoRow label="Why quartz?" value="Glass absorbs below 300 nm; quartz transmits to 190 nm" />
         </div>
 
-        <div style={{ fontSize: 11, color: T.muted, marginBottom: 8 }}>
+        <div style={{ fontSize: 14.5, color: T.muted, marginBottom: 8 }}>
           <strong style={{ color: T.ink }}>Step 2 -- What the Detector Records:</strong>
         </div>
         <div style={{ display: "flex", flexDirection: "column", gap: 4, marginBottom: 14 }}>
@@ -5106,7 +5193,7 @@ function UVVisSection() {
           <InfoRow label="Absorption edge midpoint" value="~368 nm" />
         </div>
 
-        <div style={{ fontSize: 11, color: T.muted, marginBottom: 8 }}>
+        <div style={{ fontSize: 14.5, color: T.muted, marginBottom: 8 }}>
           <strong style={{ color: T.ink }}>Step 3 -- Convert to Energy and Build Tauc Plot:</strong>
         </div>
         <div style={{ display: "flex", flexDirection: "column", gap: 2, marginBottom: 14 }}>
@@ -5116,7 +5203,7 @@ function UVVisSection() {
           <CalcRow eq="Tauc relation: (αhν)² = A(hν - Eg)" result="" color={C.spec} />
         </div>
 
-        <div style={{ fontSize: 11, color: T.muted, marginBottom: 8 }}>
+        <div style={{ fontSize: 14.5, color: T.muted, marginBottom: 8 }}>
           <strong style={{ color: T.ink }}>Step 4 -- Extract Bandgap from Tauc Plot:</strong>
         </div>
         <div style={{ display: "flex", flexDirection: "column", gap: 2, marginBottom: 14 }}>
@@ -5127,7 +5214,7 @@ function UVVisSection() {
           <CalcRow eq="Compare: bulk ZnO Eg (literature)" result="3.37 eV → exact match" color={C.spec} />
         </div>
 
-        <div style={{ fontSize: 11, color: T.muted, marginBottom: 8 }}>
+        <div style={{ fontSize: 14.5, color: T.muted, marginBottom: 8 }}>
           <strong style={{ color: T.ink }}>Full Results:</strong>
         </div>
         <div style={{ display: "flex", flexDirection: "column", gap: 4, marginBottom: 14 }}>
@@ -5139,29 +5226,29 @@ function UVVisSection() {
         </div>
 
         <div style={{ padding: "3px 0" }}>
-          <div style={{ fontSize: 9, letterSpacing: 2, color: C.spec, fontWeight: 500, marginBottom: 4, textTransform: "none" }}>Interpretation -- What This Tells the Engineer</div>
-          <div style={{ fontSize: 11, color: T.ink, lineHeight: 1.7 }}>
+          <div style={{ fontSize: 14, letterSpacing: 0.8, color: C.spec, fontWeight: 500, marginBottom: 6, textTransform: "none" }}>Interpretation -- What This Tells the Engineer</div>
+          <div style={{ fontSize: 16.5, color: T.ink, lineHeight: 1.78 }}>
             The bandgap of 3.37 eV matches bulk ZnO exactly, meaning your nanoparticles are large enough (probably &gt; 20 nm based on the Bohr exciton radius of ZnO being ~2.3 nm) that quantum confinement does not kick in. The sharp absorption edge at 368 nm with full transparency above 400 nm is ideal for UV-blocking applications.
           </div>
-          <div style={{ fontSize: 11, color: T.ink, lineHeight: 1.7, marginTop: 8 }}>
+          <div style={{ fontSize: 16.5, color: T.ink, lineHeight: 1.78, marginTop: 10 }}>
             <strong>What if the results were different?</strong> If the bandgap had been 3.5 eV or higher (absorption edge at ~354 nm), you would have quantum-confined particles below ~5 nm. If you saw a gradual absorption tail extending into the visible range (Urbach tail), it would indicate poor crystallinity or surface defect states. If the absorbance exceeded 3.0 in the UV, the concentration is too high and you would dilute the suspension.
           </div>
         </div>
       </Card>
 
       <Card title="Numerical Example 2: CdSe Quantum Dot Size from Absorption" color={C.spec} formula="UV-Vis sizing and concentration of CdSe QDs">
-        <div style={{ fontSize: 12, color: T.ink, lineHeight: 1.7, marginBottom: 14 }}>
+        <div style={{ fontSize: 16.5, color: T.ink, lineHeight: 1.78, marginBottom: 14 }}>
           <strong>The Experiment:</strong> You synthesized CdSe quantum dots and need to determine both size and concentration from a single UV-Vis measurement. The first excitonic absorption peak position gives the diameter, and the absorbance at that peak gives the molar concentration via the size-dependent extinction coefficient.
         </div>
 
         <div style={{ padding: "3px 0", marginBottom: 14 }}>
-          <div style={{ fontSize: 10, fontWeight: 500, color: C.spec, marginBottom: 6 }}>Think of it this way:</div>
-          <div style={{ fontSize: 11, color: T.ink, lineHeight: 1.7 }}>
+          <div style={{ fontSize: 14.5, fontWeight: 500, color: C.spec, marginBottom: 6 }}>Think of it this way:</div>
+          <div style={{ fontSize: 16.5, color: T.ink, lineHeight: 1.78 }}>
             Imagine a jar of colored marbles in water. The color tells you the marble size (blue = small, red = large, due to quantum confinement). The darkness of the color tells you how many marbles are in the jar (Beer-Lambert law). UV-Vis reads both the color (size) and darkness (concentration) in one shot.
           </div>
         </div>
 
-        <div style={{ fontSize: 11, color: T.muted, marginBottom: 8 }}>
+        <div style={{ fontSize: 14.5, color: T.muted, marginBottom: 8 }}>
           <strong style={{ color: T.ink }}>Setup:</strong>
         </div>
         <div style={{ display: "flex", flexDirection: "column", gap: 4, marginBottom: 14 }}>
@@ -5171,7 +5258,7 @@ function UVVisSection() {
           <InfoRow label="Reference" value="Toluene blank" />
         </div>
 
-        <div style={{ fontSize: 11, color: T.muted, marginBottom: 8 }}>
+        <div style={{ fontSize: 14.5, color: T.muted, marginBottom: 8 }}>
           <strong style={{ color: T.ink }}>Raw Data:</strong>
         </div>
         <div style={{ display: "flex", flexDirection: "column", gap: 4, marginBottom: 14 }}>
@@ -5180,36 +5267,36 @@ function UVVisSection() {
           <InfoRow label="Peak shape" value="Sharp peak followed by continuum rise" />
         </div>
 
-        <div style={{ fontSize: 11, color: T.muted, marginBottom: 8 }}>
+        <div style={{ fontSize: 14.5, color: T.muted, marginBottom: 8 }}>
           <strong style={{ color: T.ink }}>Calculations -- Size and Concentration:</strong>
         </div>
         <div style={{ display: "flex", flexDirection: "column", gap: 2, marginBottom: 14 }}>
           <CalcRow eq="Empirical sizing (Peng et al.) at λ = 528 nm" result="d = 2.7 nm" color={C.spec} />
-          <CalcRow eq="Extinction coefficient ε = 5857 × d^2.65" result="5857 × (2.7)^2.65 = 82,300 M⁻¹cm⁻¹" color={C.spec} />
+          <CalcRow eq="Extinction coefficient ε = 5857 × d^{2.65}" result="5857 × (2.7)^{2.65} = 82,300 M⁻¹cm⁻¹" color={C.spec} />
           <CalcRow eq="Concentration c = A/(ε×l) = 0.85/(82300×1)" result="1.03×10⁻⁵ M = 10.3 µM" color={C.spec} />
         </div>
 
         <div style={{ padding: "3px 0" }}>
-          <div style={{ fontSize: 9, letterSpacing: 2, color: C.spec, fontWeight: 500, marginBottom: 4, textTransform: "none" }}>Interpretation</div>
-          <div style={{ fontSize: 11, color: T.ink, lineHeight: 1.7 }}>
+          <div style={{ fontSize: 14, letterSpacing: 0.8, color: C.spec, fontWeight: 500, marginBottom: 6, textTransform: "none" }}>Interpretation</div>
+          <div style={{ fontSize: 16.5, color: T.ink, lineHeight: 1.78 }}>
             QDs are 2.7 nm diameter at 10.3 µM concentration. The sharp first excitonic peak indicates narrow size distribution -- if the peak were broad or absent, the synthesis produced polydisperse QDs. UV-Vis gives both size and concentration in one measurement, whereas TEM only gives size and requires hours of sample preparation and imaging.
           </div>
         </div>
       </Card>
 
       <Card title="Numerical Example 3: Perovskite (MAPbI₃) Thin Film Bandgap" color={C.spec} formula="UV-Vis of methylammonium lead iodide perovskite">
-        <div style={{ fontSize: 12, color: T.ink, lineHeight: 1.7, marginBottom: 14 }}>
+        <div style={{ fontSize: 16.5, color: T.ink, lineHeight: 1.78, marginBottom: 14 }}>
           <strong>The Experiment:</strong> You spin-coated a methylammonium lead iodide (MAPbI₃) perovskite film for a solar cell. You need to measure the bandgap and check for PbI₂ impurity phase, which shows up as a characteristic absorption shoulder. A simple transmission measurement through the film on glass gives you both.
         </div>
 
         <div style={{ padding: "3px 0", marginBottom: 14 }}>
-          <div style={{ fontSize: 10, fontWeight: 500, color: C.spec, marginBottom: 6 }}>Think of it this way:</div>
-          <div style={{ fontSize: 11, color: T.ink, lineHeight: 1.7 }}>
+          <div style={{ fontSize: 14.5, fontWeight: 500, color: C.spec, marginBottom: 6 }}>Think of it this way:</div>
+          <div style={{ fontSize: 16.5, color: T.ink, lineHeight: 1.78 }}>
             Think of a cliff edge. Below the cliff (above the bandgap energy), light is completely absorbed -- like water crashing into rocks. Above the cliff (below the bandgap), light passes through freely. The exact height of the cliff is the bandgap. Any ledges or bumps on the cliff face (shoulders in the spectrum) reveal impurity phases mixed into the film.
           </div>
         </div>
 
-        <div style={{ fontSize: 11, color: T.muted, marginBottom: 8 }}>
+        <div style={{ fontSize: 14.5, color: T.muted, marginBottom: 8 }}>
           <strong style={{ color: T.ink }}>Setup:</strong>
         </div>
         <div style={{ display: "flex", flexDirection: "column", gap: 4, marginBottom: 14 }}>
@@ -5219,7 +5306,7 @@ function UVVisSection() {
           <InfoRow label="Measurement" value="Transmission → calculate absorbance" />
         </div>
 
-        <div style={{ fontSize: 11, color: T.muted, marginBottom: 8 }}>
+        <div style={{ fontSize: 14.5, color: T.muted, marginBottom: 8 }}>
           <strong style={{ color: T.ink }}>Raw Data:</strong>
         </div>
         <div style={{ display: "flex", flexDirection: "column", gap: 4, marginBottom: 14 }}>
@@ -5229,7 +5316,7 @@ function UVVisSection() {
           <InfoRow label="Shoulder" value="~510 nm (small)" />
         </div>
 
-        <div style={{ fontSize: 11, color: T.muted, marginBottom: 8 }}>
+        <div style={{ fontSize: 14.5, color: T.muted, marginBottom: 8 }}>
           <strong style={{ color: T.ink }}>Calculations -- Bandgap and Impurity Check:</strong>
         </div>
         <div style={{ display: "flex", flexDirection: "column", gap: 2, marginBottom: 14 }}>
@@ -5241,26 +5328,26 @@ function UVVisSection() {
         </div>
 
         <div style={{ padding: "3px 0" }}>
-          <div style={{ fontSize: 9, letterSpacing: 2, color: C.spec, fontWeight: 500, marginBottom: 4, textTransform: "none" }}>Interpretation</div>
-          <div style={{ fontSize: 11, color: T.ink, lineHeight: 1.7 }}>
+          <div style={{ fontSize: 14, letterSpacing: 0.8, color: C.spec, fontWeight: 500, marginBottom: 6, textTransform: "none" }}>Interpretation</div>
+          <div style={{ fontSize: 16.5, color: T.ink, lineHeight: 1.78 }}>
             Bandgap 1.57 eV is ideal for single-junction solar cells and excellent for perovskite/Si tandems. The small PbI₂ shoulder (~5%) suggests slight excess PbI₂ -- actually beneficial as a passivation layer at grain boundaries (improves open-circuit voltage). If the bandgap were above 1.65 eV, it would indicate degradation to wider-gap decomposition products (PbI₂ or MAI loss).
           </div>
         </div>
       </Card>
 
       <Card title="Numerical Example 4: Gold Nanoparticle LSPR and Size" color={C.spec} formula="UV-Vis of colloidal Au nanoparticles (Turkevich method)">
-        <div style={{ fontSize: 12, color: T.ink, lineHeight: 1.7, marginBottom: 14 }}>
+        <div style={{ fontSize: 16.5, color: T.ink, lineHeight: 1.78, marginBottom: 14 }}>
           <strong>The Experiment:</strong> You synthesized colloidal gold nanoparticles by the Turkevich citrate reduction method. The localized surface plasmon resonance (LSPR) peak position, width, and intensity tell you the particle size, shape, dispersity, and concentration -- all from a single UV-Vis scan.
         </div>
 
         <div style={{ padding: "3px 0", marginBottom: 14 }}>
-          <div style={{ fontSize: 10, fontWeight: 500, color: C.spec, marginBottom: 6 }}>Think of it this way:</div>
-          <div style={{ fontSize: 11, color: T.ink, lineHeight: 1.7 }}>
+          <div style={{ fontSize: 14.5, fontWeight: 500, color: C.spec, marginBottom: 6 }}>Think of it this way:</div>
+          <div style={{ fontSize: 16.5, color: T.ink, lineHeight: 1.78 }}>
             Imagine a crowd of tiny bells. Each bell rings at a frequency that depends on its size -- small bells ring high (short wavelength), large bells ring low (long wavelength). If all the bells are the same size, you hear one clear note (sharp LSPR peak). If they clump together, the note changes and gets muddy (red-shifted, broadened peak). The color of the gold colloid is literally the "sound" of the plasmon bells.
           </div>
         </div>
 
-        <div style={{ fontSize: 11, color: T.muted, marginBottom: 8 }}>
+        <div style={{ fontSize: 14.5, color: T.muted, marginBottom: 8 }}>
           <strong style={{ color: T.ink }}>Setup:</strong>
         </div>
         <div style={{ display: "flex", flexDirection: "column", gap: 4, marginBottom: 14 }}>
@@ -5270,7 +5357,7 @@ function UVVisSection() {
           <InfoRow label="Reference" value="DI water" />
         </div>
 
-        <div style={{ fontSize: 11, color: T.muted, marginBottom: 8 }}>
+        <div style={{ fontSize: 14.5, color: T.muted, marginBottom: 8 }}>
           <strong style={{ color: T.ink }}>Raw Data:</strong>
         </div>
         <div style={{ display: "flex", flexDirection: "column", gap: 4, marginBottom: 14 }}>
@@ -5280,7 +5367,7 @@ function UVVisSection() {
           <InfoRow label="Solution color" value="Ruby-red" />
         </div>
 
-        <div style={{ fontSize: 11, color: T.muted, marginBottom: 8 }}>
+        <div style={{ fontSize: 14.5, color: T.muted, marginBottom: 8 }}>
           <strong style={{ color: T.ink }}>Calculations -- Size and Concentration:</strong>
         </div>
         <div style={{ display: "flex", flexDirection: "column", gap: 2, marginBottom: 14 }}>
@@ -5292,8 +5379,8 @@ function UVVisSection() {
         </div>
 
         <div style={{ padding: "3px 0" }}>
-          <div style={{ fontSize: 9, letterSpacing: 2, color: C.spec, fontWeight: 500, marginBottom: 4, textTransform: "none" }}>Interpretation</div>
-          <div style={{ fontSize: 11, color: T.ink, lineHeight: 1.7 }}>
+          <div style={{ fontSize: 14, letterSpacing: 0.8, color: C.spec, fontWeight: 500, marginBottom: 6, textTransform: "none" }}>Interpretation</div>
+          <div style={{ fontSize: 16.5, color: T.ink, lineHeight: 1.78 }}>
             15 nm gold nanospheres, monodisperse, at 3.3 nM concentration. The ruby-red color confirms well-dispersed individual spheres. If the solution turned purple or blue, it would indicate aggregation (plasmon coupling red-shifts the peak above 600 nm and broadens it dramatically). The sharp LSPR peak makes these ideal for biosensing applications, where molecular binding to the gold surface shifts the peak position by a few nanometers -- detectable with a standard UV-Vis instrument.
           </div>
         </div>
@@ -5327,104 +5414,111 @@ function SEMSection() {
       <AnalogyBox text="Fingertip scanning in the dark -- just as your fingertip feels surface texture by touch, the SEM's electron beam 'feels' the surface topography by collecting secondary electrons from each point, building a 3D-like image." />
 
       <Card title="Scanning Electron Microscopy" color={C.micro} formula="Resolution ∝ beam size, WD, voltage">
-        <div style={{ fontSize: 12, color: T.ink, lineHeight: 1.7, marginBottom: 10 }}>
+        <div style={{ fontSize: 16.5, color: T.ink, lineHeight: 1.78, marginBottom: 10 }}>
           SEM rasters a focused electron beam across the surface. Secondary electrons (SE, &lt;50 eV) give topographic
           contrast from edges and ridges. Backscattered electrons (BSE) give atomic number contrast.
           The pear-shaped interaction volume determines spatial resolution and signal depth.
         </div>
 
-        <svg viewBox="0 0 420 270" style={{ width: "100%", background: T.surface, borderRadius: 8, border: `1px solid ${T.border}` }}>
+        <svg viewBox="0 0 540 375" style={{ width: "100%", background: T.surface, borderRadius: 8, border: `1px solid ${T.border}` }}>
           {/* SEM column */}
-          <g transform="translate(100, 10)">
+          <g transform="translate(64, 22)">
             {/* Electron gun */}
-            <polygon points="0,-5 20,-5 10,5" fill={tint(C.micro, "44")} stroke={C.micro} strokeWidth={1} />
-            <text x={30} y={2} fontSize={7} fill={T.muted}>FEG</text>
+            <polygon points="0,0 24,0 12,14" fill={tint(C.micro, "44")} stroke={C.micro} strokeWidth={1.2} />
+            <text x={34} y={11} fontSize={11.5} fill={T.muted}>FEG</text>
 
             {/* Condenser lens */}
-            <ellipse cx={10} cy={25} rx={15} ry={3} fill="none" stroke={C.accent} strokeWidth={1} />
+            <ellipse cx={12} cy={38} rx={18} ry={4} fill="none" stroke={C.accent} strokeWidth={1.2} />
 
             {/* Beam */}
-            <line x1={10} y1={8} x2={10} y2={25} stroke={C.micro} strokeWidth={2} />
-            <line x1={10} y1={28} x2={10} y2={60} stroke={C.micro} strokeWidth={1.5} />
+            <line x1={12} y1={14} x2={12} y2={38} stroke={C.micro} strokeWidth={2.2} />
+            <line x1={12} y1={42} x2={12} y2={82} stroke={C.micro} strokeWidth={1.6} />
 
             {/* Objective lens */}
-            <ellipse cx={10} cy={60} rx={18} ry={3} fill="none" stroke={C.accent} strokeWidth={1} />
+            <ellipse cx={12} cy={82} rx={22} ry={4} fill="none" stroke={C.accent} strokeWidth={1.2} />
 
             {/* Focused beam */}
-            <line x1={10} y1={63} x2={10} y2={63 + wd * 3} stroke={C.micro} strokeWidth={1} />
+            <line x1={12} y1={86} x2={12} y2={86 + Math.min(82, wd * 3.2)} stroke={C.micro} strokeWidth={1.2} />
 
             {/* WD label */}
-            <text x={25} y={63 + wd * 1.5} fontSize={7} fill={T.muted}>WD={wd}mm</text>
+            <text x={30} y={96 + Math.min(82, wd * 3.2) * 0.5} fontSize={11.5} fill={T.muted}>WD = {wd} mm</text>
 
             {/* Scan coils */}
-            <rect x={-5} y={45} width={8} height={10} fill={tint(C.accent, "22")} stroke={C.accent} strokeWidth={0.5} />
-            <rect x={17} y={45} width={8} height={10} fill={tint(C.accent, "22")} stroke={C.accent} strokeWidth={0.5} />
-            <text x={30} y={53} fontSize={6} fill={T.muted}>scan</text>
+            <rect x={-6} y={56} width={9} height={13} fill={tint(C.accent, "22")} stroke={C.accent} strokeWidth={0.8} />
+            <rect x={21} y={56} width={9} height={13} fill={tint(C.accent, "22")} stroke={C.accent} strokeWidth={0.8} />
+            <text x={36} y={67} fontSize={11} fill={T.muted}>scan</text>
           </g>
 
           {/* Surface with topography */}
-          <g transform="translate(30, 165)">
+          <g transform="translate(24, 218)">
             <path d="M0,0 L30,-15 L50,-5 L80,-25 L100,-10 L130,-20 L160,-8 L190,-30 L220,-12 L250,-5 L280,0 L300,5 L320,0"
-              fill={"color-mix(in srgb, var(--ink) 13%, transparent)"} stroke={T.ink} strokeWidth={1.5} />
-            <text x={160} y={20} textAnchor="middle" fontSize={8} fill={T.muted}>Sample surface (topography)</text>
+              fill={"color-mix(in srgb, var(--ink) 13%, transparent)"} stroke={T.ink} strokeWidth={1.6} />
+            <text x={78} y={36} textAnchor="middle" fontSize={11.5} fill={T.muted}>Sample surface</text>
+            <text x={78} y={52} textAnchor="middle" fontSize={11} fill={T.muted}>(topography)</text>
           </g>
 
           {/* Interaction volume (pear shape) */}
-          <g transform="translate(180, 140)">
-            <ellipse cx={0} cy={Math.min(54, interactionDepth * 65)} rx={voltage * 1.2} ry={Math.min(54, interactionDepth * 65)}
-              fill={tint(C.micro, "11")} stroke={tint(C.micro, "44")} strokeWidth={1} />
-            <text x={0} y={Math.min(54, interactionDepth * 65) * 2 + 12} textAnchor="middle" fontSize={7} fill={C.micro}>
-              {(interactionDepth * 1000).toFixed(0)} nm depth
-            </text>
+          {(() => {
+            const ry = Math.min(48, Math.max(18, interactionDepth * 52));
+            const rx = Math.min(48, 12 + voltage * 1.1);
+            return (
+              <g transform="translate(216, 194)">
+                <ellipse cx={0} cy={ry} rx={rx} ry={ry}
+                  fill={tint(C.micro, "11")} stroke={tint(C.micro, "55")} strokeWidth={1.2} />
+                <text x={0} y={ry * 2 + 18} textAnchor="middle" fontSize={11.5} fill={C.micro} fontWeight={500}>
+                  {(interactionDepth * 1000).toFixed(0)} nm depth
+                </text>
 
-            {/* SE emission zone */}
-            <ellipse cx={0} cy={5} rx={8} ry={5} fill={tint(C.spec, "22")} stroke={C.spec} strokeWidth={0.8} />
-            <text x={-25} y={8} fontSize={6} fill={C.spec}>SE</text>
+                {/* SE emission zone */}
+                <ellipse cx={0} cy={6} rx={10} ry={6} fill={tint(C.spec, "22")} stroke={C.spec} strokeWidth={0.9} />
+                <text x={-32} y={10} fontSize={11.5} fill={C.spec} fontWeight={500}>SE</text>
 
-            {/* BSE emission zone */}
-            <ellipse cx={0} cy={15} rx={15} ry={10} fill={tint(C.accent, "11")} stroke={C.accent} strokeWidth={0.5} />
-          </g>
+                {/* BSE emission zone */}
+                <ellipse cx={0} cy={18} rx={18} ry={12} fill={tint(C.accent, "11")} stroke={C.accent} strokeWidth={0.7} />
+              </g>
+            );
+          })()}
 
           {/* SE flying off */}
           {[0, 1, 2, 3].map(i => {
             const t = ((animFrame + i * 25) % 50) / 50;
             const angle = -Math.PI / 2 + (i - 1.5) * 0.5;
             return (
-              <circle key={i} cx={180 + Math.cos(angle) * t * 50} cy={140 - Math.sin(Math.abs(angle)) * t * 50}
-                r={1.5} fill={C.spec} opacity={1 - t} />
+              <circle key={i} cx={216 + Math.cos(angle) * t * 52} cy={194 - Math.sin(Math.abs(angle)) * t * 52}
+                r={2} fill={C.spec} opacity={1 - t} />
             );
           })}
-          <text x={140} y={110} fontSize={7} fill={C.spec}>SE detector</text>
-          <rect x={120} y={112} width={25} height={15} fill={tint(C.spec, "22")} stroke={C.spec} strokeWidth={0.8} rx={3} />
+          <text x={274} y={132} textAnchor="middle" fontSize={11.5} fill={C.spec} fontWeight={500}>SE detector</text>
+          <rect x={256} y={140} width={36} height={20} fill={tint(C.spec, "22")} stroke={C.spec} strokeWidth={1} rx={4} />
 
           {/* Beam scanning indicator */}
           {(() => {
-            const scanX = 100 + (animFrame % 50) * 4.4;
+            const scanX = 104 + (animFrame % 50) * 4.4;
             return (
-              <line x1={scanX} y1={140} x2={scanX} y2={160} stroke={C.micro} strokeWidth={1} opacity={0.6}>
+              <line x1={scanX} y1={174} x2={scanX} y2={208} stroke={C.micro} strokeWidth={1.2} opacity={0.65}>
                 <animate attributeName="opacity" values="0.8;0.3;0.8" dur="0.3s" repeatCount="indefinite" />
               </line>
             );
           })()}
 
           {/* Signal types legend */}
-          <g transform="translate(320, 40)">
-            <text x={0} y={0} fontSize={8} fill={T.ink} fontWeight={500}>Signals</text>
+          <g transform="translate(372, 34)">
+            <text x={0} y={0} fontSize={13} fill={T.ink} fontWeight={500}>Signals</text>
             {[
               { label: "SE (<50 eV)", col: C.spec, info: "topography" },
               { label: "BSE", col: C.accent, info: "Z contrast" },
               { label: "X-rays", col: C.surface, info: "composition" },
               { label: "CL", col: C.adv, info: "bandgap" },
             ].map((s, i) => (
-              <g key={i} transform={`translate(0, ${15 + i * 18})`}>
-                <circle cx={5} cy={0} r={3} fill={s.col} />
-                <text x={12} y={3} fontSize={7} fill={T.ink}>{s.label}</text>
-                <text x={12} y={12} fontSize={6} fill={T.muted}>{s.info}</text>
+              <g key={i} transform={`translate(0, ${26 + i * 42})`}>
+                <circle cx={6} cy={0} r={4} fill={s.col} />
+                <text x={16} y={4} fontSize={12} fill={T.ink} fontWeight={500}>{s.label}</text>
+                <text x={16} y={20} fontSize={11} fill={T.muted}>{s.info}</text>
               </g>
             ))}
           </g>
 
-          <text x={210} y={262} textAnchor="middle" fontSize={10} fill={T.muted}>
+          <text x={270} y={360} textAnchor="middle" fontSize={13} fill={T.muted}>
             SEM: {voltage} kV, WD = {wd} mm, resolution ≈ {resolution.toFixed(1)} nm
           </text>
         </svg>
@@ -5447,7 +5541,7 @@ function SEMSection() {
           <ResultBox label="Magnification" value="10x-1Mx" color={C.micro} sub="typical range" />
         </div>
 
-        <div style={{ marginTop: 10, fontSize: 11, color: T.muted, lineHeight: 1.6 }}>
+        <div style={{ marginTop: 10 }}>
           <InfoRow label="What it measures" value="Topography, morphology, composition (with EDS)" />
           <InfoRow label="Resolution" value="~1 nm (FEG-SEM)" />
           <InfoRow label="Sample" value="Conductive or coated; vacuum compatible" />
@@ -5457,10 +5551,10 @@ function SEMSection() {
 
       {/* ─── SE vs BSE Mode & Simulated SEM Image ─── */}
       <Card title="Imaging Mode Comparison" color={C.micro} formula="SE vs BSE Contrast">
-        <div style={{ display: "flex", gap: 6, marginBottom: 10 }}>
+        <div style={{ display: "flex", gap: 6, flexWrap: "wrap", marginBottom: 10 }}>
           {["SE", "BSE"].map(mode => (
             <button key={mode} onClick={() => setSemMode(mode)} style={{
-              padding: "5px 10px", borderRadius: 6, fontSize: 10, fontWeight: 500, cursor: "pointer", fontFamily: "inherit",
+              padding: "7px 13px", borderRadius: 6, fontSize: 14, fontWeight: 500, cursor: "pointer", fontFamily: "inherit", textAlign: "center",
               background: semMode === mode ? tint(C.micro, "18") : T.surface,
               border: semMode === mode ? `1.5px solid ${C.micro}` : `1px solid ${T.border}`,
               color: semMode === mode ? C.micro : T.muted
@@ -5468,15 +5562,15 @@ function SEMSection() {
           ))}
         </div>
 
-        <div style={{ fontSize: 12, color: T.ink, lineHeight: 1.7, marginBottom: 10 }}>
+        <div style={{ fontSize: 16.5, color: T.ink, lineHeight: 1.78, marginBottom: 10 }}>
           {semMode === "SE"
             ? "SE imaging (<50 eV electrons) provides topographic contrast. Edges and ridges appear bright because more SEs escape from tilted surfaces. Best for surface morphology at high resolution."
             : "BSE imaging (high-energy reflected electrons) provides Z-contrast: heavier elements appear brighter. Useful for compositional mapping. Resolution is slightly lower than SE due to larger interaction volume."}
         </div>
 
         {/* Simulated SEM image */}
-        <svg viewBox="0 0 500 200" style={{ width: "100%", background: "#111", borderRadius: 8, border: `1px solid ${T.border}` }}>
-          <text x={250} y={15} textAnchor="middle" fontSize={10} fill="#ccc" fontWeight={500}>
+        <svg viewBox="0 0 540 250" style={{ width: "100%", background: "#161411", borderRadius: 8, border: `1px solid ${T.border}` }}>
+          <text x={270} y={24} textAnchor="middle" fontSize={13.5} fill="#f1ece0" fontWeight={500}>
             Simulated {semMode} Image — {voltage} kV
           </text>
           {/* Generate simulated grain structure */}
@@ -5484,9 +5578,9 @@ function SEMSection() {
             const rects = [];
             const seed = 42;
             for (let i = 0; i < 12; i++) {
-              for (let j = 0; j < 8; j++) {
-                const gx = 30 + i * 38 + Math.sin(i * 3.7 + j * 2.1) * 8;
-                const gy = 25 + j * 20 + Math.cos(i * 2.3 + j * 1.7) * 5;
+              for (let j = 0; j < 7; j++) {
+                const gx = 32 + i * 40 + Math.sin(i * 3.7 + j * 2.1) * 7;
+                const gy = 38 + j * 20 + Math.cos(i * 2.3 + j * 1.7) * 4;
                 const z = ((i * 7 + j * 13 + seed) % 5) + 1;
                 rects.push({ x: gx, y: gy, z, i, j });
               }
@@ -5500,34 +5594,34 @@ function SEMSection() {
             const bright = Math.max(0, Math.min(1, edgeBright + noiseV));
             const gray = Math.floor(bright * 255);
             return (
-              <rect key={idx} x={r.x} y={r.y} width={34} height={18} rx={1}
+              <rect key={idx} x={r.x} y={r.y} width={36} height={18} rx={1}
                 fill={`rgb(${gray},${gray},${gray})`} stroke={`rgba(255,255,255,${semMode === "SE" ? 0.12 : 0.06})`} strokeWidth={0.5} />
             );
           })}
           {/* Scale bar */}
-          <line x1={380} y1={185} x2={450} y2={185} stroke="#fff" strokeWidth={2} />
-          <text x={415} y={180} textAnchor="middle" fontSize={8} fill="#fff">10 μm</text>
+          <line x1={404} y1={212} x2={484} y2={212} stroke="#f1ece0" strokeWidth={2.5} />
+          <text x={444} y={204} textAnchor="middle" fontSize={11.5} fill="#f1ece0" fontWeight={500}>10 μm</text>
           {/* Info overlay */}
-          <text x={30} y={195} fontSize={8} fill="var(--muted)">
+          <text x={24} y={236} fontSize={12} fill="#c2b8a6">
             {semMode === "SE" ? "Topographic contrast — edges bright" : "Z-contrast — heavy elements bright"}
           </text>
-          <text x={470} y={195} textAnchor="end" fontSize={8} fill="var(--muted)">{voltage} kV</text>
+          <text x={516} y={236} textAnchor="end" fontSize={12} fill="#c2b8a6">{voltage} kV</text>
         </svg>
 
-        <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 8, marginTop: 10 }}>
-          <div style={{ background: tint((semMode === "SE" ? C.spec : C.accent), "08"), border: `1px solid ${tint(semMode === "SE" ? C.spec : C.accent, "22")}`, borderRadius: 8, padding: "10px 12px" }}>
-            <div style={{ fontSize: 10, fontWeight: 500, color: semMode === "SE" ? C.spec : C.accent, marginBottom: 4 }}>
+        <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 10, marginTop: 10 }}>
+          <div style={{ background: tint((semMode === "SE" ? C.spec : C.accent), "08"), border: `1px solid ${tint(semMode === "SE" ? C.spec : C.accent, "22")}`, borderRadius: 8, padding: "12px 14px" }}>
+            <div style={{ fontSize: 15, fontWeight: 500, color: semMode === "SE" ? C.spec : C.accent, marginBottom: 6 }}>
               {semMode === "SE" ? "SE Mode Details" : "BSE Mode Details"}
             </div>
-            <div style={{ fontSize: 10, color: T.ink, lineHeight: 1.6 }}>
+            <div style={{ fontSize: 14.5, color: T.ink, lineHeight: 1.7, textAlign: "left" }}>
               {semMode === "SE"
                 ? "Energy: <50 eV | Depth: ~5-50 nm | Contrast: topography, edges | Best for: morphology, fracture surfaces, nanostructures"
                 : "Energy: >50 eV to beam energy | Depth: ~100 nm-1 μm | Contrast: atomic number (Z) | Best for: phase identification, compositional mapping"}
             </div>
           </div>
-          <div style={{ padding: "3px 0" }}>
-            <div style={{ fontSize: 9, letterSpacing: 2, color: C.micro, fontWeight: 500, marginBottom: 4, textTransform: "none" }}>Key Insight</div>
-            <div style={{ fontSize: 10, color: T.ink, lineHeight: 1.6 }}>
+          <div style={{ padding: "4px 0" }}>
+            <div style={{ fontSize: 14, letterSpacing: 0.8, color: C.micro, fontWeight: 500, marginBottom: 5, textTransform: "none" }}>Key Insight</div>
+            <div style={{ fontSize: 16.5, color: T.ink, lineHeight: 1.78 }}>
               Lower voltage (1-5 kV) improves surface sensitivity and reduces charging on insulators, but decreases BSE signal. Higher voltage (15-30 kV) gives better BSE contrast and EDS signal but worse surface detail.
             </div>
           </div>
@@ -5535,18 +5629,18 @@ function SEMSection() {
       </Card>
 
       <Card title="Numerical Example: A Day in the SEM Lab" color={C.micro} formula="SEM cross-section of CdTe solar cell">
-        <div style={{ fontSize: 12, color: T.ink, lineHeight: 1.7, marginBottom: 14 }}>
+        <div style={{ fontSize: 16.5, color: T.ink, lineHeight: 1.78, marginBottom: 14 }}>
           <strong>The Experiment:</strong> You fabricated a CdTe thin-film solar cell and just completed the CdCl₂ treatment (a critical annealing step that grows the grains and improves efficiency). You need to measure the grain size after treatment -- larger grains mean fewer grain boundaries and better device performance. You cleave the glass substrate to expose a fresh cross-section, sputter-coat it with ~5 nm of gold to prevent charging, and load it into the FE-SEM.
         </div>
 
         <div style={{ padding: "3px 0", marginBottom: 14 }}>
-          <div style={{ fontSize: 10, fontWeight: 500, color: C.micro, marginBottom: 6 }}>Think of it this way:</div>
-          <div style={{ fontSize: 11, color: T.ink, lineHeight: 1.7 }}>
+          <div style={{ fontSize: 14.5, fontWeight: 500, color: C.micro, marginBottom: 6 }}>Think of it this way:</div>
+          <div style={{ fontSize: 16.5, color: T.ink, lineHeight: 1.78 }}>
             Imagine photographing a loaf of sliced bread from the side -- you can see each slice (grain), measure how thick they are, and check if any have holes. SEM cross-section imaging does exactly this: you cleave through the solar cell stack and photograph it edge-on, revealing every layer and every grain within each layer.
           </div>
         </div>
 
-        <div style={{ fontSize: 11, color: T.muted, marginBottom: 8 }}>
+        <div style={{ fontSize: 14.5, color: T.muted, marginBottom: 8 }}>
           <strong style={{ color: T.ink }}>Step 1 -- Set Up the SEM:</strong>
         </div>
         <div style={{ display: "flex", flexDirection: "column", gap: 4, marginBottom: 14 }}>
@@ -5558,7 +5652,7 @@ function SEMSection() {
           <InfoRow label="Why 15 kV?" value="Enough signal for good contrast; not so high that interaction volume blurs features" />
         </div>
 
-        <div style={{ fontSize: 11, color: T.muted, marginBottom: 8 }}>
+        <div style={{ fontSize: 14.5, color: T.muted, marginBottom: 8 }}>
           <strong style={{ color: T.ink }}>Step 2 -- What the Image Shows:</strong>
         </div>
         <div style={{ display: "flex", flexDirection: "column", gap: 4, marginBottom: 14 }}>
@@ -5569,7 +5663,7 @@ function SEMSection() {
           <InfoRow label="Film thickness" value="Directly measurable from image" />
         </div>
 
-        <div style={{ fontSize: 11, color: T.muted, marginBottom: 8 }}>
+        <div style={{ fontSize: 14.5, color: T.muted, marginBottom: 8 }}>
           <strong style={{ color: T.ink }}>Step 3 -- Measure Grain Diameters (25 Grains):</strong>
         </div>
         <div style={{ display: "flex", flexDirection: "column", gap: 4, marginBottom: 14 }}>
@@ -5578,7 +5672,7 @@ function SEMSection() {
           <InfoRow label="Scale bar verification" value="Calibrated against known standard" />
         </div>
 
-        <div style={{ fontSize: 11, color: T.muted, marginBottom: 8 }}>
+        <div style={{ fontSize: 14.5, color: T.muted, marginBottom: 8 }}>
           <strong style={{ color: T.ink }}>Step 4 -- Calculate Statistics:</strong>
         </div>
         <div style={{ display: "flex", flexDirection: "column", gap: 2, marginBottom: 14 }}>
@@ -5589,7 +5683,7 @@ function SEMSection() {
           <CalcRow eq="Grain aspect ratio ≈ 0.5" result="Columnar (grains span ~half the film)" color={C.micro} />
         </div>
 
-        <div style={{ fontSize: 11, color: T.muted, marginBottom: 8 }}>
+        <div style={{ fontSize: 14.5, color: T.muted, marginBottom: 8 }}>
           <strong style={{ color: T.ink }}>Full SEM Results:</strong>
         </div>
         <div style={{ display: "flex", flexDirection: "column", gap: 4, marginBottom: 14 }}>
@@ -5602,32 +5696,32 @@ function SEMSection() {
         </div>
 
         <div style={{ padding: "3px 0" }}>
-          <div style={{ fontSize: 9, letterSpacing: 2, color: C.micro, fontWeight: 500, marginBottom: 4, textTransform: "none" }}>Interpretation -- What This Tells the Engineer</div>
-          <div style={{ fontSize: 11, color: T.ink, lineHeight: 1.7 }}>
+          <div style={{ fontSize: 14, letterSpacing: 0.8, color: C.micro, fontWeight: 500, marginBottom: 6, textTransform: "none" }}>Interpretation -- What This Tells the Engineer</div>
+          <div style={{ fontSize: 16.5, color: T.ink, lineHeight: 1.78 }}>
             The CdCl₂ treatment worked well: average grain size 2.3 µm is above the 1 µm threshold needed for good solar cell performance. Grains span roughly half the film thickness, indicating a columnar structure where most grain boundaries extend from top to bottom -- this is actually desirable because it means photogenerated carriers only need to travel laterally ~1 µm to reach a grain boundary (which can assist collection).
           </div>
-          <div style={{ fontSize: 11, color: T.ink, lineHeight: 1.7, marginTop: 8 }}>
+          <div style={{ fontSize: 16.5, color: T.ink, lineHeight: 1.78, marginTop: 10 }}>
             The few small voids at grain boundaries are a minor concern -- they could act as shunt paths if the back contact metal fills them. If void density were much higher, you would adjust the CdCl₂ treatment temperature or time.
           </div>
-          <div style={{ fontSize: 11, color: T.ink, lineHeight: 1.7, marginTop: 8 }}>
+          <div style={{ fontSize: 16.5, color: T.ink, lineHeight: 1.78, marginTop: 10 }}>
             <strong>Bottom line:</strong> Film microstructure looks good for a solar cell targeting &gt; 14% efficiency. If grains had been &lt; 0.5 µm (no CdCl₂ treatment or too low temperature), you would expect much lower efficiency due to recombination at grain boundaries.
           </div>
         </div>
       </Card>
 
       <Card title="Numerical Example 2: Fracture Surface Analysis of Steel" color={C.micro} formula="SEM fractography -- cleavage vs dimple rupture">
-        <div style={{ fontSize: 12, color: T.ink, lineHeight: 1.7, marginBottom: 14 }}>
+        <div style={{ fontSize: 16.5, color: T.ink, lineHeight: 1.78, marginBottom: 14 }}>
           <strong>The Experiment:</strong> A steel bridge component fractured during a cold winter night. You need to determine whether the failure was brittle cleavage or ductile dimple rupture by examining the fracture surface in the SEM. You cut a section from the fracture face, clean it ultrasonically, and load it into the chamber.
         </div>
 
         <div style={{ padding: "3px 0", marginBottom: 14 }}>
-          <div style={{ fontSize: 10, fontWeight: 500, color: C.micro, marginBottom: 6 }}>Think of it this way:</div>
-          <div style={{ fontSize: 11, color: T.ink, lineHeight: 1.7 }}>
+          <div style={{ fontSize: 14.5, fontWeight: 500, color: C.micro, marginBottom: 6 }}>Think of it this way:</div>
+          <div style={{ fontSize: 16.5, color: T.ink, lineHeight: 1.78 }}>
             Imagine snapping a chocolate bar in the cold -- it breaks cleanly along flat planes (brittle cleavage). Now try pulling warm taffy apart -- it stretches and tears into dimpled, rough surfaces (ductile rupture). The SEM lets you zoom in and see which "breaking style" the steel chose.
           </div>
         </div>
 
-        <div style={{ fontSize: 11, color: T.muted, marginBottom: 8 }}>
+        <div style={{ fontSize: 14.5, color: T.muted, marginBottom: 8 }}>
           <strong style={{ color: T.ink }}>Setup:</strong>
         </div>
         <div style={{ display: "flex", flexDirection: "column", gap: 4, marginBottom: 14 }}>
@@ -5637,7 +5731,7 @@ function SEMSection() {
           <InfoRow label="Sample" value="Fractured steel bridge component, ultrasonically cleaned" />
         </div>
 
-        <div style={{ fontSize: 11, color: T.muted, marginBottom: 8 }}>
+        <div style={{ fontSize: 14.5, color: T.muted, marginBottom: 8 }}>
           <strong style={{ color: T.ink }}>Raw Data:</strong>
         </div>
         <div style={{ display: "flex", flexDirection: "column", gap: 4, marginBottom: 14 }}>
@@ -5648,7 +5742,7 @@ function SEMSection() {
           <InfoRow label="Near-surface features" value="Some intergranular facets" />
         </div>
 
-        <div style={{ fontSize: 11, color: T.muted, marginBottom: 8 }}>
+        <div style={{ fontSize: 14.5, color: T.muted, marginBottom: 8 }}>
           <strong style={{ color: T.ink }}>Measurements and Calculations:</strong>
         </div>
         <div style={{ display: "flex", flexDirection: "column", gap: 2, marginBottom: 14 }}>
@@ -5659,26 +5753,26 @@ function SEMSection() {
         </div>
 
         <div style={{ padding: "3px 0" }}>
-          <div style={{ fontSize: 9, letterSpacing: 2, color: C.micro, fontWeight: 500, marginBottom: 4, textTransform: "none" }}>Interpretation</div>
-          <div style={{ fontSize: 11, color: T.ink, lineHeight: 1.7 }}>
+          <div style={{ fontSize: 14, letterSpacing: 0.8, color: C.micro, fontWeight: 500, marginBottom: 6, textTransform: "none" }}>Interpretation</div>
+          <div style={{ fontSize: 16.5, color: T.ink, lineHeight: 1.78 }}>
             Classic transgranular cleavage fracture -- brittle failure. The 52 µm facet size matches the prior austenite grain size from metallography. This is a cold-weather brittle fracture (below the ductile-to-brittle transition temperature, DBTT). The 15% intergranular fraction near the surface suggests hydrogen or temper embrittlement at the crack initiation site. Recommendation: Charpy impact testing to determine DBTT, and switch to a tougher steel grade for cold-climate service.
           </div>
         </div>
       </Card>
 
       <Card title="Numerical Example 3: Nanoparticle Size Distribution" color={C.micro} formula="SEM of TiO₂ nanoparticles on Si wafer">
-        <div style={{ fontSize: 12, color: T.ink, lineHeight: 1.7, marginBottom: 14 }}>
+        <div style={{ fontSize: 16.5, color: T.ink, lineHeight: 1.78, marginBottom: 14 }}>
           <strong>The Experiment:</strong> You synthesized TiO₂ nanoparticles by hydrothermal method for photocatalysis. You need to measure the particle size distribution by SEM to verify they are in the target 20-30 nm range.
         </div>
 
         <div style={{ padding: "3px 0", marginBottom: 14 }}>
-          <div style={{ fontSize: 10, fontWeight: 500, color: C.micro, marginBottom: 6 }}>Think of it this way:</div>
-          <div style={{ fontSize: 11, color: T.ink, lineHeight: 1.7 }}>
+          <div style={{ fontSize: 14.5, fontWeight: 500, color: C.micro, marginBottom: 6 }}>Think of it this way:</div>
+          <div style={{ fontSize: 16.5, color: T.ink, lineHeight: 1.78 }}>
             Imagine pouring a bag of marbles on a table and measuring each one with calipers. SEM does the same thing but for particles a million times smaller -- you photograph them at extreme magnification and measure each one digitally in ImageJ.
           </div>
         </div>
 
-        <div style={{ fontSize: 11, color: T.muted, marginBottom: 8 }}>
+        <div style={{ fontSize: 14.5, color: T.muted, marginBottom: 8 }}>
           <strong style={{ color: T.ink }}>Setup:</strong>
         </div>
         <div style={{ display: "flex", flexDirection: "column", gap: 4, marginBottom: 14 }}>
@@ -5690,7 +5784,7 @@ function SEMSection() {
           <InfoRow label="Particles measured" value="150 (Feret diameter in ImageJ)" />
         </div>
 
-        <div style={{ fontSize: 11, color: T.muted, marginBottom: 8 }}>
+        <div style={{ fontSize: 14.5, color: T.muted, marginBottom: 8 }}>
           <strong style={{ color: T.ink }}>Raw Size Data:</strong>
         </div>
         <div style={{ display: "flex", flexDirection: "column", gap: 4, marginBottom: 14 }}>
@@ -5702,7 +5796,7 @@ function SEMSection() {
           <InfoRow label="D₁₀ / D₅₀ / D₉₀" value="18 nm / 26 nm / 42 nm" />
         </div>
 
-        <div style={{ fontSize: 11, color: T.muted, marginBottom: 8 }}>
+        <div style={{ fontSize: 14.5, color: T.muted, marginBottom: 8 }}>
           <strong style={{ color: T.ink }}>Calculations:</strong>
         </div>
         <div style={{ display: "flex", flexDirection: "column", gap: 2, marginBottom: 14 }}>
@@ -5713,26 +5807,26 @@ function SEMSection() {
         </div>
 
         <div style={{ padding: "3px 0" }}>
-          <div style={{ fontSize: 9, letterSpacing: 2, color: C.micro, fontWeight: 500, marginBottom: 4, textTransform: "none" }}>Interpretation</div>
-          <div style={{ fontSize: 11, color: T.ink, lineHeight: 1.7 }}>
+          <div style={{ fontSize: 14, letterSpacing: 0.8, color: C.micro, fontWeight: 500, marginBottom: 6, textTransform: "none" }}>Interpretation</div>
+          <div style={{ fontSize: 16.5, color: T.ink, lineHeight: 1.78 }}>
             Median size 26 nm with CV of 29% is acceptable for photocatalysis applications. The log-normal distribution is expected for nucleation-growth synthesis. PDI &lt; 0.1 is considered monodisperse -- these particles qualify. The few large particles (&gt;40 nm) are likely aggregates; sonication before drop-casting would reduce this artifact. Compare to DLS measurement, which gives hydrodynamic diameter (usually 10-20% larger due to the hydration shell around each particle in solution).
           </div>
         </div>
       </Card>
 
       <Card title="Numerical Example 4: EDS Mapping on CIGS Solar Cell Cross-Section" color={C.micro} formula="SEM-EDS of Ga/(Ga+In) grading profile">
-        <div style={{ fontSize: 12, color: T.ink, lineHeight: 1.7, marginBottom: 14 }}>
+        <div style={{ fontSize: 16.5, color: T.ink, lineHeight: 1.78, marginBottom: 14 }}>
           <strong>The Experiment:</strong> A CIGS (CuInGaSe₂) solar cell cross-section needs compositional mapping. The Ga/(Ga+In) grading profile controls the bandgap gradient, which directly affects device efficiency. You prepared the cross-section by FIB and will map elemental distributions by EDS.
         </div>
 
         <div style={{ padding: "3px 0", marginBottom: 14 }}>
-          <div style={{ fontSize: 10, fontWeight: 500, color: C.micro, marginBottom: 6 }}>Think of it this way:</div>
-          <div style={{ fontSize: 11, color: T.ink, lineHeight: 1.7 }}>
+          <div style={{ fontSize: 14.5, fontWeight: 500, color: C.micro, marginBottom: 6 }}>Think of it this way:</div>
+          <div style={{ fontSize: 16.5, color: T.ink, lineHeight: 1.78 }}>
             Imagine slicing through a layered cake and painting each ingredient a different color -- you would see where the chocolate, vanilla, and strawberry layers begin and end. EDS mapping does this with elements: each element gets a false color, revealing the compositional architecture of the solar cell.
           </div>
         </div>
 
-        <div style={{ fontSize: 11, color: T.muted, marginBottom: 8 }}>
+        <div style={{ fontSize: 14.5, color: T.muted, marginBottom: 8 }}>
           <strong style={{ color: T.ink }}>Setup:</strong>
         </div>
         <div style={{ display: "flex", flexDirection: "column", gap: 4, marginBottom: 14 }}>
@@ -5743,7 +5837,7 @@ function SEMSection() {
           <InfoRow label="X-ray lines mapped" value="Cu Lα, In Lα, Ga Kα, Se Lα" />
         </div>
 
-        <div style={{ fontSize: 11, color: T.muted, marginBottom: 8 }}>
+        <div style={{ fontSize: 14.5, color: T.muted, marginBottom: 8 }}>
           <strong style={{ color: T.ink }}>Raw Data:</strong>
         </div>
         <div style={{ display: "flex", flexDirection: "column", gap: 4, marginBottom: 14 }}>
@@ -5752,7 +5846,7 @@ function SEMSection() {
           <InfoRow label="Ga profile shape" value="'Double-graded' through CIGS thickness" />
         </div>
 
-        <div style={{ fontSize: 11, color: T.muted, marginBottom: 8 }}>
+        <div style={{ fontSize: 14.5, color: T.muted, marginBottom: 8 }}>
           <strong style={{ color: T.ink }}>Line Profile Through cigs Absorber:</strong>
         </div>
         <div style={{ display: "flex", flexDirection: "column", gap: 2, marginBottom: 14 }}>
@@ -5766,8 +5860,8 @@ function SEMSection() {
         </div>
 
         <div style={{ padding: "3px 0" }}>
-          <div style={{ fontSize: 9, letterSpacing: 2, color: C.micro, fontWeight: 500, marginBottom: 4, textTransform: "none" }}>Interpretation</div>
-          <div style={{ fontSize: 11, color: T.ink, lineHeight: 1.7 }}>
+          <div style={{ fontSize: 14, letterSpacing: 0.8, color: C.micro, fontWeight: 500, marginBottom: 6, textTransform: "none" }}>Interpretation</div>
+          <div style={{ fontSize: 16.5, color: T.ink, lineHeight: 1.78 }}>
             The double-graded Ga profile creates a bandgap gradient: Eg ≈ 1.22 eV at the minimum (midpoint) grading to ~1.35 eV at the back and ~1.30 eV at the front. The back grading creates an electric field that pushes photo-generated electrons toward the junction (good for Jsc). The front grading widens the bandgap at the junction (good for Voc). Cu/(In+Ga) = 0.88 confirms Cu-poor growth, which avoids the harmful Cu₂Se secondary phase that would shunt the device.
           </div>
         </div>
@@ -5796,99 +5890,101 @@ function TEMImagingSection() {
       <AnalogyBox text="A slide projector with electrons -- instead of light passing through a transparency, electrons pass through an ultra-thin sample, and magnetic lenses focus them into a magnified image showing atomic structure." />
 
       <Card title="TEM Imaging" color={C.micro} formula="λ = h / √(2meV)">
-        <div style={{ fontSize: 12, color: T.ink, lineHeight: 1.7, marginBottom: 10 }}>
+        <div style={{ fontSize: 16.5, color: T.ink, lineHeight: 1.78, marginBottom: 10 }}>
           TEM transmits electrons through thin (&lt;100 nm) samples. De Broglie wavelength at 200 kV is ~2.5 pm,
           enabling atomic resolution. Bright-field/dark-field modes, phase contrast (HRTEM), and mass-thickness
           contrast reveal microstructure. Defocus controls phase contrast transfer.
         </div>
 
-        <svg viewBox="0 0 420 280" style={{ width: "100%", background: T.surface, borderRadius: 8, border: `1px solid ${T.border}` }}>
+        <svg viewBox="0 0 540 392" style={{ width: "100%", background: T.surface, borderRadius: 8, border: `1px solid ${T.border}` }}>
           {/* TEM column schematic */}
-          <g transform="translate(60, 10)">
+          <g transform="translate(26, 22)">
+            <text x={72} y={0} textAnchor="middle" fontSize={13.5} fill={C.micro} fontWeight={500}>TEM Column</text>
             {/* Gun */}
-            <polygon points="30,0 50,0 40,12" fill={tint(C.micro, "66")} stroke={C.micro} strokeWidth={1} />
-            <text x={55} y={8} fontSize={7} fill={T.muted}>{voltage} kV</text>
+            <polygon points="34,14 62,14 48,28" fill={tint(C.micro, "66")} stroke={C.micro} strokeWidth={1.2} />
+            <text x={86} y={25} fontSize={11.5} fill={T.muted}>{voltage} kV</text>
 
             {/* C1 lens */}
-            <ellipse cx={40} cy={35} rx={25} ry={4} fill="none" stroke={C.accent} strokeWidth={1.5} />
-            <text x={70} y={38} fontSize={6} fill={T.muted}>C1</text>
+            <ellipse cx={48} cy={56} rx={28} ry={5} fill="none" stroke={C.accent} strokeWidth={1.5} />
+            <text x={86} y={60} fontSize={11.5} fill={T.muted}>C1</text>
             {/* C2 lens */}
-            <ellipse cx={40} cy={60} rx={22} ry={3} fill="none" stroke={C.accent} strokeWidth={1} />
-            <text x={67} y={63} fontSize={6} fill={T.muted}>C2</text>
+            <ellipse cx={48} cy={86} rx={24} ry={4} fill="none" stroke={C.accent} strokeWidth={1.2} />
+            <text x={86} y={90} fontSize={11.5} fill={T.muted}>C2</text>
 
             {/* Parallel beam */}
-            <line x1={30} y1={65} x2={30} y2={100} stroke={C.micro} strokeWidth={0.8} />
-            <line x1={50} y1={65} x2={50} y2={100} stroke={C.micro} strokeWidth={0.8} />
+            <line x1={36} y1={90} x2={36} y2={130} stroke={C.micro} strokeWidth={1} />
+            <line x1={60} y1={90} x2={60} y2={130} stroke={C.micro} strokeWidth={1} />
 
             {/* Specimen */}
-            <rect x={15} y={100} width={50} height={5} fill={tint(C.struct, "44")} stroke={C.struct} strokeWidth={1.5} />
-            <text x={70} y={105} fontSize={7} fill={C.struct}>specimen</text>
+            <rect x={20} y={130} width={56} height={6} fill={tint(C.struct, "44")} stroke={C.struct} strokeWidth={1.5} />
+            <text x={86} y={137} fontSize={11.5} fill={C.struct} fontWeight={500}>Specimen</text>
 
             {/* Objective lens */}
-            <ellipse cx={40} cy={120} rx={28} ry={4} fill="none" stroke={C.accent} strokeWidth={1.5} />
-            <text x={72} y={123} fontSize={6} fill={T.muted}>Obj.</text>
+            <ellipse cx={48} cy={162} rx={30} ry={5} fill="none" stroke={C.accent} strokeWidth={1.5} />
+            <text x={86} y={166} fontSize={11.5} fill={T.muted}>Obj.</text>
 
             {/* OA */}
-            <rect x={33} y={135} width={3} height={3} fill={T.ink} />
-            <rect x={44} y={135} width={3} height={3} fill={T.ink} />
-            <text x={72} y={139} fontSize={6} fill={T.muted}>OA</text>
+            <rect x={38} y={186} width={6} height={4} fill={T.ink} />
+            <rect x={52} y={186} width={6} height={4} fill={T.ink} />
+            <text x={86} y={192} fontSize={11.5} fill={T.muted}>OA</text>
 
             {/* Intermediate/Projector */}
-            <ellipse cx={40} cy={155} rx={20} ry={3} fill="none" stroke={C.accent} strokeWidth={0.8} />
-            <ellipse cx={40} cy={180} rx={18} ry={3} fill="none" stroke={C.accent} strokeWidth={0.8} />
+            <ellipse cx={48} cy={218} rx={24} ry={4} fill="none" stroke={C.accent} strokeWidth={1} />
+            <ellipse cx={48} cy={254} rx={20} ry={4} fill="none" stroke={C.accent} strokeWidth={1} />
 
             {/* Rays diverging to screen */}
-            <line x1={30} y1={105} x2={15} y2={230} stroke={C.micro} strokeWidth={0.5} opacity={0.4} />
-            <line x1={50} y1={105} x2={65} y2={230} stroke={C.micro} strokeWidth={0.5} opacity={0.4} />
-            <line x1={40} y1={105} x2={40} y2={230} stroke={C.micro} strokeWidth={0.5} opacity={0.4} />
+            <line x1={36} y1={136} x2={16} y2={316} stroke={C.micro} strokeWidth={0.8} opacity={0.45} />
+            <line x1={60} y1={136} x2={80} y2={316} stroke={C.micro} strokeWidth={0.8} opacity={0.45} />
+            <line x1={48} y1={136} x2={48} y2={316} stroke={C.micro} strokeWidth={0.8} opacity={0.45} />
 
             {/* Screen */}
-            <rect x={10} y={228} width={60} height={5} fill={tint(C.accent, "22")} stroke={C.accent} strokeWidth={1} />
-            <text x={72} y={234} fontSize={6} fill={T.muted}>screen/ccd</text>
+            <rect x={14} y={316} width={68} height={6} fill={tint(C.accent, "22")} stroke={C.accent} strokeWidth={1.2} />
+            <text x={86} y={323} fontSize={11.5} fill={T.muted}>Screen / CCD</text>
           </g>
 
           {/* HRTEM lattice image simulation */}
-          <g transform="translate(210, 20)">
-            <text x={90} y={0} textAnchor="middle" fontSize={9} fill={C.micro} fontWeight={500}>Hrtem Image (simulated)</text>
-            <rect x={0} y={8} width={180} height={120} fill="#111" stroke={T.border} strokeWidth={1} rx={4} />
+          <g transform="translate(236, 22)">
+            <text x={140} y={0} textAnchor="middle" fontSize={13.5} fill={C.micro} fontWeight={500}>HRTEM Image (simulated)</text>
+            <rect x={0} y={10} width={280} height={138} fill="#161411" stroke={T.border} strokeWidth={1} rx={4} />
             {/* Lattice fringes */}
-            {Array.from({ length: 15 }, (_, i) =>
-              Array.from({ length: 12 }, (_, j) => {
-                const x = 12 + i * 12;
-                const y = 18 + j * 10;
+            {Array.from({ length: 16 }, (_, i) =>
+              Array.from({ length: 10 }, (_, j) => {
+                const x = 16 + i * 16.5;
+                const y = 22 + j * 11.5;
+                if (x > 202 && y > 110) return null;
                 const defocusEffect = Math.cos(defocus * 0.05 + (i + j) * 0.3);
                 const bright = 0.3 + 0.5 * Math.abs(defocusEffect);
                 const pulse = 0.05 * Math.sin(animFrame * 0.05 + i * 0.5 + j * 0.3);
                 return (
-                  <circle key={`${i}-${j}`} cx={x} cy={y} r={3 + pulse * 10}
-                    fill={`rgba(255,255,255,${bright})`} />
+                  <circle key={`${i}-${j}`} cx={x} cy={y} r={3.2 + pulse * 10}
+                    fill={`rgba(241,236,224,${bright})`} />
                 );
               })
             )}
 
             {/* Scale bar */}
-            <line x1={130} y1={118} x2={165} y2={118} stroke="#fff" strokeWidth={1.5} />
-            <text x={147} y={115} textAnchor="middle" fontSize={7} fill="#fff">2 nm</text>
+            <line x1={212} y1={136} x2={264} y2={136} stroke="#f1ece0" strokeWidth={2} />
+            <text x={238} y={130} textAnchor="middle" fontSize={11.5} fill="#f1ece0" fontWeight={500}>2 nm</text>
           </g>
 
           {/* Contrast modes */}
-          <g transform="translate(210, 160)">
-            <text x={90} y={0} textAnchor="middle" fontSize={8} fill={T.ink} fontWeight={500}>Contrast Modes</text>
+          <g transform="translate(236, 196)">
+            <text x={140} y={0} textAnchor="middle" fontSize={13} fill={T.ink} fontWeight={500}>Contrast Modes</text>
             {[
               { label: "Bright Field (BF)", desc: "Direct beam only", col: C.micro },
               { label: "Dark Field (DF)", desc: "Diffracted beam only", col: C.accent },
               { label: "Phase Contrast (HRTEM)", desc: "Interference of multiple beams", col: C.spec },
               { label: "HAADF-STEM", desc: "Z-contrast (Z² dependence)", col: C.surface },
             ].map((m, i) => (
-              <g key={i} transform={`translate(0, ${15 + i * 20})`}>
-                <circle cx={8} cy={0} r={3} fill={m.col} />
-                <text x={16} y={3} fontSize={8} fill={T.ink}>{m.label}</text>
-                <text x={16} y={13} fontSize={7} fill={T.muted}>{m.desc}</text>
+              <g key={i} transform={`translate(0, ${20 + i * 36})`}>
+                <circle cx={8} cy={0} r={4} fill={m.col} />
+                <text x={18} y={4} fontSize={12} fill={T.ink} fontWeight={500}>{m.label}</text>
+                <text x={18} y={20} fontSize={11} fill={T.muted}>{m.desc}</text>
               </g>
             ))}
           </g>
 
-          <text x={210} y={272} textAnchor="middle" fontSize={10} fill={T.muted}>
+          <text x={270} y={376} textAnchor="middle" fontSize={13} fill={T.muted}>
             TEM at {voltage} kV: λ = {lambdaPm.toFixed(2)} pm, defocus = {defocus} nm
           </text>
         </svg>
@@ -5906,12 +6002,12 @@ function TEMImagingSection() {
         </div>
 
         <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr 1fr", gap: 8, marginTop: 10 }}>
-          <ResultBox label="λ ELECTRON" value={`${lambdaPm.toFixed(2)} pm`} color={C.micro} sub={`at ${voltage} kV`} />
+          <ResultBox label="λ electron" value={`${lambdaPm.toFixed(2)} pm`} color={C.micro} sub={`at ${voltage} kV`} />
           <ResultBox label="Resolution" value={`~${resolution.toFixed(1)} Å`} color={C.accent} sub="point resolution" />
           <ResultBox label="Magnification" value="50x-1.5Mx" color={C.micro} sub="typical" />
         </div>
 
-        <div style={{ marginTop: 10, fontSize: 11, color: T.muted, lineHeight: 1.6 }}>
+        <div style={{ marginTop: 10 }}>
           <InfoRow label="What it measures" value="Atomic structure, defects, interfaces, nanoparticles" />
           <InfoRow label="Resolution" value="~0.5 Å (aberration-corrected STEM)" />
           <InfoRow label="Sample" value="<100 nm thin foil (FIB, ion milling)" />
@@ -5920,18 +6016,18 @@ function TEMImagingSection() {
       </Card>
 
       <Card title="Numerical Example: A Day in the HR-TEM Lab" color={C.micro} formula="HR-TEM of CdTe lattice fringes">
-        <div style={{ fontSize: 12, color: T.ink, lineHeight: 1.7, marginBottom: 14 }}>
+        <div style={{ fontSize: 16.5, color: T.ink, lineHeight: 1.78, marginBottom: 14 }}>
           <strong>The Experiment:</strong> You need to verify at the atomic level that individual grains in your CdTe solar cell absorber are single-crystalline with the correct zinc-blende structure. You prepared a cross-section TEM sample using FIB (focused ion beam): a Ga⁺ beam cut a thin lamella from the CdTe layer, thinned it to ~60 nm, and welded it to a copper half-grid. You load it in the 200 kV TEM and tilt the grain to a zone axis where you see crisp lattice fringes.
         </div>
 
         <div style={{ padding: "3px 0", marginBottom: 14 }}>
-          <div style={{ fontSize: 10, fontWeight: 500, color: C.micro, marginBottom: 6 }}>Think of it this way:</div>
-          <div style={{ fontSize: 11, color: T.ink, lineHeight: 1.7 }}>
+          <div style={{ fontSize: 14.5, fontWeight: 500, color: C.micro, marginBottom: 6 }}>Think of it this way:</div>
+          <div style={{ fontSize: 16.5, color: T.ink, lineHeight: 1.78 }}>
             Imagine looking at a chain-link fence from far away -- you just see a blur. But if you walk closer and look through at exactly the right angle, the rows of links line up and you see a clear repeating pattern. HR-TEM is like getting your eye so close to the crystal that you can see the individual rows of atoms as bright and dark fringes. The spacing and angles of these fringes tell you exactly what crystal structure you have.
           </div>
         </div>
 
-        <div style={{ fontSize: 11, color: T.muted, marginBottom: 8 }}>
+        <div style={{ fontSize: 14.5, color: T.muted, marginBottom: 8 }}>
           <strong style={{ color: T.ink }}>Step 1 -- Set Up the TEM:</strong>
         </div>
         <div style={{ display: "flex", flexDirection: "column", gap: 4, marginBottom: 14 }}>
@@ -5943,7 +6039,7 @@ function TEMImagingSection() {
           <InfoRow label="Why Scherzer defocus?" value="Optimizes phase contrast transfer for lattice imaging" />
         </div>
 
-        <div style={{ fontSize: 11, color: T.muted, marginBottom: 8 }}>
+        <div style={{ fontSize: 14.5, color: T.muted, marginBottom: 8 }}>
           <strong style={{ color: T.ink }}>Step 2 -- What the Image Shows:</strong>
         </div>
         <div style={{ display: "flex", flexDirection: "column", gap: 4, marginBottom: 14 }}>
@@ -5954,7 +6050,7 @@ function TEMImagingSection() {
           <InfoRow label="Defects visible?" value="No stacking faults or dislocations in this area" />
         </div>
 
-        <div style={{ fontSize: 11, color: T.muted, marginBottom: 8 }}>
+        <div style={{ fontSize: 14.5, color: T.muted, marginBottom: 8 }}>
           <strong style={{ color: T.ink }}>Step 3 -- Measure from fft (Digital Diffraction Pattern):</strong>
         </div>
         <div style={{ display: "flex", flexDirection: "column", gap: 4, marginBottom: 14 }}>
@@ -5964,7 +6060,7 @@ function TEMImagingSection() {
           <InfoRow label="Angle between fringe sets" value="54.7°" />
         </div>
 
-        <div style={{ fontSize: 11, color: T.muted, marginBottom: 8 }}>
+        <div style={{ fontSize: 14.5, color: T.muted, marginBottom: 8 }}>
           <strong style={{ color: T.ink }}>Step 4 -- Index the Planes and Zone Axis:</strong>
         </div>
         <div style={{ display: "flex", flexDirection: "column", gap: 2, marginBottom: 14 }}>
@@ -5975,7 +6071,7 @@ function TEMImagingSection() {
           <CalcRow eq="Zone axis = (111) × (220) cross product" result="[1̄1̄2] zone axis" color={C.micro} />
         </div>
 
-        <div style={{ fontSize: 11, color: T.muted, marginBottom: 8 }}>
+        <div style={{ fontSize: 14.5, color: T.muted, marginBottom: 8 }}>
           <strong style={{ color: T.ink }}>Full HR-TEM Results:</strong>
         </div>
         <div style={{ display: "flex", flexDirection: "column", gap: 4, marginBottom: 14 }}>
@@ -5988,29 +6084,29 @@ function TEMImagingSection() {
         </div>
 
         <div style={{ padding: "3px 0" }}>
-          <div style={{ fontSize: 9, letterSpacing: 2, color: C.micro, fontWeight: 500, marginBottom: 4, textTransform: "none" }}>Interpretation -- What This Tells the Engineer</div>
-          <div style={{ fontSize: 11, color: T.ink, lineHeight: 1.7 }}>
+          <div style={{ fontSize: 14, letterSpacing: 0.8, color: C.micro, fontWeight: 500, marginBottom: 6, textTransform: "none" }}>Interpretation -- What This Tells the Engineer</div>
+          <div style={{ fontSize: 16.5, color: T.ink, lineHeight: 1.78 }}>
             The grain is confirmed as single-crystalline CdTe in the zinc-blende structure. Both d-spacings and the inter-planar angle match the reference values perfectly, and the absence of stacking faults or dislocations in this region indicates high crystallographic quality within the grain. The sharp grain boundary (no amorphous interlayer) is good for carrier transport -- an amorphous layer would create a recombination barrier.
           </div>
-          <div style={{ fontSize: 11, color: T.ink, lineHeight: 1.7, marginTop: 8 }}>
+          <div style={{ fontSize: 16.5, color: T.ink, lineHeight: 1.78, marginTop: 10 }}>
             <strong>What if you saw something different?</strong> If the fringes were wavy or had periodic interruptions, you would have stacking faults (common in CdTe). If the FFT showed streaks instead of sharp spots, it would indicate heavy defect density. If no fringes were visible at all despite thin sample, the grain might be amorphous (the CdCl₂ treatment may have failed for that region).
           </div>
         </div>
       </Card>
 
       <Card title="Numerical Example 2: Dislocation Analysis in Deformed Metal" color={C.micro} formula="TEM dislocation density in cold-worked Al">
-        <div style={{ fontSize: 12, color: T.ink, lineHeight: 1.7, marginBottom: 14 }}>
+        <div style={{ fontSize: 16.5, color: T.ink, lineHeight: 1.78, marginBottom: 14 }}>
           <strong>The Experiment:</strong> An aluminum alloy was cold-worked to increase its strength. You need to measure the dislocation density by TEM and correlate it with the observed hardness increase.
         </div>
 
         <div style={{ padding: "3px 0", marginBottom: 14 }}>
-          <div style={{ fontSize: 10, fontWeight: 500, color: C.micro, marginBottom: 6 }}>Think of it this way:</div>
-          <div style={{ fontSize: 11, color: T.ink, lineHeight: 1.7 }}>
+          <div style={{ fontSize: 14.5, fontWeight: 500, color: C.micro, marginBottom: 6 }}>Think of it this way:</div>
+          <div style={{ fontSize: 16.5, color: T.ink, lineHeight: 1.78 }}>
             Imagine looking at a forest from above and counting the total length of fallen logs per acre -- that tells you how "cluttered" the forest floor is. Dislocation density is the total length of dislocation lines per unit volume of crystal. More dislocations = harder metal, because they tangle up and block each other from moving.
           </div>
         </div>
 
-        <div style={{ fontSize: 11, color: T.muted, marginBottom: 8 }}>
+        <div style={{ fontSize: 14.5, color: T.muted, marginBottom: 8 }}>
           <strong style={{ color: T.ink }}>Setup:</strong>
         </div>
         <div style={{ display: "flex", flexDirection: "column", gap: 4, marginBottom: 14 }}>
@@ -6021,7 +6117,7 @@ function TEMImagingSection() {
           <InfoRow label="Magnification" value="50,000×" />
         </div>
 
-        <div style={{ fontSize: 11, color: T.muted, marginBottom: 8 }}>
+        <div style={{ fontSize: 14.5, color: T.muted, marginBottom: 8 }}>
           <strong style={{ color: T.ink }}>Raw Data:</strong>
         </div>
         <div style={{ display: "flex", flexDirection: "column", gap: 4, marginBottom: 14 }}>
@@ -6031,7 +6127,7 @@ function TEMImagingSection() {
           <InfoRow label="Total dislocation line length in frame" value="18.7 µm" />
         </div>
 
-        <div style={{ fontSize: 11, color: T.muted, marginBottom: 8 }}>
+        <div style={{ fontSize: 14.5, color: T.muted, marginBottom: 8 }}>
           <strong style={{ color: T.ink }}>Calculations:</strong>
         </div>
         <div style={{ display: "flex", flexDirection: "column", gap: 2, marginBottom: 14 }}>
@@ -6044,26 +6140,26 @@ function TEMImagingSection() {
         </div>
 
         <div style={{ padding: "3px 0" }}>
-          <div style={{ fontSize: 9, letterSpacing: 2, color: C.micro, fontWeight: 500, marginBottom: 4, textTransform: "none" }}>Interpretation</div>
-          <div style={{ fontSize: 11, color: T.ink, lineHeight: 1.7 }}>
+          <div style={{ fontSize: 14, letterSpacing: 0.8, color: C.micro, fontWeight: 500, marginBottom: 6, textTransform: "none" }}>Interpretation</div>
+          <div style={{ fontSize: 16.5, color: T.ink, lineHeight: 1.78 }}>
             Dislocation density ~5×10¹³ m⁻² is typical for moderately cold-worked aluminum. The Taylor model predicts a 50 MPa hardness increase, in good agreement with the measured 55 MPa. For reference: well-annealed Al has ρ ~ 10¹⁰ m⁻², while heavily deformed Al reaches ~10¹⁵ m⁻². Further g·b invisibility analysis (imaging with different g vectors) would identify the Burgers vector of each dislocation family.
           </div>
         </div>
       </Card>
 
       <Card title="Numerical Example 3: Core-Shell Nanoparticle Characterization" color={C.micro} formula="TEM of Fe₃O₄@SiO₂ for drug delivery">
-        <div style={{ fontSize: 12, color: T.ink, lineHeight: 1.7, marginBottom: 14 }}>
+        <div style={{ fontSize: 16.5, color: T.ink, lineHeight: 1.78, marginBottom: 14 }}>
           <strong>The Experiment:</strong> You synthesized Fe₃O₄@SiO₂ core-shell nanoparticles for magnetically targeted drug delivery. You need to verify the core-shell structure by TEM and measure the silica shell thickness.
         </div>
 
         <div style={{ padding: "3px 0", marginBottom: 14 }}>
-          <div style={{ fontSize: 10, fontWeight: 500, color: C.micro, marginBottom: 6 }}>Think of it this way:</div>
-          <div style={{ fontSize: 11, color: T.ink, lineHeight: 1.7 }}>
+          <div style={{ fontSize: 14.5, fontWeight: 500, color: C.micro, marginBottom: 6 }}>Think of it this way:</div>
+          <div style={{ fontSize: 16.5, color: T.ink, lineHeight: 1.78 }}>
             Imagine a chocolate-covered cherry: the dark cherry (iron oxide core) is wrapped in a lighter chocolate shell (silica). In TEM, the dense iron oxide core absorbs more electrons and appears dark, while the lighter silica shell appears as a grey halo around it. You can measure both layers directly.
           </div>
         </div>
 
-        <div style={{ fontSize: 11, color: T.muted, marginBottom: 8 }}>
+        <div style={{ fontSize: 14.5, color: T.muted, marginBottom: 8 }}>
           <strong style={{ color: T.ink }}>Setup:</strong>
         </div>
         <div style={{ display: "flex", flexDirection: "column", gap: 4, marginBottom: 14 }}>
@@ -6073,7 +6169,7 @@ function TEMImagingSection() {
           <InfoRow label="Particles measured" value="30" />
         </div>
 
-        <div style={{ fontSize: 11, color: T.muted, marginBottom: 8 }}>
+        <div style={{ fontSize: 14.5, color: T.muted, marginBottom: 8 }}>
           <strong style={{ color: T.ink }}>Raw Data:</strong>
         </div>
         <div style={{ display: "flex", flexDirection: "column", gap: 4, marginBottom: 14 }}>
@@ -6084,7 +6180,7 @@ function TEMImagingSection() {
           <InfoRow label="Complete shell coverage" value="92% of particles (8% have gaps)" />
         </div>
 
-        <div style={{ fontSize: 11, color: T.muted, marginBottom: 8 }}>
+        <div style={{ fontSize: 14.5, color: T.muted, marginBottom: 8 }}>
           <strong style={{ color: T.ink }}>Calculations:</strong>
         </div>
         <div style={{ display: "flex", flexDirection: "column", gap: 2, marginBottom: 14 }}>
@@ -6095,26 +6191,26 @@ function TEMImagingSection() {
         </div>
 
         <div style={{ padding: "3px 0" }}>
-          <div style={{ fontSize: 9, letterSpacing: 2, color: C.micro, fontWeight: 500, marginBottom: 4, textTransform: "none" }}>Interpretation</div>
-          <div style={{ fontSize: 11, color: T.ink, lineHeight: 1.7 }}>
+          <div style={{ fontSize: 14, letterSpacing: 0.8, color: C.micro, fontWeight: 500, marginBottom: 6, textTransform: "none" }}>Interpretation</div>
+          <div style={{ fontSize: 16.5, color: T.ink, lineHeight: 1.78 }}>
             Core-shell structure confirmed with a 6.2 nm uniform SiO₂ shell on 12.3 nm Fe₃O₄ cores. The shell is thick enough for drug conjugation (need &gt;3 nm for stable silane chemistry). The 3:1 mass ratio of silica to iron oxide means the particles are mostly shell by mass. HR-TEM lattice fringes at d = 2.53 Å confirm the magnetite phase. The 8% of particles with incomplete shells may need optimized TEOS hydrolysis conditions to achieve full coverage.
           </div>
         </div>
       </Card>
 
       <Card title="Numerical Example 4: Stacking Fault Energy Measurement" color={C.micro} formula="SFE of Cu-10wt%Zn from partial dislocation separation">
-        <div style={{ fontSize: 12, color: T.ink, lineHeight: 1.7, marginBottom: 14 }}>
+        <div style={{ fontSize: 16.5, color: T.ink, lineHeight: 1.78, marginBottom: 14 }}>
           <strong>The Experiment:</strong> You need to measure the stacking fault energy (SFE) of a Cu-10wt%Zn alloy by TEM. SFE controls whether the alloy deforms by dislocation slip or by twinning -- critical for predicting its mechanical behavior.
         </div>
 
         <div style={{ padding: "3px 0", marginBottom: 14 }}>
-          <div style={{ fontSize: 10, fontWeight: 500, color: C.micro, marginBottom: 6 }}>Think of it this way:</div>
-          <div style={{ fontSize: 11, color: T.ink, lineHeight: 1.7 }}>
+          <div style={{ fontSize: 14.5, fontWeight: 500, color: C.micro, marginBottom: 6 }}>Think of it this way:</div>
+          <div style={{ fontSize: 16.5, color: T.ink, lineHeight: 1.78 }}>
             A full dislocation in FCC metals splits into two "half-dislocations" (Shockley partials) with a ribbon of stacking fault between them. The lower the stacking fault energy, the wider the ribbon -- like two magnets on a table that repel each other more when the friction is low. Measuring the ribbon width gives the SFE directly.
           </div>
         </div>
 
-        <div style={{ fontSize: 11, color: T.muted, marginBottom: 8 }}>
+        <div style={{ fontSize: 14.5, color: T.muted, marginBottom: 8 }}>
           <strong style={{ color: T.ink }}>Setup:</strong>
         </div>
         <div style={{ display: "flex", flexDirection: "column", gap: 4, marginBottom: 14 }}>
@@ -6124,7 +6220,7 @@ function TEMImagingSection() {
           <InfoRow label="Extended dislocations measured" value="15" />
         </div>
 
-        <div style={{ fontSize: 11, color: T.muted, marginBottom: 8 }}>
+        <div style={{ fontSize: 14.5, color: T.muted, marginBottom: 8 }}>
           <strong style={{ color: T.ink }}>Raw Data:</strong>
         </div>
         <div style={{ display: "flex", flexDirection: "column", gap: 4, marginBottom: 14 }}>
@@ -6134,7 +6230,7 @@ function TEMImagingSection() {
           <InfoRow label="Poisson's ratio ν" value="0.34" />
         </div>
 
-        <div style={{ fontSize: 11, color: T.muted, marginBottom: 8 }}>
+        <div style={{ fontSize: 14.5, color: T.muted, marginBottom: 8 }}>
           <strong style={{ color: T.ink }}>Calculations:</strong>
         </div>
         <div style={{ display: "flex", flexDirection: "column", gap: 2, marginBottom: 14 }}>
@@ -6146,9 +6242,9 @@ function TEMImagingSection() {
         </div>
 
         <div style={{ padding: "3px 0" }}>
-          <div style={{ fontSize: 9, letterSpacing: 2, color: C.micro, fontWeight: 500, marginBottom: 4, textTransform: "none" }}>Interpretation</div>
-          <div style={{ fontSize: 11, color: T.ink, lineHeight: 1.7 }}>
-            SFE = 14 mJ/m² is low compared to pure Cu (~45 mJ/m²) -- Zn alloying significantly reduced it. At SFE &lt; 20 mJ/m², the alloy deforms by twinning rather than pure dislocation slip (the TWIP effect). This explains why Cu-Zn brass has excellent work hardening: deformation twins act as barriers to dislocation motion, continuously increasing the flow stress. Higher Zn content would lower SFE further, promoting even more twinning.
+          <div style={{ fontSize: 14, letterSpacing: 0.8, color: C.micro, fontWeight: 500, marginBottom: 6, textTransform: "none" }}>Interpretation</div>
+          <div style={{ fontSize: 16.5, color: T.ink, lineHeight: 1.78 }}>
+            An SFE of 14 mJ/m² is low compared to pure Cu (~45 mJ/m²) -- Zn alloying significantly reduced it. At SFE &lt; 20 mJ/m², the alloy deforms by twinning rather than pure dislocation slip (the TWIP effect). This explains why Cu-Zn brass has excellent work hardening: deformation twins act as barriers to dislocation motion, continuously increasing the flow stress. Higher Zn content would lower SFE further, promoting even more twinning.
           </div>
         </div>
       </Card>
@@ -6185,63 +6281,63 @@ function AFMSection() {
       <AnalogyBox text="Reading Braille at the nanoscale -- a tiny tip on a flexible cantilever 'feels' the surface, mapping every bump and valley with sub-nanometer precision, much like a finger reads raised dots." />
 
       <Card title="Atomic Force Microscopy" color={C.micro} formula="F = -kx (Hooke's law)">
-        <div style={{ fontSize: 12, color: T.ink, lineHeight: 1.7, marginBottom: 10 }}>
+        <div style={{ fontSize: 16.5, color: T.ink, lineHeight: 1.78, marginBottom: 10 }}>
           AFM uses a sharp tip on a cantilever to scan the surface. In contact mode, the tip drags across with constant
           force. In tapping mode, the cantilever oscillates and amplitude change maps topography.
           A laser reflected off the cantilever detects deflection via a photodetector.
         </div>
 
-        <svg viewBox="0 0 420 260" style={{ width: "100%", background: T.surface, borderRadius: 8, border: `1px solid ${T.border}` }}>
+        <svg viewBox="0 0 540 378" style={{ width: "100%", background: T.surface, borderRadius: 8, border: `1px solid ${T.border}` }}>
           {/* Cantilever + tip */}
-          <g transform="translate(50, 40)">
+          <g transform="translate(20, 34)">
             {/* Cantilever */}
             {(() => {
-              const osc = Math.sin(animFrame * 0.3) * amplitude * 0.1;
-              const tipY = 80 + osc;
+              const osc = Math.max(-10, Math.min(10, Math.sin(animFrame * 0.3) * amplitude * 0.1));
+              const tipY = 114 + osc;
               return (
                 <g>
                   {/* Chip */}
-                  <rect x={0} y={55} width={30} height={10} fill={"color-mix(in srgb, var(--ink) 27%, transparent)"} stroke={T.ink} strokeWidth={1} />
+                  <rect x={8} y={72} width={36} height={14} fill={"color-mix(in srgb, var(--ink) 27%, transparent)"} stroke={T.ink} strokeWidth={1.2} />
                   {/* Cantilever beam */}
-                  <line x1={30} y1={60} x2={100} y2={60 + osc * 0.3} stroke={C.micro} strokeWidth={2} />
+                  <line x1={44} y1={79} x2={128} y2={79 + osc * 0.3} stroke={C.micro} strokeWidth={2.5} />
                   {/* Tip */}
-                  <polygon points={`95,${60 + osc * 0.3} 100,${tipY} 105,${60 + osc * 0.3}`}
-                    fill={tint(C.micro, "44")} stroke={C.micro} strokeWidth={1} />
+                  <polygon points={`122,${79 + osc * 0.3} 128,${tipY} 134,${79 + osc * 0.3}`}
+                    fill={tint(C.micro, "44")} stroke={C.micro} strokeWidth={1.2} />
 
                   {/* Laser beam */}
-                  <line x1={140} y1={20} x2={90} y2={55 + osc * 0.3} stroke="var(--ch-sage)" strokeWidth={1} />
-                  <line x1={90} y1={55 + osc * 0.3} x2={160} y2={55 + osc * 0.3 - 20} stroke="var(--ch-sage)" strokeWidth={1} strokeDasharray="3,3" />
-                  <circle cx={140} cy={20} r={5} fill="color-mix(in srgb, var(--ch-sage) 27%, transparent)" stroke="var(--ch-sage)" strokeWidth={0.8} />
-                  <text x={148} y={18} fontSize={7} fill="var(--ch-sage)">laser</text>
+                  <line x1={168} y1={28} x2={116} y2={74 + osc * 0.3} stroke="var(--ch-sage)" strokeWidth={1.3} />
+                  <line x1={116} y1={74 + osc * 0.3} x2={192} y2={66 + osc * 0.3} stroke="var(--ch-sage)" strokeWidth={1.3} strokeDasharray="3,3" />
+                  <circle cx={168} cy={28} r={7} fill="color-mix(in srgb, var(--ch-sage) 27%, transparent)" stroke="var(--ch-sage)" strokeWidth={1} />
+                  <text x={180} y={32} fontSize={11.5} fill="var(--ch-sage)" fontWeight={500}>laser</text>
                   {/* Detector */}
-                  <rect x={155} y={30 + osc * 0.3} width={15} height={15} fill={tint(C.accent, "22")} stroke={C.accent} strokeWidth={0.8} />
-                  <text x={162} y={55} fontSize={6} fill={C.accent}>PD</text>
+                  <rect x={190} y={56 + osc * 0.3} width={30} height={22} fill={tint(C.accent, "22")} stroke={C.accent} strokeWidth={1} rx={3} />
+                  <text x={205} y={71 + osc * 0.3} textAnchor="middle" fontSize={11} fill={C.accent} fontWeight={500}>PD</text>
 
                   {/* Surface */}
-                  <path d={`M -10,${tipY + 15} ` + Array.from({ length: 30 }, (_, i) => {
-                    const x = -10 + i * 8;
-                    const y = tipY + 15 + Math.sin(i * 0.8) * 5 + Math.cos(i * 1.3) * 3;
+                  <path d={`M 0,${tipY + 24} ` + Array.from({ length: 30 }, (_, i) => {
+                    const x = i * 8.2;
+                    const y = tipY + 24 + Math.sin(i * 0.8) * 6 + Math.cos(i * 1.3) * 3;
                     return `L${x},${y}`;
-                  }).join(" ")} fill={"color-mix(in srgb, var(--ink) 7%, transparent)"} stroke={T.ink} strokeWidth={1.5} />
+                  }).join(" ")} fill={"color-mix(in srgb, var(--ink) 7%, transparent)"} stroke={T.ink} strokeWidth={1.6} />
 
                   {/* Scan direction */}
-                  <line x1={-10} y1={tipY + 35} x2={220} y2={tipY + 35} stroke={T.muted} strokeWidth={0.5} />
-                  <text x={100} y={tipY + 45} textAnchor="middle" fontSize={7} fill={T.muted}>scan direction →</text>
+                  <line x1={4} y1={tipY + 48} x2={236} y2={tipY + 48} stroke={T.muted} strokeWidth={0.8} />
+                  <text x={120} y={tipY + 66} textAnchor="middle" fontSize={11.5} fill={T.muted}>scan direction →</text>
                 </g>
               );
             })()}
           </g>
 
           {/* Force-distance curve */}
-          <g transform="translate(260, 20)">
-            <text x={70} y={0} textAnchor="middle" fontSize={9} fill={C.micro} fontWeight={500}>Force-Distance Curve</text>
-            <rect x={0} y={8} width={140} height={110} fill={T.panel} stroke={T.border} strokeWidth={1} rx={4} />
-            <line x1={20} y1={65} x2={130} y2={65} stroke={T.ink} strokeWidth={0.8} />
-            <line x1={70} y1={108} x2={70} y2={15} stroke={T.ink} strokeWidth={0.8} />
-            <text x={130} y={60} fontSize={6} fill={T.muted}>d</text>
-            <text x={74} y={18} fontSize={6} fill={T.muted}>F</text>
-            <text x={100} y={55} fontSize={6} fill={C.adv}>repulsive</text>
-            <text x={100} y={80} fontSize={6} fill={C.micro}>attractive</text>
+          <g transform="translate(284, 24)">
+            <text x={118} y={0} textAnchor="middle" fontSize={13} fill={C.micro} fontWeight={500}>Force-Distance Curve</text>
+            <rect x={0} y={10} width={236} height={144} fill={T.panel} stroke={T.border} strokeWidth={1} rx={4} />
+            <line x1={18} y1={84} x2={220} y2={84} stroke={T.ink} strokeWidth={0.9} />
+            <line x1={90} y1={132} x2={90} y2={22} stroke={T.ink} strokeWidth={0.9} />
+            <text x={222} y={80} fontSize={11.5} fill={T.muted}>d</text>
+            <text x={96} y={32} fontSize={11.5} fill={T.muted}>F</text>
+            <text x={168} y={56} textAnchor="middle" fontSize={11} fill={C.adv} fontWeight={500}>repulsive</text>
+            <text x={168} y={108} textAnchor="middle" fontSize={11} fill={C.micro} fontWeight={500}>attractive</text>
 
             {/* Force curve */}
             <polyline points={Array.from({ length: 50 }, (_, i) => {
@@ -6249,41 +6345,41 @@ function AFMSection() {
               const fvdw = -1 / (d * d);
               const frep = d < 1.5 ? 50 / Math.pow(d, 12) : 0;
               const f = fvdw + frep;
-              const x = 25 + i * 2.1;
-              const y = 65 - f * 8;
-              return `${x},${Math.max(15, Math.min(108, y))}`;
-            }).join(" ")} fill="none" stroke={C.micro} strokeWidth={1.5} />
+              const x = 28 + i * 3.8;
+              const y = 84 - f * 10;
+              return `${x},${Math.max(22, Math.min(126, y))}`;
+            }).join(" ")} fill="none" stroke={C.micro} strokeWidth={1.6} />
 
             {/* Current point */}
             {(() => {
-              const x = 25 + ((tipDist - 0.5) / 7.5) * 105;
-              const y = 65 - force * 8;
-              return <circle cx={Math.max(25, Math.min(130, x))} cy={Math.max(15, Math.min(108, y))} r={4} fill={C.accent} />;
+              const x = 28 + ((tipDist - 0.5) / 7.5) * 186;
+              const y = 84 - force * 10;
+              return <circle cx={Math.max(28, Math.min(216, x))} cy={Math.max(22, Math.min(126, y))} r={4.5} fill={C.accent} />;
             })()}
 
             {/* Contact/non-contact regions */}
-            <line x1={45} y1={15} x2={45} y2={108} stroke={T.dim} strokeWidth={0.5} strokeDasharray="2,2" />
-            <text x={33} y={105} fontSize={5} fill={T.muted}>contact</text>
-            <text x={80} y={105} fontSize={5} fill={T.muted}>non-contact</text>
+            <line x1={68} y1={22} x2={68} y2={132} stroke={T.dim} strokeWidth={0.8} strokeDasharray="3,2" />
+            <text x={38} y={146} textAnchor="middle" fontSize={11} fill={T.muted}>contact</text>
+            <text x={152} y={146} textAnchor="middle" fontSize={11} fill={T.muted}>non-contact</text>
           </g>
 
           {/* Mode comparison */}
-          <g transform="translate(260, 155)">
-            <text x={70} y={0} textAnchor="middle" fontSize={8} fill={T.ink} fontWeight={500}>AFM Modes</text>
+          <g transform="translate(284, 210)">
+            <text x={118} y={0} textAnchor="middle" fontSize={13} fill={T.ink} fontWeight={500}>AFM Modes</text>
             {[
               { mode: "Contact", desc: "Constant force, drag tip", col: C.micro },
               { mode: "Tapping", desc: "Oscillate, amplitude feedback", col: C.accent },
               { mode: "Non-contact", desc: "Small osc., frequency shift", col: C.spec },
             ].map((m, i) => (
-              <g key={i} transform={`translate(0, ${15 + i * 20})`}>
-                <circle cx={5} cy={0} r={3} fill={m.col} />
-                <text x={12} y={3} fontSize={7} fill={T.ink} fontWeight={500}>{m.mode}</text>
-                <text x={12} y={13} fontSize={6} fill={T.muted}>{m.desc}</text>
+              <g key={i} transform={`translate(0, ${20 + i * 38})`}>
+                <circle cx={6} cy={0} r={4} fill={m.col} />
+                <text x={16} y={4} fontSize={12} fill={T.ink} fontWeight={500}>{m.mode}</text>
+                <text x={16} y={20} fontSize={11} fill={T.muted}>{m.desc}</text>
               </g>
             ))}
           </g>
 
-          <text x={210} y={252} textAnchor="middle" fontSize={10} fill={T.muted}>
+          <text x={270} y={362} textAnchor="middle" fontSize={13} fill={T.muted}>
             AFM: k = {k} N/m, tip distance = {tipDist.toFixed(1)} nm, amp = {amplitude} nm
           </text>
         </svg>
@@ -6296,7 +6392,7 @@ function AFMSection() {
           </div>
           <div>
             <CalcRow eq={`F_vdW ∝ -1/d²`} result={`${vdW.toFixed(3)} nN`} color={C.micro} />
-            <CalcRow eq={`F_repulsive (d<1.5)`} result={`${repulsive.toFixed(3)} nN`} color={C.adv} />
+            <CalcRow eq={`F_{repulsive} (d<1.5)`} result={`${repulsive.toFixed(3)} nN`} color={C.adv} />
             <CalcRow eq={`F_net = F_vdW + F_rep`} result={`${force.toFixed(3)} nN`} color={C.accent} />
             <CalcRow eq={`Deflection = F/k`} result={`${deflection.toFixed(3)} nm`} color={C.micro} />
           </div>
@@ -6308,7 +6404,7 @@ function AFMSection() {
           <ResultBox label="Resolution" value="~0.1 nm (Z)" color={C.micro} sub="vertical" />
         </div>
 
-        <div style={{ marginTop: 10, fontSize: 11, color: T.muted, lineHeight: 1.6 }}>
+        <div style={{ marginTop: 10 }}>
           <InfoRow label="What it measures" value="Topography, force curves, mechanical properties" />
           <InfoRow label="Resolution" value="~0.1 nm vertical; ~1-10 nm lateral" />
           <InfoRow label="Sample" value="Any surface (air, liquid, vacuum)" />
@@ -6318,14 +6414,14 @@ function AFMSection() {
 
       {/* ─── AFM Mode Selector ─── */}
       <Card title="AFM Operating Modes" color={C.micro} formula="Contact | Tapping | Non-contact">
-        <div style={{ display: "flex", gap: 6, marginBottom: 10 }}>
+        <div style={{ display: "flex", gap: 6, flexWrap: "wrap", marginBottom: 10 }}>
           {[
             { id: "contact", label: "Contact Mode", col: C.micro },
             { id: "tapping", label: "Tapping Mode", col: C.accent },
             { id: "noncontact", label: "Non-contact Mode", col: C.spec },
           ].map(m => (
             <button key={m.id} onClick={() => setAfmMode(m.id)} style={{
-              padding: "5px 10px", borderRadius: 6, fontSize: 10, fontWeight: 500, cursor: "pointer", fontFamily: "inherit",
+              padding: "7px 13px", borderRadius: 6, fontSize: 14, fontWeight: 500, cursor: "pointer", fontFamily: "inherit", textAlign: "center",
               background: afmMode === m.id ? tint(m.col, "18") : T.surface,
               border: afmMode === m.id ? `1.5px solid ${m.col}` : `1px solid ${T.border}`,
               color: afmMode === m.id ? m.col : T.muted
@@ -6336,53 +6432,53 @@ function AFMSection() {
         {/* Mode-specific animation and force curve region */}
         <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 10 }}>
           {/* Cantilever animation */}
-          <svg viewBox="0 0 240 180" style={{ width: "100%", maxWidth: 340, background: T.surface, borderRadius: 8, border: `1px solid ${T.border}` }}>
-            <text x={120} y={15} textAnchor="middle" fontSize={9} fill={afmMode === "contact" ? C.micro : afmMode === "tapping" ? C.accent : C.spec} fontWeight={500}>
+          <svg viewBox="0 0 380 245" style={{ width: "100%", maxWidth: 480, background: T.surface, borderRadius: 8, border: `1px solid ${T.border}` }}>
+            <text x={190} y={24} textAnchor="middle" fontSize={14} fill={afmMode === "contact" ? C.micro : afmMode === "tapping" ? C.accent : C.spec} fontWeight={500}>
               {afmMode === "contact" ? "Contact Mode" : afmMode === "tapping" ? "Tapping Mode" : "Non-contact Mode"}
             </text>
             {/* Cantilever */}
             {(() => {
               const modeCol = afmMode === "contact" ? C.micro : afmMode === "tapping" ? C.accent : C.spec;
-              const osc = afmMode === "contact" ? 0 : afmMode === "tapping" ? Math.sin(animFrame * 0.4) * 15 : Math.sin(animFrame * 0.6) * 4;
-              const tipY = afmMode === "contact" ? 105 : 90 + osc;
-              const surfY = 110;
+              const osc = afmMode === "contact" ? 0 : afmMode === "tapping" ? Math.sin(animFrame * 0.4) * 18 : Math.sin(animFrame * 0.6) * 5;
+              const tipY = afmMode === "contact" ? 136 : 114 + osc;
+              const surfY = 142;
               return (
                 <g>
-                  <rect x={20} y={55} width={25} height={8} fill={"color-mix(in srgb, var(--ink) 27%, transparent)"} stroke={T.ink} strokeWidth={1} />
-                  <line x1={45} y1={59} x2={120} y2={59 + osc * 0.2} stroke={modeCol} strokeWidth={2} />
-                  <polygon points={`115,${59 + osc * 0.2} 120,${tipY} 125,${59 + osc * 0.2}`}
-                    fill={tint(modeCol, "44")} stroke={modeCol} strokeWidth={1} />
+                  <rect x={40} y={66} width={38} height={12} fill={"color-mix(in srgb, var(--ink) 27%, transparent)"} stroke={T.ink} strokeWidth={1.2} />
+                  <line x1={78} y1={72} x2={188} y2={72 + osc * 0.2} stroke={modeCol} strokeWidth={2.5} />
+                  <polygon points={`181,${72 + osc * 0.2} 188,${tipY} 195,${72 + osc * 0.2}`}
+                    fill={tint(modeCol, "44")} stroke={modeCol} strokeWidth={1.2} />
                   {/* Surface */}
-                  <path d={"M 10,110 " + Array.from({ length: 25 }, (_, i) => `L${10 + i * 9},${110 + Math.sin(i * 0.9) * 4}`).join(" ")}
-                    fill={"color-mix(in srgb, var(--ink) 7%, transparent)"} stroke={T.ink} strokeWidth={1.5} />
+                  <path d={"M 24,142 " + Array.from({ length: 34 }, (_, i) => `L${24 + i * 10},${142 + Math.sin(i * 0.9) * 5}`).join(" ")}
+                    fill={"color-mix(in srgb, var(--ink) 7%, transparent)"} stroke={T.ink} strokeWidth={1.6} />
                   {/* Force arrow */}
                   {afmMode === "contact" && (
                     <g>
-                      <line x1={120} y1={tipY} x2={120} y2={surfY} stroke={C.adv} strokeWidth={1.5} />
-                      <text x={130} y={surfY - 2} fontSize={7} fill={C.adv}>F (repulsive)</text>
+                      <line x1={188} y1={tipY} x2={188} y2={surfY} stroke={C.adv} strokeWidth={1.8} />
+                      <text x={204} y={132} fontSize={12} fill={C.adv} fontWeight={500}>F (repulsive)</text>
                     </g>
                   )}
                   {afmMode === "tapping" && (
                     <g>
-                      <line x1={120} y1={75} x2={120} y2={105} stroke={modeCol} strokeWidth={0.8} strokeDasharray="2,2" />
-                      <text x={130} y={92} fontSize={7} fill={modeCol}>A = {amplitude} nm</text>
+                      <line x1={188} y1={94} x2={188} y2={134} stroke={modeCol} strokeWidth={1} strokeDasharray="3,2" />
+                      <text x={204} y={118} fontSize={12} fill={modeCol} fontWeight={500}>A = {amplitude} nm</text>
                     </g>
                   )}
                   {afmMode === "noncontact" && (
                     <g>
-                      <line x1={120} y1={80} x2={120} y2={95} stroke={modeCol} strokeWidth={0.8} strokeDasharray="2,2" />
-                      <text x={130} y={90} fontSize={7} fill={modeCol}>small osc.</text>
-                      <text x={130} y={100} fontSize={6} fill={T.muted}>freq. shift → F</text>
+                      <line x1={188} y1={100} x2={188} y2={122} stroke={modeCol} strokeWidth={1} strokeDasharray="3,2" />
+                      <text x={204} y={110} fontSize={12} fill={modeCol} fontWeight={500}>small osc.</text>
+                      <text x={204} y={128} fontSize={11.5} fill={T.muted}>freq. shift → F</text>
                     </g>
                   )}
                   {/* Feedback label */}
-                  <text x={120} y={145} textAnchor="middle" fontSize={7} fill={T.muted}>
+                  <text x={190} y={182} textAnchor="middle" fontSize={12} fill={T.muted}>
                     {afmMode === "contact" ? "Feedback: constant deflection" : afmMode === "tapping" ? "Feedback: constant amplitude" : "Feedback: frequency shift (Δf)"}
                   </text>
-                  <text x={120} y={160} textAnchor="middle" fontSize={7} fill={T.muted}>
+                  <text x={190} y={204} textAnchor="middle" fontSize={12} fill={T.muted}>
                     {afmMode === "contact" ? "k ~ 0.01-1 N/m (soft)" : afmMode === "tapping" ? "k ~ 10-50 N/m (stiff)" : "k ~ 10-50 N/m (stiff)"}
                   </text>
-                  <text x={120} y={175} textAnchor="middle" fontSize={7} fill={modeCol} fontWeight={500}>
+                  <text x={190} y={228} textAnchor="middle" fontSize={12.5} fill={modeCol} fontWeight={500}>
                     {afmMode === "contact" ? "Best: hard surfaces, friction" : afmMode === "tapping" ? "Best: soft/bio samples" : "Best: true atomic res. (UHV)"}
                   </text>
                 </g>
@@ -6391,23 +6487,23 @@ function AFMSection() {
           </svg>
 
           {/* Force curve with highlighted region */}
-          <svg viewBox="0 0 240 180" style={{ width: "100%", maxWidth: 340, background: T.surface, borderRadius: 8, border: `1px solid ${T.border}` }}>
-            <text x={120} y={15} textAnchor="middle" fontSize={9} fill={T.ink} fontWeight={500}>Force-Distance Regime</text>
-            <rect x={20} y={25} width={200} height={130} fill={T.panel} stroke={T.border} strokeWidth={1} rx={4} />
-            <line x1={40} y1={90} x2={200} y2={90} stroke={T.ink} strokeWidth={0.8} />
-            <line x1={100} y1={145} x2={100} y2={30} stroke={T.ink} strokeWidth={0.8} />
-            <text x={200} y={86} fontSize={7} fill={T.muted}>d</text>
-            <text x={104} y={35} fontSize={7} fill={T.muted}>F</text>
+          <svg viewBox="0 0 380 245" style={{ width: "100%", maxWidth: 480, background: T.surface, borderRadius: 8, border: `1px solid ${T.border}` }}>
+            <text x={190} y={24} textAnchor="middle" fontSize={14} fill={T.ink} fontWeight={500}>Force-Distance Regime</text>
+            <rect x={24} y={36} width={332} height={192} fill={T.panel} stroke={T.border} strokeWidth={1} rx={4} />
+            <line x1={46} y1={128} x2={336} y2={128} stroke={T.ink} strokeWidth={0.9} />
+            <line x1={146} y1={200} x2={146} y2={48} stroke={T.ink} strokeWidth={0.9} />
+            <text x={338} y={122} fontSize={12} fill={T.muted}>d</text>
+            <text x={154} y={58} fontSize={12} fill={T.muted}>F</text>
 
             {/* Highlight the active region */}
             {afmMode === "contact" && (
-              <rect x={40} y={30} width={55} height={60} fill={tint(C.micro, "15")} stroke={C.micro} strokeWidth={1} strokeDasharray="3,3" rx={3} />
+              <rect x={48} y={48} width={92} height={80} fill={tint(C.micro, "15")} stroke={C.micro} strokeWidth={1.2} strokeDasharray="3,3" rx={3} />
             )}
             {afmMode === "tapping" && (
-              <rect x={60} y={55} width={50} height={80} fill={tint(C.accent, "15")} stroke={C.accent} strokeWidth={1} strokeDasharray="3,3" rx={3} />
+              <rect x={92} y={76} width={88} height={106} fill={tint(C.accent, "15")} stroke={C.accent} strokeWidth={1.2} strokeDasharray="3,3" rx={3} />
             )}
             {afmMode === "noncontact" && (
-              <rect x={100} y={90} width={80} height={45} fill={tint(C.spec, "15")} stroke={C.spec} strokeWidth={1} strokeDasharray="3,3" rx={3} />
+              <rect x={146} y={128} width={174} height={64} fill={tint(C.spec, "15")} stroke={C.spec} strokeWidth={1.2} strokeDasharray="3,3" rx={3} />
             )}
 
             {/* Force curve */}
@@ -6416,40 +6512,40 @@ function AFMSection() {
               const fvdw = -1 / (d_val * d_val);
               const frep = d_val < 1.5 ? 50 / Math.pow(d_val, 12) : 0;
               const f = fvdw + frep;
-              const x = 40 + i * 2.7;
-              const y = 90 - f * 8;
-              return `${x},${Math.max(30, Math.min(140, y))}`;
-            }).join(" ")} fill="none" stroke={T.ink} strokeWidth={1.5} />
+              const x = 48 + i * 4.8;
+              const y = 128 - f * 12;
+              return `${x},${Math.max(48, Math.min(194, y))}`;
+            }).join(" ")} fill="none" stroke={T.ink} strokeWidth={1.6} />
 
-            <text x={55} y={148} fontSize={7} fill={C.micro} fontWeight={500}>contact</text>
-            <text x={90} y={148} fontSize={7} fill={C.accent} fontWeight={500}>tapping</text>
-            <text x={135} y={148} fontSize={7} fill={C.spec} fontWeight={500}>non-contact</text>
-            <text x={55} y={42} fontSize={7} fill={C.adv}>repulsive</text>
-            <text x={145} y={105} fontSize={7} fill={C.micro}>attractive</text>
+            <text x={82} y={218} textAnchor="middle" fontSize={11.5} fill={C.micro} fontWeight={500}>contact</text>
+            <text x={172} y={218} textAnchor="middle" fontSize={11.5} fill={C.accent} fontWeight={500}>tapping</text>
+            <text x={276} y={218} textAnchor="middle" fontSize={11.5} fill={C.spec} fontWeight={500}>non-contact</text>
+            <text x={94} y={64} textAnchor="middle" fontSize={11.5} fill={C.adv} fontWeight={500}>repulsive</text>
+            <text x={248} y={158} textAnchor="middle" fontSize={11.5} fill={C.micro} fontWeight={500}>attractive</text>
           </svg>
         </div>
 
-        <div style={{ padding: "3px 0", marginTop: 10 }}>
-          <div style={{ fontSize: 9, letterSpacing: 2, color: C.micro, fontWeight: 500, marginBottom: 4, textTransform: "none" }}>Did You Know?</div>
-          <div style={{ fontSize: 11, color: T.ink, lineHeight: 1.6 }}>
+        <div style={{ padding: "4px 0", marginTop: 10 }}>
+          <div style={{ fontSize: 14, letterSpacing: 0.8, color: C.micro, fontWeight: 500, marginBottom: 5, textTransform: "none" }}>Did You Know?</div>
+          <div style={{ fontSize: 16.5, color: T.ink, lineHeight: 1.78 }}>
             Tapping mode AFM was a game-changer for biology -- it allows imaging of soft, delicate samples like DNA, proteins, and living cells without dragging and damaging them. The cantilever "taps" the surface briefly at each pixel, reducing lateral forces by orders of magnitude compared to contact mode.
           </div>
         </div>
       </Card>
 
       <Card title="Numerical Example: A Day in the AFM Lab" color={C.micro} formula="AFM of polished Si wafer">
-        <div style={{ fontSize: 12, color: T.ink, lineHeight: 1.7, marginBottom: 14 }}>
+        <div style={{ fontSize: 16.5, color: T.ink, lineHeight: 1.78, marginBottom: 14 }}>
           <strong>The Experiment:</strong> Before growing an epitaxial GaAs layer on a silicon wafer, you must verify the wafer surface is ultra-smooth. Even a single scratch or particle can nucleate defects that propagate through the entire epitaxial film. The incoming wafer specification requires RMS roughness Rq &lt; 0.5 nm. You place the wafer on the AFM stage, engage a tapping-mode cantilever, and scan a 5 × 5 µm area.
         </div>
 
         <div style={{ padding: "3px 0", marginBottom: 14 }}>
-          <div style={{ fontSize: 10, fontWeight: 500, color: C.micro, marginBottom: 6 }}>Think of it this way:</div>
-          <div style={{ fontSize: 11, color: T.ink, lineHeight: 1.7 }}>
+          <div style={{ fontSize: 14.5, fontWeight: 500, color: C.micro, marginBottom: 6 }}>Think of it this way:</div>
+          <div style={{ fontSize: 16.5, color: T.ink, lineHeight: 1.78 }}>
             Imagine running your fingertip across a table to check if it is smooth. Your finger cannot feel bumps smaller than ~1 mm. Now imagine a finger so tiny it can feel bumps as small as the width of a single atom (~0.1 nm). That is what the AFM tip does -- it traces the surface with sub-angstrom vertical sensitivity, building a topographic map of every tiny bump and valley.
           </div>
         </div>
 
-        <div style={{ fontSize: 11, color: T.muted, marginBottom: 8 }}>
+        <div style={{ fontSize: 14.5, color: T.muted, marginBottom: 8 }}>
           <strong style={{ color: T.ink }}>Step 1 -- Set Up the AFM:</strong>
         </div>
         <div style={{ display: "flex", flexDirection: "column", gap: 4, marginBottom: 14 }}>
@@ -6462,7 +6558,7 @@ function AFMSection() {
           <InfoRow label="Why tapping mode?" value="Avoids scratching the delicate polished surface" />
         </div>
 
-        <div style={{ fontSize: 11, color: T.muted, marginBottom: 8 }}>
+        <div style={{ fontSize: 14.5, color: T.muted, marginBottom: 8 }}>
           <strong style={{ color: T.ink }}>Step 2 -- What the Image Shows:</strong>
         </div>
         <div style={{ display: "flex", flexDirection: "column", gap: 4, marginBottom: 14 }}>
@@ -6473,7 +6569,7 @@ function AFMSection() {
           <InfoRow label="Particles" value="None detected (clean surface)" />
         </div>
 
-        <div style={{ fontSize: 11, color: T.muted, marginBottom: 8 }}>
+        <div style={{ fontSize: 14.5, color: T.muted, marginBottom: 8 }}>
           <strong style={{ color: T.ink }}>Step 3 -- Raw Height Statistics (from 262,144 pixels):</strong>
         </div>
         <div style={{ display: "flex", flexDirection: "column", gap: 4, marginBottom: 14 }}>
@@ -6482,7 +6578,7 @@ function AFMSection() {
           <InfoRow label="Mean height z̄" value="0.00 nm (leveled by plane fit)" />
         </div>
 
-        <div style={{ fontSize: 11, color: T.muted, marginBottom: 8 }}>
+        <div style={{ fontSize: 14.5, color: T.muted, marginBottom: 8 }}>
           <strong style={{ color: T.ink }}>Step 4 -- Calculate Roughness:</strong>
         </div>
         <div style={{ display: "flex", flexDirection: "column", gap: 2, marginBottom: 14 }}>
@@ -6493,7 +6589,7 @@ function AFMSection() {
           <CalcRow eq="Spec requirement: Rq < 0.5 nm" result="0.18 < 0.5 → PASS" color={C.micro} />
         </div>
 
-        <div style={{ fontSize: 11, color: T.muted, marginBottom: 8 }}>
+        <div style={{ fontSize: 14.5, color: T.muted, marginBottom: 8 }}>
           <strong style={{ color: T.ink }}>Full AFM Results:</strong>
         </div>
         <div style={{ display: "flex", flexDirection: "column", gap: 4, marginBottom: 14 }}>
@@ -6507,29 +6603,29 @@ function AFMSection() {
         </div>
 
         <div style={{ padding: "3px 0" }}>
-          <div style={{ fontSize: 9, letterSpacing: 2, color: C.micro, fontWeight: 500, marginBottom: 4, textTransform: "none" }}>Interpretation -- What This Tells the Engineer</div>
-          <div style={{ fontSize: 11, color: T.ink, lineHeight: 1.7 }}>
-            Rq = 0.18 nm is exceptional -- this is less than the diameter of a single silicon atom (0.22 nm). The visible atomic steps confirm the CMP (chemical mechanical polishing) achieved an epi-ready surface. The wafer passes the &lt; 0.5 nm specification with large margin and is approved for epitaxial growth.
+          <div style={{ fontSize: 14, letterSpacing: 0.8, color: C.micro, fontWeight: 500, marginBottom: 6, textTransform: "none" }}>Interpretation -- What This Tells the Engineer</div>
+          <div style={{ fontSize: 16.5, color: T.ink, lineHeight: 1.78 }}>
+            An Rq of 0.18 nm is exceptional -- this is less than the diameter of a single silicon atom (0.22 nm). The visible atomic steps confirm the CMP (chemical mechanical polishing) achieved an epi-ready surface. The wafer passes the &lt; 0.5 nm specification with large margin and is approved for epitaxial growth.
           </div>
-          <div style={{ fontSize: 11, color: T.ink, lineHeight: 1.7, marginTop: 8 }}>
+          <div style={{ fontSize: 16.5, color: T.ink, lineHeight: 1.78, marginTop: 10 }}>
             <strong>What would cause a fail?</strong> Rq &gt; 0.5 nm could come from CMP scratches (linear features in the height map), slurry particle contamination (bright spots 5-50 nm tall), or inadequate final cleaning (organic residue creating ~1 nm bumps). If any of these were present, you would send the wafer back for re-polishing or re-cleaning before loading it into the expensive epitaxy reactor.
           </div>
         </div>
       </Card>
 
       <Card title="Numerical Example 2: Thin Film Grain Structure and Step Heights" color={C.micro} formula="AFM of sputtered Au electrode film">
-        <div style={{ fontSize: 12, color: T.ink, lineHeight: 1.7, marginBottom: 14 }}>
+        <div style={{ fontSize: 16.5, color: T.ink, lineHeight: 1.78, marginBottom: 14 }}>
           <strong>The Experiment:</strong> You deposited a 200 nm gold film by sputtering for use as an electrode. You need to characterize the grain structure and surface morphology to ensure it is smooth enough for your application.
         </div>
 
         <div style={{ padding: "3px 0", marginBottom: 14 }}>
-          <div style={{ fontSize: 10, fontWeight: 500, color: C.micro, marginBottom: 6 }}>Think of it this way:</div>
-          <div style={{ fontSize: 11, color: T.ink, lineHeight: 1.7 }}>
+          <div style={{ fontSize: 14.5, fontWeight: 500, color: C.micro, marginBottom: 6 }}>Think of it this way:</div>
+          <div style={{ fontSize: 16.5, color: T.ink, lineHeight: 1.78 }}>
             Imagine looking at the surface of an orange peel under a magnifying glass -- you see rounded bumps (the peel cells) with valleys between them. A sputtered gold film looks similar at the nanoscale: each grain grows upward like a tiny hillock, and the grain boundaries are the valleys between them.
           </div>
         </div>
 
-        <div style={{ fontSize: 11, color: T.muted, marginBottom: 8 }}>
+        <div style={{ fontSize: 14.5, color: T.muted, marginBottom: 8 }}>
           <strong style={{ color: T.ink }}>Setup:</strong>
         </div>
         <div style={{ display: "flex", flexDirection: "column", gap: 4, marginBottom: 14 }}>
@@ -6539,7 +6635,7 @@ function AFMSection() {
           <InfoRow label="Tip" value="Si, tip radius ~8 nm" />
         </div>
 
-        <div style={{ fontSize: 11, color: T.muted, marginBottom: 8 }}>
+        <div style={{ fontSize: 14.5, color: T.muted, marginBottom: 8 }}>
           <strong style={{ color: T.ink }}>Raw Data:</strong>
         </div>
         <div style={{ display: "flex", flexDirection: "column", gap: 4, marginBottom: 14 }}>
@@ -6552,7 +6648,7 @@ function AFMSection() {
           <InfoRow label="Section analysis across 5 grains" value="Heights vary by ±5 nm" />
         </div>
 
-        <div style={{ fontSize: 11, color: T.muted, marginBottom: 8 }}>
+        <div style={{ fontSize: 14.5, color: T.muted, marginBottom: 8 }}>
           <strong style={{ color: T.ink }}>Calculations:</strong>
         </div>
         <div style={{ display: "flex", flexDirection: "column", gap: 2, marginBottom: 14 }}>
@@ -6562,26 +6658,26 @@ function AFMSection() {
         </div>
 
         <div style={{ padding: "3px 0" }}>
-          <div style={{ fontSize: 9, letterSpacing: 2, color: C.micro, fontWeight: 500, marginBottom: 4, textTransform: "none" }}>Interpretation</div>
-          <div style={{ fontSize: 11, color: T.ink, lineHeight: 1.7 }}>
+          <div style={{ fontSize: 14, letterSpacing: 0.8, color: C.micro, fontWeight: 500, marginBottom: 6, textTransform: "none" }}>Interpretation</div>
+          <div style={{ fontSize: 16.5, color: T.ink, lineHeight: 1.78 }}>
             Gold film has columnar grains ~45 nm wide -- typical for sputtered Au at room temperature. Rq = 2.8 nm is smooth enough for most electrode applications but too rough for ultra-flat SERS substrates (which need Rq &lt; 0.5 nm; achieving that would require template stripping). The grain boundary valleys are real topographic features, not tip artifacts, as confirmed by the consistent phase image.
           </div>
         </div>
       </Card>
 
       <Card title="Numerical Example 3: Force Spectroscopy -- Measuring Young's Modulus" color={C.micro} formula="AFM nanoindentation of hydrogel">
-        <div style={{ fontSize: 12, color: T.ink, lineHeight: 1.7, marginBottom: 14 }}>
+        <div style={{ fontSize: 16.5, color: T.ink, lineHeight: 1.78, marginBottom: 14 }}>
           <strong>The Experiment:</strong> You need to measure the elastic modulus of a hydrogel scaffold for tissue engineering. AFM nanoindentation can probe local mechanics on soft materials that are too compliant for traditional hardness testing.
         </div>
 
         <div style={{ padding: "3px 0", marginBottom: 14 }}>
-          <div style={{ fontSize: 10, fontWeight: 500, color: C.micro, marginBottom: 6 }}>Think of it this way:</div>
-          <div style={{ fontSize: 11, color: T.ink, lineHeight: 1.7 }}>
+          <div style={{ fontSize: 14.5, fontWeight: 500, color: C.micro, marginBottom: 6 }}>Think of it this way:</div>
+          <div style={{ fontSize: 16.5, color: T.ink, lineHeight: 1.78 }}>
             Imagine poking a piece of Jell-O with your finger and measuring how much force it takes to push in a certain distance. A soft gel gives way easily (low modulus), while a firm gel resists (high modulus). The AFM does the same thing with a tiny glass bead glued to the cantilever, at forces a billion times smaller than your finger.
           </div>
         </div>
 
-        <div style={{ fontSize: 11, color: T.muted, marginBottom: 8 }}>
+        <div style={{ fontSize: 14.5, color: T.muted, marginBottom: 8 }}>
           <strong style={{ color: T.ink }}>Setup:</strong>
         </div>
         <div style={{ display: "flex", flexDirection: "column", gap: 4, marginBottom: 14 }}>
@@ -6592,7 +6688,7 @@ function AFMSection() {
           <InfoRow label="Measurement grid" value="5 × 5 = 25 force-distance curves" />
         </div>
 
-        <div style={{ fontSize: 11, color: T.muted, marginBottom: 8 }}>
+        <div style={{ fontSize: 14.5, color: T.muted, marginBottom: 8 }}>
           <strong style={{ color: T.ink }}>Raw Data:</strong>
         </div>
         <div style={{ display: "flex", flexDirection: "column", gap: 4, marginBottom: 14 }}>
@@ -6602,7 +6698,7 @@ function AFMSection() {
           <InfoRow label="Probe radius R" value="2.5 µm" />
         </div>
 
-        <div style={{ fontSize: 11, color: T.muted, marginBottom: 8 }}>
+        <div style={{ fontSize: 14.5, color: T.muted, marginBottom: 8 }}>
           <strong style={{ color: T.ink }}>Calculations:</strong>
         </div>
         <div style={{ display: "flex", flexDirection: "column", gap: 2, marginBottom: 14 }}>
@@ -6613,26 +6709,26 @@ function AFMSection() {
         </div>
 
         <div style={{ padding: "3px 0" }}>
-          <div style={{ fontSize: 9, letterSpacing: 2, color: C.micro, fontWeight: 500, marginBottom: 4, textTransform: "none" }}>Interpretation</div>
-          <div style={{ fontSize: 11, color: T.ink, lineHeight: 1.7 }}>
+          <div style={{ fontSize: 14, letterSpacing: 0.8, color: C.micro, fontWeight: 500, marginBottom: 6, textTransform: "none" }}>Interpretation</div>
+          <div style={{ fontSize: 16.5, color: T.ink, lineHeight: 1.78 }}>
             Young's modulus 9.3 kPa falls in the range of soft tissue (~1-100 kPa). This matches brain tissue stiffness (~1-10 kPa), making it appropriate for neural tissue engineering scaffolds. If the modulus were &gt;50 kPa, stem cells would differentiate toward bone or cartilage lineage instead of neural. The 17% coefficient of variation confirms the gel crosslinking is homogeneous across the scanned area.
           </div>
         </div>
       </Card>
 
       <Card title="Numerical Example 4: DNA Molecule Imaging" color={C.micro} formula="AFM of linearized pUC19 plasmid on mica">
-        <div style={{ fontSize: 12, color: T.ink, lineHeight: 1.7, marginBottom: 14 }}>
+        <div style={{ fontSize: 16.5, color: T.ink, lineHeight: 1.78, marginBottom: 14 }}>
           <strong>The Experiment:</strong> You need to verify that circular plasmid DNA (pUC19, 2686 base pairs) was successfully linearized by restriction enzyme digestion. AFM on mica can directly image individual DNA molecules.
         </div>
 
         <div style={{ padding: "3px 0", marginBottom: 14 }}>
-          <div style={{ fontSize: 10, fontWeight: 500, color: C.micro, marginBottom: 6 }}>Think of it this way:</div>
-          <div style={{ fontSize: 11, color: T.ink, lineHeight: 1.7 }}>
+          <div style={{ fontSize: 14.5, fontWeight: 500, color: C.micro, marginBottom: 6 }}>Think of it this way:</div>
+          <div style={{ fontSize: 16.5, color: T.ink, lineHeight: 1.78 }}>
             Imagine scattering spaghetti noodles on a perfectly flat table. Some are straight (linearized DNA) and some are still in loops (uncut circular plasmid). The AFM tip traces over each noodle, measuring its shape and length. You can count how many were cut and how many remain intact.
           </div>
         </div>
 
-        <div style={{ fontSize: 11, color: T.muted, marginBottom: 8 }}>
+        <div style={{ fontSize: 14.5, color: T.muted, marginBottom: 8 }}>
           <strong style={{ color: T.ink }}>Setup:</strong>
         </div>
         <div style={{ display: "flex", flexDirection: "column", gap: 4, marginBottom: 14 }}>
@@ -6643,7 +6739,7 @@ function AFMSection() {
           <InfoRow label="Scan area" value="1 × 1 µm" />
         </div>
 
-        <div style={{ fontSize: 11, color: T.muted, marginBottom: 8 }}>
+        <div style={{ fontSize: 14.5, color: T.muted, marginBottom: 8 }}>
           <strong style={{ color: T.ink }}>Raw Data:</strong>
         </div>
         <div style={{ display: "flex", flexDirection: "column", gap: 4, marginBottom: 14 }}>
@@ -6653,7 +6749,7 @@ function AFMSection() {
           <InfoRow label="DNA apparent width" value="8-12 nm (broadened by tip convolution)" />
         </div>
 
-        <div style={{ fontSize: 11, color: T.muted, marginBottom: 8 }}>
+        <div style={{ fontSize: 14.5, color: T.muted, marginBottom: 8 }}>
           <strong style={{ color: T.ink }}>Calculations:</strong>
         </div>
         <div style={{ display: "flex", flexDirection: "column", gap: 2, marginBottom: 14 }}>
@@ -6665,8 +6761,8 @@ function AFMSection() {
         </div>
 
         <div style={{ padding: "3px 0" }}>
-          <div style={{ fontSize: 9, letterSpacing: 2, color: C.micro, fontWeight: 500, marginBottom: 4, textTransform: "none" }}>Interpretation</div>
-          <div style={{ fontSize: 11, color: T.ink, lineHeight: 1.7 }}>
+          <div style={{ fontSize: 14, letterSpacing: 0.8, color: C.micro, fontWeight: 500, marginBottom: 6, textTransform: "none" }}>Interpretation</div>
+          <div style={{ fontSize: 16.5, color: T.ink, lineHeight: 1.78 }}>
             Linearization efficiency of 81% is reasonable for a single restriction enzyme digestion. The measured contour length (879 nm) confirms pUC19 identity (expected 913 nm). The 8 uncut circles could be supercoiled plasmid resistant to the enzyme -- nicked relaxed circles are cut more easily. For 100% linearization: increase enzyme concentration or incubation time. The tip convolution broadens the apparent DNA width, but the deconvolution formula gives a corrected width closer to reality.
           </div>
         </div>
@@ -6720,111 +6816,116 @@ function STMSection() {
       <AnalogyBox text="Two magnets almost touching -- electrons quantum tunnel across the tiny vacuum gap between the tip and sample. The tunneling current drops exponentially with distance, so even a fraction of an angstrom changes the signal dramatically." />
 
       <Card title="Scanning Tunneling Microscopy" color={C.micro} formula="I ∝ V·exp(-2κd), κ = √(2mφ)/ℏ">
-        <div style={{ fontSize: 12, color: T.ink, lineHeight: 1.7, marginBottom: 10 }}>
+        <div style={{ fontSize: 16.5, color: T.ink, lineHeight: 1.78, marginBottom: 10 }}>
           STM exploits quantum tunneling: a sharp metallic tip is brought within ~5-10 Å of a conducting surface.
           Applying a bias V causes electrons to tunnel across the gap. The current decays exponentially with distance d,
           giving atomic-resolution topography and electronic structure (LDOS).
         </div>
 
-        <svg viewBox="0 0 420 260" style={{ width: "100%", background: T.surface, borderRadius: 8, border: `1px solid ${T.border}` }}>
+        <svg viewBox="0 0 540 385" style={{ width: "100%", background: T.surface, borderRadius: 8, border: `1px solid ${T.border}` }}>
           {/* STM tip */}
-          <g transform="translate(80, 30)">
+          <g transform="translate(88, 22)">
             {/* Tip */}
-            <polygon points="0,0 40,0 20,70" fill={tint(C.micro, "44")} stroke={C.micro} strokeWidth={1.5} />
-            <text x={45} y={20} fontSize={8} fill={C.micro}>tip</text>
+            <polygon points="0,0 52,0 26,76" fill={tint(C.micro, "44")} stroke={C.micro} strokeWidth={1.6} />
+            <text x={60} y={24} fontSize={12} fill={C.micro} fontWeight={500}>tip</text>
 
             {/* Gap */}
-            <line x1={10} y1={75} x2={30} y2={75} stroke={C.accent} strokeWidth={0.5} strokeDasharray="2,2" />
-            <text x={35} y={78} fontSize={7} fill={C.accent}>d = {dist} Å</text>
+            <line x1={12} y1={84} x2={40} y2={84} stroke={C.accent} strokeWidth={0.9} strokeDasharray="3,2" />
+            <text x={48} y={88} fontSize={11.5} fill={C.accent} fontWeight={500}>d = {dist} Å</text>
 
             {/* Tunneling wavefunction */}
             <polyline points={Array.from({ length: 40 }, (_, i) => {
-              const x = 20;
-              const y = 70 + i * 1;
+              const x = 26;
+              const y = 76 + i * 1.1;
               const psi = Math.exp(-kappaInvAng * (i * dist / 40)) * Math.sin(animFrame * 0.2 + i * 0.5);
-              return `${x + psi * 15},${y}`;
-            }).join(" ")} fill="none" stroke={C.micro} strokeWidth={1.2} opacity={0.6} />
+              return `${x + psi * 16},${y}`;
+            }).join(" ")} fill="none" stroke={C.micro} strokeWidth={1.3} opacity={0.65} />
 
             {/* Surface atoms */}
             {Array.from({ length: 9 }, (_, i) => (
-              <circle key={i} cx={-20 + i * 12} cy={75 + dist * 2 + 5} r={5}
-                fill={"color-mix(in srgb, var(--ink) 20%, transparent)"} stroke={T.ink} strokeWidth={1} />
+              <circle key={i} cx={-30 + i * 15} cy={86 + dist * 2.4 + 8} r={6}
+                fill={"color-mix(in srgb, var(--ink) 20%, transparent)"} stroke={T.ink} strokeWidth={1.1} />
             ))}
 
             {/* Tunneling electrons */}
             {[0, 1, 2].map(i => {
               const t = ((animFrame * 2 + i * 33) % 100) / 100;
-              const ey = 68 + t * (dist * 2 + 5);
-              const opacity = Math.exp(-kappaInvAng * t * dist) * 0.8;
+              const ey = 74 + t * (dist * 2.4 + 14);
+              const opacity = Math.exp(-kappaInvAng * t * dist) * 0.85;
               return (
-                <circle key={i} cx={20 + Math.sin(t * 5 + i) * 3} cy={ey} r={2}
+                <circle key={i} cx={26 + Math.sin(t * 5 + i) * 3} cy={ey} r={2.5}
                   fill={C.micro} opacity={opacity} />
               );
             })}
           </g>
 
           {/* I vs d plot */}
-          <g transform="translate(230, 20)">
-            <text x={80} y={0} textAnchor="middle" fontSize={9} fill={C.micro} fontWeight={500}>Tunneling Current vs Distance</text>
-            <rect x={0} y={8} width={170} height={100} fill={T.panel} stroke={T.border} strokeWidth={1} rx={4} />
-            <line x1={20} y1={95} x2={160} y2={95} stroke={T.ink} strokeWidth={0.8} />
-            <line x1={20} y1={95} x2={20} y2={18} stroke={T.ink} strokeWidth={0.8} />
-            <text x={90} y={113} textAnchor="middle" fontSize={7} fill={T.muted}>d (Å)</text>
-            <text x={8} y={55} fontSize={7} fill={T.muted} transform="rotate(-90,8,55)">I (a.u.)</text>
+          <g transform="translate(274, 24)">
+            <text x={124} y={0} textAnchor="middle" fontSize={13} fill={C.micro} fontWeight={500}>Tunneling Current vs Distance</text>
+            <rect x={0} y={10} width={248} height={130} fill={T.panel} stroke={T.border} strokeWidth={1} rx={4} />
+            <line x1={36} y1={124} x2={232} y2={124} stroke={T.ink} strokeWidth={0.9} />
+            <line x1={36} y1={124} x2={36} y2={24} stroke={T.ink} strokeWidth={0.9} />
+            <text x={134} y={158} textAnchor="middle" fontSize={12} fill={T.muted}>d (Å)</text>
+            <text x={17} y={74} textAnchor="middle" fontSize={11} fill={T.muted} transform="rotate(-90,17,74)">I (a.u.)</text>
 
             {/* Exponential curve */}
             <polyline points={Array.from({ length: 60 }, (_, i) => {
               const d_val = 3 + i * 0.15;
-              const x = 20 + (d_val - 3) / 7 * 135;
+              const x = 36 + (d_val - 3) / 7 * 190;
               const I_val = Math.exp(-2 * kappaInvAng * d_val);
-              const y = 95 - I_val * 2e5;
-              return `${x},${Math.max(18, y)}`;
-            }).join(" ")} fill="none" stroke={C.micro} strokeWidth={1.5} />
+              const y = 124 - I_val * 2.4e5;
+              return `${x},${Math.max(24, y)}`;
+            }).join(" ")} fill="none" stroke={C.micro} strokeWidth={1.6} />
 
             {/* Current point */}
             {(() => {
-              const x = 20 + (dist - 3) / 7 * 135;
+              const x = 36 + (dist - 3) / 7 * 190;
               const I_val = Math.exp(-2 * kappaInvAng * dist);
-              const y = 95 - I_val * 2e5;
-              return <circle cx={Math.max(20, Math.min(160, x))} cy={Math.max(18, y)} r={4} fill={C.accent} />;
+              const y = 124 - I_val * 2.4e5;
+              return <circle cx={Math.max(36, Math.min(230, x))} cy={Math.max(24, y)} r={4.5} fill={C.accent} />;
             })()}
           </g>
 
           {/* Constant current mode */}
-          <g transform="translate(230, 152)">
-            <text x={80} y={0} textAnchor="middle" fontSize={8} fill={T.ink} fontWeight={500}>STM Modes</text>
-            <rect x={0} y={8} width={170} height={50} fill={T.panel} stroke={T.border} strokeWidth={0.8} rx={3} />
+          <g transform="translate(274, 214)">
+            <text x={124} y={0} textAnchor="middle" fontSize={13} fill={T.ink} fontWeight={500}>STM Modes</text>
+            <rect x={0} y={10} width={248} height={82} fill={T.panel} stroke={T.border} strokeWidth={0.9} rx={4} />
             {/* Constant current - tip follows surface */}
-            <polyline points="15,35 30,25 45,30 60,20 75,28 90,22 105,35 120,30 135,25 150,32"
-              fill="none" stroke={C.micro} strokeWidth={1.2} />
-            <text x={85} y={50} textAnchor="middle" fontSize={7} fill={C.micro}>Constant current → topography</text>
+            <polyline points="20,52 44,36 68,44 92,28 116,42 140,32 164,52 188,44 212,36 232,48"
+              fill="none" stroke={C.micro} strokeWidth={1.5} />
+            <text x={124} y={80} textAnchor="middle" fontSize={11.5} fill={C.micro} fontWeight={500}>Constant current → topography</text>
 
             {/* dI/dV */}
-            <text x={85} y={75} textAnchor="middle" fontSize={7} fill={C.accent}>dI/dV spectroscopy → ldos</text>
+            <text x={124} y={114} textAnchor="middle" fontSize={11.5} fill={C.accent} fontWeight={500}>dI/dV spectroscopy → LDOS</text>
           </g>
 
           {/* Energy diagram */}
-          <g transform="translate(30, 160)">
-            <text x={60} y={0} textAnchor="middle" fontSize={8} fill={T.ink}>Energy Diagram</text>
-            {/* Tip */}
-            <rect x={0} y={15} width={40} height={60} fill={tint(C.micro, "11")} stroke={C.micro} strokeWidth={1} />
-            <text x={20} y={80} textAnchor="middle" fontSize={6} fill={C.micro}>tip</text>
-            {/* Barrier */}
-            <rect x={40} y={15} width={dist * 5} height={60} fill={tint(C.accent, "08")} stroke={C.accent} strokeWidth={0.5} strokeDasharray="2,2" />
-            <text x={40 + dist * 2.5} y={12} textAnchor="middle" fontSize={6} fill={C.accent}>φ = {phi} eV</text>
-            {/* Sample */}
-            <rect x={40 + dist * 5} y={15 + bias * 15} width={40} height={60 - bias * 15} fill={tint(C.spec, "11")} stroke={C.spec} strokeWidth={1} />
-            <text x={60 + dist * 5} y={80} textAnchor="middle" fontSize={6} fill={C.spec}>sample</text>
-            {/* Fermi levels */}
-            <line x1={0} y1={45} x2={40} y2={45} stroke={C.micro} strokeWidth={1} />
-            <line x1={40 + dist * 5} y1={45 + bias * 15} x2={80 + dist * 5} y2={45 + bias * 15} stroke={C.spec} strokeWidth={1} />
-            <text x={-5} y={42} fontSize={6} fill={C.micro}>E_F</text>
-            <text x={85 + dist * 5} y={48 + bias * 15} fontSize={6} fill={C.spec}>E_F</text>
-            {/* eV label */}
-            <text x={40 + dist * 2.5} y={88} textAnchor="middle" fontSize={7} fill={C.accent}>eV = {bias} V</text>
-          </g>
+          {(() => {
+            const gapW = Math.min(54, Math.max(28, dist * 5.2));
+            return (
+              <g transform="translate(26, 206)">
+                <text x={106} y={0} textAnchor="middle" fontSize={13} fill={T.ink} fontWeight={500}>Energy Diagram</text>
+                {/* Tip */}
+                <rect x={32} y={28} width={50} height={74} fill={tint(C.micro, "11")} stroke={C.micro} strokeWidth={1.1} />
+                <text x={57} y={120} textAnchor="middle" fontSize={11.5} fill={C.micro} fontWeight={500}>tip</text>
+                {/* Barrier */}
+                <rect x={82} y={28} width={gapW} height={74} fill={tint(C.accent, "08")} stroke={C.accent} strokeWidth={0.8} strokeDasharray="3,2" />
+                <text x={82 + gapW / 2} y={22} textAnchor="middle" fontSize={11} fill={C.accent} fontWeight={500}>φ = {phi} eV</text>
+                {/* Sample */}
+                <rect x={82 + gapW} y={28 + bias * 11} width={54} height={74 - bias * 11} fill={tint(C.spec, "11")} stroke={C.spec} strokeWidth={1.1} />
+                <text x={82 + gapW + 27} y={120} textAnchor="middle" fontSize={11.5} fill={C.spec} fontWeight={500}>sample</text>
+                {/* Fermi levels */}
+                <line x1={32} y1={65} x2={82} y2={65} stroke={C.micro} strokeWidth={1.2} />
+                <line x1={82 + gapW} y1={65 + bias * 11} x2={136 + gapW} y2={65 + bias * 11} stroke={C.spec} strokeWidth={1.2} />
+                <text x={26} y={69} textAnchor="end" fontSize={11} fill={C.micro}>{svgFx("E_F")}</text>
+                <text x={142 + gapW} y={69 + bias * 11} fontSize={11} fill={C.spec}>{svgFx("E_F")}</text>
+                {/* eV label */}
+                <text x={82 + gapW / 2} y={138} textAnchor="middle" fontSize={11} fill={C.accent} fontWeight={500}>eV = {bias} V</text>
+              </g>
+            );
+          })()}
 
-          <text x={210} y={252} textAnchor="middle" fontSize={10} fill={T.muted}>
+          <text x={270} y={368} textAnchor="middle" fontSize={13} fill={T.muted}>
             STM: d = {dist} Å, φ = {phi} eV, V = {bias} V
           </text>
         </svg>
@@ -6845,11 +6946,11 @@ function STMSection() {
 
         <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr 1fr", gap: 8, marginTop: 10 }}>
           <ResultBox label="Tunnel current" value={currentNorm.toExponential(2)} color={C.micro} sub="arb. units" />
-          <ResultBox label="DECAY CONST κ" value={`${kappaInvAng.toFixed(2)} Å⁻¹`} color={C.accent} sub="inv. decay length" />
+          <ResultBox label="Decay const κ" value={`${kappaInvAng.toFixed(2)} Å⁻¹`} color={C.accent} sub="inv. decay length" />
           <ResultBox label="Resolution" value="~0.1 nm" color={C.micro} sub="atomic" />
         </div>
 
-        <div style={{ marginTop: 10, fontSize: 11, color: T.muted, lineHeight: 1.6 }}>
+        <div style={{ marginTop: 10 }}>
           <InfoRow label="What it measures" value="Atomic topography, LDOS, electronic structure" />
           <InfoRow label="Resolution" value="~0.01 nm vertical, ~0.1 nm lateral" />
           <InfoRow label="Sample" value="Conductive/semiconducting; UHV or ambient" />
@@ -6859,17 +6960,17 @@ function STMSection() {
 
       {/* ─── Simulated STM Scan ─── */}
       <Card title="Simulated STM Scan" color={C.micro} formula="Line-by-line image acquisition">
-        <div style={{ fontSize: 12, color: T.ink, lineHeight: 1.7, marginBottom: 10 }}>
+        <div style={{ fontSize: 16.5, color: T.ink, lineHeight: 1.78, marginBottom: 10 }}>
           Watch the STM tip scan across a surface with atomic corrugation. Each scan line measures tunneling current variations that map to atom positions.
         </div>
         <div style={{ display: "flex", gap: 8, marginBottom: 10 }}>
           <button onClick={() => { setStmScanning(true); setStmScanLine(0); setStmScanData([]); }} style={{
-            padding: "5px 10px", borderRadius: 6, fontSize: 10, fontWeight: 500, cursor: "pointer", fontFamily: "inherit",
+            padding: "7px 13px", borderRadius: 6, fontSize: 14, fontWeight: 500, cursor: "pointer", fontFamily: "inherit", textAlign: "center",
             background: stmScanning ? tint(C.micro, "18") : tint(C.micro, "08"),
             border: `1.5px solid ${C.micro}`, color: C.micro
           }}>{stmScanning ? "Scanning..." : "Run Scan"}</button>
           <button onClick={() => { setStmScanning(false); setStmScanLine(0); setStmScanData([]); }} style={{
-            padding: "5px 10px", borderRadius: 6, fontSize: 10, fontWeight: 500, cursor: "pointer", fontFamily: "inherit",
+            padding: "7px 13px", borderRadius: 6, fontSize: 14, fontWeight: 500, cursor: "pointer", fontFamily: "inherit", textAlign: "center",
             background: T.surface, border: `1px solid ${T.border}`, color: T.muted
           }}>Reset</button>
         </div>
@@ -6877,14 +6978,14 @@ function STMSection() {
         <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 10 }}>
           {/* STM Image building up */}
           <div>
-            <div style={{ fontSize: 10, color: T.muted, marginBottom: 4 }}>STM Topography Image</div>
-            <svg viewBox="0 0 220 220" style={{ width: "100%", maxWidth: 310, background: "#111", borderRadius: 8, border: `1px solid ${T.border}` }}>
+            <div style={{ fontSize: 14.5, color: T.muted, fontWeight: 500, marginBottom: 6 }}>STM Topography Image</div>
+            <svg viewBox="0 0 320 300" style={{ width: "100%", maxWidth: 400, background: "#161411", borderRadius: 8, border: `1px solid ${T.border}` }}>
               {/* Built up scan lines */}
               {stmScanData.map((line, row) =>
                 line.map((val, col) => {
                   const gray = Math.floor(val * 255);
                   return (
-                    <rect key={`${row}-${col}`} x={10 + col * 10} y={10 + row * 10} width={10} height={10}
+                    <rect key={`${row}-${col}`} x={40 + col * 12} y={20 + row * 12} width={12} height={12}
                       fill={`rgb(${Math.floor(gray * 0.7)},${gray},${Math.floor(gray * 0.8)})`} />
                   );
                 })
@@ -6892,20 +6993,20 @@ function STMSection() {
               {/* Scanning tip indicator */}
               {stmScanning && stmScanLine < 20 && (
                 <g>
-                  <line x1={10} y1={10 + stmScanLine * 10 + 5} x2={210} y2={10 + stmScanLine * 10 + 5}
-                    stroke={C.accent} strokeWidth={1} opacity={0.8} />
-                  <polygon points={`${10 + (animFrame % 20) * 10},${10 + stmScanLine * 10 - 5} ${10 + (animFrame % 20) * 10 - 3},${10 + stmScanLine * 10 - 12} ${10 + (animFrame % 20) * 10 + 3},${10 + stmScanLine * 10 - 12}`}
+                  <line x1={40} y1={20 + stmScanLine * 12 + 6} x2={280} y2={20 + stmScanLine * 12 + 6}
+                    stroke={C.accent} strokeWidth={1.2} opacity={0.85} />
+                  <polygon points={`${40 + (animFrame % 20) * 12},${20 + stmScanLine * 12 - 5} ${40 + (animFrame % 20) * 12 - 4},${20 + stmScanLine * 12 - 14} ${40 + (animFrame % 20) * 12 + 4},${20 + stmScanLine * 12 - 14}`}
                     fill={C.micro} />
                 </g>
               )}
               {/* Atom grid overlay (expected positions) */}
               {stmScanData.length >= 19 && Array.from({ length: 5 }, (_, i) =>
                 Array.from({ length: 5 }, (_, j) => (
-                  <circle key={`a${i}-${j}`} cx={20 + i * 40 + 20} cy={20 + j * 40 + 20} r={12}
-                    fill="none" stroke={tint(C.accent, "33")} strokeWidth={0.5} strokeDasharray="2,2" />
+                  <circle key={`a${i}-${j}`} cx={52 + i * 48 + 24} cy={32 + j * 48 + 24} r={14}
+                    fill="none" stroke={tint(C.accent, "44")} strokeWidth={0.8} strokeDasharray="3,2" />
                 ))
               )}
-              <text x={110} y={215} textAnchor="middle" fontSize={8} fill="var(--muted)">
+              <text x={160} y={284} textAnchor="middle" fontSize={12.5} fill="#c2b8a6">
                 {stmScanData.length}/20 lines scanned
               </text>
             </svg>
@@ -6913,50 +7014,50 @@ function STMSection() {
 
           {/* Tunneling current trace */}
           <div>
-            <div style={{ fontSize: 10, color: T.muted, marginBottom: 4 }}>Tunneling Current (last scan line)</div>
-            <svg viewBox="0 0 220 220" style={{ width: "100%", maxWidth: 310, background: T.surface, borderRadius: 8, border: `1px solid ${T.border}` }}>
-              <line x1={20} y1={190} x2={210} y2={190} stroke={T.ink} strokeWidth={0.8} />
-              <line x1={20} y1={190} x2={20} y2={20} stroke={T.ink} strokeWidth={0.8} />
-              <text x={115} y={210} textAnchor="middle" fontSize={8} fill={T.muted}>Position (Å)</text>
-              <text x={8} y={105} fontSize={7} fill={T.muted} transform="rotate(-90,8,105)">I_t (nA)</text>
+            <div style={{ fontSize: 14.5, color: T.muted, fontWeight: 500, marginBottom: 6 }}>Tunneling Current (last scan line)</div>
+            <svg viewBox="0 0 320 300" style={{ width: "100%", maxWidth: 400, background: T.surface, borderRadius: 8, border: `1px solid ${T.border}` }}>
+              <line x1={46} y1={246} x2={296} y2={246} stroke={T.ink} strokeWidth={1} />
+              <line x1={46} y1={246} x2={46} y2={40} stroke={T.ink} strokeWidth={1} />
+              <text x={171} y={282} textAnchor="middle" fontSize={12.5} fill={T.muted}>Position (Å)</text>
+              <text x={18} y={143} textAnchor="middle" fontSize={12} fill={T.muted} transform="rotate(-90,18,143)">{svgFx("I_t (nA)")}</text>
               {/* Current trace from last line */}
               {stmScanData.length > 0 && (() => {
                 const lastLine = stmScanData[stmScanData.length - 1];
-                const points = lastLine.map((val, i) => `${20 + i * 9.5},${190 - val * 150}`).join(" ");
-                return <polyline points={points} fill="none" stroke={C.micro} strokeWidth={1.5} />;
+                const points = lastLine.map((val, i) => `${46 + i * 12.8},${246 - val * 185}`).join(" ");
+                return <polyline points={points} fill="none" stroke={C.micro} strokeWidth={1.8} />;
               })()}
               {/* Atom markers */}
               {stmScanData.length > 0 && stmScanData[stmScanData.length - 1].map((val, i) => (
-                val > 0.5 ? <circle key={i} cx={20 + i * 9.5} cy={190 - val * 150} r={3} fill={C.accent} opacity={0.7} /> : null
+                val > 0.5 ? <circle key={i} cx={46 + i * 12.8} cy={246 - val * 185} r={4} fill={C.accent} opacity={0.8} /> : null
               ))}
-              <text x={115} y={15} textAnchor="middle" fontSize={9} fill={C.micro} fontWeight={500}>
+              <text x={171} y={24} textAnchor="middle" fontSize={13.5} fill={C.micro} fontWeight={500}>
                 Line {stmScanData.length} / 20
               </text>
             </svg>
           </div>
         </div>
 
-        <div style={{ padding: "3px 0", marginTop: 10 }}>
-          <div style={{ fontSize: 9, letterSpacing: 2, color: C.micro, fontWeight: 500, marginBottom: 4, textTransform: "none" }}>Did You Know?</div>
-          <div style={{ fontSize: 11, color: T.ink, lineHeight: 1.6 }}>
+        <div style={{ padding: "4px 0", marginTop: 10 }}>
+          <div style={{ fontSize: 14, letterSpacing: 0.8, color: C.micro, fontWeight: 500, marginBottom: 5, textTransform: "none" }}>Did You Know?</div>
+          <div style={{ fontSize: 16.5, color: T.ink, lineHeight: 1.78 }}>
             The STM was invented in 1981 by Gerd Binnig and Heinrich Rohrer at IBM Zurich, earning them the 1986 Nobel Prize. It was the first instrument to directly image individual atoms on a surface. A typical STM scan takes minutes to hours -- each pixel requires precise positioning of the tip to sub-angstrom accuracy.
           </div>
         </div>
       </Card>
 
       <Card title="Numerical Example: A Day in the STM Lab" color={C.micro} formula="STM of Si(111)-7×7 reconstruction">
-        <div style={{ fontSize: 12, color: T.ink, lineHeight: 1.7, marginBottom: 14 }}>
+        <div style={{ fontSize: 16.5, color: T.ink, lineHeight: 1.78, marginBottom: 14 }}>
           <strong>The Experiment:</strong> You are studying clean silicon surfaces for semiconductor processing research. You prepare a Si(111) sample by flash-annealing it to 1200°C in ultra-high vacuum (UHV) by passing a direct current through the wafer piece. The flash removes the native oxide and, upon cooling, the surface atoms rearrange into the famous 7×7 reconstruction. You approach a tungsten STM tip (electrochemically etched to atomic sharpness) and begin scanning.
         </div>
 
         <div style={{ padding: "3px 0", marginBottom: 14 }}>
-          <div style={{ fontSize: 10, fontWeight: 500, color: C.micro, marginBottom: 6 }}>Think of it this way:</div>
-          <div style={{ fontSize: 11, color: T.ink, lineHeight: 1.7 }}>
+          <div style={{ fontSize: 14.5, fontWeight: 500, color: C.micro, marginBottom: 6 }}>Think of it this way:</div>
+          <div style={{ fontSize: 16.5, color: T.ink, lineHeight: 1.78 }}>
             Imagine holding a metal needle so close to a surface that electrons can magically "jump" across the gap without touching -- that is quantum tunneling. The current depends exponentially on the gap distance: move 1 Å closer and the current increases ~10×. By scanning this needle and keeping the current constant (the needle rises over bumps and dips over valleys), you trace out the position of individual atoms.
           </div>
         </div>
 
-        <div style={{ fontSize: 11, color: T.muted, marginBottom: 8 }}>
+        <div style={{ fontSize: 14.5, color: T.muted, marginBottom: 8 }}>
           <strong style={{ color: T.ink }}>Step 1 -- Set Up the STM:</strong>
         </div>
         <div style={{ display: "flex", flexDirection: "column", gap: 4, marginBottom: 14 }}>
@@ -6969,7 +7070,7 @@ function STMSection() {
           <InfoRow label="Scan area" value="20 × 20 nm" />
         </div>
 
-        <div style={{ fontSize: 11, color: T.muted, marginBottom: 8 }}>
+        <div style={{ fontSize: 14.5, color: T.muted, marginBottom: 8 }}>
           <strong style={{ color: T.ink }}>Step 2 -- What the Image Shows:</strong>
         </div>
         <div style={{ display: "flex", flexDirection: "column", gap: 4, marginBottom: 14 }}>
@@ -6980,7 +7081,7 @@ function STMSection() {
           <InfoRow label="Corrugation" value="Adatoms appear ~0.08 nm above background" />
         </div>
 
-        <div style={{ fontSize: 11, color: T.muted, marginBottom: 8 }}>
+        <div style={{ fontSize: 14.5, color: T.muted, marginBottom: 8 }}>
           <strong style={{ color: T.ink }}>Step 3 -- Measure the Unit Cell:</strong>
         </div>
         <div style={{ display: "flex", flexDirection: "column", gap: 4, marginBottom: 14 }}>
@@ -6990,7 +7091,7 @@ function STMSection() {
           <InfoRow label="Corner hole depth" value="0.15 nm" />
         </div>
 
-        <div style={{ fontSize: 11, color: T.muted, marginBottom: 8 }}>
+        <div style={{ fontSize: 14.5, color: T.muted, marginBottom: 8 }}>
           <strong style={{ color: T.ink }}>Step 4 -- Verify the 7×7 Reconstruction:</strong>
         </div>
         <div style={{ display: "flex", flexDirection: "column", gap: 2, marginBottom: 14 }}>
@@ -7000,7 +7101,7 @@ function STMSection() {
           <CalcRow eq="Measured vs expected" result="2.69 ≈ 2.688 nm ✓" color={C.micro} />
         </div>
 
-        <div style={{ fontSize: 11, color: T.muted, marginBottom: 8 }}>
+        <div style={{ fontSize: 14.5, color: T.muted, marginBottom: 8 }}>
           <strong style={{ color: T.ink }}>Step 5 -- Check the das Model Features:</strong>
         </div>
         <div style={{ display: "flex", flexDirection: "column", gap: 2, marginBottom: 14 }}>
@@ -7010,7 +7111,7 @@ function STMSection() {
           <CalcRow eq="Adatom corrugation" result="0.08 nm (typical for filled-state imaging)" color={C.micro} />
         </div>
 
-        <div style={{ fontSize: 11, color: T.muted, marginBottom: 8 }}>
+        <div style={{ fontSize: 14.5, color: T.muted, marginBottom: 8 }}>
           <strong style={{ color: T.ink }}>Full STM Results:</strong>
         </div>
         <div style={{ display: "flex", flexDirection: "column", gap: 4, marginBottom: 14 }}>
@@ -7022,32 +7123,32 @@ function STMSection() {
         </div>
 
         <div style={{ padding: "3px 0" }}>
-          <div style={{ fontSize: 9, letterSpacing: 2, color: C.micro, fontWeight: 500, marginBottom: 4, textTransform: "none" }}>Interpretation -- What This Tells the Scientist</div>
-          <div style={{ fontSize: 11, color: T.ink, lineHeight: 1.7 }}>
+          <div style={{ fontSize: 14, letterSpacing: 0.8, color: C.micro, fontWeight: 500, marginBottom: 6, textTransform: "none" }}>Interpretation -- What This Tells the Scientist</div>
+          <div style={{ fontSize: 16.5, color: T.ink, lineHeight: 1.78 }}>
             The 7×7 reconstruction is the most complex and well-known surface reconstruction in materials science. Your image perfectly matches the DAS (dimer-adatom-stacking fault) model proposed by Takayanagi in 1985: 12 adatoms, corner holes, and the faulted/unfaulted half asymmetry are all present. The very low defect density (less than 1 missing adatom per 50 unit cells) confirms an excellent preparation.
           </div>
-          <div style={{ fontSize: 11, color: T.ink, lineHeight: 1.7, marginTop: 8 }}>
+          <div style={{ fontSize: 16.5, color: T.ink, lineHeight: 1.78, marginTop: 10 }}>
             The brightness asymmetry between the two halves is a purely electronic effect: the faulted half has slightly higher local density of states (LDOS) at the Fermi level, so more electrons tunnel from it at -2 V bias. If you reversed the bias to +2 V (empty states), the asymmetry would change -- this demonstrates that STM images are NOT purely topographic but also reflect electronic structure.
           </div>
-          <div style={{ fontSize: 11, color: T.ink, lineHeight: 1.7, marginTop: 8 }}>
+          <div style={{ fontSize: 16.5, color: T.ink, lineHeight: 1.78, marginTop: 10 }}>
             <strong>Bottom line:</strong> This is a textbook-perfect Si(111)-7×7 surface. The STM is working at true atomic resolution. If you had seen a disordered surface without the 7×7 pattern, it would mean the flash anneal was insufficient or the UHV had a leak contaminating the surface.
           </div>
         </div>
       </Card>
 
       <Card title="Numerical Example 2: Au(111) Herringbone Reconstruction" color={C.micro} formula="STM of 22×√3 surface reconstruction">
-        <div style={{ fontSize: 12, color: T.ink, lineHeight: 1.7, marginBottom: 14 }}>
+        <div style={{ fontSize: 16.5, color: T.ink, lineHeight: 1.78, marginBottom: 14 }}>
           <strong>The Experiment:</strong> You evaporated gold on mica and annealed at 400°C to get atomically flat Au(111) terraces. You image with STM to verify the surface quality and observe the famous herringbone reconstruction.
         </div>
 
         <div style={{ padding: "3px 0", marginBottom: 14 }}>
-          <div style={{ fontSize: 10, fontWeight: 500, color: C.micro, marginBottom: 6 }}>Think of it this way:</div>
-          <div style={{ fontSize: 11, color: T.ink, lineHeight: 1.7 }}>
+          <div style={{ fontSize: 14.5, fontWeight: 500, color: C.micro, marginBottom: 6 }}>Think of it this way:</div>
+          <div style={{ fontSize: 16.5, color: T.ink, lineHeight: 1.78 }}>
             Imagine a crowd of people standing in a room that is slightly too small -- they have to squeeze together, and some rows end up offset from their neighbors, creating a zigzag pattern of compression lines across the crowd. On Au(111), the surface atoms compress themselves to lower their energy, creating pairs of bright ridges in a herringbone (zigzag) pattern visible in STM.
           </div>
         </div>
 
-        <div style={{ fontSize: 11, color: T.muted, marginBottom: 8 }}>
+        <div style={{ fontSize: 14.5, color: T.muted, marginBottom: 8 }}>
           <strong style={{ color: T.ink }}>Setup:</strong>
         </div>
         <div style={{ display: "flex", flexDirection: "column", gap: 4, marginBottom: 14 }}>
@@ -7058,7 +7159,7 @@ function STMSection() {
           <InfoRow label="Scan area" value="100 × 100 nm" />
         </div>
 
-        <div style={{ fontSize: 11, color: T.muted, marginBottom: 8 }}>
+        <div style={{ fontSize: 14.5, color: T.muted, marginBottom: 8 }}>
           <strong style={{ color: T.ink }}>Raw Data:</strong>
         </div>
         <div style={{ display: "flex", flexDirection: "column", gap: 4, marginBottom: 14 }}>
@@ -7071,7 +7172,7 @@ function STMSection() {
           <InfoRow label="Atomic resolution between ridges" value="Hexagonal lattice, a = 0.289 nm" />
         </div>
 
-        <div style={{ fontSize: 11, color: T.muted, marginBottom: 8 }}>
+        <div style={{ fontSize: 14.5, color: T.muted, marginBottom: 8 }}>
           <strong style={{ color: T.ink }}>Calculations:</strong>
         </div>
         <div style={{ display: "flex", flexDirection: "column", gap: 2, marginBottom: 14 }}>
@@ -7082,26 +7183,26 @@ function STMSection() {
         </div>
 
         <div style={{ padding: "3px 0" }}>
-          <div style={{ fontSize: 9, letterSpacing: 2, color: C.micro, fontWeight: 500, marginBottom: 4, textTransform: "none" }}>Interpretation</div>
-          <div style={{ fontSize: 11, color: T.ink, lineHeight: 1.7 }}>
+          <div style={{ fontSize: 14, letterSpacing: 0.8, color: C.micro, fontWeight: 500, marginBottom: 6, textTransform: "none" }}>Interpretation</div>
+          <div style={{ fontSize: 16.5, color: T.ink, lineHeight: 1.78 }}>
             The 22×√3 herringbone reconstruction is confirmed -- this is the hallmark of a clean, well-annealed Au(111) surface. The 80 nm terrace width indicates excellent flatness. This surface is ready for molecular deposition experiments: the "elbow" sites where the herringbone ridges make their 120° turns are preferential nucleation sites for adsorbed molecules, making them ideal for studying single-molecule behavior.
           </div>
         </div>
       </Card>
 
       <Card title="Numerical Example 3: Single Molecule Imaging on Surface" color={C.micro} formula="STM of pentacene (C₂₂H₁₄) on Cu(111) at 5 K">
-        <div style={{ fontSize: 12, color: T.ink, lineHeight: 1.7, marginBottom: 14 }}>
+        <div style={{ fontSize: 16.5, color: T.ink, lineHeight: 1.78, marginBottom: 14 }}>
           <strong>The Experiment:</strong> You deposited pentacene molecules on Cu(111) at low coverage and cooled to 5 K to freeze molecular diffusion. The goal is to image individual molecules with sub-molecular resolution.
         </div>
 
         <div style={{ padding: "3px 0", marginBottom: 14 }}>
-          <div style={{ fontSize: 10, fontWeight: 500, color: C.micro, marginBottom: 6 }}>Think of it this way:</div>
-          <div style={{ fontSize: 11, color: T.ink, lineHeight: 1.7 }}>
+          <div style={{ fontSize: 14.5, fontWeight: 500, color: C.micro, marginBottom: 6 }}>Think of it this way:</div>
+          <div style={{ fontSize: 16.5, color: T.ink, lineHeight: 1.78 }}>
             Pentacene is a long, flat molecule made of 5 fused benzene rings -- like 5 hexagonal tiles laid end to end. At low temperature the molecules sit still on the surface, and the STM tip can trace over each ring individually. You are literally seeing the shape of a single molecule's electron cloud.
           </div>
         </div>
 
-        <div style={{ fontSize: 11, color: T.muted, marginBottom: 8 }}>
+        <div style={{ fontSize: 14.5, color: T.muted, marginBottom: 8 }}>
           <strong style={{ color: T.ink }}>Setup:</strong>
         </div>
         <div style={{ display: "flex", flexDirection: "column", gap: 4, marginBottom: 14 }}>
@@ -7111,7 +7212,7 @@ function STMSection() {
           <InfoRow label="Tunneling current" value="50 pA (very gentle to avoid pushing molecules)" />
         </div>
 
-        <div style={{ fontSize: 11, color: T.muted, marginBottom: 8 }}>
+        <div style={{ fontSize: 14.5, color: T.muted, marginBottom: 8 }}>
           <strong style={{ color: T.ink }}>Raw Data:</strong>
         </div>
         <div style={{ display: "flex", flexDirection: "column", gap: 4, marginBottom: 14 }}>
@@ -7123,7 +7224,7 @@ function STMSection() {
           <InfoRow label="Nearest-neighbor distance" value="> 3 nm (isolated molecules)" />
         </div>
 
-        <div style={{ fontSize: 11, color: T.muted, marginBottom: 8 }}>
+        <div style={{ fontSize: 14.5, color: T.muted, marginBottom: 8 }}>
           <strong style={{ color: T.ink }}>Calculations:</strong>
         </div>
         <div style={{ display: "flex", flexDirection: "column", gap: 2, marginBottom: 14 }}>
@@ -7134,26 +7235,26 @@ function STMSection() {
         </div>
 
         <div style={{ padding: "3px 0" }}>
-          <div style={{ fontSize: 9, letterSpacing: 2, color: C.micro, fontWeight: 500, marginBottom: 4, textTransform: "none" }}>Interpretation</div>
-          <div style={{ fontSize: 11, color: T.ink, lineHeight: 1.7 }}>
+          <div style={{ fontSize: 14, letterSpacing: 0.8, color: C.micro, fontWeight: 500, marginBottom: 6, textTransform: "none" }}>Interpretation</div>
+          <div style={{ fontSize: 16.5, color: T.ink, lineHeight: 1.78 }}>
             Isolated pentacene molecules are resolved with sub-molecular resolution at 5 K. The 5-lobe pattern directly images the HOMO (highest occupied molecular orbital) -- this is real-space orbital imaging, something no other technique can achieve. The molecules are physisorbed (not chemisorbed), as the molecular geometry is unperturbed from the gas phase. This demonstrates STM's unique ability to visualize the electronic orbitals of individual molecules.
           </div>
         </div>
       </Card>
 
       <Card title="Numerical Example 4: Scanning Tunneling Spectroscopy (STS)" color={C.micro} formula="STS bandgap measurement of monolayer MoS₂">
-        <div style={{ fontSize: 12, color: T.ink, lineHeight: 1.7, marginBottom: 14 }}>
+        <div style={{ fontSize: 16.5, color: T.ink, lineHeight: 1.78, marginBottom: 14 }}>
           <strong>The Experiment:</strong> You need to measure the electronic bandgap of a single MoS₂ monolayer on a graphite substrate by scanning tunneling spectroscopy (STS). STS measures the local density of states with ~1 nm spatial resolution -- far beyond what optical methods can achieve.
         </div>
 
         <div style={{ padding: "3px 0", marginBottom: 14 }}>
-          <div style={{ fontSize: 10, fontWeight: 500, color: C.micro, marginBottom: 6 }}>Think of it this way:</div>
-          <div style={{ fontSize: 11, color: T.ink, lineHeight: 1.7 }}>
+          <div style={{ fontSize: 14.5, fontWeight: 500, color: C.micro, marginBottom: 6 }}>Think of it this way:</div>
+          <div style={{ fontSize: 16.5, color: T.ink, lineHeight: 1.78 }}>
             Imagine slowly turning a voltage dial while measuring how much current flows through a nanoscale wire. At certain voltages, electrons find available energy levels to tunnel into (or out of), and the current jumps. The gap where no current flows -- no matter the voltage -- corresponds to the bandgap. STS does this one atom at a time.
           </div>
         </div>
 
-        <div style={{ fontSize: 11, color: T.muted, marginBottom: 8 }}>
+        <div style={{ fontSize: 14.5, color: T.muted, marginBottom: 8 }}>
           <strong style={{ color: T.ink }}>Setup:</strong>
         </div>
         <div style={{ display: "flex", flexDirection: "column", gap: 4, marginBottom: 14 }}>
@@ -7163,7 +7264,7 @@ function STMSection() {
           <InfoRow label="Measurement" value="Record I(V), compute dI/dV numerically (∝ LDOS)" />
         </div>
 
-        <div style={{ fontSize: 11, color: T.muted, marginBottom: 8 }}>
+        <div style={{ fontSize: 14.5, color: T.muted, marginBottom: 8 }}>
           <strong style={{ color: T.ink }}>Raw Data:</strong>
         </div>
         <div style={{ display: "flex", flexDirection: "column", gap: 4, marginBottom: 14 }}>
@@ -7173,7 +7274,7 @@ function STMSection() {
           <InfoRow label="Sharp peak at +1.5 V" value="Van Hove singularity" />
         </div>
 
-        <div style={{ fontSize: 11, color: T.muted, marginBottom: 8 }}>
+        <div style={{ fontSize: 14.5, color: T.muted, marginBottom: 8 }}>
           <strong style={{ color: T.ink }}>Calculations:</strong>
         </div>
         <div style={{ display: "flex", flexDirection: "column", gap: 2, marginBottom: 14 }}>
@@ -7184,8 +7285,8 @@ function STMSection() {
         </div>
 
         <div style={{ padding: "3px 0" }}>
-          <div style={{ fontSize: 9, letterSpacing: 2, color: C.micro, fontWeight: 500, marginBottom: 4, textTransform: "none" }}>Interpretation</div>
-          <div style={{ fontSize: 11, color: T.ink, lineHeight: 1.7 }}>
+          <div style={{ fontSize: 14, letterSpacing: 0.8, color: C.micro, fontWeight: 500, marginBottom: 6, textTransform: "none" }}>Interpretation</div>
+          <div style={{ fontSize: 16.5, color: T.ink, lineHeight: 1.78 }}>
             STS directly measures the quasiparticle bandgap (2.2 eV), which is larger than the optical bandgap (1.88 eV) by the exciton binding energy (0.32 eV). This enormous 320 meV exciton binding energy is characteristic of monolayer TMDs and arises from reduced dielectric screening in 2D. It means excitons in MoS₂ are stable even at room temperature -- critically important for optoelectronic applications. The ~1 nm spatial resolution of STS also enables mapping bandgap variations near defects or edges, something no optical technique can do.
           </div>
         </div>
@@ -7216,29 +7317,29 @@ function SynchrotronSection() {
       <AnalogyBox text="Flashlight vs laser searchlight -- a synchrotron is millions of times brighter than an X-ray tube, like comparing a laser to a candle. It produces tunable, polarized, pulsed X-rays for every technique imaginable." />
 
       <Card title="Synchrotron Radiation" color={C.adv} formula="E_c = 0.665 × E² × B (keV)">
-        <div style={{ fontSize: 12, color: T.ink, lineHeight: 1.7, marginBottom: 10 }}>
+        <div style={{ fontSize: 16.5, color: T.ink, lineHeight: 1.78, marginBottom: 10 }}>
           Synchrotrons accelerate electrons to near light-speed in a storage ring. When bent by magnets,
           they emit extremely bright, collimated X-rays across a broad spectrum. Insertion devices (undulators,
           wigglers) further boost brilliance. Key advantage: tunable energy for XAS, diffraction, imaging.
         </div>
 
-        <svg viewBox="0 0 420 260" style={{ width: "100%", background: T.surface, borderRadius: 8, border: `1px solid ${T.border}` }}>
+        <svg viewBox="0 0 540 365" style={{ width: "100%", background: T.surface, borderRadius: 8, border: `1px solid ${T.border}` }}>
           {/* Storage ring */}
-          <g transform="translate(130, 120)">
-            <ellipse cx={0} cy={0} rx={80} ry={60} fill="none" stroke={C.adv} strokeWidth={2} />
+          <g transform="translate(132, 168)">
+            <ellipse cx={0} cy={0} rx={94} ry={70} fill="none" stroke={C.adv} strokeWidth={2.2} />
 
             {/* Bending magnets */}
             {[0, 60, 120, 180, 240, 300].map((ang, i) => {
               const rad = (ang * Math.PI) / 180;
-              const mx = 80 * Math.cos(rad);
-              const my = 60 * Math.sin(rad);
+              const mx = 94 * Math.cos(rad);
+              const my = 70 * Math.sin(rad);
               return (
                 <g key={i}>
-                  <rect x={mx - 6} y={my - 4} width={12} height={8} fill={tint(C.accent, "44")} stroke={C.accent} strokeWidth={1} rx={2}
+                  <rect x={mx - 7} y={my - 5} width={14} height={10} fill={tint(C.accent, "44")} stroke={C.accent} strokeWidth={1.1} rx={2}
                     transform={`rotate(${ang}, ${mx}, ${my})`} />
                   {/* Beamline */}
-                  <line x1={mx} y1={my} x2={mx + Math.cos(rad + Math.PI / 2) * 30} y2={my + Math.sin(rad + Math.PI / 2) * 30}
-                    stroke={C.adv} strokeWidth={0.8} strokeDasharray="2,2" opacity={0.5} />
+                  <line x1={mx} y1={my} x2={mx + Math.cos(rad + Math.PI / 2) * 32} y2={my + Math.sin(rad + Math.PI / 2) * 32}
+                    stroke={C.adv} strokeWidth={0.9} strokeDasharray="3,2" opacity={0.5} />
                 </g>
               );
             })}
@@ -7248,14 +7349,14 @@ function SynchrotronSection() {
               const ang = ((animFrame * 3) % 360) * Math.PI / 180;
               return (
                 <g>
-                  <circle cx={80 * Math.cos(ang)} cy={60 * Math.sin(ang)} r={4} fill={C.adv}>
+                  <circle cx={94 * Math.cos(ang)} cy={70 * Math.sin(ang)} r={5} fill={C.adv}>
                     <animate attributeName="opacity" values="1;0.5;1" dur="0.3s" repeatCount="indefinite" />
                   </circle>
                   {/* Trail */}
                   {[1, 2, 3].map(i => {
                     const ta = ang - i * 0.15;
                     return (
-                      <circle key={i} cx={80 * Math.cos(ta)} cy={60 * Math.sin(ta)} r={2}
+                      <circle key={i} cx={94 * Math.cos(ta)} cy={70 * Math.sin(ta)} r={2.5}
                         fill={C.adv} opacity={0.5 - i * 0.15} />
                     );
                   })}
@@ -7264,20 +7365,20 @@ function SynchrotronSection() {
             })()}
 
             {/* Injection */}
-            <line x1={85} y1={0} x2={110} y2={-20} stroke={C.micro} strokeWidth={1} />
-            <text x={112} y={-22} fontSize={7} fill={C.micro}>injection</text>
+            <line x1={-66} y1={48} x2={-96} y2={84} stroke={C.micro} strokeWidth={1.5} />
+            <text x={-72} y={102} textAnchor="middle" fontSize={12} fill={C.micro} fontWeight={500}>injection</text>
 
             {/* Beamline extending out */}
-            <line x1={0} y1={-60} x2={0} y2={-90} stroke={C.adv} strokeWidth={1.5} />
-            <rect x={-8} y={-100} width={16} height={8} fill={T.panel} stroke={C.adv} strokeWidth={1} rx={2} />
-            <text x={0} y={-105} textAnchor="middle" fontSize={7} fill={C.adv}>beamline</text>
+            <line x1={0} y1={-70} x2={0} y2={-114} stroke={C.adv} strokeWidth={1.8} />
+            <rect x={-16} y={-126} width={32} height={14} fill={T.panel} stroke={C.adv} strokeWidth={1.2} rx={3} />
+            <text x={0} y={-134} textAnchor="middle" fontSize={12} fill={C.adv} fontWeight={500}>beamline</text>
 
-            <text x={0} y={5} textAnchor="middle" fontSize={8} fill={C.adv} fontWeight={500}>{electronE} GeV</text>
+            <text x={0} y={6} textAnchor="middle" fontSize={14} fill={C.adv} fontWeight={500}>{electronE} GeV</text>
           </g>
 
           {/* Brilliance comparison */}
-          <g transform="translate(280, 20)">
-            <text x={55} y={0} textAnchor="middle" fontSize={9} fill={C.adv} fontWeight={500}>Brilliance</text>
+          <g transform="translate(268, 24)">
+            <text x={124} y={0} textAnchor="middle" fontSize={13.5} fill={C.adv} fontWeight={500}>Brilliance</text>
             {[
               { label: "X-ray tube", val: 8, col: T.muted },
               { label: "Rotating anode", val: 10, col: T.muted },
@@ -7286,17 +7387,17 @@ function SynchrotronSection() {
               { label: "Undulator", val: 20, col: C.adv },
               { label: "4th gen (FEL)", val: 25, col: C.adv },
             ].map((s, i) => (
-              <g key={i} transform={`translate(0, ${15 + i * 30})`}>
-                <rect x={0} y={0} width={s.val * 4.5} height={16} fill={tint(s.col, "22")} stroke={s.col} strokeWidth={0.8} rx={3} />
-                <text x={5} y={12} fontSize={7} fill={s.col} fontWeight={500}>10^{s.val}</text>
-                <text x={0} y={25} fontSize={6} fill={T.muted}>{s.label}</text>
+              <g key={i} transform={`translate(0, ${16 + i * 43})`}>
+                <rect x={0} y={0} width={Math.max(58, s.val * 9.5)} height={20} fill={tint(s.col, "22")} stroke={s.col} strokeWidth={1} rx={3} />
+                <text x={8} y={15} fontSize={11.5} fill={s.col} fontWeight={500}>{svgFx(`10^${s.val}`)}</text>
+                <text x={0} y={35} fontSize={11.5} fill={T.muted}>{s.label}</text>
               </g>
             ))}
-            <text x={55} y={208} textAnchor="middle" fontSize={7} fill={T.muted}>ph/s/mm²/mrad²/0.1%BW</text>
+            <text x={124} y={294} textAnchor="middle" fontSize={11.5} fill={T.muted}>ph/s/mm²/mrad²/0.1%BW</text>
           </g>
 
-          <text x={130} y={252} textAnchor="middle" fontSize={10} fill={T.muted}>
-            Synchrotron: {electronE} GeV, E_c = {criticalE.toFixed(1)} keV
+          <text x={270} y={350} textAnchor="middle" fontSize={13} fill={T.muted}>
+            {svgFx(`Synchrotron: ${electronE} GeV, E_c = ${criticalE.toFixed(1)} keV`)}
           </text>
         </svg>
 
@@ -7319,7 +7420,7 @@ function SynchrotronSection() {
           <ResultBox label="Tunability" value="Continuous" color={C.adv} sub="IR → hard X-ray" />
         </div>
 
-        <div style={{ marginTop: 10, fontSize: 11, color: T.muted, lineHeight: 1.6 }}>
+        <div style={{ marginTop: 10 }}>
           <InfoRow label="What it enables" value="XAS, diffraction, imaging, ptychography, SAXS/WAXS" />
           <InfoRow label="Advantage" value="10¹-10¹⁰x brighter than lab sources" />
           <InfoRow label="Facilities" value="APS, ESRF, SPring-8, Diamond, NSLS-II" />
@@ -7328,18 +7429,18 @@ function SynchrotronSection() {
       </Card>
 
       <Card title="Numerical Example: A Day at the Synchrotron SAXS Beamline" color={C.adv} formula="SAXS of SiO₂ nanoparticles">
-        <div style={{ fontSize: 12, color: T.ink, lineHeight: 1.7, marginBottom: 14 }}>
+        <div style={{ fontSize: 16.5, color: T.ink, lineHeight: 1.78, marginBottom: 14 }}>
           <strong>The Experiment:</strong> You synthesized silica (SiO₂) nanoparticles by the Stöber process and need an accurate size measurement. DLS (dynamic light scattering) in your home lab gave ~35 nm, but DLS measures the hydrodynamic diameter including the solvation shell. You want the true particle diameter, so you bring your colloidal suspension to a synchrotron SAXS beamline where the intense, collimated X-ray beam gives highly precise scattering data.
         </div>
 
         <div style={{ padding: "3px 0", marginBottom: 14 }}>
-          <div style={{ fontSize: 10, fontWeight: 500, color: C.adv, marginBottom: 6 }}>Think of it this way:</div>
-          <div style={{ fontSize: 11, color: T.ink, lineHeight: 1.7 }}>
+          <div style={{ fontSize: 14.5, fontWeight: 500, color: C.adv, marginBottom: 6 }}>Think of it this way:</div>
+          <div style={{ fontSize: 16.5, color: T.ink, lineHeight: 1.78 }}>
             Imagine shining a flashlight through fog. The tiny water droplets scatter the light, and by measuring how the brightness varies with angle, you can figure out the droplet size. Larger droplets scatter light into narrower angles, smaller droplets scatter more broadly. SAXS does the same thing with X-rays and nanoparticles -- the scattering pattern at small angles encodes the particle size and shape.
           </div>
         </div>
 
-        <div style={{ fontSize: 11, color: T.muted, marginBottom: 8 }}>
+        <div style={{ fontSize: 14.5, color: T.muted, marginBottom: 8 }}>
           <strong style={{ color: T.ink }}>Step 1 -- Set Up at the Beamline:</strong>
         </div>
         <div style={{ display: "flex", flexDirection: "column", gap: 4, marginBottom: 14 }}>
@@ -7351,7 +7452,7 @@ function SynchrotronSection() {
           <InfoRow label="Exposure time" value="1 second (synchrotron is very bright!)" />
         </div>
 
-        <div style={{ fontSize: 11, color: T.muted, marginBottom: 8 }}>
+        <div style={{ fontSize: 14.5, color: T.muted, marginBottom: 8 }}>
           <strong style={{ color: T.ink }}>Step 2 -- What the Detector Records:</strong>
         </div>
         <div style={{ display: "flex", flexDirection: "column", gap: 4, marginBottom: 14 }}>
@@ -7363,7 +7464,7 @@ function SynchrotronSection() {
           <InfoRow label="High q" value="Oscillations (form factor fringes for monodisperse spheres)" />
         </div>
 
-        <div style={{ fontSize: 11, color: T.muted, marginBottom: 8 }}>
+        <div style={{ fontSize: 14.5, color: T.muted, marginBottom: 8 }}>
           <strong style={{ color: T.ink }}>Step 3 -- Guinier Analysis (Low-q Region):</strong>
         </div>
         <div style={{ display: "flex", flexDirection: "column", gap: 2, marginBottom: 14 }}>
@@ -7373,7 +7474,7 @@ function SynchrotronSection() {
           <CalcRow eq="Guinier validity: q_max × Rg < 1.3" result="✓ satisfied" color={C.adv} />
         </div>
 
-        <div style={{ fontSize: 11, color: T.muted, marginBottom: 8 }}>
+        <div style={{ fontSize: 14.5, color: T.muted, marginBottom: 8 }}>
           <strong style={{ color: T.ink }}>Step 4 -- Calculate Radius of Gyration:</strong>
         </div>
         <div style={{ display: "flex", flexDirection: "column", gap: 2, marginBottom: 14 }}>
@@ -7382,7 +7483,7 @@ function SynchrotronSection() {
           <CalcRow eq="Rg = √168.9" result="13.0 nm" color={C.adv} />
         </div>
 
-        <div style={{ fontSize: 11, color: T.muted, marginBottom: 8 }}>
+        <div style={{ fontSize: 14.5, color: T.muted, marginBottom: 8 }}>
           <strong style={{ color: T.ink }}>Step 5 -- Convert to Particle Diameter:</strong>
         </div>
         <div style={{ display: "flex", flexDirection: "column", gap: 2, marginBottom: 14 }}>
@@ -7391,7 +7492,7 @@ function SynchrotronSection() {
           <CalcRow eq="Diameter = 2R" result="33.6 nm" color={C.adv} />
         </div>
 
-        <div style={{ fontSize: 11, color: T.muted, marginBottom: 8 }}>
+        <div style={{ fontSize: 14.5, color: T.muted, marginBottom: 8 }}>
           <strong style={{ color: T.ink }}>Full saxs Results:</strong>
         </div>
         <div style={{ display: "flex", flexDirection: "column", gap: 4, marginBottom: 14 }}>
@@ -7403,29 +7504,29 @@ function SynchrotronSection() {
         </div>
 
         <div style={{ padding: "3px 0" }}>
-          <div style={{ fontSize: 9, letterSpacing: 2, color: C.adv, fontWeight: 500, marginBottom: 4, textTransform: "none" }}>Interpretation -- What This Tells the Scientist</div>
-          <div style={{ fontSize: 11, color: T.ink, lineHeight: 1.7 }}>
+          <div style={{ fontSize: 14, letterSpacing: 0.8, color: C.adv, fontWeight: 500, marginBottom: 6, textTransform: "none" }}>Interpretation -- What This Tells the Scientist</div>
+          <div style={{ fontSize: 16.5, color: T.ink, lineHeight: 1.78 }}>
             The SAXS-derived diameter of 33.6 nm agrees well with the DLS value of 35 nm -- the 1.4 nm difference is the solvation shell that DLS sees but SAXS does not. The clean linear Guinier region and visible form factor fringes at higher q confirm the particles are monodisperse spheres, exactly what the Stöber process should produce.
           </div>
-          <div style={{ fontSize: 11, color: T.ink, lineHeight: 1.7, marginTop: 8 }}>
+          <div style={{ fontSize: 16.5, color: T.ink, lineHeight: 1.78, marginTop: 10 }}>
             <strong>Why synchrotron saxs?</strong> A lab SAXS instrument could do this measurement too, but would need ~30 minutes of exposure instead of 1 second, and the data would be noisier. The synchrotron advantage is speed and data quality -- critical if you are doing time-resolved studies (watching nanoparticle growth in real time) or have limited sample volume.
           </div>
         </div>
       </Card>
 
       <Card title="Numerical Example 2: Synchrotron XRF Mapping of Biological Tissue" color={C.adv} formula="µ-XRF of trace metals in brain tissue">
-        <div style={{ fontSize: 12, color: T.ink, lineHeight: 1.7, marginBottom: 14 }}>
+        <div style={{ fontSize: 16.5, color: T.ink, lineHeight: 1.78, marginBottom: 14 }}>
           <strong>The Experiment:</strong> A neuroscience lab suspects abnormal copper accumulation in brain tissue from a Wilson's disease mouse model. Synchrotron X-ray fluorescence (µ-XRF) can map trace metals at micron resolution -- no other technique can simultaneously image multiple elements at ppm sensitivity in intact tissue sections.
         </div>
 
         <div style={{ padding: "3px 0", marginBottom: 14 }}>
-          <div style={{ fontSize: 10, fontWeight: 500, color: C.adv, marginBottom: 6 }}>Think of it this way:</div>
-          <div style={{ fontSize: 11, color: T.ink, lineHeight: 1.7 }}>
+          <div style={{ fontSize: 14.5, fontWeight: 500, color: C.adv, marginBottom: 6 }}>Think of it this way:</div>
+          <div style={{ fontSize: 16.5, color: T.ink, lineHeight: 1.78 }}>
             Imagine pointing a UV flashlight at a mineral collection in the dark -- each mineral glows a different color based on its composition. Synchrotron µ-XRF does the same thing: the intense X-ray beam excites each element to emit its own characteristic fluorescence, and by scanning pixel by pixel, you paint a map of every element in the tissue.
           </div>
         </div>
 
-        <div style={{ fontSize: 11, color: T.muted, marginBottom: 8 }}>
+        <div style={{ fontSize: 14.5, color: T.muted, marginBottom: 8 }}>
           <strong style={{ color: T.ink }}>Step 1 -- Set Up at the Microprobe Beamline:</strong>
         </div>
         <div style={{ display: "flex", flexDirection: "column", gap: 4, marginBottom: 14 }}>
@@ -7437,7 +7538,7 @@ function SynchrotronSection() {
           <InfoRow label="Elements detected" value="Cu Kα (8.04 keV), Zn Kα (8.63 keV), Fe Kα (6.40 keV)" />
         </div>
 
-        <div style={{ fontSize: 11, color: T.muted, marginBottom: 8 }}>
+        <div style={{ fontSize: 14.5, color: T.muted, marginBottom: 8 }}>
           <strong style={{ color: T.ink }}>Step 2 -- What the Element Maps Show:</strong>
         </div>
         <div style={{ display: "flex", flexDirection: "column", gap: 4, marginBottom: 14 }}>
@@ -7448,7 +7549,7 @@ function SynchrotronSection() {
           <InfoRow label="Hotspot size" value="~40 × 30 µm region" />
         </div>
 
-        <div style={{ fontSize: 11, color: T.muted, marginBottom: 8 }}>
+        <div style={{ fontSize: 14.5, color: T.muted, marginBottom: 8 }}>
           <strong style={{ color: T.ink }}>Step 3 -- Quantify Cu at the Hotspot:</strong>
         </div>
         <div style={{ display: "flex", flexDirection: "column", gap: 2, marginBottom: 14 }}>
@@ -7460,26 +7561,26 @@ function SynchrotronSection() {
         </div>
 
         <div style={{ padding: "3px 0" }}>
-          <div style={{ fontSize: 9, letterSpacing: 2, color: C.adv, fontWeight: 500, marginBottom: 4, textTransform: "none" }}>Interpretation</div>
-          <div style={{ fontSize: 11, color: T.ink, lineHeight: 1.7 }}>
+          <div style={{ fontSize: 14, letterSpacing: 0.8, color: C.adv, fontWeight: 500, marginBottom: 6, textTransform: "none" }}>Interpretation</div>
+          <div style={{ fontSize: 16.5, color: T.ink, lineHeight: 1.78 }}>
             Massive Cu accumulation (350 ppm vs normal ~5 ppm) in a localized region confirms Wilson's disease pathology. The Cu hotspot co-localizes with cell death markers identified by histology. Normal Zn distribution in the hippocampus rules out general metal dyshomeostasis -- this is Cu-specific toxicity. Synchrotron µ-XRF is the only technique that can map multiple trace elements simultaneously at ppm sensitivity with µm resolution in intact tissue.
           </div>
         </div>
       </Card>
 
       <Card title="Numerical Example 3: High-Pressure XRD in a Diamond Anvil Cell" color={C.adv} formula="FeO phase transition at 70 GPa">
-        <div style={{ fontSize: 12, color: T.ink, lineHeight: 1.7, marginBottom: 14 }}>
+        <div style={{ fontSize: 16.5, color: T.ink, lineHeight: 1.78, marginBottom: 14 }}>
           <strong>The Experiment:</strong> Study the pressure-induced phase transition of FeO from rock-salt (B1) to NiAs-type (B8) structure -- relevant to Earth's lower mantle mineralogy. Only synchrotron XRD can penetrate the diamond anvil cell (DAC) with enough flux and collimation to get useful diffraction from a ~50 µm sample.
         </div>
 
         <div style={{ padding: "3px 0", marginBottom: 14 }}>
-          <div style={{ fontSize: 10, fontWeight: 500, color: C.adv, marginBottom: 6 }}>Think of it this way:</div>
-          <div style={{ fontSize: 11, color: T.ink, lineHeight: 1.7 }}>
+          <div style={{ fontSize: 14.5, fontWeight: 500, color: C.adv, marginBottom: 6 }}>Think of it this way:</div>
+          <div style={{ fontSize: 16.5, color: T.ink, lineHeight: 1.78 }}>
             Imagine squeezing a sample between the tips of two diamonds while shining an incredibly bright, pencil-thin X-ray beam through the gap. At pressures exceeding those at the bottom of the ocean by a million times, atoms rearrange into entirely new crystal structures. The synchrotron beam is the only flashlight bright and narrow enough to see through the diamond windows and read the crystal's new atomic arrangement.
           </div>
         </div>
 
-        <div style={{ fontSize: 11, color: T.muted, marginBottom: 8 }}>
+        <div style={{ fontSize: 14.5, color: T.muted, marginBottom: 8 }}>
           <strong style={{ color: T.ink }}>Step 1 -- Setup:</strong>
         </div>
         <div style={{ display: "flex", flexDirection: "column", gap: 4, marginBottom: 14 }}>
@@ -7490,7 +7591,7 @@ function SynchrotronSection() {
           <InfoRow label="Beam size" value="5 × 5 µm (smaller than sample chamber)" />
         </div>
 
-        <div style={{ fontSize: 11, color: T.muted, marginBottom: 8 }}>
+        <div style={{ fontSize: 14.5, color: T.muted, marginBottom: 8 }}>
           <strong style={{ color: T.ink }}>Step 2 -- Diffraction Patterns vs Pressure:</strong>
         </div>
         <div style={{ display: "flex", flexDirection: "column", gap: 4, marginBottom: 14 }}>
@@ -7500,7 +7601,7 @@ function SynchrotronSection() {
           <InfoRow label="90 GPa" value="Only new pattern remains -- transformation complete" />
         </div>
 
-        <div style={{ fontSize: 11, color: T.muted, marginBottom: 8 }}>
+        <div style={{ fontSize: 14.5, color: T.muted, marginBottom: 8 }}>
           <strong style={{ color: T.ink }}>Step 3 -- Equation of State and Phase Analysis:</strong>
         </div>
         <div style={{ display: "flex", flexDirection: "column", gap: 2, marginBottom: 14 }}>
@@ -7514,26 +7615,26 @@ function SynchrotronSection() {
         </div>
 
         <div style={{ padding: "3px 0" }}>
-          <div style={{ fontSize: 9, letterSpacing: 2, color: C.adv, fontWeight: 500, marginBottom: 4, textTransform: "none" }}>Interpretation</div>
-          <div style={{ fontSize: 11, color: T.ink, lineHeight: 1.7 }}>
-            FeO undergoes a rock-salt → NiAs structural transition at ~70 GPa, consistent with lower mantle conditions (~80–135 GPa). The 12.9% volume reduction at 20 GPa and bulk modulus K₀ = 152 GPa constrain mineralogical models of the core-mantle boundary. This data is only obtainable with synchrotron radiation -- the combination of high energy (to penetrate diamonds), tight collimation (to fit through the ~50 µm gasket hole), and extreme brightness (to diffract from a tiny sample volume) is impossible with any lab source.
+          <div style={{ fontSize: 14, letterSpacing: 0.8, color: C.adv, fontWeight: 500, marginBottom: 6, textTransform: "none" }}>Interpretation</div>
+          <div style={{ fontSize: 16.5, color: T.ink, lineHeight: 1.78 }}>
+            FeO undergoes a rock-salt to NiAs structural transition at ~70 GPa, consistent with lower mantle conditions (~80–135 GPa). The 12.9% volume reduction at 20 GPa and bulk modulus K₀ = 152 GPa constrain mineralogical models of the core-mantle boundary. This data is only obtainable with synchrotron radiation -- the combination of high energy (to penetrate diamonds), tight collimation (to fit through the ~50 µm gasket hole), and extreme brightness (to diffract from a tiny sample volume) is impossible with any lab source.
           </div>
         </div>
       </Card>
 
       <Card title="Numerical Example 4: XMCD for Spin and Orbital Moment Separation" color={C.adv} formula="Fe L-edge XMCD of Fe/Pt multilayer">
-        <div style={{ fontSize: 12, color: T.ink, lineHeight: 1.7, marginBottom: 14 }}>
+        <div style={{ fontSize: 16.5, color: T.ink, lineHeight: 1.78, marginBottom: 14 }}>
           <strong>The Experiment:</strong> Measure the spin and orbital magnetic moments of Fe in a thin-film Fe/Pt multilayer for spintronics. X-ray Magnetic Circular Dichroism (XMCD) separates spin and orbital contributions to the magnetic moment -- something impossible with SQUID magnetometry, which only measures total moment.
         </div>
 
         <div style={{ padding: "3px 0", marginBottom: 14 }}>
-          <div style={{ fontSize: 10, fontWeight: 500, color: C.adv, marginBottom: 6 }}>Think of it this way:</div>
-          <div style={{ fontSize: 11, color: T.ink, lineHeight: 1.7 }}>
+          <div style={{ fontSize: 14.5, fontWeight: 500, color: C.adv, marginBottom: 6 }}>Think of it this way:</div>
+          <div style={{ fontSize: 16.5, color: T.ink, lineHeight: 1.78 }}>
             Circularly polarized X-rays carry angular momentum, like a spinning frisbee. When these spinning photons are absorbed by a magnetic atom, the absorption depends on whether the photon spin is parallel or antiparallel to the atom's magnetic moment. The difference between left and right circular polarization absorption -- the dichroism -- directly reveals both the spin and orbital parts of the atom's magnetism separately, something no other technique can do.
           </div>
         </div>
 
-        <div style={{ fontSize: 11, color: T.muted, marginBottom: 8 }}>
+        <div style={{ fontSize: 14.5, color: T.muted, marginBottom: 8 }}>
           <strong style={{ color: T.ink }}>Step 1 -- Setup at the Soft X-ray Beamline:</strong>
         </div>
         <div style={{ display: "flex", flexDirection: "column", gap: 4, marginBottom: 14 }}>
@@ -7544,7 +7645,7 @@ function SynchrotronSection() {
           <InfoRow label="Detection" value="Total electron yield (TEY) mode" />
         </div>
 
-        <div style={{ fontSize: 11, color: T.muted, marginBottom: 8 }}>
+        <div style={{ fontSize: 14.5, color: T.muted, marginBottom: 8 }}>
           <strong style={{ color: T.ink }}>Step 2 -- Raw xas and xmcd Spectra:</strong>
         </div>
         <div style={{ display: "flex", flexDirection: "column", gap: 4, marginBottom: 14 }}>
@@ -7553,7 +7654,7 @@ function SynchrotronSection() {
           <InfoRow label="XMCD at L₂ (µ⁺ − µ⁻)" value="+0.18 (positive peak)" />
         </div>
 
-        <div style={{ fontSize: 11, color: T.muted, marginBottom: 8 }}>
+        <div style={{ fontSize: 14.5, color: T.muted, marginBottom: 8 }}>
           <strong style={{ color: T.ink }}>Step 3 -- Apply Sum Rules to Extract Moments:</strong>
         </div>
         <div style={{ display: "flex", flexDirection: "column", gap: 2, marginBottom: 14 }}>
@@ -7566,9 +7667,9 @@ function SynchrotronSection() {
         </div>
 
         <div style={{ padding: "3px 0" }}>
-          <div style={{ fontSize: 9, letterSpacing: 2, color: C.adv, fontWeight: 500, marginBottom: 4, textTransform: "none" }}>Interpretation</div>
-          <div style={{ fontSize: 11, color: T.ink, lineHeight: 1.7 }}>
-            Fe spin moment = 2.50 µB (close to bulk Fe 2.22 µB -- slightly enhanced at the interface). Orbital moment = 0.45 µB (bulk Fe = 0.09 µB -- a 5× enhancement!). The large orbital moment enhancement at the Fe/Pt interface is caused by spin-orbit coupling from the heavy Pt atoms, which breaks orbital quenching. This enhanced orbital moment directly correlates with perpendicular magnetic anisotropy needed for spintronic memory devices (STT-MRAM). XMCD with sum rules is the only technique that separates spin and orbital contributions element-specifically.
+          <div style={{ fontSize: 14, letterSpacing: 0.8, color: C.adv, fontWeight: 500, marginBottom: 6, textTransform: "none" }}>Interpretation</div>
+          <div style={{ fontSize: 16.5, color: T.ink, lineHeight: 1.78 }}>
+            The Fe spin moment is 2.50 µB (close to bulk Fe 2.22 µB -- slightly enhanced at the interface). Orbital moment = 0.45 µB (bulk Fe = 0.09 µB -- a 5× enhancement!). The large orbital moment enhancement at the Fe/Pt interface is caused by spin-orbit coupling from the heavy Pt atoms, which breaks orbital quenching. This enhanced orbital moment directly correlates with perpendicular magnetic anisotropy needed for spintronic memory devices (STT-MRAM). XMCD with sum rules is the only technique that separates spin and orbital contributions element-specifically.
           </div>
         </div>
       </Card>
@@ -7595,38 +7696,38 @@ function InSituTEMSection() {
       <AnalogyBox text='Watching a movie vs looking at a photograph -- in-situ TEM lets you observe phase transformations, crystal growth, and reactions in real time at atomic resolution, like filming instead of just snapping a photo.' />
 
       <Card title="In-situ TEM" color={C.adv} formula="Real-time observation at atomic scale">
-        <div style={{ fontSize: 12, color: T.ink, lineHeight: 1.7, marginBottom: 10 }}>
+        <div style={{ fontSize: 16.5, color: T.ink, lineHeight: 1.78, marginBottom: 10 }}>
           In-situ TEM uses specialized holders (heating, biasing, gas cell, liquid cell) to observe dynamic processes
           inside the TEM. Environmental TEM (ETEM) allows gas-phase reactions. MEMS-based heaters reach &gt;1000°C with
           minimal drift. Captures nucleation, growth, phase transitions, sintering, catalysis in real time.
         </div>
 
-        <svg viewBox="0 0 420 260" style={{ width: "100%", background: T.surface, borderRadius: 8, border: `1px solid ${T.border}` }}>
+        <svg viewBox="0 0 540 355" style={{ width: "100%", background: T.surface, borderRadius: 8, border: `1px solid ${T.border}` }}>
           {/* Phase transformation animation */}
-          <g transform="translate(30, 20)">
-            <text x={170} y={0} textAnchor="middle" fontSize={9} fill={C.adv} fontWeight={500}>
+          <g transform="translate(24, 24)">
+            <text x={246} y={0} textAnchor="middle" fontSize={13.5} fill={C.adv} fontWeight={500}>
               Phase Transformation ({phase}) at {temperature} K
             </text>
 
             {/* Parent matrix */}
-            <rect x={0} y={15} width={340} height={160} fill={tint(C.struct, "11")} stroke={C.struct} strokeWidth={1} rx={4} />
+            <rect x={0} y={14} width={492} height={194} fill={tint(C.struct, "11")} stroke={C.struct} strokeWidth={1.1} rx={4} />
 
             {/* Parent crystal grid */}
-            {Array.from({ length: 20 }, (_, i) =>
+            {Array.from({ length: 18 }, (_, i) =>
               Array.from({ length: 10 }, (_, j) => {
-                const x = 10 + i * 17;
-                const y = 25 + j * 15;
-                const isNucleated = temperature > 400 && Math.sqrt((x - 170) ** 2 + (y - 95) ** 2) < growthRate * 20 + 15;
-                const isNucleated2 = temperature > 500 && Math.sqrt((x - 80) ** 2 + (y - 70) ** 2) < (growthRate - 1) * 15 + 10;
-                const isNucleated3 = temperature > 550 && Math.sqrt((x - 260) ** 2 + (y - 120) ** 2) < (growthRate - 1.5) * 12 + 8;
+                const x = 18 + i * 21;
+                const y = 30 + j * 18;
+                const isNucleated = temperature > 400 && Math.sqrt((x - 196) ** 2 + (y - 111) ** 2) < growthRate * 22 + 18;
+                const isNucleated2 = temperature > 500 && Math.sqrt((x - 96) ** 2 + (y - 84) ** 2) < (growthRate - 1) * 16 + 12;
+                const isNucleated3 = temperature > 550 && Math.sqrt((x - 306) ** 2 + (y - 140) ** 2) < (growthRate - 1.5) * 14 + 10;
                 const transformed = isNucleated || isNucleated2 || isNucleated3;
 
                 const jitter = transformed ? Math.sin(animFrame * 0.1 + i + j) * 1 : 0;
                 return (
                   <circle key={`${i}-${j}`} cx={x + jitter} cy={y + jitter * 0.5}
-                    r={transformed ? 3.5 : 2.5}
+                    r={transformed ? 4 : 3}
                     fill={transformed ? tint(C.adv, "88") : tint(C.struct, "44")}
-                    stroke={transformed ? C.adv : tint(C.struct, "66")} strokeWidth={0.5} />
+                    stroke={transformed ? C.adv : tint(C.struct, "66")} strokeWidth={0.6} />
                 );
               })
             )}
@@ -7634,42 +7735,43 @@ function InSituTEMSection() {
             {/* Nucleation sites with labels */}
             {temperature > 400 && (
               <g>
-                <circle cx={170} cy={95} r={growthRate * 20 + 15} fill="none" stroke={C.adv} strokeWidth={1} strokeDasharray="3,3" />
-                <text x={170} y={95} textAnchor="middle" fontSize={7} fill={C.adv}>nucleus 1</text>
+                <circle cx={196} cy={111} r={Math.min(92, growthRate * 22 + 18)} fill="none" stroke={C.adv} strokeWidth={1.2} strokeDasharray="4,3" />
+                <rect x={156} y={99} width={80} height={22} rx={4} fill={T.panel} opacity={0.9} />
+                <text x={196} y={114} textAnchor="middle" fontSize={11.5} fill={C.adv} fontWeight={500}>nucleus 1</text>
               </g>
             )}
             {temperature > 500 && (
-              <circle cx={80} cy={70} r={(growthRate - 1) * 15 + 10} fill="none" stroke={C.adv} strokeWidth={0.8} strokeDasharray="3,3" />
+              <circle cx={96} cy={84} r={Math.min(68, (growthRate - 1) * 16 + 12)} fill="none" stroke={C.adv} strokeWidth={0.9} strokeDasharray="3,3" />
             )}
             {temperature > 550 && (
-              <circle cx={260} cy={120} r={(growthRate - 1.5) * 12 + 8} fill="none" stroke={C.adv} strokeWidth={0.8} strokeDasharray="3,3" />
+              <circle cx={306} cy={140} r={Math.min(58, (growthRate - 1.5) * 14 + 10)} fill="none" stroke={C.adv} strokeWidth={0.9} strokeDasharray="3,3" />
             )}
 
             {/* Temperature indicator */}
-            <rect x={290} y={25} width={40} height={140} fill={T.panel} stroke={T.border} strokeWidth={1} rx={3} />
-            <rect x={295} y={25 + 130 * (1 - (temperature - 200) / 800)} width={30}
-              height={130 * ((temperature - 200) / 800)}
+            <rect x={422} y={40} width={52} height={154} fill={T.panel} stroke={T.border} strokeWidth={1} rx={4} />
+            <rect x={428} y={46 + 142 * (1 - (temperature - 200) / 800)} width={40}
+              height={Math.max(4, 142 * ((temperature - 200) / 800))}
               fill={temperature > 600 ? C.adv : temperature > 400 ? C.accent : C.struct}
               rx={2} />
-            <text x={310} y={20} textAnchor="middle" fontSize={7} fill={T.ink}>{temperature} K</text>
+            <text x={448} y={32} textAnchor="middle" fontSize={11.5} fill={T.ink} fontWeight={500}>{temperature} K</text>
           </g>
 
           {/* Timeline bar */}
-          <g transform="translate(30, 200)">
-            <rect x={0} y={0} width={340} height={20} fill={T.panel} stroke={T.border} strokeWidth={0.8} rx={3} />
-            <rect x={0} y={0} width={340 * (animFrame / 150)} height={20} fill={tint(C.adv, "22")} rx={3} />
+          <g transform="translate(24, 250)">
+            <rect x={0} y={0} width={492} height={22} fill={T.panel} stroke={T.border} strokeWidth={0.9} rx={4} />
+            <rect x={0} y={0} width={492 * (animFrame / 150)} height={22} fill={tint(C.adv, "22")} rx={4} />
             {/* Stage markers */}
-            <line x1={0} y1={22} x2={0} y2={30} stroke={C.struct} strokeWidth={1} />
-            <text x={0} y={38} fontSize={6} fill={C.struct}>start</text>
-            <line x1={113} y1={22} x2={113} y2={30} stroke={C.accent} strokeWidth={1} />
-            <text x={113} y={38} textAnchor="middle" fontSize={6} fill={C.accent}>nucleation</text>
-            <line x1={226} y1={22} x2={226} y2={30} stroke={C.adv} strokeWidth={1} />
-            <text x={226} y={38} textAnchor="middle" fontSize={6} fill={C.adv}>growth</text>
-            <line x1={340} y1={22} x2={340} y2={30} stroke={C.adv} strokeWidth={1} />
-            <text x={340} y={38} textAnchor="end" fontSize={6} fill={C.adv}>complete</text>
+            <line x1={0} y1={24} x2={0} y2={32} stroke={C.struct} strokeWidth={1.2} />
+            <text x={2} y={48} fontSize={11.5} fill={C.struct} fontWeight={500}>start</text>
+            <line x1={164} y1={24} x2={164} y2={32} stroke={C.accent} strokeWidth={1.2} />
+            <text x={164} y={48} textAnchor="middle" fontSize={11.5} fill={C.accent} fontWeight={500}>nucleation</text>
+            <line x1={328} y1={24} x2={328} y2={32} stroke={C.adv} strokeWidth={1.2} />
+            <text x={328} y={48} textAnchor="middle" fontSize={11.5} fill={C.adv} fontWeight={500}>growth</text>
+            <line x1={492} y1={24} x2={492} y2={32} stroke={C.adv} strokeWidth={1.2} />
+            <text x={490} y={48} textAnchor="end" fontSize={11.5} fill={C.adv} fontWeight={500}>complete</text>
           </g>
 
-          <text x={210} y={255} textAnchor="middle" fontSize={10} fill={T.muted}>
+          <text x={270} y={338} textAnchor="middle" fontSize={13} fill={T.muted}>
             In-situ TEM: {phase} phase at {temperature} K
           </text>
         </svg>
@@ -7693,7 +7795,7 @@ function InSituTEMSection() {
           <ResultBox label="Time res." value="~ms" color={C.adv} sub="direct electron det." />
         </div>
 
-        <div style={{ marginTop: 10, fontSize: 11, color: T.muted, lineHeight: 1.6 }}>
+        <div style={{ marginTop: 10 }}>
           <InfoRow label="What it measures" value="Dynamic processes: nucleation, growth, sintering" />
           <InfoRow label="Capabilities" value="Heating (1200°C), gas (1 bar), liquid, biasing" />
           <InfoRow label="Resolution" value="Atomic (with aberration correction)" />
@@ -7702,18 +7804,18 @@ function InSituTEMSection() {
       </Card>
 
       <Card title="Numerical Example: A Day in the In-Situ TEM Lab" color={C.adv} formula="In-situ TEM of Cu nanoparticle oxidation">
-        <div style={{ fontSize: 12, color: T.ink, lineHeight: 1.7, marginBottom: 14 }}>
+        <div style={{ fontSize: 16.5, color: T.ink, lineHeight: 1.78, marginBottom: 14 }}>
           <strong>The Experiment:</strong> You are studying copper oxidation kinetics at the nanoscale because your company makes copper nanoparticle inks for printed electronics. The inks degrade when Cu nanoparticles oxidize, so you need to understand the kinetics to design better passivation strategies. You drop-cast Cu nanoparticles onto a MEMS-based heating TEM chip, load it in an environmental TEM (ETEM), introduce 1 mbar of O₂, and ramp to 300°C while recording video at 5 frames per second.
         </div>
 
         <div style={{ padding: "3px 0", marginBottom: 14 }}>
-          <div style={{ fontSize: 10, fontWeight: 500, color: C.adv, marginBottom: 6 }}>Think of it this way:</div>
-          <div style={{ fontSize: 11, color: T.ink, lineHeight: 1.7 }}>
+          <div style={{ fontSize: 14.5, fontWeight: 500, color: C.adv, marginBottom: 6 }}>Think of it this way:</div>
+          <div style={{ fontSize: 16.5, color: T.ink, lineHeight: 1.78 }}>
             Most TEM imaging is like taking a photograph of a finished painting. In-situ TEM is like filming the artist while they paint -- you watch the process happen in real time. Here you are filming copper particles as they grow an oxide shell, frame by frame, at atomic resolution.
           </div>
         </div>
 
-        <div style={{ fontSize: 11, color: T.muted, marginBottom: 8 }}>
+        <div style={{ fontSize: 14.5, color: T.muted, marginBottom: 8 }}>
           <strong style={{ color: T.ink }}>Step 1 -- Set Up the In-Situ Experiment:</strong>
         </div>
         <div style={{ display: "flex", flexDirection: "column", gap: 4, marginBottom: 14 }}>
@@ -7725,7 +7827,7 @@ function InSituTEMSection() {
           <InfoRow label="Why MEMS heater?" value="Drift &lt; 1 nm/min vs ~10 nm/min for old furnace holders" />
         </div>
 
-        <div style={{ fontSize: 11, color: T.muted, marginBottom: 8 }}>
+        <div style={{ fontSize: 14.5, color: T.muted, marginBottom: 8 }}>
           <strong style={{ color: T.ink }}>Step 2 -- What You See in the Video:</strong>
         </div>
         <div style={{ display: "flex", flexDirection: "column", gap: 4, marginBottom: 14 }}>
@@ -7737,7 +7839,7 @@ function InSituTEMSection() {
           <InfoRow label="Shell lattice fringes" value="d = 2.47 Å visible in the oxide shell" />
         </div>
 
-        <div style={{ fontSize: 11, color: T.muted, marginBottom: 8 }}>
+        <div style={{ fontSize: 14.5, color: T.muted, marginBottom: 8 }}>
           <strong style={{ color: T.ink }}>Step 3 -- Measure Oxide Thickness at Each Time Point:</strong>
         </div>
         <div style={{ display: "flex", flexDirection: "column", gap: 4, marginBottom: 14 }}>
@@ -7747,7 +7849,7 @@ function InSituTEMSection() {
           <InfoRow label="t = 20 min" value="x = 4.2 nm" />
         </div>
 
-        <div style={{ fontSize: 11, color: T.muted, marginBottom: 8 }}>
+        <div style={{ fontSize: 14.5, color: T.muted, marginBottom: 8 }}>
           <strong style={{ color: T.ink }}>Step 4 -- Fit to Parabolic Growth Law:</strong>
         </div>
         <div style={{ display: "flex", flexDirection: "column", gap: 2, marginBottom: 14 }}>
@@ -7758,7 +7860,7 @@ function InSituTEMSection() {
           <CalcRow eq="Average rate constant k" result="0.88 ± 0.01 nm²/min" color={C.adv} />
         </div>
 
-        <div style={{ fontSize: 11, color: T.muted, marginBottom: 8 }}>
+        <div style={{ fontSize: 14.5, color: T.muted, marginBottom: 8 }}>
           <strong style={{ color: T.ink }}>Step 5 -- Identify the Oxide Phase:</strong>
         </div>
         <div style={{ display: "flex", flexDirection: "column", gap: 2, marginBottom: 14 }}>
@@ -7768,7 +7870,7 @@ function InSituTEMSection() {
           <CalcRow eq="Oxide identification" result="Cu₂O (cuprous oxide)" color={C.adv} />
         </div>
 
-        <div style={{ fontSize: 11, color: T.muted, marginBottom: 8 }}>
+        <div style={{ fontSize: 14.5, color: T.muted, marginBottom: 8 }}>
           <strong style={{ color: T.ink }}>Full In-Situ Results:</strong>
         </div>
         <div style={{ display: "flex", flexDirection: "column", gap: 4, marginBottom: 14 }}>
@@ -7781,32 +7883,32 @@ function InSituTEMSection() {
         </div>
 
         <div style={{ padding: "3px 0" }}>
-          <div style={{ fontSize: 9, letterSpacing: 2, color: C.adv, fontWeight: 500, marginBottom: 4, textTransform: "none" }}>Interpretation -- What This Tells the Engineer</div>
-          <div style={{ fontSize: 11, color: T.ink, lineHeight: 1.7 }}>
+          <div style={{ fontSize: 14, letterSpacing: 0.8, color: C.adv, fontWeight: 500, marginBottom: 6, textTransform: "none" }}>Interpretation -- What This Tells the Engineer</div>
+          <div style={{ fontSize: 16.5, color: T.ink, lineHeight: 1.78 }}>
             The parabolic kinetics (x² ∝ t, constant k) prove the growth is diffusion-limited -- Cu⁺ ions must diffuse through the growing oxide shell to reach the gas interface, and this gets slower as the shell thickens. This is good news for the ink application: the oxide is self-limiting and will not consume the entire particle at 300°C.
           </div>
-          <div style={{ fontSize: 11, color: T.ink, lineHeight: 1.7, marginTop: 8 }}>
+          <div style={{ fontSize: 16.5, color: T.ink, lineHeight: 1.78, marginTop: 10 }}>
             The oxide is Cu₂O (Cu⁺), not CuO (Cu²⁺). This matters because Cu₂O is a p-type semiconductor that can actually be beneficial as a contact layer, while CuO is more resistive. For the printed electronics application, a thin Cu₂O shell (&lt; 5 nm) is tolerable -- it can be reduced back to Cu during sintering in forming gas (N₂/H₂).
           </div>
-          <div style={{ fontSize: 11, color: T.ink, lineHeight: 1.7, marginTop: 8 }}>
+          <div style={{ fontSize: 16.5, color: T.ink, lineHeight: 1.78, marginTop: 10 }}>
             <strong>Bottom line:</strong> The in-situ TEM experiment directly reveals the mechanism (diffusion-limited), the product (Cu₂O), and the kinetics (k = 0.88 nm²/min) -- information that ex-situ techniques could only infer indirectly.
           </div>
         </div>
       </Card>
 
       <Card title="Numerical Example 2: Nanoparticle Sintering During Catalyst Aging" color={C.adv} formula="Pt/Al₂O₃ catalyst degradation at 600°C">
-        <div style={{ fontSize: 12, color: T.ink, lineHeight: 1.7, marginBottom: 14 }}>
+        <div style={{ fontSize: 16.5, color: T.ink, lineHeight: 1.78, marginBottom: 14 }}>
           <strong>The Experiment:</strong> A Pt/Al₂O₃ catalyst for automotive exhaust treatment loses activity over time. You load the catalyst powder onto a MEMS heating chip and watch Pt nanoparticles sinter (grow larger) during heating to understand whether degradation proceeds by Ostwald ripening or particle migration and coalescence.
         </div>
 
         <div style={{ padding: "3px 0", marginBottom: 14 }}>
-          <div style={{ fontSize: 10, fontWeight: 500, color: C.adv, marginBottom: 6 }}>Think of it this way:</div>
-          <div style={{ fontSize: 11, color: T.ink, lineHeight: 1.7 }}>
+          <div style={{ fontSize: 14.5, fontWeight: 500, color: C.adv, marginBottom: 6 }}>Think of it this way:</div>
+          <div style={{ fontSize: 16.5, color: T.ink, lineHeight: 1.78 }}>
             Imagine watching raindrops on a car windshield. Small drops stay put and slowly evaporate (Ostwald ripening -- small particles shrink, large ones grow). But sometimes drops slide across the glass and merge into bigger drops (migration and coalescence). Both mechanisms make fewer, bigger drops. In-situ TEM lets you watch which mechanism dominates for catalyst nanoparticles -- and that determines the engineering fix.
           </div>
         </div>
 
-        <div style={{ fontSize: 11, color: T.muted, marginBottom: 8 }}>
+        <div style={{ fontSize: 14.5, color: T.muted, marginBottom: 8 }}>
           <strong style={{ color: T.ink }}>Step 1 -- Set Up the Heating Experiment:</strong>
         </div>
         <div style={{ display: "flex", flexDirection: "column", gap: 4, marginBottom: 14 }}>
@@ -7817,7 +7919,7 @@ function InSituTEMSection() {
           <InfoRow label="Particles tracked" value="50 individual Pt nanoparticles" />
         </div>
 
-        <div style={{ fontSize: 11, color: T.muted, marginBottom: 8 }}>
+        <div style={{ fontSize: 14.5, color: T.muted, marginBottom: 8 }}>
           <strong style={{ color: T.ink }}>Step 2 -- Particle Size Evolution:</strong>
         </div>
         <div style={{ display: "flex", flexDirection: "column", gap: 4, marginBottom: 14 }}>
@@ -7828,7 +7930,7 @@ function InSituTEMSection() {
           <InfoRow label="Particles lost" value="28 out of 50 (56% consumed by coalescence)" />
         </div>
 
-        <div style={{ fontSize: 11, color: T.muted, marginBottom: 8 }}>
+        <div style={{ fontSize: 14.5, color: T.muted, marginBottom: 8 }}>
           <strong style={{ color: T.ink }}>Step 3 -- Determine the Sintering Mechanism:</strong>
         </div>
         <div style={{ display: "flex", flexDirection: "column", gap: 2, marginBottom: 14 }}>
@@ -7840,26 +7942,26 @@ function InSituTEMSection() {
         </div>
 
         <div style={{ padding: "3px 0" }}>
-          <div style={{ fontSize: 9, letterSpacing: 2, color: C.adv, fontWeight: 500, marginBottom: 4, textTransform: "none" }}>Interpretation</div>
-          <div style={{ fontSize: 11, color: T.ink, lineHeight: 1.7 }}>
+          <div style={{ fontSize: 14, letterSpacing: 0.8, color: C.adv, fontWeight: 500, marginBottom: 6, textTransform: "none" }}>Interpretation</div>
+          <div style={{ fontSize: 16.5, color: T.ink, lineHeight: 1.78 }}>
             Sintering proceeds primarily by particle migration and coalescence (PMC), not Ostwald ripening -- the particles physically slide across the support and merge. This means the engineering solution is to anchor particles more firmly (stronger metal-support interaction) rather than just lowering the operating temperature. Recommendation: switch to CeO₂ support (stronger Pt-CeO₂ anchoring due to metal-oxide bonding) or encapsulate Pt in a porous oxide shell. Only in-situ TEM can directly distinguish these two mechanisms by watching individual particles in real time.
           </div>
         </div>
       </Card>
 
       <Card title="Numerical Example 3: Lithiation of Silicon Anode in Real Time" color={C.adv} formula="Si nanowire battery anode swelling">
-        <div style={{ fontSize: 12, color: T.ink, lineHeight: 1.7, marginBottom: 14 }}>
+        <div style={{ fontSize: 16.5, color: T.ink, lineHeight: 1.78, marginBottom: 14 }}>
           <strong>The Experiment:</strong> Silicon is a promising Li-ion battery anode material (10× the capacity of graphite), but it swells ~300% during lithiation, causing fracture and capacity fade. You mount a single Si nanowire on a specialized electrochemistry TEM holder and watch it lithiate in real time to understand why nano-Si survives but micron-Si fractures.
         </div>
 
         <div style={{ padding: "3px 0", marginBottom: 14 }}>
-          <div style={{ fontSize: 10, fontWeight: 500, color: C.adv, marginBottom: 6 }}>Think of it this way:</div>
-          <div style={{ fontSize: 11, color: T.ink, lineHeight: 1.7 }}>
+          <div style={{ fontSize: 14.5, fontWeight: 500, color: C.adv, marginBottom: 6 }}>Think of it this way:</div>
+          <div style={{ fontSize: 16.5, color: T.ink, lineHeight: 1.78 }}>
             Imagine inflating a balloon very slowly. A thin balloon expands uniformly without popping. But a thick-walled balloon develops uneven stress and eventually bursts. Similarly, thin Si nanowires can accommodate lithium insertion by expanding plastically, while thick Si particles crack from the internal stress. In-situ TEM lets you watch this inflation in real time at atomic resolution.
           </div>
         </div>
 
-        <div style={{ fontSize: 11, color: T.muted, marginBottom: 8 }}>
+        <div style={{ fontSize: 14.5, color: T.muted, marginBottom: 8 }}>
           <strong style={{ color: T.ink }}>Step 1 -- Electrochemistry Holder Setup:</strong>
         </div>
         <div style={{ display: "flex", flexDirection: "column", gap: 4, marginBottom: 14 }}>
@@ -7870,7 +7972,7 @@ function InSituTEMSection() {
           <InfoRow label="Recording" value="10 fps, bright-field + selected area diffraction" />
         </div>
 
-        <div style={{ fontSize: 11, color: T.muted, marginBottom: 8 }}>
+        <div style={{ fontSize: 14.5, color: T.muted, marginBottom: 8 }}>
           <strong style={{ color: T.ink }}>Step 2 -- What the Video Shows:</strong>
         </div>
         <div style={{ display: "flex", flexDirection: "column", gap: 4, marginBottom: 14 }}>
@@ -7881,7 +7983,7 @@ function InSituTEMSection() {
           <InfoRow label="Fracture observed?" value="No -- 80 nm wire survives intact!" />
         </div>
 
-        <div style={{ fontSize: 11, color: T.muted, marginBottom: 8 }}>
+        <div style={{ fontSize: 14.5, color: T.muted, marginBottom: 8 }}>
           <strong style={{ color: T.ink }}>Step 3 -- Quantify the Volume Expansion:</strong>
         </div>
         <div style={{ display: "flex", flexDirection: "column", gap: 2, marginBottom: 14 }}>
@@ -7895,26 +7997,26 @@ function InSituTEMSection() {
         </div>
 
         <div style={{ padding: "3px 0" }}>
-          <div style={{ fontSize: 9, letterSpacing: 2, color: C.adv, fontWeight: 500, marginBottom: 4, textTransform: "none" }}>Interpretation</div>
-          <div style={{ fontSize: 11, color: T.ink, lineHeight: 1.7 }}>
+          <div style={{ fontSize: 14, letterSpacing: 0.8, color: C.adv, fontWeight: 500, marginBottom: 6, textTransform: "none" }}>Interpretation</div>
+          <div style={{ fontSize: 16.5, color: T.ink, lineHeight: 1.78 }}>
             The 80 nm Si nanowire survives 280% volume expansion without fracture because its diameter is below the critical size for crack nucleation (~150 nm for crystalline Si). The amorphous Li₁₅Si₄ product flows plastically to accommodate strain. Larger wires (&gt;300 nm) crack at the reaction front due to tensile hoop stress exceeding the fracture strength. This directly explains why nano-Si anodes work but micron-Si anodes fail catastrophically, and provides the design rule: keep Si features below 150 nm for crack-free cycling.
           </div>
         </div>
       </Card>
 
       <Card title="Numerical Example 4: Austenite → Ferrite + Pearlite Transformation in Steel" color={C.adv} formula="In-situ phase transformation during cooling">
-        <div style={{ fontSize: 12, color: T.ink, lineHeight: 1.7, marginBottom: 14 }}>
+        <div style={{ fontSize: 16.5, color: T.ink, lineHeight: 1.78, marginBottom: 14 }}>
           <strong>The Experiment:</strong> Watch the most important phase transformation in metallurgy in real time: austenite (FCC) decomposing into ferrite (BCC) + pearlite during cooling. A thin foil of 0.4 wt% C steel is heated to 900°C (fully austenitic) and slowly cooled while recording diffraction patterns and images.
         </div>
 
         <div style={{ padding: "3px 0", marginBottom: 14 }}>
-          <div style={{ fontSize: 10, fontWeight: 500, color: C.adv, marginBottom: 6 }}>Think of it this way:</div>
-          <div style={{ fontSize: 11, color: T.ink, lineHeight: 1.7 }}>
+          <div style={{ fontSize: 14.5, fontWeight: 500, color: C.adv, marginBottom: 6 }}>Think of it this way:</div>
+          <div style={{ fontSize: 16.5, color: T.ink, lineHeight: 1.78 }}>
             Imagine watching ice crystals form on a windowpane in time-lapse -- small nuclei appear, then grow and branch until the entire pane is covered. The austenite-to-ferrite transformation is similar: ferrite nuclei appear at grain boundaries and grow into the austenite, and then pearlite (alternating layers of ferrite and cementite) fills in the remaining space, like a striped wallpaper. In-situ TEM lets you watch this happen at the nanoscale.
           </div>
         </div>
 
-        <div style={{ fontSize: 11, color: T.muted, marginBottom: 8 }}>
+        <div style={{ fontSize: 14.5, color: T.muted, marginBottom: 8 }}>
           <strong style={{ color: T.ink }}>Step 1 -- Setup:</strong>
         </div>
         <div style={{ display: "flex", flexDirection: "column", gap: 4, marginBottom: 14 }}>
@@ -7924,7 +8026,7 @@ function InSituTEMSection() {
           <InfoRow label="Recording" value="Diffraction patterns + dark-field images every 10 s" />
         </div>
 
-        <div style={{ fontSize: 11, color: T.muted, marginBottom: 8 }}>
+        <div style={{ fontSize: 14.5, color: T.muted, marginBottom: 8 }}>
           <strong style={{ color: T.ink }}>Step 2 -- What Happens During Cooling:</strong>
         </div>
         <div style={{ display: "flex", flexDirection: "column", gap: 4, marginBottom: 14 }}>
@@ -7936,7 +8038,7 @@ function InSituTEMSection() {
           <InfoRow label="Pearlite spacing" value="180 nm lamellar spacing (ferrite + cementite)" />
         </div>
 
-        <div style={{ fontSize: 11, color: T.muted, marginBottom: 8 }}>
+        <div style={{ fontSize: 14.5, color: T.muted, marginBottom: 8 }}>
           <strong style={{ color: T.ink }}>Step 3 -- Quantify Undercooling and Pearlite Spacing:</strong>
         </div>
         <div style={{ display: "flex", flexDirection: "column", gap: 2, marginBottom: 14 }}>
@@ -7950,8 +8052,8 @@ function InSituTEMSection() {
         </div>
 
         <div style={{ padding: "3px 0" }}>
-          <div style={{ fontSize: 9, letterSpacing: 2, color: C.adv, fontWeight: 500, marginBottom: 4, textTransform: "none" }}>Interpretation</div>
-          <div style={{ fontSize: 11, color: T.ink, lineHeight: 1.7 }}>
+          <div style={{ fontSize: 14, letterSpacing: 0.8, color: C.adv, fontWeight: 500, marginBottom: 6, textTransform: "none" }}>Interpretation</div>
+          <div style={{ fontSize: 16.5, color: T.ink, lineHeight: 1.78 }}>
             Directly observed the textbook austenite decomposition sequence: ferrite nucleates at grain boundaries with 55°C undercooling, grows into austenite at 0.8 µm/min, then the remaining carbon-enriched austenite transforms to pearlite at 680°C. The 180 nm pearlite spacing predicts a hardness of ~280 HV (finer spacing = harder steel). This is the only way to watch this transformation in real time at the nanoscale -- it validates over a century of indirect observations from dilatometry and quench-and-look experiments.
           </div>
         </div>
@@ -7986,124 +8088,124 @@ function APTSection() {
       <AnalogyBox text="Peeling an onion atom by atom -- APT rips individual atoms from a needle-shaped specimen using an enormous electric field, then identifies each one by mass and maps its original 3D position. It's the only technique that gives true 3D atomic-scale chemistry." />
 
       <Card title="Atom Probe Tomography" color={C.adv} formula="m/q = 2eV(t/d)²">
-        <div style={{ fontSize: 12, color: T.ink, lineHeight: 1.7, marginBottom: 10 }}>
+        <div style={{ fontSize: 16.5, color: T.ink, lineHeight: 1.78, marginBottom: 10 }}>
           APT applies a high voltage (+ laser pulse) to a needle specimen (&lt;100 nm tip radius). Atoms are field-evaporated
           as ions and fly to a position-sensitive detector. Time-of-flight gives mass-to-charge ratio: m/q = 2eV(t/d)².
           Hit positions + sequence = 3D atomic reconstruction.
         </div>
 
-        <svg viewBox="0 0 420 260" style={{ width: "100%", background: T.surface, borderRadius: 8, border: `1px solid ${T.border}` }}>
+        <svg viewBox="0 0 540 392" style={{ width: "100%", background: T.surface, borderRadius: 8, border: `1px solid ${T.border}` }}>
           {/* Needle specimen */}
-          <g transform="translate(60, 22)">
+          <g transform="translate(56, 30)">
             {/* Specimen base */}
-            <rect x={-10} y={100} width={30} height={24} fill={"color-mix(in srgb, var(--ink) 13%, transparent)"} stroke={T.ink} strokeWidth={1} />
+            <rect x={-12} y={118} width={48} height={24} fill={"color-mix(in srgb, var(--ink) 13%, transparent)"} stroke={T.ink} strokeWidth={1.1} />
             {/* Needle */}
-            <polygon points="-8,100 18,100 10,20 2,20" fill={tint(C.adv, "44")} stroke={C.adv} strokeWidth={1.5} />
+            <polygon points="-6,118 30,118 18,22 6,22" fill={tint(C.adv, "44")} stroke={C.adv} strokeWidth={1.6} />
             {/* Tip atoms */}
             {Array.from({ length: 6 }, (_, i) =>
               Array.from({ length: Math.max(1, 4 - i) }, (_, j) => {
-                const x = 5 + (j - (Math.max(1, 4 - i) - 1) / 2) * 5;
-                const y = 25 + i * 5;
+                const x = 12 + (j - (Math.max(1, 4 - i) - 1) / 2) * 6;
+                const y = 28 + i * 6;
                 const evaporating = i === 0 && j === Math.floor(animFrame / 30) % Math.max(1, 4 - i);
                 return (
-                  <circle key={`${i}-${j}`} cx={x} cy={y} r={2}
-                    fill={evaporating ? C.accent : tint(C.adv, "88")} stroke={evaporating ? C.accent : C.adv} strokeWidth={0.5}>
-                    {evaporating && <animate attributeName="r" values="2;1;2" dur="0.3s" repeatCount="indefinite" />}
+                  <circle key={`${i}-${j}`} cx={x} cy={y} r={2.4}
+                    fill={evaporating ? C.accent : tint(C.adv, "88")} stroke={evaporating ? C.accent : C.adv} strokeWidth={0.6}>
+                    {evaporating && <animate attributeName="r" values="2.4;1.2;2.4" dur="0.3s" repeatCount="indefinite" />}
                   </circle>
                 );
               })
             )}
-            <text x={5} y={136} textAnchor="middle" fontSize={8} fill={T.muted}>specimen</text>
-            <text x={5} y={12} textAnchor="middle" fontSize={7} fill={C.adv}>tip</text>
+            <text x={12} y={160} textAnchor="middle" fontSize={12} fill={T.muted}>specimen</text>
+            <text x={12} y={8} textAnchor="middle" fontSize={12} fill={C.adv} fontWeight={500}>tip</text>
           </g>
 
           {/* Flying ions */}
           {[0, 1, 2, 3].map(i => {
             const t = ((animFrame * 2 + i * 30) % 120) / 120;
-            const sx = 65;
-            const sy = 25 + i * 3;
-            const ex = 300;
-            const ey = 80 + (i - 1.5) * 40;
+            const sx = 76;
+            const sy = 56 + i * 4;
+            const ex = 382;
+            const ey = 92 + (i - 1.5) * 36;
             const cx = sx + (ex - sx) * t;
             const cy = sy + (ey - sy) * t;
             const colors = [C.adv, C.micro, C.accent, C.spec];
             return (
-              <g key={i} opacity={t < 0.95 ? 0.8 : 0}>
-                <circle cx={cx} cy={cy} r={2.5} fill={colors[i]} />
-                {t < 0.3 && <text x={cx + 5} y={cy} fontSize={6} fill={colors[i]}>+</text>}
+              <g key={i} opacity={t < 0.95 ? 0.85 : 0}>
+                <circle cx={cx} cy={cy} r={3} fill={colors[i]} />
+                {t < 0.3 && <text x={cx + 7} y={cy + 3} fontSize={11.5} fill={colors[i]} fontWeight={500}>+</text>}
               </g>
             );
           })}
 
           {/* Flight path */}
-          <line x1={65} y1={50} x2={290} y2={50} stroke={C.adv} strokeWidth={0.5} strokeDasharray="3,3" opacity={0.3} />
+          <line x1={76} y1={72} x2={380} y2={72} stroke={C.adv} strokeWidth={0.8} strokeDasharray="4,3" opacity={0.35} />
 
           {/* Position-sensitive detector */}
-          <g transform="translate(290, 20)">
-            <rect x={0} y={0} width={60} height={106} fill={T.panel} stroke={C.adv} strokeWidth={1.5} rx={4} />
-            <text x={30} y={-5} textAnchor="middle" fontSize={8} fill={C.adv} fontWeight={500}>Detector</text>
-            {/* Detected hits */}
+          <g transform="translate(384, 30)">
+            <rect x={0} y={2} width={88} height={124} fill={T.panel} stroke={C.adv} strokeWidth={1.5} rx={4} />
+            <text x={44} y={-8} textAnchor="middle" fontSize={12.5} fill={C.adv} fontWeight={500}>Detector</text>
+            {/* Detected hits (deterministic) */}
             {Array.from({ length: 20 }, (_, i) => {
-              const hx = 5 + Math.random() * 50;
-              const hy = 5 + Math.random() * 96;
+              const hx = 10 + ((i * 19 + 7) % 68);
+              const hy = 12 + ((i * 29 + 11) % 104);
               const colors = [C.adv, C.micro, C.accent, C.spec, C.struct];
               return (
-                <circle key={i} cx={hx} cy={hy} r={1.5} fill={colors[i % 5]}
-                  opacity={0.3 + 0.5 * Math.sin(animFrame * 0.1 + i)} />
+                <circle key={i} cx={hx} cy={hy} r={2} fill={colors[i % 5]}
+                  opacity={0.35 + 0.5 * Math.sin(animFrame * 0.1 + i)} />
               );
             })}
-            <text x={30} y={120} textAnchor="middle" fontSize={7} fill={T.muted}>x,y + TOF</text>
+            <text x={44} y={146} textAnchor="middle" fontSize={11.5} fill={T.muted}>x, y + TOF</text>
           </g>
 
           {/* 3D reconstruction */}
-          <g transform="translate(210, 160)">
-            <text x={70} y={0} textAnchor="middle" fontSize={9} fill={C.adv} fontWeight={500}>3D Reconstruction</text>
-            <rect x={0} y={8} width={140} height={80} fill={T.panel} stroke={T.border} strokeWidth={1} rx={4} />
+          <g transform="translate(284, 214)">
+            <text x={116} y={0} textAnchor="middle" fontSize={13} fill={C.adv} fontWeight={500}>3D Reconstruction</text>
+            <rect x={0} y={10} width={232} height={114} fill={T.panel} stroke={T.border} strokeWidth={1} rx={4} />
             {/* 3D scatter of atoms */}
             {Array.from({ length: 50 }, (_, i) => {
-              const ax = 10 + (i * 7 + Math.sin(i * 2.1) * 15) % 120;
-              const ay = 15 + (i * 11 + Math.cos(i * 1.7) * 10) % 65;
+              const ax = 12 + Math.abs(i * 17 + Math.sin(i * 2.1) * 24) % 208;
+              const ay = 20 + Math.abs(i * 19 + Math.cos(i * 1.7) * 14) % 92;
               const isType2 = i % 3 === 0;
               const isType3 = i % 5 === 0;
               const depth = (i * 13) % 30;
               return (
-                <circle key={i} cx={ax} cy={ay} r={isType3 ? 3 : isType2 ? 2.5 : 2}
+                <circle key={i} cx={ax} cy={ay} r={isType3 ? 3.5 : isType2 ? 3 : 2.3}
                   fill={isType3 ? C.accent : isType2 ? C.micro : C.adv}
-                  opacity={0.4 + depth * 0.02} />
+                  opacity={0.45 + depth * 0.018} />
               );
             })}
-            {/* Legend */}
-            <g transform="translate(5, 75)">
-              <circle cx={5} cy={0} r={2} fill={C.adv} /><text x={10} y={3} fontSize={5} fill={T.muted}>Fe</text>
-              <circle cx={30} cy={0} r={2} fill={C.micro} /><text x={35} y={3} fontSize={5} fill={T.muted}>Cu</text>
-              <circle cx={55} cy={0} r={2} fill={C.accent} /><text x={60} y={3} fontSize={5} fill={T.muted}>C</text>
+            {/* Legend below box */}
+            <g transform="translate(36, 142)">
+              <circle cx={6} cy={-4} r={3.5} fill={C.adv} /><text x={14} y={0} fontSize={11.5} fill={T.muted}>Fe</text>
+              <circle cx={72} cy={-4} r={3.5} fill={C.micro} /><text x={80} y={0} fontSize={11.5} fill={T.muted}>Cu</text>
+              <circle cx={140} cy={-4} r={3.5} fill={C.accent} /><text x={148} y={0} fontSize={11.5} fill={T.muted}>C</text>
             </g>
           </g>
 
           {/* Mass spectrum */}
-          <g transform="translate(30, 170)">
-            <text x={70} y={0} textAnchor="middle" fontSize={8} fill={T.ink}>Mass Spectrum</text>
-            <rect x={0} y={5} width={140} height={60} fill={T.panel} stroke={T.border} strokeWidth={0.8} rx={3} />
-            <line x1={10} y1={55} x2={130} y2={55} stroke={T.ink} strokeWidth={0.5} />
+          <g transform="translate(24, 214)">
+            <text x={114} y={0} textAnchor="middle" fontSize={13} fill={T.ink} fontWeight={500}>Mass Spectrum</text>
+            <rect x={0} y={10} width={228} height={114} fill={T.panel} stroke={T.border} strokeWidth={1} rx={4} />
+            <line x1={16} y1={106} x2={212} y2={106} stroke={T.ink} strokeWidth={0.9} />
             {/* Peaks */}
             {[
-              { m: 12, h: 22, label: "C" },
-              { m: 28, h: 32, label: "Fe²⁺" },
-              { m: 56, h: 38, label: "Fe⁺" },
-              { m: 63, h: 18, label: "Cu" },
+              { m: 12, h: 36, label: "C" },
+              { m: 28, h: 52, label: "Fe²⁺" },
+              { m: 56, h: 66, label: "Fe⁺" },
+              { m: 63, h: 28, label: "Cu" },
             ].map((pk, i) => {
-              const x = 10 + (pk.m / 80) * 120;
+              const x = 16 + (pk.m / 80) * 190;
               return (
                 <g key={i}>
-                  <line x1={x} y1={55} x2={x} y2={55 - pk.h} stroke={C.adv} strokeWidth={1.5} />
-                  <text x={x} y={55 - pk.h - 3} textAnchor="middle" fontSize={5} fill={C.adv}>{pk.label}</text>
+                  <line x1={x} y1={106} x2={x} y2={106 - pk.h} stroke={C.adv} strokeWidth={2} />
+                  <text x={x} y={106 - pk.h - 6} textAnchor="middle" fontSize={11.5} fill={C.adv} fontWeight={500}>{pk.label}</text>
                 </g>
               );
             })}
-            <text x={70} y={72} textAnchor="middle" fontSize={6} fill={T.muted}>m/q (Da)</text>
+            <text x={114} y={142} textAnchor="middle" fontSize={12} fill={T.muted}>m/q (Da)</text>
           </g>
 
-          <text x={210} y={255} textAnchor="middle" fontSize={10} fill={T.muted}>
+          <text x={270} y={378} textAnchor="middle" fontSize={13} fill={T.muted}>
             APT: {voltage} V, detection eff. = {(detEff * 100).toFixed(0)}%, TOF = {tof.toFixed(1)} ns
           </text>
         </svg>
@@ -8128,7 +8230,7 @@ function APTSection() {
           <ResultBox label="Volume" value="~100×100×300 nm" color={C.adv} sub="typical tip" />
         </div>
 
-        <div style={{ marginTop: 10, fontSize: 11, color: T.muted, lineHeight: 1.6 }}>
+        <div style={{ marginTop: 10 }}>
           <InfoRow label="What it measures" value="3D atomic composition, interfaces, segregation" />
           <InfoRow label="Resolution" value="~0.1-0.3 nm depth; ~0.3-0.5 nm lateral" />
           <InfoRow label="Sample" value="Needle <100 nm tip; FIB prepared" />
@@ -8138,7 +8240,7 @@ function APTSection() {
 
       {/* ─── Interactive 3D Reconstruction & Composition Profile ─── */}
       <Card title="Interactive 3D Reconstruction" color={C.adv} formula="Element filters & composition profile">
-        <div style={{ fontSize: 12, color: T.ink, lineHeight: 1.7, marginBottom: 10 }}>
+        <div style={{ fontSize: 16.5, color: T.ink, lineHeight: 1.78, marginBottom: 10 }}>
           Toggle element visibility to isolate specific species in the reconstruction. Move the slice position to see how composition changes through the volume.
         </div>
         {/* Element filter buttons */}
@@ -8149,7 +8251,7 @@ function APTSection() {
             { id: "C", show: aptShowC, set: setAptShowC, color: C.accent, label: "C (segregation)" },
           ].map(el => (
             <button key={el.id} onClick={() => el.set(!el.show)} style={{
-              padding: "5px 10px", borderRadius: 6, fontSize: 10, fontWeight: 500, cursor: "pointer", fontFamily: "inherit",
+              padding: "7px 13px", borderRadius: 6, fontSize: 14, fontWeight: 500, cursor: "pointer", fontFamily: "inherit", textAlign: "center",
               background: el.show ? tint(el.color, "18") : T.surface,
               border: el.show ? `1.5px solid ${el.color}` : `1px solid ${T.border}`,
               color: el.show ? el.color : T.muted
@@ -8160,17 +8262,17 @@ function APTSection() {
         <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 10 }}>
           {/* 3D Reconstruction */}
           <div>
-            <div style={{ fontSize: 10, color: T.muted, marginBottom: 4 }}>3D Atom Map</div>
-            <svg viewBox="0 0 220 240" style={{ width: "100%", maxWidth: 310, background: T.panel, borderRadius: 8, border: `1px solid ${T.border}` }}>
-              <rect x={10} y={10} width={200} height={200} fill={T.surface} stroke={T.border} strokeWidth={1} rx={4} />
+            <div style={{ fontSize: 14.5, color: T.muted, fontWeight: 500, marginBottom: 6 }}>3D Atom Map</div>
+            <svg viewBox="0 0 340 305" style={{ width: "100%", maxWidth: 430, background: T.panel, borderRadius: 8, border: `1px solid ${T.border}` }}>
+              <rect x={20} y={14} width={300} height={240} fill={T.surface} stroke={T.border} strokeWidth={1} rx={4} />
               {/* Atoms */}
               {(() => {
                 const atoms = [];
                 for (let i = 0; i < 120; i++) {
-                  const x = 15 + (i * 37 + Math.sin(i * 3.7) * 30) % 190;
-                  const y = 15 + (i * 23 + Math.cos(i * 2.1) * 20) % 190;
+                  const x = 30 + Math.abs(i * 47 + Math.sin(i * 3.7) * 40) % 280;
+                  const y = 24 + Math.abs(i * 31 + Math.cos(i * 2.1) * 28) % 220;
                   const depthZ = (i * 17) % 100;
-                  const isCu = (depthZ > 30 && depthZ < 70) && (x > 80 && x < 150) && (y > 60 && y < 140);
+                  const isCu = (depthZ > 30 && depthZ < 70) && (x > 110 && x < 230) && (y > 70 && y < 185);
                   const isC = depthZ > 45 && depthZ < 55 && !isCu;
                   const type = isCu ? "Cu" : isC ? "C" : "Fe";
                   atoms.push({ x, y, depthZ, type });
@@ -8180,79 +8282,79 @@ function APTSection() {
                 const show = (atom.type === "Fe" && aptShowFe) || (atom.type === "Cu" && aptShowCu) || (atom.type === "C" && aptShowC);
                 if (!show) return null;
                 const col = atom.type === "Fe" ? C.adv : atom.type === "Cu" ? C.micro : C.accent;
-                const r = atom.type === "Cu" ? 3 : atom.type === "C" ? 2.5 : 2;
+                const r = atom.type === "Cu" ? 4 : atom.type === "C" ? 3.2 : 2.6;
                 const nearSlice = Math.abs(atom.depthZ - aptSlicePos) < 5;
                 return (
-                  <circle key={i} cx={atom.x} cy={atom.y} r={nearSlice ? r + 1 : r}
-                    fill={col} opacity={nearSlice ? 0.9 : 0.3 + atom.depthZ * 0.005}
-                    stroke={nearSlice ? "#fff" : "none"} strokeWidth={nearSlice ? 0.5 : 0} />
+                  <circle key={i} cx={atom.x} cy={atom.y} r={nearSlice ? r + 1.2 : r}
+                    fill={col} opacity={nearSlice ? 0.92 : 0.32 + atom.depthZ * 0.005}
+                    stroke={nearSlice ? "#fff" : "none"} strokeWidth={nearSlice ? 0.6 : 0} />
                 );
               })}
               {/* Slice indicator */}
-              <line x1={10} y1={10 + aptSlicePos * 2} x2={210} y2={10 + aptSlicePos * 2}
-                stroke={C.accent} strokeWidth={1} strokeDasharray="4,4" opacity={0.6} />
-              <text x={206} y={Math.max(19, 6 + aptSlicePos * 2)} textAnchor="end" fontSize={7} fill={C.accent}>z = {aptSlicePos}%</text>
+              <line x1={20} y1={14 + aptSlicePos * 2.4} x2={320} y2={14 + aptSlicePos * 2.4}
+                stroke={C.accent} strokeWidth={1.3} strokeDasharray="4,4" opacity={0.75} />
+              <text x={312} y={Math.max(30, 8 + aptSlicePos * 2.4)} textAnchor="end" fontSize={12} fill={C.accent} fontWeight={500}>z = {aptSlicePos}%</text>
               {/* Legend */}
-              <g transform="translate(15, 218)">
-                {aptShowFe && <><circle cx={5} cy={0} r={2} fill={C.adv} /><text x={10} y={3} fontSize={6} fill={T.muted}>Fe</text></>}
-                {aptShowCu && <><circle cx={35} cy={0} r={3} fill={C.micro} /><text x={40} y={3} fontSize={6} fill={T.muted}>Cu</text></>}
-                {aptShowC && <><circle cx={65} cy={0} r={2.5} fill={C.accent} /><text x={70} y={3} fontSize={6} fill={T.muted}>C</text></>}
+              <g transform="translate(46, 282)">
+                {aptShowFe && <><circle cx={6} cy={-4} r={3.5} fill={C.adv} /><text x={15} y={0} fontSize={12.5} fill={T.muted}>Fe</text></>}
+                {aptShowCu && <><circle cx={96} cy={-4} r={4} fill={C.micro} /><text x={106} y={0} fontSize={12.5} fill={T.muted}>Cu</text></>}
+                {aptShowC && <><circle cx={190} cy={-4} r={3.5} fill={C.accent} /><text x={199} y={0} fontSize={12.5} fill={T.muted}>C</text></>}
               </g>
             </svg>
           </div>
 
           {/* Composition profile */}
           <div>
-            <div style={{ fontSize: 10, color: T.muted, marginBottom: 4 }}>1D Composition Profile</div>
-            <svg viewBox="0 0 220 240" style={{ width: "100%", maxWidth: 310, background: T.surface, borderRadius: 8, border: `1px solid ${T.border}` }}>
-              <text x={110} y={15} textAnchor="middle" fontSize={9} fill={T.ink} fontWeight={500}>Composition vs Depth</text>
-              <line x1={30} y1={210} x2={200} y2={210} stroke={T.ink} strokeWidth={0.8} />
-              <line x1={30} y1={210} x2={30} y2={25} stroke={T.ink} strokeWidth={0.8} />
-              <text x={115} y={230} textAnchor="middle" fontSize={8} fill={T.muted}>Depth (%)</text>
-              <text x={10} y={120} fontSize={7} fill={T.muted} transform="rotate(-90,10,120)">at%</text>
+            <div style={{ fontSize: 14.5, color: T.muted, fontWeight: 500, marginBottom: 6 }}>1D Composition Profile</div>
+            <svg viewBox="0 0 340 305" style={{ width: "100%", maxWidth: 430, background: T.surface, borderRadius: 8, border: `1px solid ${T.border}` }}>
+              <text x={170} y={22} textAnchor="middle" fontSize={13.5} fill={T.ink} fontWeight={500}>Composition vs Depth</text>
+              <line x1={50} y1={250} x2={318} y2={250} stroke={T.ink} strokeWidth={1} />
+              <line x1={50} y1={250} x2={50} y2={48} stroke={T.ink} strokeWidth={1} />
+              <text x={184} y={288} textAnchor="middle" fontSize={12.5} fill={T.muted}>Depth (%)</text>
+              <text x={18} y={149} textAnchor="middle" fontSize={12} fill={T.muted} transform="rotate(-90,18,149)">at%</text>
               {/* Fe profile */}
               {aptShowFe && (
                 <polyline points={Array.from({ length: 50 }, (_, i) => {
                   const z = i * 2;
-                  const x = 30 + (z / 100) * 170;
+                  const x = 50 + (z / 100) * 268;
                   const fePct = (z > 30 && z < 70) ? 60 : 90;
-                  const y = 210 - (fePct / 100) * 180;
+                  const y = 250 - (fePct / 100) * 180;
                   return `${x},${y}`;
-                }).join(" ")} fill="none" stroke={C.adv} strokeWidth={1.5} />
+                }).join(" ")} fill="none" stroke={C.adv} strokeWidth={1.8} />
               )}
               {/* Cu profile */}
               {aptShowCu && (
                 <polyline points={Array.from({ length: 50 }, (_, i) => {
                   const z = i * 2;
-                  const x = 30 + (z / 100) * 170;
+                  const x = 50 + (z / 100) * 268;
                   const cuPct = (z > 30 && z < 70) ? 30 * Math.exp(-0.01 * (z - 50) * (z - 50)) + 5 : 2;
-                  const y = 210 - (cuPct / 100) * 180;
+                  const y = 250 - (cuPct / 100) * 180;
                   return `${x},${y}`;
-                }).join(" ")} fill="none" stroke={C.micro} strokeWidth={1.5} />
+                }).join(" ")} fill="none" stroke={C.micro} strokeWidth={1.8} />
               )}
               {/* C profile */}
               {aptShowC && (
                 <polyline points={Array.from({ length: 50 }, (_, i) => {
                   const z = i * 2;
-                  const x = 30 + (z / 100) * 170;
+                  const x = 50 + (z / 100) * 268;
                   const cPct = (z > 45 && z < 55) ? 8 * Math.exp(-0.05 * (z - 50) * (z - 50)) + 1 : 1;
-                  const y = 210 - (cPct / 100) * 180;
+                  const y = 250 - (cPct / 100) * 180;
                   return `${x},${y}`;
-                }).join(" ")} fill="none" stroke={C.accent} strokeWidth={1.5} />
+                }).join(" ")} fill="none" stroke={C.accent} strokeWidth={1.8} />
               )}
               {/* Slice position marker */}
-              <line x1={30 + (aptSlicePos / 100) * 170} y1={25} x2={30 + (aptSlicePos / 100) * 170} y2={210}
-                stroke={tint(C.accent, "66")} strokeWidth={1} strokeDasharray="3,3" />
-              {/* Legend */}
-              <g transform="translate(130, 30)">
-                {aptShowFe && <><line x1={0} y1={0} x2={15} y2={0} stroke={C.adv} strokeWidth={2} /><text x={18} y={3} fontSize={7} fill={C.adv}>Fe</text></>}
-                {aptShowCu && <><line x1={0} y1={12} x2={15} y2={12} stroke={C.micro} strokeWidth={2} /><text x={18} y={15} fontSize={7} fill={C.micro}>Cu</text></>}
-                {aptShowC && <><line x1={0} y1={24} x2={15} y2={24} stroke={C.accent} strokeWidth={2} /><text x={18} y={27} fontSize={7} fill={C.accent}>C</text></>}
+              <line x1={50 + (aptSlicePos / 100) * 268} y1={56} x2={50 + (aptSlicePos / 100) * 268} y2={250}
+                stroke={tint(C.accent, "66")} strokeWidth={1.2} strokeDasharray="3,3" />
+              {/* Legend row above curves */}
+              <g transform="translate(76, 48)">
+                {aptShowFe && <><line x1={0} y1={-4} x2={18} y2={-4} stroke={C.adv} strokeWidth={2.2} /><text x={24} y={0} fontSize={12} fill={C.adv} fontWeight={500}>Fe</text></>}
+                {aptShowCu && <><line x1={68} y1={-4} x2={86} y2={-4} stroke={C.micro} strokeWidth={2.2} /><text x={92} y={0} fontSize={12} fill={C.micro} fontWeight={500}>Cu</text></>}
+                {aptShowC && <><line x1={142} y1={-4} x2={160} y2={-4} stroke={C.accent} strokeWidth={2.2} /><text x={166} y={0} fontSize={12} fill={C.accent} fontWeight={500}>C</text></>}
               </g>
               {/* Region labels */}
-              <text x={70} y={40} fontSize={7} fill={T.muted}>matrix</text>
-              <text x={115} y={40} textAnchor="middle" fontSize={7} fill={C.micro} fontWeight={500}>Cu precipitate</text>
-              <text x={165} y={40} fontSize={7} fill={T.muted}>matrix</text>
+              <text x={86} y={118} textAnchor="middle" fontSize={11.5} fill={T.muted}>matrix</text>
+              <text x={184} y={118} textAnchor="middle" fontSize={11.5} fill={C.micro} fontWeight={500}>Cu precip.</text>
+              <text x={282} y={118} textAnchor="middle" fontSize={11.5} fill={T.muted}>matrix</text>
             </svg>
           </div>
         </div>
@@ -8265,27 +8367,27 @@ function APTSection() {
           <ResultBox label="C at slice" value={`${aptSlicePos > 45 && aptSlicePos < 55 ? (8 * Math.exp(-0.05 * (aptSlicePos - 50) * (aptSlicePos - 50)) + 1).toFixed(1) : "1.0"} at%`} color={C.accent} sub="segregation" />
         </div>
 
-        <div style={{ padding: "3px 0", marginTop: 10 }}>
-          <div style={{ fontSize: 9, letterSpacing: 2, color: C.adv, fontWeight: 500, marginBottom: 4, textTransform: "none" }}>Key Insight</div>
-          <div style={{ fontSize: 11, color: T.ink, lineHeight: 1.6 }}>
+        <div style={{ padding: "4px 0", marginTop: 10 }}>
+          <div style={{ fontSize: 14, letterSpacing: 0.8, color: C.adv, fontWeight: 500, marginBottom: 5, textTransform: "none" }}>Key Insight</div>
+          <div style={{ fontSize: 16.5, color: T.ink, lineHeight: 1.78 }}>
             APT is the only technique that provides true 3D atomic-scale chemical information. It can detect individual atoms with near-equal sensitivity for all elements (unlike EDS or EELS). The Cu precipitate shown here is typical in reactor pressure vessel steels -- these nm-scale precipitates cause embrittlement, and APT is the only way to directly observe them.
           </div>
         </div>
       </Card>
 
       <Card title="Numerical Example: A Day in the APT Lab" color={C.adv} formula="APT of Cu precipitate in RPV steel">
-        <div style={{ fontSize: 12, color: T.ink, lineHeight: 1.7, marginBottom: 14 }}>
+        <div style={{ fontSize: 16.5, color: T.ink, lineHeight: 1.78, marginBottom: 14 }}>
           <strong>The Experiment:</strong> A nuclear reactor pressure vessel (RPV) steel is showing an increased ductile-to-brittle transition temperature (ΔDBTT = +40°C) after 20 years of neutron irradiation. The leading theory: nanoscale Cu-rich precipitates form under irradiation and block dislocation motion. But these precipitates are only 2-5 nm in diameter -- invisible to SEM, TEM, and even STEM-EDS. Atom probe tomography is the only technique that can detect and chemically analyze individual precipitates this small. You FIB-prepare a needle-shaped specimen from the irradiated surveillance capsule material.
         </div>
 
         <div style={{ padding: "3px 0", marginBottom: 14 }}>
-          <div style={{ fontSize: 10, fontWeight: 500, color: C.adv, marginBottom: 6 }}>Think of it this way:</div>
-          <div style={{ fontSize: 11, color: T.ink, lineHeight: 1.7 }}>
+          <div style={{ fontSize: 14.5, fontWeight: 500, color: C.adv, marginBottom: 6 }}>Think of it this way:</div>
+          <div style={{ fontSize: 16.5, color: T.ink, lineHeight: 1.78 }}>
             Imagine peeling an apple atom by atom. Each atom that comes off is identified (apple? peel? seed?) and its 3D position is recorded. After removing millions of atoms, you reassemble them on a computer and have a 3D atomic map of the entire apple. APT does this with a metal needle: an enormous electric field rips atoms off one at a time, a detector identifies each one, and software reconstructs a 3D atom-by-atom map of the material.
           </div>
         </div>
 
-        <div style={{ fontSize: 11, color: T.muted, marginBottom: 8 }}>
+        <div style={{ fontSize: 14.5, color: T.muted, marginBottom: 8 }}>
           <strong style={{ color: T.ink }}>Step 1 -- Prepare and Run the Atom Probe:</strong>
         </div>
         <div style={{ display: "flex", flexDirection: "column", gap: 4, marginBottom: 14 }}>
@@ -8298,7 +8400,7 @@ function APTSection() {
           <InfoRow label="Total ions collected" value="~15 million" />
         </div>
 
-        <div style={{ fontSize: 11, color: T.muted, marginBottom: 8 }}>
+        <div style={{ fontSize: 14.5, color: T.muted, marginBottom: 8 }}>
           <strong style={{ color: T.ink }}>Step 2 -- What the Mass Spectrum Shows:</strong>
         </div>
         <div style={{ display: "flex", flexDirection: "column", gap: 4, marginBottom: 14 }}>
@@ -8308,7 +8410,7 @@ function APTSection() {
           <InfoRow label="Mass resolving power" value="M/ΔM ~ 1000 (FWHM)" />
         </div>
 
-        <div style={{ fontSize: 11, color: T.muted, marginBottom: 8 }}>
+        <div style={{ fontSize: 14.5, color: T.muted, marginBottom: 8 }}>
           <strong style={{ color: T.ink }}>Step 3 -- 3D Reconstruction Reveals Precipitates:</strong>
         </div>
         <div style={{ display: "flex", flexDirection: "column", gap: 4, marginBottom: 14 }}>
@@ -8318,7 +8420,7 @@ function APTSection() {
           <InfoRow label="Precipitate shape" value="Roughly spherical" />
         </div>
 
-        <div style={{ fontSize: 11, color: T.muted, marginBottom: 8 }}>
+        <div style={{ fontSize: 14.5, color: T.muted, marginBottom: 8 }}>
           <strong style={{ color: T.ink }}>Step 4 -- Proxigram Analysis (Composition Across Interface):</strong>
         </div>
         <div style={{ display: "flex", flexDirection: "column", gap: 2, marginBottom: 14 }}>
@@ -8329,7 +8431,7 @@ function APTSection() {
           <CalcRow eq="Shell enrichment: Si" result="1.3 at% (2× matrix level)" color={C.adv} />
         </div>
 
-        <div style={{ fontSize: 11, color: T.muted, marginBottom: 8 }}>
+        <div style={{ fontSize: 14.5, color: T.muted, marginBottom: 8 }}>
           <strong style={{ color: T.ink }}>Step 5 -- Calculate Precipitate Properties:</strong>
         </div>
         <div style={{ display: "flex", flexDirection: "column", gap: 2, marginBottom: 14 }}>
@@ -8340,7 +8442,7 @@ function APTSection() {
           <CalcRow eq="Volume fraction = N × V" result="≈ 0.086% (close to total Cu content)" color={C.adv} />
         </div>
 
-        <div style={{ fontSize: 11, color: T.muted, marginBottom: 8 }}>
+        <div style={{ fontSize: 14.5, color: T.muted, marginBottom: 8 }}>
           <strong style={{ color: T.ink }}>Full APT Results:</strong>
         </div>
         <div style={{ display: "flex", flexDirection: "column", gap: 4, marginBottom: 14 }}>
@@ -8353,32 +8455,32 @@ function APTSection() {
         </div>
 
         <div style={{ padding: "3px 0" }}>
-          <div style={{ fontSize: 9, letterSpacing: 2, color: C.adv, fontWeight: 500, marginBottom: 4, textTransform: "none" }}>Interpretation -- What This Tells the Engineer</div>
-          <div style={{ fontSize: 11, color: T.ink, lineHeight: 1.7 }}>
+          <div style={{ fontSize: 14, letterSpacing: 0.8, color: C.adv, fontWeight: 500, marginBottom: 6, textTransform: "none" }}>Interpretation -- What This Tells the Engineer</div>
+          <div style={{ fontSize: 16.5, color: T.ink, lineHeight: 1.78 }}>
             These 3.2 nm Cu-rich precipitates are the smoking gun for the +40°C DBTT shift. At a number density of 5 × 10²³ m⁻³, they create a dense forest of obstacles to dislocation motion. Using the Russell-Brown hardening model, this precipitate population would contribute ~100 MPa of hardening -- consistent with the measured increase in yield strength.
           </div>
-          <div style={{ fontSize: 11, color: T.ink, lineHeight: 1.7, marginTop: 8 }}>
+          <div style={{ fontSize: 16.5, color: T.ink, lineHeight: 1.78, marginTop: 10 }}>
             The Mn/Ni/Si-enriched shell around the Cu core is a classic signature of late-stage irradiation-enhanced precipitation. The shell forms because these solutes are dragged to the precipitate interface by radiation-induced point defect fluxes. This core-shell structure is unique to irradiation -- thermal aging produces Cu precipitates WITHOUT the Mn/Ni/Si shell.
           </div>
-          <div style={{ fontSize: 11, color: T.ink, lineHeight: 1.7, marginTop: 8 }}>
+          <div style={{ fontSize: 16.5, color: T.ink, lineHeight: 1.78, marginTop: 10 }}>
             <strong>Bottom line:</strong> APT provided the definitive evidence that cannot be obtained by any other technique: the 3D chemistry of individual 3 nm precipitates. These results will be used to update the reactor's remaining life prediction model and determine whether the vessel can safely continue operating or needs to be annealed to dissolve the precipitates.
           </div>
         </div>
       </Card>
 
       <Card title="Numerical Example 2: Grain Boundary Segregation in Steel" color={C.adv} formula="P and Mn segregation at prior austenite GB">
-        <div style={{ fontSize: 12, color: T.ink, lineHeight: 1.7, marginBottom: 14 }}>
+        <div style={{ fontSize: 16.5, color: T.ink, lineHeight: 1.78, marginBottom: 14 }}>
           <strong>The Experiment:</strong> A low-alloy steel (Fe-0.5Mn-0.03P) is susceptible to temper embrittlement after heat treatment at 500°C. The suspected cause is phosphorus segregation to prior austenite grain boundaries, but the segregation layer is only a few atomic layers thick -- invisible to any technique except atom probe tomography.
         </div>
 
         <div style={{ padding: "3px 0", marginBottom: 14 }}>
-          <div style={{ fontSize: 10, fontWeight: 500, color: C.adv, marginBottom: 6 }}>Think of it this way:</div>
-          <div style={{ fontSize: 11, color: T.ink, lineHeight: 1.7 }}>
+          <div style={{ fontSize: 14.5, fontWeight: 500, color: C.adv, marginBottom: 6 }}>Think of it this way:</div>
+          <div style={{ fontSize: 16.5, color: T.ink, lineHeight: 1.78 }}>
             Imagine a brick wall where someone replaced the mortar between two bricks with a thin layer of chalk. The wall looks fine from the outside, but that one weak layer makes it easy to snap in half. Phosphorus segregation at grain boundaries is like that chalk layer -- just a few atoms thick, but enough to make the steel brittle. APT is the only microscope that can see and measure this invisible poison layer.
           </div>
         </div>
 
-        <div style={{ fontSize: 11, color: T.muted, marginBottom: 8 }}>
+        <div style={{ fontSize: 14.5, color: T.muted, marginBottom: 8 }}>
           <strong style={{ color: T.ink }}>Step 1 -- Specimen Preparation:</strong>
         </div>
         <div style={{ display: "flex", flexDirection: "column", gap: 4, marginBottom: 14 }}>
@@ -8388,7 +8490,7 @@ function APTSection() {
           <InfoRow label="Total ions" value="~8 million" />
         </div>
 
-        <div style={{ fontSize: 11, color: T.muted, marginBottom: 8 }}>
+        <div style={{ fontSize: 14.5, color: T.muted, marginBottom: 8 }}>
           <strong style={{ color: T.ink }}>Step 2 -- 3D Reconstruction Shows a Planar Feature:</strong>
         </div>
         <div style={{ display: "flex", flexDirection: "column", gap: 4, marginBottom: 14 }}>
@@ -8399,7 +8501,7 @@ function APTSection() {
           <InfoRow label="P segregation width (FWHM)" value="2.1 nm (~5 atomic layers)" />
         </div>
 
-        <div style={{ fontSize: 11, color: T.muted, marginBottom: 8 }}>
+        <div style={{ fontSize: 14.5, color: T.muted, marginBottom: 8 }}>
           <strong style={{ color: T.ink }}>Step 3 -- Calculate Interfacial Excess and Compare to Theory:</strong>
         </div>
         <div style={{ display: "flex", flexDirection: "column", gap: 2, marginBottom: 14 }}>
@@ -8412,26 +8514,26 @@ function APTSection() {
         </div>
 
         <div style={{ padding: "3px 0" }}>
-          <div style={{ fontSize: 9, letterSpacing: 2, color: C.adv, fontWeight: 500, marginBottom: 4, textTransform: "none" }}>Interpretation</div>
-          <div style={{ fontSize: 11, color: T.ink, lineHeight: 1.7 }}>
+          <div style={{ fontSize: 14, letterSpacing: 0.8, color: C.adv, fontWeight: 500, marginBottom: 6, textTransform: "none" }}>Interpretation</div>
+          <div style={{ fontSize: 16.5, color: T.ink, lineHeight: 1.78 }}>
             Phosphorus is massively enriched at the grain boundary (425× above matrix level) -- this is the direct cause of temper embrittlement. The 2.1 nm segregation width means P occupies only ~5 atomic layers at the boundary, yet this is enough to reduce the grain boundary cohesive energy and cause intergranular fracture. The McLean equilibrium model prediction (14 atoms/nm²) matches the measurement (15.1 atoms/nm²), confirming equilibrium segregation at 500°C. Mn co-segregation further weakens the boundary. Fix: reduce P to &lt;0.005 wt% in steelmaking, or add Mo (which competes with P for GB sites and repels it from boundaries).
           </div>
         </div>
       </Card>
 
       <Card title="Numerical Example 3: III-V Semiconductor Heterointerface" color={C.adv} formula="APT of InGaAs/InP quantum well interface">
-        <div style={{ fontSize: 12, color: T.ink, lineHeight: 1.7, marginBottom: 14 }}>
+        <div style={{ fontSize: 16.5, color: T.ink, lineHeight: 1.78, marginBottom: 14 }}>
           <strong>The Experiment:</strong> An MBE-grown InGaAs quantum well laser has lower-than-expected photoluminescence intensity. The interfaces may not be atomically sharp. APT can reveal interface composition and sharpness at the atomic level -- something no other technique can do with simultaneous 3D, sub-nm, all-element sensitivity.
         </div>
 
         <div style={{ padding: "3px 0", marginBottom: 14 }}>
-          <div style={{ fontSize: 10, fontWeight: 500, color: C.adv, marginBottom: 6 }}>Think of it this way:</div>
-          <div style={{ fontSize: 11, color: T.ink, lineHeight: 1.7 }}>
+          <div style={{ fontSize: 14.5, fontWeight: 500, color: C.adv, marginBottom: 6 }}>Think of it this way:</div>
+          <div style={{ fontSize: 16.5, color: T.ink, lineHeight: 1.78 }}>
             Imagine stacking red and blue Lego layers to make a perfect sandwich. If a few red bricks accidentally end up in the blue layer near the interface, the boundary is not sharp -- it is graded. For a quantum well laser, interface sharpness at the atomic level determines how tightly electrons are confined and how brightly the device shines. APT reads out every atom's identity and position to check if the "Lego stacking" was perfect.
           </div>
         </div>
 
-        <div style={{ fontSize: 11, color: T.muted, marginBottom: 8 }}>
+        <div style={{ fontSize: 14.5, color: T.muted, marginBottom: 8 }}>
           <strong style={{ color: T.ink }}>Step 1 -- Specimen Preparation and Run:</strong>
         </div>
         <div style={{ display: "flex", flexDirection: "column", gap: 4, marginBottom: 14 }}>
@@ -8441,7 +8543,7 @@ function APTSection() {
           <InfoRow label="Molecular ion overlap" value="P₂⁺ at 31.0 Da -- resolved by isotope ratios" />
         </div>
 
-        <div style={{ fontSize: 11, color: T.muted, marginBottom: 8 }}>
+        <div style={{ fontSize: 14.5, color: T.muted, marginBottom: 8 }}>
           <strong style={{ color: T.ink }}>Step 2 -- Layer Compositions:</strong>
         </div>
         <div style={{ display: "flex", flexDirection: "column", gap: 4, marginBottom: 14 }}>
@@ -8452,7 +8554,7 @@ function APTSection() {
           <InfoRow label="Ga tail into InP" value="2.5 nm exponential decay (carryover!)" />
         </div>
 
-        <div style={{ fontSize: 11, color: T.muted, marginBottom: 8 }}>
+        <div style={{ fontSize: 14.5, color: T.muted, marginBottom: 8 }}>
           <strong style={{ color: T.ink }}>Step 3 -- Quantify Interface Imperfection:</strong>
         </div>
         <div style={{ display: "flex", flexDirection: "column", gap: 2, marginBottom: 14 }}>
@@ -8463,26 +8565,26 @@ function APTSection() {
         </div>
 
         <div style={{ padding: "3px 0" }}>
-          <div style={{ fontSize: 9, letterSpacing: 2, color: C.adv, fontWeight: 500, marginBottom: 4, textTransform: "none" }}>Interpretation</div>
-          <div style={{ fontSize: 11, color: T.ink, lineHeight: 1.7 }}>
+          <div style={{ fontSize: 14, letterSpacing: 0.8, color: C.adv, fontWeight: 500, marginBottom: 6, textTransform: "none" }}>Interpretation</div>
+          <div style={{ fontSize: 16.5, color: T.ink, lineHeight: 1.78 }}>
             The 2.5 nm Ga tail into the InP layer is a growth artifact -- Ga atoms carry over from the InGaAs layer during the group-III source switch in MBE. This creates a graded interface instead of the intended abrupt junction, reducing quantum confinement and explaining the weak photoluminescence. Fix: insert a 5-second growth interrupt at each interface to allow Ga desorption before starting InP growth. APT is the only technique with simultaneous 3D, sub-nm, all-element capability to detect this subtle but device-killing interface imperfection.
           </div>
         </div>
       </Card>
 
       <Card title="Numerical Example 4: Oxide Scale on Ni-base Superalloy" color={C.adv} formula="APT of Cr₂O₃ / Al₂O₃ oxidation layers">
-        <div style={{ fontSize: 12, color: T.ink, lineHeight: 1.7, marginBottom: 14 }}>
+        <div style={{ fontSize: 16.5, color: T.ink, lineHeight: 1.78, marginBottom: 14 }}>
           <strong>The Experiment:</strong> A Ni-base superalloy (similar to Inconel 718) was oxidized at 800°C for 100 hours in air. Understanding the oxide scale structure and internal oxidation is critical for predicting component lifetime in jet engines and gas turbines. APT provides atom-by-atom chemistry through each layer of the complex oxide scale.
         </div>
 
         <div style={{ padding: "3px 0", marginBottom: 14 }}>
-          <div style={{ fontSize: 10, fontWeight: 500, color: C.adv, marginBottom: 6 }}>Think of it this way:</div>
-          <div style={{ fontSize: 11, color: T.ink, lineHeight: 1.7 }}>
+          <div style={{ fontSize: 14.5, fontWeight: 500, color: C.adv, marginBottom: 6 }}>Think of it this way:</div>
+          <div style={{ fontSize: 16.5, color: T.ink, lineHeight: 1.78 }}>
             When you leave a cast-iron pan in water, it rusts -- a thick, porous, non-protective layer. But a stainless steel pan forms a thin, invisible, self-healing Cr₂O₃ film that protects the metal underneath. Superalloys do even better: they form a dual-layer defense with Cr₂O₃ on the outside and Al₂O₃ fingers extending inward. APT reads the exact composition of each nano-layer to determine whether this defense is holding.
           </div>
         </div>
 
-        <div style={{ fontSize: 11, color: T.muted, marginBottom: 8 }}>
+        <div style={{ fontSize: 14.5, color: T.muted, marginBottom: 8 }}>
           <strong style={{ color: T.ink }}>Step 1 -- Specimen Preparation:</strong>
         </div>
         <div style={{ display: "flex", flexDirection: "column", gap: 4, marginBottom: 14 }}>
@@ -8491,7 +8593,7 @@ function APTSection() {
           <InfoRow label="Reconstruction" value="Layered structure visible from surface inward" />
         </div>
 
-        <div style={{ fontSize: 11, color: T.muted, marginBottom: 8 }}>
+        <div style={{ fontSize: 14.5, color: T.muted, marginBottom: 8 }}>
           <strong style={{ color: T.ink }}>Step 2 -- Layer-by-Layer Composition:</strong>
         </div>
         <div style={{ display: "flex", flexDirection: "column", gap: 4, marginBottom: 14 }}>
@@ -8503,7 +8605,7 @@ function APTSection() {
           <InfoRow label="Layer 3 (depleted alloy)" value="Cr drops from 19.2 at% (bulk) to 11.3 at% within 50 nm of scale" />
         </div>
 
-        <div style={{ fontSize: 11, color: T.muted, marginBottom: 8 }}>
+        <div style={{ fontSize: 14.5, color: T.muted, marginBottom: 8 }}>
           <strong style={{ color: T.ink }}>Step 3 -- Diffusion and Depletion Analysis:</strong>
         </div>
         <div style={{ display: "flex", flexDirection: "column", gap: 2, marginBottom: 14 }}>
@@ -8517,8 +8619,8 @@ function APTSection() {
         </div>
 
         <div style={{ padding: "3px 0" }}>
-          <div style={{ fontSize: 9, letterSpacing: 2, color: C.adv, fontWeight: 500, marginBottom: 4, textTransform: "none" }}>Interpretation</div>
-          <div style={{ fontSize: 11, color: T.ink, lineHeight: 1.7 }}>
+          <div style={{ fontSize: 14, letterSpacing: 0.8, color: C.adv, fontWeight: 500, marginBottom: 6, textTransform: "none" }}>Interpretation</div>
+          <div style={{ fontSize: 16.5, color: T.ink, lineHeight: 1.78 }}>
             Classic dual-scale oxidation: a protective Cr₂O₃ external scale (180 nm, thin due to parabolic growth kinetics) plus internal Al₂O₃ precipitates extending 350 nm below the surface. The Cr depletion zone reaching 11.3 at% is still above the critical 10.5 at% threshold needed to maintain the protective Cr₂O₃ scale -- the alloy can still self-heal if the scale is damaged. However, the internal Al₂O₃ finger-like precipitates could act as crack initiation sites under thermal cycling (jet engine startup/shutdown). APT reveals the exact composition at each interface with sub-nm resolution -- information impossible to obtain from SEM/EDS alone at this scale.
           </div>
         </div>

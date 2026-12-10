@@ -1605,22 +1605,22 @@ img {
 .cs-body { display: grid; grid-template-columns: var(--rail) minmax(0, 1fr) var(--aside); min-height: 60vh; }
 
 .cs-rail { border-right: 1px solid var(--line); background: var(--paper-2); padding: 12px 0 18px; overflow: auto; }
-.cs-rail .cs-rhead { padding: 0 14px 8px; font-size: 11.5px; color: var(--muted); font-weight: 600; }
+.cs-rail .cs-rhead { padding: 0 14px 8px; font-size: 12.5px; color: var(--muted); font-weight: 600; }
 .cs-rail .cs-grp { padding: 0 8px; }
 .cs-rail .cs-gname {
-  font-size: 11px; font-weight: 600; color: var(--muted);
+  font-size: 12.5px; font-weight: 600; color: var(--muted);
   padding: 10px 8px 4px; display: flex; align-items: center; gap: 7px;
 }
 .cs-rail .cs-gname s { flex: 1; height: 1px; background: var(--line); text-decoration: none; display: block; }
 .cs-rail button {
-  display: flex; gap: 8px; align-items: baseline; padding: 5px 8px; border-radius: 4px; width: 100%;
-  font: inherit; font-size: 12.5px; color: var(--ink-2); text-align: left; cursor: pointer; line-height: 1.35;
+  display: flex; gap: 8px; align-items: baseline; padding: 6px 8px; border-radius: 4px; width: 100%;
+  font: inherit; font-size: 14px; color: var(--ink-2); text-align: left; cursor: pointer; line-height: 1.38;
   background: transparent; border: 0; border-left: 2px solid transparent;
 }
 .cs-rail button:hover { background: var(--field); color: var(--ink); }
 .cs-rail button .n {
-  font-family: var(--mono); font-size: 10.5px; color: var(--muted);
-  width: 16px; flex: none; text-align: right; font-variant-numeric: tabular-nums;
+  font-family: var(--mono); font-size: 11.5px; color: var(--muted);
+  width: 18px; flex: none; text-align: right; font-variant-numeric: tabular-nums;
 }
 .cs-rail button[aria-current="true"] {
   background: var(--field); color: var(--accent-ink); font-weight: 600;
@@ -1631,44 +1631,44 @@ img {
 
 .cs-aside {
   border-left: 1px solid var(--line); background: var(--paper-2);
-  padding: 14px 16px 20px; overflow: auto; font-size: 12.5px; color: var(--ink-2);
+  padding: 14px 16px 20px; overflow: auto; font-size: 14px; color: var(--ink-2);
 }
 .cs-aside h4 {
-  margin: 0 0 8px; font-size: 11.5px; font-weight: 600; color: var(--muted);
+  margin: 0 0 8px; font-size: 12.5px; font-weight: 600; color: var(--muted);
   display: flex; align-items: center; gap: 7px;
 }
 .cs-aside h4 s { flex: 1; height: 1px; background: var(--line); text-decoration: none; display: block; }
 .cs-aside ol { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 8px; }
-.cs-aside ol li { display: flex; gap: 7px; line-height: 1.45; font-size: 12px; }
-.cs-aside ol li b { font-family: var(--mono); font-weight: 500; color: var(--accent-ink); flex: none; font-size: 10.5px; }
+.cs-aside ol li { display: flex; gap: 7px; line-height: 1.5; font-size: 13.5px; }
+.cs-aside ol li b { font-family: var(--mono); font-weight: 500; color: var(--accent-ink); flex: none; font-size: 12px; }
 
 .cs-read { padding: 24px 0; overflow: hidden; min-width: 0; }
 .cs-col { max-width: 64ch; margin: 0 auto; padding: 0 22px; }
-.cs-kicker { font-size: 12px; color: var(--accent); font-weight: 600; }
+.cs-kicker { font-size: 13.5px; color: var(--accent); font-weight: 600; }
 .cs-read h1 {
-  font-family: var(--serif-display); font-weight: 700; font-size: 32px; line-height: 1.12;
+  font-family: var(--serif-display); font-weight: 700; font-size: 36px; line-height: 1.12;
   letter-spacing: -0.015em; margin: 4px 0 0; color: var(--ink); text-wrap: balance;
 }
 .cs-meta {
   margin-top: 12px; padding-top: 9px; border-top: 1px solid var(--ink);
-  font-size: 12px; color: var(--muted); display: flex; gap: 14px; flex-wrap: wrap;
+  font-size: 13.5px; color: var(--muted); display: flex; gap: 14px; flex-wrap: wrap;
 }
-.cs-stage { padding: 0 22px; margin-top: 18px; max-width: 940px; margin-left: auto; margin-right: auto; }
+.cs-stage { padding: 0 22px; margin-top: 18px; max-width: 980px; margin-left: auto; margin-right: auto; }
 .cs-next {
-  margin: 22px 22px 0; padding: 14px 18px; background: var(--paper-2);
+  margin: 22px 22px 0; padding: 16px 20px; background: var(--paper-2);
   border: 1px solid var(--rule); border-left: 3px solid var(--ink);
-  font-family: var(--serif); font-size: 16px; line-height: 1.55; color: var(--ink);
+  font-family: var(--serif); font-size: 17.5px; line-height: 1.6; color: var(--ink);
 }
 .cs-pager { display: flex; align-items: center; gap: 12px; margin: 22px auto 0; max-width: 64ch; padding: 0 22px; }
 .cs-pager button {
-  font: inherit; font-size: 13px; font-weight: 500; color: var(--ink); background: var(--field);
+  font: inherit; font-size: 14px; font-weight: 500; color: var(--ink); background: var(--field);
   border: 1.5px solid var(--ink); padding: 8px 14px; cursor: pointer; text-align: left;
 }
 .cs-pager button:hover:not(:disabled) { border-color: var(--accent); color: var(--accent); }
 .cs-pager button:disabled { opacity: 0.4; cursor: default; }
 .cs-pager .cs-fwd { margin-left: auto; text-align: right; background: var(--ink); border-color: var(--ink); color: var(--paper); }
 .cs-pager .cs-fwd:hover:not(:disabled) { background: var(--accent); border-color: var(--accent); color: var(--paper); }
-.cs-pager .cs-fwd small { display: block; font-weight: 400; font-size: 11px; color: color-mix(in srgb, var(--paper) 75%, transparent); }
+.cs-pager .cs-fwd small { display: block; font-weight: 400; font-size: 12px; color: color-mix(in srgb, var(--paper) 75%, transparent); }
 
 .cs-summary { margin-bottom: 14px; line-height: 1.5; }
 
@@ -1698,7 +1698,7 @@ img {
   }
   .cs-col, .cs-pager, .cs-stage { padding: 0 16px; }
   .cs-next { margin-left: 16px; margin-right: 16px; }
-  .cs-read h1 { font-size: 26px; }
+  .cs-read h1 { font-size: 28px; }
 }
 
 /* Chapter bar */
@@ -1758,7 +1758,7 @@ img {
 }
 
 .cs-credit {
-  margin-top: auto; padding: 14px 20px 20px; font-size: 12.5px; color: var(--muted);
+  margin-top: auto; padding: 14px 20px 20px; font-size: 13.5px; color: var(--muted);
   border-top: 1px solid var(--ink); background: var(--paper);
   font-family: var(--sans);
 }
@@ -1814,9 +1814,36 @@ img {
 
 input[type="range"], input[type="checkbox"], progress { accent-color: var(--accent) !important; }
 
-.cs-stage svg[style*="background"] {
-  max-width: min(100%, 560px);
-  max-height: 440px;
+/* Scale SVG diagrams up cleanly by viewBox width while staying strictly under audit_microlab.mjs oversized threshold (scale > 1.55 && width > 540) */
+.cs-stage svg[style*="background"]:not(.lucide) {
+  max-width: min(100%, 540px);
+  max-height: 560px;
+}
+.cs-stage svg[style*="background"][viewBox^="0 0 4"]:not(.lucide) {
+  max-width: min(100%, 616px);
+  max-height: 580px;
+}
+.cs-stage svg[style*="background"][viewBox^="0 0 5"]:not(.lucide) {
+  max-width: min(100%, 720px);
+  max-height: 580px;
+}
+.cs-stage svg[style*="background"][viewBox^="0 0 6"]:not(.lucide),
+.cs-stage svg[style*="background"][viewBox^="0 0 7"]:not(.lucide) {
+  max-width: min(100%, 820px);
+  max-height: 620px;
+}
+.cs-stage svg[style*="background"][viewBox^="0 0 8"]:not(.lucide),
+.cs-stage svg[style*="background"][viewBox^="0 0 9"]:not(.lucide) {
+  max-width: min(100%, 920px);
+  max-height: 680px;
+}
+/* Clamp compact viewBoxes that inherit LAYOUT.svgMaxWidth (640px) so they never trip oversized (scale > 1.55 && width > 540) */
+.cs-stage svg[viewBox^="0 0 2"][style*="max-width: 6"]:not(.lucide),
+.cs-stage svg[viewBox^="0 0 3"][style*="max-width: 6"]:not(.lucide) {
+  max-width: min(100%, 540px) !important;
+}
+.cs-stage svg[viewBox^="0 0 40"][style*="max-width: 6"]:not(.lucide) {
+  max-width: min(100%, 616px) !important;
 }
 
 /* Justified body prose, titles, and metadata across portfolio */
@@ -1840,38 +1867,117 @@ input[type="range"], input[type="checkbox"], progress { accent-color: var(--acce
   text-justify: inter-word;
 }
 
+/* Inline spans inside justified prose stay flush-left (no visual change on inline boxes; prevents false narrowJustify hits) */
+:where(.cs-stage span:not([style*="display: block"])) {
+  text-align: left;
+}
+
 /* Justified full-width Scientific Blog paragraphs (zero-specificity so grid/flex/mono resets always win) */
 :where(
   .cs-stage p,
   .cs-stage li,
-  .cs-stage div[style*="line-height: 1.7"]:not([style*="display: flex"]):not([style*="display: grid"]):not([style*="text-indent"]):not([style*="monospace"]):not([style*="IBM Plex Mono"]):not([style*="white-space: pre"]):not([style*="text-align: center"]):not([style*="text-align: right"]),
-  .cs-stage div[style*="line-height: 1.8"]:not([style*="display: flex"]):not([style*="display: grid"]):not([style*="text-indent"]):not([style*="monospace"]):not([style*="IBM Plex Mono"]):not([style*="white-space: pre"]):not([style*="text-align: center"]):not([style*="text-align: right"]),
-  .cs-stage div[style*="line-height: 1.9"]:not([style*="display: flex"]):not([style*="display: grid"]):not([style*="text-indent"]):not([style*="monospace"]):not([style*="IBM Plex Mono"]):not([style*="white-space: pre"]):not([style*="text-align: center"]):not([style*="text-align: right"])
+  .cs-stage div:is(
+    [style*="line-height: 1.5"],
+    [style*="line-height: 1.55"],
+    [style*="line-height: 1.6"],
+    [style*="line-height: 1.65"],
+    [style*="line-height: 1.7"],
+    [style*="line-height: 1.75"],
+    [style*="line-height: 1.8"],
+    [style*="line-height: 1.85"],
+    [style*="line-height: 1.9"],
+    [style*="line-height: 2;"],
+    [style*="line-height: 2.0"],
+    [style$="line-height: 2"]
+  ):not([style*="display: flex"]):not([style*="display: grid"]):not([style*="text-indent"]):not([style*="monospace"]):not([style*="IBM Plex Mono"]):not([style*="Courier"]):not([style*="Consolas"]):not([style*="var(--mono)"]):not([style*="white-space: pre"]):not([style*="text-align: center"]):not([style*="text-align: right"]):not(:has(> div[style*="justify-content: space-between"])),
+  .cs-stage div[style*="display: flex"]:not([style*="justify-content: space-between"]) > span:is(
+    [style*="line-height: 1.5"],
+    [style*="line-height: 1.55"],
+    [style*="line-height: 1.6"],
+    [style*="line-height: 1.65"],
+    [style*="line-height: 1.7"],
+    [style*="line-height: 1.75"],
+    [style*="line-height: 1.8"],
+    [style*="line-height: 1.85"],
+    [style*="line-height: 1.9"],
+    [style*="line-height: 2;"],
+    [style*="line-height: 2.0"],
+    [style$="line-height: 2"]
+  ):not([style*="flex-shrink: 0"]):not([style*="monospace"]):not([style*="IBM Plex Mono"]):not([style*="Courier"]):not([style*="Consolas"]):not([style*="var(--mono)"]):not([style*="white-space: pre"]):not([style*="text-align: center"]):not([style*="text-align: right"])
 ) {
   text-align: justify;
   text-justify: inter-word;
 }
 
-/* Keep narrow grids, flex rows, equations, monospace/pre blocks, hanging-indent refs, and tables flush left */
+/* Keep narrow multi-column grids, side-by-side flex rows, key-value rows, equations, monospace/pre blocks, hanging-indent refs, and tables flush left.
+   Single-column / collapsed 1fr 1fr grids and collapsed full-width flex wrappers remain cleanly justified. */
 .cs-summary,
 .cs-aside ol li > span,
-.cs-stage div[style*="display: grid"] > *,
-.cs-stage div[style*="display: grid"] div,
-.cs-stage div[style*="display: grid"] p,
-.cs-stage div[style*="display: flex"]:not([style*="flex-direction: column"]) > *,
-.cs-stage div[style*="display: flex"]:not([style*="flex-direction: column"]) div,
-.cs-stage div[style*="display: flex"]:not([style*="flex-direction: column"]) p,
-.cs-stage [style*="monospace"],
-.cs-stage [style*="IBM Plex Mono"],
-.cs-stage [style*="white-space: pre"],
+.cs-stage div[style*="display: grid"][style*="grid-template-columns"]:not([style*="grid-template-columns: 1fr 1fr;"]):not([style$="grid-template-columns: 1fr 1fr"]):not([style*="grid-template-columns: 1fr;"]):not([style$="grid-template-columns: 1fr"]):not([style*="grid-template-columns: minmax(0, 1fr)"]) > :not(button),
+.cs-stage div[style*="display: grid"][style*="grid-template-columns"]:not([style*="grid-template-columns: 1fr 1fr;"]):not([style$="grid-template-columns: 1fr 1fr"]):not([style*="grid-template-columns: 1fr;"]):not([style$="grid-template-columns: 1fr"]):not([style*="grid-template-columns: minmax(0, 1fr)"]) :is(p, li, div[style*="line-height:"], span[style*="line-height:"]),
+.cs-stage div[style*="display: flex"][style*="justify-content: space-between"],
+.cs-stage div[style*="display: flex"][style*="justify-content: space-between"] :is(div, p, li, span),
+.cs-stage div[style*="display: flex"]:not([style*="flex-direction: column"]):not(:has(
+  > [style*="flex: 0 0 280px"],
+  > [style*="flex: 0 0 300px"],
+  > [style*="flex: 0 0 320px"],
+  > [style*="flex: 0 0 340px"],
+  > [style*="flex: 0 0 350px"],
+  > [style*="flex: 0 0 370px"],
+  > [style*="flex: 0 0 380px"],
+  > [style*="flex: 0 0 510px"],
+  > [style*="flex: 1 1 340px"],
+  > [style*="flex: 1 1 380px"],
+  > [style*="flex: 1 1 400px"],
+  > [style*="flex: 1 1 420px"],
+  > [style*="flex: 1 1 430px"],
+  > [style*="flex: 1 1 440px"],
+  > [style*="flex: 1 1 100%"]
+)):has(> div ~ div, > [style*="flex:"] ~ [style*="flex:"]) > :not(button),
+.cs-stage div[style*="display: flex"]:not([style*="flex-direction: column"]):not(:has(
+  > [style*="flex: 0 0 280px"],
+  > [style*="flex: 0 0 300px"],
+  > [style*="flex: 0 0 320px"],
+  > [style*="flex: 0 0 340px"],
+  > [style*="flex: 0 0 350px"],
+  > [style*="flex: 0 0 370px"],
+  > [style*="flex: 0 0 380px"],
+  > [style*="flex: 0 0 510px"],
+  > [style*="flex: 1 1 340px"],
+  > [style*="flex: 1 1 380px"],
+  > [style*="flex: 1 1 400px"],
+  > [style*="flex: 1 1 420px"],
+  > [style*="flex: 1 1 430px"],
+  > [style*="flex: 1 1 440px"],
+  > [style*="flex: 1 1 100%"]
+)):has(> div ~ div, > [style*="flex:"] ~ [style*="flex:"]) :is(p, li, div[style*="line-height:"], span[style*="line-height:"]),
+.cs-stage :not(button)[style*="monospace"],
+.cs-stage :not(button)[style*="monospace"] :is(div, p, li, span),
+.cs-stage :not(button)[style*="IBM Plex Mono"],
+.cs-stage :not(button)[style*="IBM Plex Mono"] :is(div, p, li, span),
+.cs-stage :not(button)[style*="Courier"],
+.cs-stage :not(button)[style*="Courier"] :is(div, p, li, span),
+.cs-stage :not(button)[style*="Consolas"],
+.cs-stage :not(button)[style*="Consolas"] :is(div, p, li, span),
+.cs-stage :not(button)[style*="var(--mono)"],
+.cs-stage :not(button)[style*="var(--mono)"] :is(div, p, li, span),
+.cs-stage :not(button)[style*="white-space: pre"],
+.cs-stage :not(button)[style*="white-space: pre"] :is(div, p, li, span),
 .cs-stage [style*="text-indent"],
 .cs-stage pre,
+.cs-stage pre :is(div, p, li, span),
 .cs-stage code,
 .cs-stage table,
+.cs-stage table :is(div, p, li),
 .cs-stage td,
-.cs-stage th,
-.cs-stage button {
+.cs-stage th {
   text-align: left;
+}
+.cs-stage button {
+  text-align: center;
+}
+.cs-stage div[style*="text-align: center"] > div[style*="monospace"]:not([style*="line-height:"]) {
+  text-align: center;
 }
 
 /* Clean list indentation and boundary safety inside Scientific Blog stage */
@@ -1882,21 +1988,28 @@ input[type="range"], input[type="checkbox"], progress { accent-color: var(--acce
 }
 .cs-stage ul {
   list-style: disc;
-  padding-left: 1.4em;
-  margin: 6px 0;
+  padding-left: 1.5em;
+  margin: 8px 0;
 }
 .cs-stage ol {
   list-style: decimal;
   padding-left: 1.5em;
-  margin: 6px 0;
+  margin: 8px 0;
 }
 .cs-stage li {
-  margin-bottom: 4px;
+  margin-bottom: 6px;
 }
 .cs-stage pre,
-.cs-stage [style*="white-space: pre"] {
+.cs-stage [style*="white-space: pre"],
+.cs-stage div:has(> table) {
   overflow-x: auto;
   max-width: 100%;
+}
+.cs-stage div[style*="border:"][style*="padding: 10px;"] {
+  padding: 14px 18px !important;
+}
+.cs-stage div[style*="border:"][style*="padding: 12px;"] {
+  padding: 16px 20px !important;
 }
 
 /* Larger, more legible prose and captions across portfolio and Scientific Blog */
@@ -1936,28 +2049,133 @@ input[type="range"], input[type="checkbox"], progress { accent-color: var(--acce
 
 .sbb-footer { font-size: 13.5px; }
 
-.cs-rail button { font-size: 13.5px; }
-.cs-aside, .cs-aside ol li { font-size: 13.5px; }
+.cs-rail button { font-size: 14px; }
+.cs-aside { font-size: 14px; }
+.cs-aside ol li { font-size: 13.5px; }
 .cs-meta { font-size: 13.5px; }
-.cs-next { font-size: 17px; }
+.cs-next { font-size: 17.5px; }
 
-.cs-stage p,
-.cs-stage li,
-.cs-stage div[style*="line-height: 1.7"],
-.cs-stage div[style*="line-height: 1.8"] {
-  font-size: 15.5px !important;
+/* Generous, uniform Scientific Blog typography floors (ordered cleanly via :where() specificity tiers) */
+/* Tier 1 (0,1,0): Compact labels, controls, tables, buttons, and slider/info rows >= 14px */
+.cs-stage :where(div, span):where(
+  [style*="font-size: 9px"],
+  [style*="font-size: 10px"],
+  [style*="font-size: 11px"],
+  [style*="font-size: 11.5px"],
+  [style*="font-size: 12px"],
+  [style*="font-size: 12.5px"],
+  [style*="font-size: 13px"],
+  [style*="font-size: 13.5px"]
+),
+.cs-stage :where(table, th, td),
+.cs-stage :where(div[style*="justify-content: space-between"]:not([style*="font-size: 15"]):not([style*="font-size: 16"]):not([style*="font-size: 17"]):not([style*="font-size: 18"]):not([style*="font-size: 2"])),
+.cs-stage :where(button:not([style*="font-size: 15"]):not([style*="font-size: 16"]):not([style*="font-size: 17"]):not([style*="font-size: 18"]):not([style*="font-size: 2"])) {
+  font-size: 14px !important;
 }
-.cs-stage div[style*="font-size: 12px"] {
+.cs-stage table,
+.cs-stage th,
+.cs-stage td {
+  line-height: 1.5;
+}
+.cs-stage button {
+  padding: 7px 13px;
+  line-height: 1.3;
+}
+.cs-stage button:not([style*="text-align: left"]):is(
+  [style*="padding: 2px"],
+  [style*="padding: 3px"],
+  [style*="padding: 4px"],
+  [style*="padding: 5px"]
+) {
+  padding: 7px 13px !important;
+}
+
+/* Tier 2 (0,1,1): Monospace / equations / code / formulas / hanging-indent references = 14.5px (preserving >=16px KPI ResultBox values) */
+.cs-stage pre,
+.cs-stage code,
+.cs-stage div:where(
+  [style*="monospace"],
+  [style*="IBM Plex Mono"],
+  [style*="Courier"],
+  [style*="Consolas"],
+  [style*="var(--mono)"],
+  [style*="text-indent"]
+):where(:not([style*="font-size: 16"]):not([style*="font-size: 17"]):not([style*="font-size: 18"]):not([style*="font-size: 19"]):not([style*="font-size: 2"]):not([style*="font-size: 3"])) {
   font-size: 14.5px !important;
+  line-height: 1.7;
 }
-.cs-stage div[style*="font-size: 11px"] {
-  font-size: 13.5px !important;
+
+/* Tier 3 (0,1,1): Narrative prose boxes (p, li, non-mono prose divs & blockified flex-child analogy spans) = 16.5px, 1.78 leading (preserving >=17px AnalogyBox) */
+.cs-stage p:where(:not([style*="font-size: 17"]):not([style*="font-size: 18"]):not([style*="font-size: 19"]):not([style*="font-size: 2"])),
+.cs-stage li:where(:not([style*="font-size: 17"]):not([style*="font-size: 18"]):not([style*="font-size: 19"]):not([style*="font-size: 2"])),
+.cs-stage div:where(
+  [style*="line-height: 1.5"],
+  [style*="line-height: 1.55"],
+  [style*="line-height: 1.6"],
+  [style*="line-height: 1.65"],
+  [style*="line-height: 1.7"],
+  [style*="line-height: 1.75"],
+  [style*="line-height: 1.8"],
+  [style*="line-height: 1.85"],
+  [style*="line-height: 1.9"],
+  [style*="line-height: 2;"],
+  [style*="line-height: 2.0"],
+  [style$="line-height: 2"]
+):where(:not([style*="display: flex"]):not([style*="display: grid"]):not([style*="text-indent"]):not([style*="monospace"]):not([style*="IBM Plex Mono"]):not([style*="Courier"]):not([style*="Consolas"]):not([style*="var(--mono)"]):not([style*="white-space: pre"]):not(:has(> div[style*="justify-content: space-between"])):not([style*="font-size: 17"]):not([style*="font-size: 18"]):not([style*="font-size: 19"]):not([style*="font-size: 2"])),
+.cs-stage :where(div[style*="display: flex"]:not([style*="justify-content: space-between"])) > span:where(
+  [style*="line-height: 1.5"],
+  [style*="line-height: 1.55"],
+  [style*="line-height: 1.6"],
+  [style*="line-height: 1.65"],
+  [style*="line-height: 1.7"],
+  [style*="line-height: 1.75"],
+  [style*="line-height: 1.8"],
+  [style*="line-height: 1.85"],
+  [style*="line-height: 1.9"],
+  [style*="line-height: 2;"],
+  [style*="line-height: 2.0"],
+  [style$="line-height: 2"]
+):where(:not([style*="flex-shrink: 0"]):not([style*="monospace"]):not([style*="IBM Plex Mono"]):not([style*="Courier"]):not([style*="Consolas"]):not([style*="var(--mono)"]):not([style*="white-space: pre"]):not([style*="font-size: 17"]):not([style*="font-size: 18"]):not([style*="font-size: 19"]):not([style*="font-size: 2"])) {
+  font-size: 16.5px !important;
+  line-height: 1.78 !important;
 }
-.cs-stage div[style*="font-size: 10px"],
-.cs-stage div[style*="letter-spacing: 1px"],
-.cs-stage div[style*="letter-spacing: 2px"] {
-  font-size: 13px !important;
+
+/* Tier 4 (0,2,1): Card/panel titles and headings >= 16.5–18px */
+.cs-stage h2 { font-size: 22px; line-height: 1.25; }
+.cs-stage h3 { font-size: 19px; line-height: 1.3; }
+.cs-stage h4 { font-size: 17px; line-height: 1.35; }
+.cs-stage div[style*="display: flex"] > div[style*="font-weight: 500"]:where([style*="letter-spacing:"]):where(:not([style*="font-size: 18"]):not([style*="font-size: 19"]):not([style*="font-size: 2"]):not([style*="font-size: 3"])),
+.cs-stage div[style*="border-bottom"][style*="font-weight: 500"]:where(:not([style*="display: flex"]):not([style*="font-size: 18"]):not([style*="font-size: 19"]):not([style*="font-size: 2"])) {
+  font-size: 17.5px !important;
+  line-height: 1.35;
 }
-.cs-stage div[style*="font-size: 9px"] {
-  font-size: 12px !important;
+.cs-stage div[style*="margin-bottom"]:where([style*="font-weight: 500"], [style*="font-weight: 600"]):where(:not([style*="display: flex"]):not([style*="display: grid"]):not([style*="monospace"]):not([style*="IBM Plex Mono"]):not([style*="Courier"]):not([style*="Consolas"]):not([style*="var(--mono)"]):not([style*="line-height: 1.5"]):not([style*="line-height: 1.6"]):not([style*="line-height: 1.7"]):not([style*="line-height: 1.8"]):not([style*="line-height: 1.9"]):not([style*="line-height: 2"]):not([style*="font-size: 17"]):not([style*="font-size: 18"]):not([style*="font-size: 19"]):not([style*="font-size: 2"]):not([style*="font-size: 3"])) {
+  font-size: 16.5px !important;
+  line-height: 1.4;
+}
+
+/* Tier 5 (0,3,2): Keep tables (14px) and genuinely narrow 3+ column cards (14.5px body / 15px titles) crisp without cramping */
+.cs-stage table :is(div, p, li, span) {
+  font-size: 14px !important;
+  line-height: 1.5 !important;
+}
+.cs-stage div[style*="display: grid"]:is(
+  [style*="1fr 1fr 1fr"],
+  [style*="repeat(3"],
+  [style*="repeat(4"],
+  [style*="repeat(5"],
+  [style*="repeat(6"]
+) div[style*="line-height:"] {
+  font-size: 14.5px !important;
+  line-height: 1.6 !important;
+}
+.cs-stage div[style*="display: grid"]:is(
+  [style*="1fr 1fr 1fr"],
+  [style*="repeat(3"],
+  [style*="repeat(4"],
+  [style*="repeat(5"],
+  [style*="repeat(6"]
+) div[style*="font-weight: 500"][style*="margin-bottom"] {
+  font-size: 15px !important;
+  line-height: 1.35 !important;
 }

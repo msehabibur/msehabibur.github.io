@@ -2,6 +2,29 @@ import React, { useState, useMemo, useEffect } from "react";
 import { tint } from "./blogPalette.js";
 import fx from "./fx.jsx";
 
+function svgFx(s) {
+  if (typeof s !== "string" || !/[_^]/.test(s)) return s;
+  const norm = s.replace(/k_BT/g, "k_{B}T");
+  const pat = /(_)([A-Za-z0-9]+(?:[,.][A-Za-z0-9]+)*|\{[^}]{1,20}\})|(\^)([A-Za-z0-9+\-]+|\{[^}]{1,20}\}|\([^)]{1,18}\))/g;
+  const out = [];
+  let last = 0, m, k = 0;
+  while ((m = pat.exec(norm)) !== null) {
+    if (m.index === 0 || /\s/.test(norm[m.index - 1])) continue;
+    out.push(norm.slice(last, m.index));
+    const isSub = Boolean(m[1]);
+    const raw = isSub ? m[2] : m[4];
+    const body = raw.replace(/^[{(]|[})]$/g, "");
+    out.push(
+      <tspan key={k++} baselineShift={isSub ? "sub" : "super"} fontSize="0.72em">
+        {body}
+      </tspan>
+    );
+    last = m.index + m[0].length;
+  }
+  out.push(norm.slice(last));
+  return out;
+}
+
 // ═══════════════════════════════════════════════════════════════════════════
 // DFT PARAMETERS — Interactive step-by-step (MLFF Pipeline style)
 // ═══════════════════════════════════════════════════════════════════════════
@@ -14,7 +37,7 @@ class ParamErrorBoundary extends React.Component {
       <div style={{ padding: 20, color: "var(--ch-sage)", fontSize: 13, fontFamily: "monospace", whiteSpace: "pre-wrap", background: "var(--paper-2)", borderRadius: 10, border: "1.5px solid color-mix(in srgb, var(--ch-sage) 19%, transparent)" }}>
         <div style={{ fontSize: 16, fontWeight: 500, marginBottom: 8 }}>Error in Worked Example:</div>
         {this.state.error.toString()}
-        <div style={{ marginTop: 8, color: "#999", fontSize: 11 }}>{this.state.error.stack}</div>
+        <div style={{ marginTop: 8, color: "#999", fontSize: 12 }}>{this.state.error.stack}</div>
       </div>
     );
     return this.props.children;
@@ -29,9 +52,9 @@ const T = {
 };
 
 const mathBlock = {
-  fontFamily: "'Courier New', monospace", fontSize: 12, lineHeight: 1.9,
+  fontFamily: "'Courier New', monospace", fontSize: 13, lineHeight: 1.85,
   background: "var(--paper-2)", border: "1px solid var(--line)", borderRadius: 10,
-  padding: "14px 18px", marginBottom: 10, color: T.ink, whiteSpace: "pre-wrap"
+  padding: "14px 18px", marginBottom: 10, color: T.ink, whiteSpace: "pre-wrap", textAlign: "left"
 };
 
 const PARAM_SECTIONS = [
@@ -56,9 +79,9 @@ function Card({ title, color, children }) {
       border: `1.5px solid ${tint(color, "20")}`, boxShadow: `0 2px 12px ${tint(color, "08")}`
     }}>
       {title && (
-        <div style={{ fontSize: 14, fontWeight: 500, color, marginBottom: 12,
+        <div style={{ fontSize: 15, fontWeight: 500, color, marginBottom: 12,
           borderBottom: `2px solid ${tint(color, "20")}`, paddingBottom: 8 }}>
-          {title}
+          {fx(title)}
         </div>
       )}
       {children}
@@ -70,22 +93,22 @@ function SliderRow({ label, value, min, max, step, onChange, color, unit, desc }
   return (
     <div style={{ marginBottom: 14 }}>
       <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 4 }}>
-        <span style={{ fontSize: 12, fontWeight: 500, color }}>{label}</span>
-        <span style={{ fontSize: 13, fontWeight: 500, color, fontFamily: "monospace" }}>
+        <span style={{ fontSize: 13, fontWeight: 500, color }}>{fx(label)}</span>
+        <span style={{ fontSize: 13.5, fontWeight: 500, color, fontFamily: "monospace" }}>
           {value}{unit || ""}
         </span>
       </div>
       <input type="range" min={min} max={max} step={step || 1} value={value}
         onChange={e => onChange(Number(e.target.value))}
         style={{ width: "100%", accentColor: color, cursor: "pointer" }} />
-      {desc && <div style={{ fontSize: 11, color: T.muted, marginTop: 2 }}>{desc}</div>}
+      {desc && <div style={{ fontSize: 12.5, color: T.muted, marginTop: 2 }}>{fx(desc)}</div>}
     </div>
   );
 }
 
 function InfoBox({ color, children, icon }) {
   return (
-    <div style={{ padding: "3px 0", fontSize: 12, lineHeight: 1.7, color: T.ink }}>
+    <div style={{ padding: "3px 0", fontSize: 14, lineHeight: 1.75, color: T.ink }}>
       {icon && <span style={{ marginRight: 6 }}>{icon}</span>}
       {children}
     </div>
@@ -150,34 +173,34 @@ function SecBZ() {
     <div style={{ display: "flex", flexDirection: "column", gap: 14 }}>
       {/* Simple analogy first */}
       <div style={{ background: "var(--paper-2)", border: "1.5px solid color-mix(in srgb, var(--ch-accent) 20%, transparent)", borderRadius: 10, padding: "12px 16px" }}>
-        <div style={{ fontSize: 12, fontWeight: 500, color: "var(--ch-accent)", marginBottom: 4 }}>Simple Analogy</div>
-        <div style={{ fontSize: 12, lineHeight: 1.8, color: T.ink }}>
+        <div style={{ fontSize: 13.5, fontWeight: 500, color: "var(--ch-accent)", marginBottom: 4 }}>Simple Analogy</div>
+        <div style={{ fontSize: 14.5, lineHeight: 1.8, color: T.ink }}>
           In a crystal, atoms repeat in a pattern (unit cell). Electrons are waves, and their wave behaviors also repeat.
           The <strong>Brillouin Zone</strong> is the smallest box that captures all <em>unique</em> wave behaviors — anything outside is just a copy. Think of it as the <strong>unit cell for electron waves</strong>.
         </div>
       </div>
 
       <Card title="Electron Waves Repeat in the BZ" color={T.main}>
-        <div style={{ fontSize: 11, color: T.muted, marginBottom: 6 }}>Watch: electron waves repeat every 2pi/a — the BZ captures one full period</div>
-        <svg viewBox="0 0 400 120" style={{ width: "100%", maxWidth: 440, display: "block", background: "var(--paper-2)", borderRadius: 10, border: "1px solid var(--line)" }}>
+        <div style={{ fontSize: 13.5, lineHeight: 1.65, color: T.muted, marginBottom: 6 }}>Watch: electron waves repeat every 2π/a — the BZ captures one full period</div>
+        <svg viewBox="0 0 400 132" style={{ width: "100%", maxWidth: 460, display: "block", background: "var(--paper-2)", borderRadius: 10, border: "1px solid var(--line)" }}>
           {[0,1,2,3,4,5,6,7].map(i => (
-            <circle key={i} cx={25 + i * 50} cy={60} r={8} fill={tint(T.main, "30")} stroke={T.main} strokeWidth={1.5} />
+            <circle key={i} cx={25 + i * 50} cy={70} r={8} fill={tint(T.main, "30")} stroke={T.main} strokeWidth={1.5} />
           ))}
           <polyline fill="none" stroke={T.main} strokeWidth={2} opacity={0.8}
             points={Array.from({length: 360}, (_, i) => {
               const x = i * (400/360);
-              const y = 60 + 25 * Math.sin((i / 50) * Math.PI * 2 - bzFrame * 0.06);
+              const y = 70 + 25 * Math.sin((i / 50) * Math.PI * 2 - bzFrame * 0.06);
               return `${x},${y}`;
             }).join(" ")} />
-          <rect x={25} y={20} width={200} height={80} fill={tint(T.main, "08")} stroke={T.main} strokeWidth={1.5} strokeDasharray="6,3" rx={4} />
-          <text x={125} y={16} textAnchor="middle" fontSize={10} fill={T.main} fontWeight="500">1st Brillouin Zone</text>
-          <rect x={225} y={20} width={175} height={80} fill={tint(T.eqn, "06")} stroke={tint(T.eqn, "40")} strokeWidth={1} strokeDasharray="4,4" rx={4} />
-          <text x={312} y={16} textAnchor="middle" fontSize={9} fill={T.eqn}>copy (repeats)</text>
+          <rect x={25} y={30} width={200} height={80} fill={tint(T.main, "08")} stroke={T.main} strokeWidth={1.5} strokeDasharray="6,3" rx={4} />
+          <text x={125} y={21} textAnchor="middle" fontSize={12.5} fill={T.main} fontWeight="500">1st Brillouin Zone</text>
+          <rect x={225} y={30} width={165} height={80} fill={tint(T.eqn, "06")} stroke={tint(T.eqn, "40")} strokeWidth={1} strokeDasharray="4,4" rx={4} />
+          <text x={307} y={21} textAnchor="middle" fontSize={12} fill={T.eqn}>copy (repeats)</text>
         </svg>
       </Card>
 
       <Card title="What is the Brillouin Zone?" color={T.main}>
-        <div style={{ fontSize: 12, lineHeight: 1.8, color: T.ink }}>
+        <div style={{ fontSize: 14.5, lineHeight: 1.8, color: T.ink }}>
           The <strong style={{ color: T.main }}>Brillouin Zone (BZ)</strong> is the Wigner-Seitz cell
           of the reciprocal lattice — the region of <strong>k-space</strong> closest to the origin.
           Every electronic property (band structure, DOS) is defined within this zone.
@@ -194,7 +217,7 @@ function SecBZ() {
 
       {/* What are the special points? */}
       <Card title={"\u0393, X, K, M, L — What Are These Points?"} color={T.eqn}>
-        <div style={{ fontSize: 12, lineHeight: 1.8, color: T.ink, marginBottom: 10 }}>
+        <div style={{ fontSize: 14.5, lineHeight: 1.8, color: T.ink, marginBottom: 10 }}>
           These are <strong>high-symmetry points</strong> — special locations inside the BZ where electron waves have the simplest behavior. Click any point on the BZ diagram above to see its coordinates.
         </div>
         <div style={{ display: "flex", flexDirection: "column", gap: 6 }}>
@@ -206,14 +229,14 @@ function SecBZ() {
             { label: "L", loc: "Center of hexagonal face (FCC)", simple: "Wave flips along body diagonal (111). In GaAs, L-valleys matter for high-field electron transport.", color: T.eqn },
           ].map(pt => (
             <div key={pt.label} style={{ padding: "2px 0" }}>
-              <div style={{ fontSize: 12, fontWeight: 500, color: pt.color }}>{pt.label} <span style={{ fontWeight: 400, color: "var(--muted)", fontSize: 11 }}>— {pt.loc}</span></div>
-              <div style={{ fontSize: 11, lineHeight: 1.7, color: T.ink, marginTop: 2 }}>{pt.simple}</div>
+              <div style={{ fontSize: 14, fontWeight: 500, color: pt.color }}>{pt.label} <span style={{ fontWeight: 400, color: "var(--muted)", fontSize: 12.5 }}>— {pt.loc}</span></div>
+              <div style={{ fontSize: 14, lineHeight: 1.75, color: T.ink, marginTop: 2 }}>{pt.simple}</div>
             </div>
           ))}
         </div>
         <div style={{ marginTop: 10, background: "var(--paper-2)", borderRadius: 8, padding: "10px 14px", border: "1px solid color-mix(in srgb, var(--ch-accent) 13%, transparent)" }}>
-          <div style={{ fontSize: 12, lineHeight: 1.7, color: T.ink }}>
-            <strong style={{ color: "var(--ch-accent)" }}>Room analogy:</strong> The BZ is a room. <strong>{"\u0393"}</strong> = center of the room. <strong>X</strong> = middle of a wall. <strong>M</strong> = where two walls meet at the floor. <strong>K</strong> = corner where walls meet. Band structure = walking from {"\u0393"}{"\u2192"}X{"\u2192"}M{"\u2192"}{"\u0393"} and measuring electron energy at each step.
+          <div style={{ fontSize: 14.5, lineHeight: 1.75, color: T.ink }}>
+            <strong style={{ color: "var(--ch-accent)" }}>Room analogy:</strong> The BZ is a room. <strong>{"\u0393"}</strong> <span>=</span> center of the room. <strong>X</strong> <span>=</span> middle of a wall. <strong>M</strong> <span>=</span> where two walls meet at the floor. <strong>K</strong> <span>=</span> corner where walls meet. Band structure <span>=</span> walking from <span>{"\u0393"}{"\u2192"}X{"\u2192"}M{"\u2192"}{"\u0393"}</span> and measuring electron energy at each step.
           </div>
         </div>
       </Card>
@@ -222,7 +245,7 @@ function SecBZ() {
         <div style={{ display: "flex", gap: 8, marginBottom: 14, flexWrap: "wrap" }}>
           {Object.keys(lattices).map(k => (
             <button key={k} onClick={() => { setLattice(k); setHlPt(null); }} style={{
-              padding: "6px 16px", borderRadius: 8, fontSize: 12, cursor: "pointer",
+              padding: "6px 16px", borderRadius: 8, fontSize: 13, cursor: "pointer",
               background: lattice === k ? T.main : T.surface,
               color: lattice === k ? "var(--ch-on-accent)" : T.ink,
               border: `1.5px solid ${lattice === k ? T.main : T.border}`,
@@ -233,8 +256,8 @@ function SecBZ() {
           ))}
         </div>
 
-        <div style={{ fontSize: 13, fontWeight: 500, color: T.main, marginBottom: 4 }}>{L.name}</div>
-        <div style={{ fontSize: 11, color: T.muted, marginBottom: 12 }}>Examples: {L.examples}</div>
+        <div style={{ fontSize: 14.5, fontWeight: 500, color: T.main, marginBottom: 4 }}>{L.name}</div>
+        <div style={{ fontSize: 13, color: T.muted, marginBottom: 12 }}>Examples: {L.examples}</div>
 
         <svg viewBox="0 0 300 300" style={{
           width: "100%", maxWidth: 380, margin: "0 auto", display: "block",
@@ -255,7 +278,7 @@ function SecBZ() {
               <circle cx={p.x} cy={p.y} r={hlPt === i ? 12 : 8}
                 fill={i === 0 ? T.warn : hlPt === i ? T.main : T.eqn}
                 opacity={hlPt === i ? 1 : 0.8} />
-              <text x={p.x} y={p.y - 14} textAnchor="middle" fontSize={11}
+              <text x={p.x} y={p.y - 15} textAnchor="middle" fontSize={13}
                 fontWeight={500} fill={i === 0 ? T.warn : T.eqn}>
                 {p.label}
               </text>
@@ -269,21 +292,21 @@ function SecBZ() {
           </InfoBox>
         )}
 
-        <div style={{ marginTop: 10, fontSize: 12, color: T.muted }}>
+        <div style={{ marginTop: 10, fontSize: 13.5, color: T.muted }}>
           <strong>Standard path:</strong>{" "}
           <span style={{ fontFamily: "monospace", color: T.main, fontWeight: 500 }}>{L.path}</span>
         </div>
       </Card>
 
       <Card title="Why High-Symmetry Points Matter" color={T.eqn}>
-        <div style={{ fontSize: 12, lineHeight: 1.8, color: T.ink }}>
+        <div style={{ fontSize: 14.5, lineHeight: 1.8, color: T.ink }}>
           Band structures are plotted along paths connecting high-symmetry points because:
         </div>
         <div style={{ display: "flex", flexDirection: "column", gap: 6, marginTop: 8 }}>
           {[
             { label: "Band extrema", desc: "VBM and CBM often lie at Γ, X, L, or K — determining the bandgap type (direct vs indirect)" },
             { label: "Symmetry labels", desc: "Each k-point has a point group — irreducible representations label band character (s, p, d)" },
-            { label: "Effective mass", desc: "Curvature of E(k) at band edges gives m* = ℏ²/(∂²E/∂k²) — determines carrier mobility" },
+            { label: "Effective mass", desc: <>Curvature of E(k) at band edges gives <span>m* = ℏ²/(∂²E/∂k²)</span> — determines carrier mobility</> },
           ].map(item => (
             <InfoBox key={item.label} color={T.eqn}>
               <strong>{item.label}:</strong> {item.desc}
@@ -328,24 +351,24 @@ function SecKpoints() {
   return (
     <div style={{ display: "flex", flexDirection: "column", gap: 14 }}>
       <div style={{ background: "var(--paper-2)", border: "1.5px solid color-mix(in srgb, var(--ch-accent) 20%, transparent)", borderRadius: 10, padding: "12px 16px" }}>
-        <div style={{ fontSize: 12, fontWeight: 500, color: "var(--ch-accent)", marginBottom: 4 }}>Simple Analogy</div>
-        <div style={{ fontSize: 12, lineHeight: 1.8, color: T.ink }}>
+        <div style={{ fontSize: 13.5, fontWeight: 500, color: "var(--ch-accent)", marginBottom: 4 }}>Simple Analogy</div>
+        <div style={{ fontSize: 14.5, lineHeight: 1.8, color: T.ink }}>
           Imagine you want to know the average temperature in a room. You could measure at just one spot (fast but inaccurate) or place thermometers on a grid across the room (slower but accurate). <strong>KPOINTS</strong> is that grid of measurement points inside the Brillouin Zone. More points = more accurate electron energies, but each point costs computation time. For metals (complex temperature landscape), you need a dense grid. For semiconductors (smooth landscape), a coarse grid works fine.
         </div>
       </div>
 
       <Card title="Watch k-points Sample the BZ" color={T.eqn}>
-        <div style={{ fontSize: 11, color: T.muted, marginBottom: 6 }}>Points appear one by one, sampling electron energies across the zone</div>
-        <svg viewBox="0 0 300 200" style={{ width: "100%", maxWidth: 340, display: "block", margin: "0 auto", background: "var(--paper-2)", borderRadius: 10, border: "1px solid var(--line)" }}>
-          <rect x={30} y={20} width={240} height={160} fill={tint(T.eqn, "05")} stroke={tint(T.eqn, "30")} strokeWidth={1.5} rx={6} />
-          <text x={150} y={14} textAnchor="middle" fontSize={10} fill={T.eqn} fontWeight="500">Brillouin Zone</text>
+        <div style={{ fontSize: 13.5, lineHeight: 1.65, color: T.muted, marginBottom: 6 }}>Points appear one by one, sampling electron energies across the zone</div>
+        <svg viewBox="0 0 300 214" style={{ width: "100%", maxWidth: 360, display: "block", margin: "0 auto", background: "var(--paper-2)", borderRadius: 10, border: "1px solid var(--line)" }}>
+          <rect x={30} y={28} width={240} height={160} fill={tint(T.eqn, "05")} stroke={tint(T.eqn, "30")} strokeWidth={1.5} rx={6} />
+          <text x={150} y={20} textAnchor="middle" fontSize={13} fill={T.eqn} fontWeight="500">Brillouin Zone</text>
           {[40, 60, 80].map(r => (
-            <ellipse key={r} cx={150} cy={100} rx={r} ry={r * 0.7} fill="none" stroke={T.border} strokeWidth={0.5} />
+            <ellipse key={r} cx={150} cy={108} rx={r} ry={r * 0.7} fill="none" stroke={T.border} strokeWidth={0.5} />
           ))}
           {(() => {
             const pts = [];
             for (let ix = 0; ix < 5; ix++) for (let iy = 0; iy < 4; iy++) {
-              pts.push({ x: 55 + ix * 50, y: 35 + iy * 42, idx: ix * 4 + iy });
+              pts.push({ x: 55 + ix * 50, y: 43 + iy * 42, idx: ix * 4 + iy });
             }
             const visibleCount = Math.min(pts.length, Math.floor(kpFrame / 6));
             return pts.map((p, i) => {
@@ -359,13 +382,13 @@ function SecKpoints() {
               ) : null;
             });
           })()}
-          <circle cx={150} cy={100} r={6} fill={T.warn} />
-          <text x={150} y={118} textAnchor="middle" fontSize={9} fill={T.warn} fontWeight="500">{"\u0393"}</text>
+          <circle cx={150} cy={108} r={6} fill={T.warn} />
+          <text x={150} y={128} textAnchor="middle" fontSize={12.5} fill={T.warn} fontWeight="500">{"\u0393"}</text>
         </svg>
       </Card>
 
       <Card title="What is a k-point Mesh?" color={T.eqn}>
-        <div style={{ fontSize: 12, lineHeight: 1.8, color: T.ink }}>
+        <div style={{ fontSize: 14.5, lineHeight: 1.8, color: T.ink }}>
           Integrals over the BZ (e.g., total energy, DOS) must be approximated by sampling at
           discrete <strong style={{ color: T.eqn }}>k-points</strong>. The
           <strong style={{ color: T.eqn }}> Monkhorst-Pack</strong> scheme creates a uniform
@@ -384,15 +407,15 @@ function SecKpoints() {
           desc={`${kDensity ** 3} total k-points (${kDensity}³) — ${converged ? "✓ converged" : "✗ not converged"}`}
         />
 
-        <svg viewBox="0 0 300 300" style={{
-          width: "100%", maxWidth: 320, margin: "0 auto", display: "block",
+        <svg viewBox="0 0 320 305" style={{
+          width: "100%", maxWidth: 360, margin: "0 auto", display: "block",
           background: tint(T.eqn, "05"), borderRadius: 12, border: `1px solid ${tint(T.eqn, "15")}`
         }}>
           {/* BZ boundary */}
           <rect x={30} y={30} width={240} height={240} fill="none"
             stroke={tint(T.eqn, "30")} strokeWidth={1.5} rx={4} />
-          <text x={150} y={22} textAnchor="middle" fontSize={10} fill={T.muted}>k_y</text>
-          <text x={280} y={155} textAnchor="start" fontSize={10} fill={T.muted}>k_x</text>
+          <text x={150} y={21} textAnchor="middle" fontSize={12.5} fill={T.muted}>{svgFx("k_y")}</text>
+          <text x={278} y={155} textAnchor="start" fontSize={12.5} fill={T.muted}>{svgFx("k_x")}</text>
           {/* Grid lines */}
           {Array.from({ length: kDensity + 1 }, (_, i) => {
             const pos = 30 + i * (240 / kDensity);
@@ -410,14 +433,14 @@ function SecKpoints() {
           ))}
           {/* Γ point */}
           <circle cx={150} cy={150} r={5} fill={T.warn} stroke="#fff" strokeWidth={1.5} />
-          <text x={150} y={165} textAnchor="middle" fontSize={10} fill={T.warn} fontWeight={500}>Γ</text>
+          <text x={150} y={168} textAnchor="middle" fontSize={12.5} fill={T.warn} fontWeight={500}>Γ</text>
         </svg>
 
         <div style={{
           marginTop: 10, padding: "10px 14px", borderRadius: 10,
           background: converged ? tint(T.xc, "08") : tint(T.warn, "08"),
           border: `1.5px solid ${tint(converged ? T.xc : T.warn, "20")}`,
-          fontSize: 12, color: T.ink
+          fontSize: 13.5, color: T.ink
         }}>
           <strong style={{ color: converged ? T.xc : T.warn }}>
             {kDensity}×{kDensity}×{kDensity}:
@@ -428,11 +451,11 @@ function SecKpoints() {
       </Card>
 
       <Card title="k-point Convergence Table" color={T.eqn}>
-        <div style={{ fontSize: 11, color: T.muted, marginBottom: 8 }}>
+        <div style={{ fontSize: 13, color: T.muted, marginBottom: 8 }}>
           Example convergence data for a typical semiconductor
         </div>
         <div style={{ overflowX: "auto" }}>
-          <table style={{ width: "100%", borderCollapse: "collapse", fontSize: 12 }}>
+          <table style={{ width: "100%", borderCollapse: "collapse", fontSize: 13 }}>
             <thead>
               <tr style={{ borderBottom: `2px solid ${tint(T.eqn, "30")}` }}>
                 {["Mesh", "k-pts", "E (eV)", "ΔE (eV)", "Status"].map(h => (
@@ -478,9 +501,9 @@ function SecKpoints() {
             { label: "Slab / 2D", val: "N×N×1", desc: "No periodicity in vacuum direction", color: T.eqn },
           ].map(item => (
             <div key={item.label} style={{ padding: "3px 0" }}>
-              <div style={{ fontSize: 12, fontWeight: 500, color: item.color }}>{item.label}</div>
-              <div style={{ fontSize: 13, fontWeight: 500, color: T.ink, margin: "3px 0" }}>{item.val}</div>
-              <div style={{ fontSize: 11, color: T.muted }}>{item.desc}</div>
+              <div style={{ fontSize: 13.5, fontWeight: 500, color: item.color }}>{item.label}</div>
+              <div style={{ fontSize: 14, fontWeight: 500, color: T.ink, margin: "3px 0" }}>{item.val}</div>
+              <div style={{ fontSize: 12.5, color: T.muted }}>{item.desc}</div>
             </div>
           ))}
         </div>
@@ -513,40 +536,40 @@ function SecEncut() {
   const converged = Math.abs(parseFloat(dE) || 999) < 0.01;
 
   // SVG convergence plot
-  const plotW = 280, plotH = 160, padL = 40, padB = 24;
+  const plotW = 320, plotH = 170, padL = 52;
 
   return (
     <div style={{ display: "flex", flexDirection: "column", gap: 14 }}>
       <div style={{ background: "var(--paper-2)", border: "1.5px solid color-mix(in srgb, var(--ch-accent) 20%, transparent)", borderRadius: 10, padding: "12px 16px" }}>
-        <div style={{ fontSize: 12, fontWeight: 500, color: "var(--ch-accent)", marginBottom: 4 }}>Simple Analogy</div>
-        <div style={{ fontSize: 12, lineHeight: 1.8, color: T.ink }}>
+        <div style={{ fontSize: 13.5, fontWeight: 500, color: "var(--ch-accent)", marginBottom: 4 }}>Simple Analogy</div>
+        <div style={{ fontSize: 14.5, lineHeight: 1.8, color: T.ink }}>
           Electron wavefunctions are built from plane waves (simple sine waves added together), like building any sound from musical notes. <strong>ENCUT</strong> sets the highest note you allow. Low ENCUT = only bass notes = blurry picture of the electron. High ENCUT = bass + treble = sharp, detailed picture. But more notes means more computation. You increase ENCUT until the total energy stops changing {"\u2014"} that means you have enough detail.
         </div>
       </div>
 
       <Card title="Building a Wavefunction from Plane Waves" color={T.basis}>
-        <div style={{ fontSize: 11, color: T.muted, marginBottom: 6 }}>More plane waves (higher ENCUT) = sharper, more accurate wavefunction</div>
-        <svg viewBox="0 0 400 140" style={{ width: "100%", maxWidth: 440, display: "block", background: "var(--paper-2)", borderRadius: 10, border: "1px solid var(--line)" }}>
+        <div style={{ fontSize: 13.5, lineHeight: 1.65, color: T.muted, marginBottom: 6 }}>More plane waves (higher ENCUT) produce a sharper, more accurate wavefunction</div>
+        <svg viewBox="0 0 400 152" style={{ width: "100%", maxWidth: 460, display: "block", background: "var(--paper-2)", borderRadius: 10, border: "1px solid var(--line)" }}>
           {(() => {
             const nHarmonics = Math.min(8, Math.floor(encFrame / 20) + 1);
             const pts = Array.from({length: 380}, (_, i) => {
               const x = 10 + i;
-              let y = 70;
+              let y = 84;
               for (let h = 1; h <= nHarmonics; h++) {
                 y += (30 / h) * Math.sin(h * i * Math.PI * 2 / 95 + encFrame * 0.02);
               }
-              return `${x},${Math.max(10, Math.min(130, y))}`;
+              return `${x},${Math.max(30, Math.min(138, y))}`;
             });
             return (
               <g>
                 <polyline fill="none" stroke={T.basis} strokeWidth={2.5} points={pts.join(" ")} />
-                <text x={200} y={14} textAnchor="middle" fontSize={11} fill={T.basis} fontWeight="500">
+                <text x={200} y={20} textAnchor="middle" fontSize={13} fill={T.basis} fontWeight="500">
                   {nHarmonics} plane wave{nHarmonics > 1 ? "s" : ""} (ENCUT ~ {nHarmonics * 50} eV)
                 </text>
                 {[100, 200, 300].map(ax => (
                   <g key={ax}>
-                    <line x1={ax} y1={25} x2={ax} y2={130} stroke={tint(T.warn, "20")} strokeWidth={1} strokeDasharray="3,3" />
-                    <circle cx={ax} cy={130} r={5} fill={tint(T.warn, "60")} />
+                    <line x1={ax} y1={32} x2={ax} y2={140} stroke={tint(T.warn, "20")} strokeWidth={1} strokeDasharray="3,3" />
+                    <circle cx={ax} cy={140} r={5} fill={tint(T.warn, "60")} />
                   </g>
                 ))}
               </g>
@@ -556,7 +579,7 @@ function SecEncut() {
       </Card>
 
       <Card title="What is ENCUT?" color={T.basis}>
-        <div style={{ fontSize: 12, lineHeight: 1.8, color: T.ink }}>
+        <div style={{ fontSize: 14.5, lineHeight: 1.8, color: T.ink }}>
           <strong style={{ color: T.basis }}>ENCUT</strong> (energy cutoff) determines how many
           plane waves are used to expand the Kohn-Sham orbitals. Only plane waves with
           kinetic energy <strong>|k+G|²/2 ≤ ENCUT</strong> are included.
@@ -574,13 +597,13 @@ function SecEncut() {
             <strong>Cost scales</strong> as N<sub>pw</sub> × N<sub>bands</sub> → O(N³)
           </InfoBox>
           <InfoBox color={T.warn}>
-            <strong>Rule:</strong> E_cut = 1.3 × max recommended cutoff for your elements
+            <strong>Rule:</strong> E<sub>cut</sub> = 1.3 × max recommended cutoff for your elements
           </InfoBox>
         </div>
       </Card>
 
       <Card title="Worked Example: What are k and G? Plane Wave at ENCUT = 5 eV" color={T.basis}>
-        <div style={{ fontSize: 12, lineHeight: 1.8, color: T.ink, marginBottom: 10 }}>
+        <div style={{ fontSize: 14.5, lineHeight: 1.8, color: T.ink, marginBottom: 10 }}>
           Let's build a plane wave step by step for a simple 1D crystal with lattice constant a = 3 Å.
         </div>
         <div style={mathBlock}>
@@ -607,12 +630,12 @@ function SecEncut() {
           {"  G\u2081:  |k+G| = |0.5 + 2.094| = 2.594 \u00C5\u207B\u00B9  \u2192  E = 7.62 \u00D7 6.73 = "}<span style={{ color: T.warn, fontWeight: 500 }}>{"51.3 eV \u2717 (> 5 eV)"}</span><br />
           {"  G\u208B\u2081: |k+G| = |0.5 - 2.094| = 1.594 \u00C5\u207B\u00B9  \u2192  E = 7.62 \u00D7 2.54 = "}<span style={{ color: T.warn, fontWeight: 500 }}>{"19.4 eV \u2717 (> 5 eV)"}</span><br /><br />
 
-          <span style={{ color: T.eqn, fontWeight: 500 }}>Result: At ENCUT = 5 eV, only G\u2080 survives! The wavefunction is just:</span><br />
+          <span style={{ color: T.eqn, fontWeight: 500 }}>Result: At ENCUT = 5 eV, only G₀ survives! The wavefunction is just:</span><br />
           {fx("  \u03C8_k(r) = c\u2080 \u00D7 e^(i \u00D7 0.5 \u00D7 r)")}<br />
           {"  This is terrible \u2014 just one sine wave, no detail at all."}<br /><br />
 
           <span style={{ color: T.basis, fontWeight: 500 }}>At ENCUT = 400 eV:</span><br />
-          {"  |k+G|_max = \u221A(2 \u00D7 400 / 7.62) = 10.25 \u00C5\u207B\u00B9"}<br />
+          {"  |k+G|"}<sub>max</sub>{" = \u221A(2 \u00D7 400 / 7.62) = 10.25 \u00C5\u207B\u00B9"}<br />
           {"  G = n \u00D7 2.094 \u00C5\u207B\u00B9, so |k + G| = |0.5 + 2.094n|"}<br />
           {"  Include all n where 7.62 \u00D7 |0.5 + 2.094n|\u00B2 < 400 eV:"}<br /><br />
           {"  n = -5: k+G = 0.5 + (-10.470) = -9.970  \u2192 E = 7.62 \u00D7 99.4 = "}<span style={{ color: T.basis, fontWeight: 500 }}>{"757 eV \u2714"}</span><br />
@@ -655,34 +678,40 @@ function SecEncut() {
           desc={`${current.npw.toLocaleString()} plane waves — ${converged ? "✓ converged" : "✗ not converged"}`}
         />
 
-        <svg viewBox={`0 0 ${plotW + 50} ${plotH + 40}`} style={{
-          width: "100%", maxWidth: 400, margin: "0 auto", display: "block",
+        <svg viewBox="0 0 400 220" style={{
+          width: "100%", maxWidth: 460, margin: "0 auto", display: "block",
           background: tint(T.basis, "03"), borderRadius: 12
         }}>
+          {/* Converged region */}
+          <rect x={padL + ((400 - 200) / 400) * plotW} y={6} width={padL + plotW - (padL + ((400 - 200) / 400) * plotW)}
+            height={plotH - 6} fill={tint(T.xc, "08")} />
+          <text x={padL + plotW - 8} y={plotH - 12} textAnchor="end" fontSize={12} fill={T.xc} fontWeight={500}>converged</text>
+
           {/* Axes */}
           <line x1={padL} y1={plotH} x2={padL + plotW} y2={plotH}
             stroke={T.border} strokeWidth={1} />
-          <line x1={padL} y1={0} x2={padL} y2={plotH}
+          <line x1={padL} y1={6} x2={padL} y2={plotH}
             stroke={T.border} strokeWidth={1} />
-          <text x={padL + plotW / 2} y={plotH + 34} textAnchor="middle" fontSize={10} fill={T.muted}>
+          <text x={padL + plotW / 2} y={plotH + 38} textAnchor="middle" fontSize={13} fill={T.muted}>
             ENCUT (eV)
           </text>
-          <text x={12} y={plotH / 2} textAnchor="middle" fontSize={10} fill={T.muted}
-            transform={`rotate(-90, 12, ${plotH / 2})`}>
+          <text x={16} y={plotH / 2} textAnchor="middle" fontSize={13} fill={T.muted}
+            transform={`rotate(-90, 16, ${plotH / 2})`}>
             E (eV)
           </text>
 
           {/* Data points and line */}
           {convData.map((d, i) => {
             const x = padL + ((d.encut - 200) / 400) * plotW;
-            const y = plotH - ((d.E - (-89.5)) / ((-90.4) - (-89.5))) * (plotH - 20) - 10;
+            const y = plotH - ((d.E - (-89.5)) / ((-90.4) - (-89.5))) * (plotH - 28) - 14;
             const isActive = d.encut === encut;
+            const anchor = i === 0 ? "start" : i === convData.length - 1 ? "end" : "middle";
             return (
               <g key={i}>
                 {i > 0 && (
                   <line
                     x1={padL + ((convData[i - 1].encut - 200) / 400) * plotW}
-                    y1={plotH - ((convData[i - 1].E - (-89.5)) / ((-90.4) - (-89.5))) * (plotH - 20) - 10}
+                    y1={plotH - ((convData[i - 1].E - (-89.5)) / ((-90.4) - (-89.5))) * (plotH - 28) - 14}
                     x2={x} y2={y}
                     stroke={T.basis} strokeWidth={1.5} />
                 )}
@@ -690,62 +719,57 @@ function SecEncut() {
                   fill={isActive ? T.basis : tint(T.basis, "80")}
                   stroke={isActive ? "#fff" : "none"} strokeWidth={2} />
                 {isActive && (
-                  <text x={x} y={y - 12} textAnchor="middle" fontSize={10}
+                  <text x={x} y={y < 42 ? y + 22 : y - 13} textAnchor={anchor} fontSize={12}
                     fontWeight={500} fill={T.basis}>
                     {d.E.toFixed(3)} eV
                   </text>
                 )}
-                <text x={x} y={plotH + 14} textAnchor="middle" fontSize={8} fill={T.muted}>
+                <text x={x} y={plotH + 17} textAnchor="middle" fontSize={12} fill={T.muted}>
                   {d.encut}
                 </text>
               </g>
             );
           })}
-
-          {/* Converged region */}
-          <rect x={padL + ((400 - 200) / 400) * plotW} y={2} width={padL + plotW - (padL + ((400 - 200) / 400) * plotW)}
-            height={plotH - 2} fill={tint(T.xc, "08")} />
-          <text x={padL + plotW - 30} y={16} fontSize={9} fill={T.xc} fontWeight={500}>converged</text>
         </svg>
 
         <div style={{
           marginTop: 8, display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(200px, 1fr))", gap: 8
         }}>
           <div style={{ textAlign: "center", padding: 10, borderRadius: 10, background: tint(T.basis, "08") }}>
-            <div style={{ fontSize: 11, color: T.muted }}>Plane waves</div>
+            <div style={{ fontSize: 12.5, color: T.muted }}>Plane waves</div>
             <div style={{ fontSize: 18, fontWeight: 500, color: T.basis }}>{current.npw.toLocaleString()}</div>
           </div>
           <div style={{ textAlign: "center", padding: 10, borderRadius: 10, background: tint(T.basis, "08") }}>
-            <div style={{ fontSize: 11, color: T.muted }}>Energy</div>
+            <div style={{ fontSize: 12.5, color: T.muted }}>Energy</div>
             <div style={{ fontSize: 18, fontWeight: 500, color: T.ink }}>{current.E.toFixed(3)} eV</div>
           </div>
           <div style={{ textAlign: "center", padding: 10, borderRadius: 10,
             background: converged ? tint(T.xc, "08") : tint(T.warn, "08") }}>
-            <div style={{ fontSize: 11, color: T.muted }}>ΔE</div>
+            <div style={{ fontSize: 12.5, color: T.muted }}>ΔE</div>
             <div style={{ fontSize: 18, fontWeight: 500, color: converged ? T.xc : T.warn }}>{dE} eV</div>
           </div>
         </div>
       </Card>
 
       <Card title="Plane Wave Count" color={T.accent}>
-        <div style={{ fontSize: 12, lineHeight: 1.8, color: T.ink, marginBottom: 10 }}>
+        <div style={{ fontSize: 14.5, lineHeight: 1.8, color: T.ink, marginBottom: 10 }}>
           The number of plane waves in the basis set grows as <strong>ENCUT<sup>3/2</sup></strong> (volume of
           the sphere in reciprocal space). Doubling ENCUT increases N<sub>pw</sub> by ~2.8×.
         </div>
-        <div style={{ display: "flex", gap: 6, alignItems: "flex-end", height: 100, padding: "0 10px" }}>
+        <div style={{ display: "flex", gap: 6, alignItems: "flex-end", height: 128, padding: "0 10px" }}>
           {convData.map(d => {
-            const h = (d.npw / 19200) * 90;
+            const h = (d.npw / 19200) * 86;
             const isActive = d.encut === encut;
             return (
               <div key={d.encut} style={{ flex: 1, display: "flex", flexDirection: "column", alignItems: "center" }}
                 onClick={() => setEncut(d.encut)}>
-                <div style={{ fontSize: 8, color: T.muted, marginBottom: 2 }}>{(d.npw / 1000).toFixed(1)}k</div>
+                <div style={{ fontSize: 12, color: T.muted, marginBottom: 2 }}>{(d.npw / 1000).toFixed(1)}k</div>
                 <div style={{
                   width: "100%", height: h, borderRadius: "4px 4px 0 0", cursor: "pointer",
                   background: isActive ? T.basis : tint(T.basis, "40"),
                   border: isActive ? `2px solid ${T.basis}` : "none"
                 }} />
-                <div style={{ fontSize: 8, color: isActive ? T.basis : T.muted, fontWeight: isActive ? 500 : 400, marginTop: 2 }}>
+                <div style={{ fontSize: 12, color: isActive ? T.basis : T.muted, fontWeight: isActive ? 500 : 400, marginTop: 2 }}>
                   {d.encut}
                 </div>
               </div>
@@ -786,20 +810,20 @@ function SecIsmear() {
     return x >= 0 ? y : -y;
   }
 
-  const plotW = 260, plotH = 140;
+  const plotW = 290, plotH = 150, padL = 44;
 
   return (
     <div style={{ display: "flex", flexDirection: "column", gap: 14 }}>
       <div style={{ background: "var(--paper-2)", border: "1.5px solid color-mix(in srgb, var(--ch-accent) 20%, transparent)", borderRadius: 10, padding: "12px 16px" }}>
-        <div style={{ fontSize: 12, fontWeight: 500, color: "var(--ch-accent)", marginBottom: 4 }}>Simple Analogy</div>
-        <div style={{ fontSize: 12, lineHeight: 1.8, color: T.ink }}>
+        <div style={{ fontSize: 13.5, fontWeight: 500, color: "var(--ch-accent)", marginBottom: 4 }}>Simple Analogy</div>
+        <div style={{ fontSize: 14.5, lineHeight: 1.8, color: T.ink }}>
           In a metal, some electron energy levels are right at the boundary between occupied and empty (the Fermi level). At exactly T = 0 K, the occupation jumps sharply from 1 to 0 {"\u2014"} like a light switch. This sharp jump makes the math unstable. <strong>Smearing</strong> turns the light switch into a dimmer {"\u2014"} a smooth transition. For insulators (big gap between occupied and empty), the switch is already far from the action, so a tiny smear (SIGMA = 0.05) works. For metals, you need more smoothing (SIGMA = 0.1{"\u2013"}0.2).
         </div>
       </div>
 
       <Card title="Step Function vs Smooth Smearing" color={T.xc}>
-        <div style={{ fontSize: 11, color: T.muted, marginBottom: 6 }}>Watch the sharp step (T=0) smoothly transition to Gaussian smearing as sigma increases</div>
-        <svg viewBox="0 0 400 140" style={{ width: "100%", maxWidth: 440, display: "block", background: "var(--paper-2)", borderRadius: 10, border: "1px solid var(--line)" }}>
+        <div style={{ fontSize: 13.5, lineHeight: 1.65, color: T.muted, marginBottom: 6 }}>Watch the sharp step at zero temperature smoothly transition to Gaussian smearing as σ increases</div>
+        <svg viewBox="0 0 420 162" style={{ width: "100%", maxWidth: 460, display: "block", background: "var(--paper-2)", borderRadius: 10, border: "1px solid var(--line)" }}>
           {(() => {
             const animSigma = 0.01 + 0.3 * (0.5 + 0.5 * Math.sin(smFrame * 0.04));
             const pts = Array.from({length: 200}, (_, i) => {
@@ -809,19 +833,19 @@ function SecIsmear() {
               const erf2 = e >= 0 ? erfVal : -erfVal;
               const f = 0.5 * (1 - erf2);
               const x = 50 + i * 1.6;
-              const y = 125 - f * 105;
-              return `${x},${Math.max(10, Math.min(130, y))}`;
+              const y = 125 - f * 103;
+              return `${x},${Math.max(14, Math.min(130, y))}`;
             });
             return (
               <g>
                 <polyline fill="none" stroke={"color-mix(in srgb, var(--muted) 25%, transparent)"} strokeWidth={1.5} strokeDasharray="5,5"
-                  points="50,20 210,20 210,125 370,125" />
-                <text x={380} y={128} fontSize={8} fill={T.muted}>T=0</text>
+                  points="50,22 210,22 210,125 370,125" />
+                <text x={376} y={128} fontSize={12} fill={T.muted}>T=0</text>
                 <polyline fill="none" stroke={T.xc} strokeWidth={2.5} points={pts.join(" ")} />
-                <line x1={210} y1={10} x2={210} y2={130} stroke={tint(T.warn, "50")} strokeWidth={1} strokeDasharray="3,3" />
-                <text x={210} y={138} textAnchor="middle" fontSize={9} fill={T.warn} fontWeight="500">E_F</text>
-                <text x={300} y={55} fontSize={11} fill={T.xc} fontWeight="500">{"\u03C3"} = {animSigma.toFixed(2)} eV</text>
-                <text x={60} y={138} fontSize={9} fill={T.muted}>f({"\u03B5"}) = occupation</text>
+                <line x1={210} y1={12} x2={210} y2={132} stroke={tint(T.warn, "50")} strokeWidth={1} strokeDasharray="3,3" />
+                <text x={210} y={148} textAnchor="middle" fontSize={12} fill={T.warn} fontWeight="500">{svgFx("E_F")}</text>
+                <text x={280} y={54} fontSize={13} fill={T.xc} fontWeight="500">{"\u03C3"} = {animSigma.toFixed(2)} eV</text>
+                <text x={50} y={148} fontSize={12} fill={T.muted}>f({"\u03B5"}) = occupation</text>
               </g>
             );
           })()}
@@ -829,7 +853,7 @@ function SecIsmear() {
       </Card>
 
       <Card title="What is Smearing?" color={T.xc}>
-        <div style={{ fontSize: 12, lineHeight: 1.8, color: T.ink }}>
+        <div style={{ fontSize: 14.5, lineHeight: 1.8, color: T.ink }}>
           At T = 0 K, the Fermi-Dirac distribution is a sharp step function — occupations are
           exactly 0 or 1. This causes problems for numerical integration (especially in metals where
           bands cross E<sub>F</sub>). <strong style={{ color: T.xc }}>Smearing</strong> replaces the step with a smooth function.
@@ -848,10 +872,10 @@ function SecIsmear() {
               background: ismear === s.val ? tint(s.color, "12") : T.surface,
               border: `1.5px solid ${ismear === s.val ? s.color : T.border}`
             }}>
-              <div style={{ fontSize: 12, fontWeight: 500, color: ismear === s.val ? s.color : T.ink }}>
+              <div style={{ fontSize: 14, fontWeight: 500, color: ismear === s.val ? s.color : T.ink }}>
                 {s.label}
               </div>
-              <div style={{ fontSize: 11, color: T.muted, marginTop: 2 }}>{s.desc}</div>
+              <div style={{ fontSize: 13.5, lineHeight: 1.7, color: T.muted, marginTop: 2 }}>{s.desc}</div>
             </div>
           ))}
         </div>
@@ -864,43 +888,43 @@ function SecIsmear() {
                     sigma <= 0.15 ? "Moderate — good for metals" :
                     "Large — very broad, may cause unphysical occupations"} />
 
-            <svg viewBox={`0 0 ${plotW + 60} ${plotH + 40}`} style={{
-              width: "100%", maxWidth: 380, margin: "0 auto", display: "block",
+            <svg viewBox="0 0 390 205" style={{
+              width: "100%", maxWidth: 440, margin: "0 auto", display: "block",
               background: tint(T.xc, "03"), borderRadius: 12
             }}>
-              <text x={plotW / 2 + 30} y={plotH + 34} textAnchor="middle" fontSize={10} fill={T.muted}>
-                ε − E_F (eV)
+              <text x={padL + plotW / 2} y={plotH + 42} textAnchor="middle" fontSize={13} fill={T.muted}>
+                {svgFx("ε − E_F (eV)")}
               </text>
-              <text x={12} y={plotH / 2} textAnchor="middle" fontSize={10} fill={T.muted}
-                transform={`rotate(-90, 12, ${plotH / 2})`}>f(ε)</text>
+              <text x={16} y={plotH / 2 + 6} textAnchor="middle" fontSize={13} fill={T.muted}
+                transform={`rotate(-90, 16, ${plotH / 2 + 6})`}>f(ε)</text>
 
               {/* Axes */}
-              <line x1={30} y1={plotH} x2={plotW + 30} y2={plotH} stroke={T.border} strokeWidth={1} />
-              <line x1={30} y1={0} x2={30} y2={plotH} stroke={T.border} strokeWidth={1} />
+              <line x1={padL} y1={plotH} x2={padL + plotW} y2={plotH} stroke={T.border} strokeWidth={1} />
+              <line x1={padL} y1={12} x2={padL} y2={plotH} stroke={T.border} strokeWidth={1} />
 
               {/* Step function (T=0) for reference */}
               <polyline fill="none" stroke={"color-mix(in srgb, var(--muted) 38%, transparent)"} strokeWidth={1} strokeDasharray="4,4"
-                points={`30,10 ${plotW / 2 + 30},10 ${plotW / 2 + 30},${plotH} ${plotW + 30},${plotH}`} />
-              <text x={plotW + 35} y={plotH - 4} fontSize={8} fill={T.muted}>T=0</text>
+                points={`${padL},18 ${padL + plotW / 2},18 ${padL + plotW / 2},${plotH} ${padL + plotW},${plotH}`} />
+              <text x={padL + plotW + 6} y={plotH - 2} fontSize={12} fill={T.muted}>T=0</text>
 
               {/* Gaussian smearing curve */}
               <polyline fill="none" stroke={T.xc} strokeWidth={2.5}
                 points={gaussPts.map(p => {
-                  const x = 30 + ((p.e + 1) / 2) * plotW;
-                  const y = plotH - p.f * (plotH - 10);
+                  const x = padL + ((p.e + 1) / 2) * plotW;
+                  const y = plotH - p.f * (plotH - 18);
                   return `${x},${y}`;
                 }).join(" ")} />
 
               {/* E_F line */}
-              <line x1={plotW / 2 + 30} y1={0} x2={plotW / 2 + 30} y2={plotH}
+              <line x1={padL + plotW / 2} y1={12} x2={padL + plotW / 2} y2={plotH}
                 stroke={tint(T.warn, "40")} strokeWidth={1} strokeDasharray="3,3" />
-              <text x={plotW / 2 + 30} y={plotH + 14} textAnchor="middle" fontSize={9}
-                fill={T.warn} fontWeight={500}>E_F</text>
+              <text x={padL + plotW / 2} y={plotH + 18} textAnchor="middle" fontSize={12}
+                fill={T.warn} fontWeight={500}>{svgFx("E_F")}</text>
 
               {/* Sigma arrows */}
-              <line x1={plotW / 2 + 30} y1={plotH / 2} x2={plotW / 2 + 30 + sigma * plotW / 2} y2={plotH / 2}
-                stroke={T.xc} strokeWidth={2} markerEnd="url(#arrowhead)" />
-              <text x={plotW / 2 + 38 + sigma * plotW / 4} y={plotH / 2 - 6} fontSize={9}
+              <line x1={padL + plotW / 2} y1={plotH / 2 + 6} x2={padL + plotW / 2 + sigma * plotW / 2} y2={plotH / 2 + 6}
+                stroke={T.xc} strokeWidth={2} />
+              <text x={padL + plotW / 2 + Math.min(72, sigma * plotW / 4 + 10)} y={plotH / 2 - 4} fontSize={12}
                 fill={T.xc} fontWeight={500}>σ = {sigma.toFixed(2)} eV</text>
             </svg>
           </>
@@ -916,9 +940,9 @@ function SecIsmear() {
             { sys: "Molecular / Γ-only", rec: "ISMEAR = 0, SIGMA = 0.01", why: "Discrete levels, minimal smearing", color: T.accent },
           ].map(item => (
             <div key={item.sys} style={{ padding: "3px 0" }}>
-              <div style={{ fontSize: 12, fontWeight: 500, color: item.color }}>{item.sys}</div>
-              <div style={{ fontSize: 12, fontWeight: 500, fontFamily: "monospace", color: T.ink, margin: "4px 0" }}>{item.rec}</div>
-              <div style={{ fontSize: 11, color: T.muted }}>{item.why}</div>
+              <div style={{ fontSize: 13.5, fontWeight: 500, color: item.color }}>{item.sys}</div>
+              <div style={{ fontSize: 13, fontWeight: 500, fontFamily: "monospace", color: T.ink, margin: "4px 0" }}>{item.rec}</div>
+              <div style={{ fontSize: 12.5, color: T.muted }}>{fx(item.why)}</div>
             </div>
           ))}
         </div>
@@ -951,7 +975,7 @@ function SecAlgo() {
   ];
 
   const sel = algos.find(a => a.val === algo);
-  const plotW = 280, plotH = 120;
+  const plotW = 280, plotH = 130, padL = 44;
 
   // Animation for algo visualization
   const [aFrame, setAFrame] = useState(0);
@@ -964,8 +988,8 @@ function SecAlgo() {
     <div style={{ display: "flex", flexDirection: "column", gap: 14 }}>
       {/* Simple analogy */}
       <div style={{ background: "var(--paper-2)", border: "1.5px solid color-mix(in srgb, var(--ch-accent) 20%, transparent)", borderRadius: 10, padding: "12px 16px" }}>
-        <div style={{ fontSize: 12, fontWeight: 500, color: "var(--ch-accent)", marginBottom: 4 }}>Simple Analogy</div>
-        <div style={{ fontSize: 12, lineHeight: 1.8, color: T.ink }}>
+        <div style={{ fontSize: 13.5, fontWeight: 500, color: "var(--ch-accent)", marginBottom: 4 }}>Simple Analogy</div>
+        <div style={{ fontSize: 14.5, lineHeight: 1.8, color: T.ink }}>
           DFT solves equations by guessing an answer, checking how wrong it is, and improving — over and over. <strong>ALGO</strong> controls <em>how</em> it improves each guess. Think of finding the lowest point in a valley while blindfolded:
         </div>
         <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(280px, 1fr))", gap: 8, marginTop: 10 }}>
@@ -976,15 +1000,15 @@ function SecAlgo() {
             { algo: "All", analogy: "Walk slowly and steadily along the steepest slope. Uses the least memory (one direction at a time). Very safe but takes many small steps.", color: T.eqn },
           ].map(a => (
             <div key={a.algo} style={{ padding: "2px 0" }}>
-              <div style={{ fontSize: 12, fontWeight: 500, color: a.color, marginBottom: 2 }}>{a.algo}</div>
-              <div style={{ fontSize: 11, lineHeight: 1.6, color: T.ink }}>{a.analogy}</div>
+              <div style={{ fontSize: 14, fontWeight: 500, color: a.color, marginBottom: 2 }}>{a.algo}</div>
+              <div style={{ fontSize: 13.5, lineHeight: 1.7, color: T.ink }}>{a.analogy}</div>
             </div>
           ))}
         </div>
       </div>
 
       <Card title="SCF Algorithms" color={T.accent}>
-        <div style={{ fontSize: 12, lineHeight: 1.8, color: T.ink }}>
+        <div style={{ fontSize: 14.5, lineHeight: 1.8, color: T.ink }}>
           The <strong style={{ color: T.accent }}>ALGO</strong> tag controls which iterative algorithm
           solves the Kohn-Sham equations at each SCF step. The goal: minimize the energy functional
           with respect to orbital coefficients.
@@ -992,22 +1016,22 @@ function SecAlgo() {
       </Card>
 
       <Card title={`Animation: ${sel.label}`} color={sel.color}>
-        <div style={{ fontSize: 11, color: T.muted, marginBottom: 6 }}>
+        <div style={{ fontSize: 13.5, lineHeight: 1.65, color: T.muted, marginBottom: 6 }}>
           {algo === "Normal" ? "Davidson: careful probing in many directions before each step" :
            algo === "Fast" ? "Fast: starts careful (Davidson), then switches to quick sliding (RMM-DIIS)" :
            algo === "VeryFast" ? "VeryFast: rockets toward minimum but may overshoot and oscillate" :
            "All-bands CG: zigzag path — alternating conjugate directions, many small steps"}
         </div>
-        <svg viewBox="0 0 400 180" style={{ width: "100%", maxWidth: 440, display: "block", background: "var(--paper-2)", borderRadius: 10, border: "1px solid var(--line)" }}>
-          <path d="M0,30 Q100,40 150,80 Q200,130 250,140 Q300,130 350,80 Q400,40 400,30" fill={tint(sel.color, "08")} stroke={tint(sel.color, "30")} strokeWidth={1.5} />
-          <circle cx={250} cy={140} r={4} fill={T.xc} />
-          <text x={250} y={158} textAnchor="middle" fontSize={9} fill={T.xc} fontWeight="500">E_min</text>
+        <svg viewBox="0 0 400 194" style={{ width: "100%", maxWidth: 460, display: "block", background: "var(--paper-2)", borderRadius: 10, border: "1px solid var(--line)" }}>
+          <path d="M0,42 Q100,52 150,92 Q200,142 250,152 Q300,142 350,92 Q400,52 400,42" fill={tint(sel.color, "08")} stroke={tint(sel.color, "30")} strokeWidth={1.5} />
+          <circle cx={250} cy={152} r={4} fill={T.xc} />
+          <text x={250} y={174} textAnchor="middle" fontSize={12} fill={T.xc} fontWeight="500">{svgFx("E_min")}</text>
 
           {algo === "Normal" && (() => {
             const phase = aFrame % 120;
             const step = Math.floor(phase / 30);
             const subPhase = (phase % 30) / 30;
-            const positions = [{x:60, y:42}, {x:120, y:65}, {x:180, y:110}, {x:230, y:142}];
+            const positions = [{x:60, y:54}, {x:120, y:77}, {x:180, y:122}, {x:230, y:154}];
             const pos = positions[Math.min(step, positions.length - 1)];
             const nextPos = positions[Math.min(step + 1, positions.length - 1)];
             const cx = pos.x + (nextPos.x - pos.x) * subPhase;
@@ -1023,7 +1047,7 @@ function SecAlgo() {
                   <circle key={i} cx={p.x} cy={p.y} r={3} fill={tint(T.main, "40")} />
                 ))}
                 <circle cx={cx} cy={cy} r={7} fill={T.main} />
-                <text x={cx} y={cy - 12} textAnchor="middle" fontSize={8} fill={T.main} fontWeight="500">probe {step + 1}</text>
+                <text x={cx} y={cy - 14} textAnchor="middle" fontSize={12} fill={T.main} fontWeight="500">probe {step + 1}</text>
               </g>
             );
           })()}
@@ -1036,20 +1060,20 @@ function SecAlgo() {
             if (isDavidson) {
               const t = phase / switchPoint;
               cx = 50 + t * 120;
-              cy = 35 + t * 60;
+              cy = 47 + t * 60;
             } else {
               const t = (phase - switchPoint) / (120 - switchPoint);
               cx = 170 + t * 80;
-              cy = 95 + t * 55 + Math.sin(t * 6) * 5;
+              cy = 107 + t * 55 + Math.sin(t * 6) * 5;
             }
             return (
               <g>
                 <polyline fill="none" stroke={tint(T.xc, "40")} strokeWidth={1.5} strokeDasharray="4,4"
-                  points="50,35 90,50 130,70 170,95" />
+                  points="50,47 90,62 130,82 170,107" />
                 {!isDavidson && <polyline fill="none" stroke={T.xc} strokeWidth={2}
-                  points={`170,85 ${cx},${cy}`} />}
-                <rect x={cx - 30} y={cy - 28} width={60} height={14} rx={4} fill={isDavidson ? tint(T.main, "20") : tint(T.accent, "20")} />
-                <text x={cx} y={cy - 18} textAnchor="middle" fontSize={8} fill={isDavidson ? T.main : T.accent} fontWeight="500">
+                  points={`170,97 ${cx},${cy}`} />}
+                <rect x={cx - 38} y={cy - 34} width={76} height={20} rx={4} fill={isDavidson ? tint(T.main, "20") : tint(T.accent, "20")} />
+                <text x={cx} y={cy - 20} textAnchor="middle" fontSize={12} fill={isDavidson ? T.main : T.accent} fontWeight="500">
                   {isDavidson ? "Davidson" : "RMM-DIIS"}
                 </text>
                 <circle cx={cx} cy={cy} r={7} fill={T.xc} />
@@ -1060,20 +1084,20 @@ function SecAlgo() {
           {algo === "VeryFast" && (() => {
             const phase = aFrame % 120;
             const t = phase / 120;
-            const cx = 350 + (250 - 350) * t + Math.sin(t * 12) * 30 * (1 - t);
-            const valleyY = 30 + 120 * Math.exp(-((cx - 250) ** 2) / 5000);
+            const cx = 344 + (250 - 344) * t + Math.sin(t * 12) * 28 * (1 - t);
+            const valleyY = 42 + 120 * Math.exp(-((cx - 250) ** 2) / 5000);
             const cy = valleyY - 5;
             return (
               <g>
                 <polyline fill="none" stroke={tint(T.accent, "50")} strokeWidth={1.5}
                   points={Array.from({length: Math.floor(phase / 2)}, (_, i) => {
                     const tt = (i * 2) / 120;
-                    const xx = 350 + (250 - 350) * tt + Math.sin(tt * 12) * 30 * (1 - tt);
-                    const yy = 30 + 120 * Math.exp(-((xx - 250) ** 2) / 5000) - 5;
+                    const xx = 344 + (250 - 344) * tt + Math.sin(tt * 12) * 28 * (1 - tt);
+                    const yy = 42 + 120 * Math.exp(-((xx - 250) ** 2) / 5000) - 5;
                     return `${xx},${yy}`;
                   }).join(" ")} />
                 <circle cx={cx} cy={cy} r={7} fill={T.accent} />
-                {t < 0.5 && <text x={cx} y={cy - 14} textAnchor="middle" fontSize={8} fill={T.warn} fontWeight="500">overshoot!</text>}
+                {t < 0.5 && <text x={Math.min(358, cx)} y={cy - 14} textAnchor="middle" fontSize={12} fill={T.warn} fontWeight="500">overshoot!</text>}
               </g>
             );
           })()}
@@ -1081,10 +1105,10 @@ function SecAlgo() {
           {algo === "All" && (() => {
             const phase = aFrame % 120;
             const zigzag = [
-              {x: 40, y: 35}, {x: 80, y: 45}, {x: 100, y: 52},
-              {x: 130, y: 62}, {x: 145, y: 72}, {x: 165, y: 88},
-              {x: 180, y: 102}, {x: 195, y: 118}, {x: 210, y: 132},
-              {x: 225, y: 142}, {x: 240, y: 147}, {x: 250, y: 150}
+              {x: 42, y: 47}, {x: 80, y: 57}, {x: 100, y: 64},
+              {x: 130, y: 74}, {x: 145, y: 84}, {x: 165, y: 100},
+              {x: 180, y: 114}, {x: 195, y: 130}, {x: 210, y: 144},
+              {x: 225, y: 154}, {x: 240, y: 159}, {x: 250, y: 162}
             ];
             const visCount = Math.min(zigzag.length, Math.floor(phase / 10) + 1);
             const pts = zigzag.slice(0, visCount);
@@ -1096,7 +1120,7 @@ function SecAlgo() {
                 {pts.map((p, i) => (
                   <circle key={i} cx={p.x} cy={p.y} r={i === pts.length - 1 ? 7 : 3} fill={i === pts.length - 1 ? T.eqn : tint(T.eqn, "50")} />
                 ))}
-                <text x={last.x} y={last.y - 12} textAnchor="middle" fontSize={8} fill={T.eqn} fontWeight="500">step {visCount}</text>
+                <text x={last.x} y={last.y - 14} textAnchor="middle" fontSize={12} fill={T.eqn} fontWeight="500">step {visCount}</text>
               </g>
             );
           })()}
@@ -1113,8 +1137,8 @@ function SecAlgo() {
               display: "flex", justifyContent: "space-between", alignItems: "center"
             }}>
               <div>
-                <div style={{ fontSize: 12, fontWeight: 500, color: algo === a.val ? a.color : T.ink }}>{a.label}</div>
-                <div style={{ fontSize: 11, color: T.muted, marginTop: 2 }}>{a.desc}</div>
+                <div style={{ fontSize: 14, fontWeight: 500, color: algo === a.val ? a.color : T.ink }}>{a.label}</div>
+                <div style={{ fontSize: 13.5, lineHeight: 1.65, color: T.muted, marginTop: 2 }}>{a.desc}</div>
               </div>
               <div style={{ fontSize: 18, fontWeight: 500, color: a.color, minWidth: 50, textAlign: "right" }}>
                 ~{a.iters}
@@ -1124,41 +1148,41 @@ function SecAlgo() {
         </div>
 
         {/* Convergence plot */}
-        <div style={{ fontSize: 12, fontWeight: 500, color: sel.color, marginBottom: 6 }}>
+        <div style={{ fontSize: 14, fontWeight: 500, color: sel.color, marginBottom: 6 }}>
           Convergence: {sel.label}
         </div>
-        <svg viewBox={`0 0 ${plotW + 50} ${plotH + 30}`} style={{
-          width: "100%", maxWidth: 380, margin: "0 auto", display: "block",
+        <svg viewBox="0 0 385 175" style={{
+          width: "100%", maxWidth: 440, margin: "0 auto", display: "block",
           background: tint(sel.color, "03"), borderRadius: 12
         }}>
-          <text x={plotW / 2 + 25} y={plotH + 26} textAnchor="middle" fontSize={10} fill={T.muted}>
+          <text x={padL + plotW / 2} y={plotH + 30} textAnchor="middle" fontSize={13} fill={T.muted}>
             SCF iteration
           </text>
-          <line x1={30} y1={plotH} x2={plotW + 30} y2={plotH} stroke={T.border} strokeWidth={1} />
-          <line x1={30} y1={0} x2={30} y2={plotH} stroke={T.border} strokeWidth={1} />
-          <text x={12} y={plotH / 2} textAnchor="middle" fontSize={9} fill={T.muted}
-            transform={`rotate(-90, 12, ${plotH / 2})`}>log₁₀(ΔE)</text>
+          <line x1={padL} y1={plotH} x2={padL + plotW} y2={plotH} stroke={T.border} strokeWidth={1} />
+          <line x1={padL} y1={8} x2={padL} y2={plotH} stroke={T.border} strokeWidth={1} />
+          <text x={16} y={plotH / 2 + 4} textAnchor="middle" fontSize={12.5} fill={T.muted}
+            transform={`rotate(-90, 16, ${plotH / 2 + 4})`}>log₁₀(ΔE)</text>
 
           {/* EDIFF threshold line */}
-          <line x1={30} y1={plotH * 0.6} x2={plotW + 30} y2={plotH * 0.6}
+          <line x1={padL} y1={plotH * 0.6} x2={padL + plotW} y2={plotH * 0.6}
             stroke={tint(T.warn, "40")} strokeWidth={1} strokeDasharray="4,4" />
-          <text x={plotW + 34} y={plotH * 0.6 + 4} fontSize={8} fill={T.warn}>EDIFF</text>
+          <text x={padL + plotW + 6} y={plotH * 0.6 + 4} fontSize={12} fill={T.warn}>EDIFF</text>
 
           {/* Convergence curve */}
           <polyline fill="none" stroke={sel.color} strokeWidth={2.5}
             points={sel.convergence.map((v, i) => {
-              const x = 30 + (i / (sel.convergence.length - 1)) * plotW;
+              const x = padL + (i / (sel.convergence.length - 1)) * plotW;
               const logV = Math.log10(Math.max(v, 1e-8));
-              const y = plotH - ((-logV) / 8) * plotH;
-              return `${x},${Math.max(2, Math.min(plotH - 2, y))}`;
+              const y = plotH - ((-logV) / 8) * (plotH - 12);
+              return `${x},${Math.max(10, Math.min(plotH - 4, y))}`;
             }).join(" ")} />
 
           {sel.convergence.map((v, i) => {
-            const x = 30 + (i / (sel.convergence.length - 1)) * plotW;
+            const x = padL + (i / (sel.convergence.length - 1)) * plotW;
             const logV = Math.log10(Math.max(v, 1e-8));
-            const y = plotH - ((-logV) / 8) * plotH;
+            const y = plotH - ((-logV) / 8) * (plotH - 12);
             return (
-              <circle key={i} cx={x} cy={Math.max(2, Math.min(plotH - 2, y))} r={3}
+              <circle key={i} cx={x} cy={Math.max(10, Math.min(plotH - 4, y))} r={3}
                 fill={sel.color} opacity={0.7} />
             );
           })}
@@ -1188,7 +1212,7 @@ function SecAlgo() {
       </Card>
 
       <Card title="How Each Algorithm Works — Step by Step with Numbers" color={T.accent}>
-        <div style={{ fontSize: 12, lineHeight: 1.8, color: T.ink, marginBottom: 10 }}>
+        <div style={{ fontSize: 14.5, lineHeight: 1.8, color: T.ink, marginBottom: 10 }}>
           Imagine you have a 3×3 Hamiltonian matrix (a toy version of the real 2700×2700 matrix).
           You need the lowest eigenvalue (ground state energy). Here's how each ALGO approaches it:
         </div>
@@ -1264,20 +1288,20 @@ function SecEdiff() {
   return (
     <div style={{ display: "flex", flexDirection: "column", gap: 14 }}>
       <div style={{ background: "var(--paper-2)", border: "1.5px solid color-mix(in srgb, var(--ch-accent) 20%, transparent)", borderRadius: 10, padding: "12px 16px" }}>
-        <div style={{ fontSize: 12, fontWeight: 500, color: "var(--ch-accent)", marginBottom: 4 }}>Simple Analogy</div>
-        <div style={{ fontSize: 12, lineHeight: 1.8, color: T.ink }}>
+        <div style={{ fontSize: 13.5, fontWeight: 500, color: "var(--ch-accent)", marginBottom: 4 }}>Simple Analogy</div>
+        <div style={{ fontSize: 14.5, lineHeight: 1.8, color: T.ink }}>
           DFT has two nested loops, like focusing a camera on a moving target. <strong>EDIFF</strong> (inner loop): how sharp the focus needs to be each time you take a photo {"\u2014"} 10{"\u207B\u2076"} eV means the energy must settle to within a millionth of an eV before you trust it. <strong>EDIFFG</strong> (outer loop): how still the target needs to be before you stop {"\u2014"} it controls when the atoms have relaxed enough. Tighter values = sharper results but more computation steps.
         </div>
       </div>
 
       <Card title="Nested Convergence Loops" color={T.main}>
-        <div style={{ fontSize: 11, color: T.muted, marginBottom: 6 }}>Inner SCF loop converges electrons (fast), then outer ionic loop moves atoms (slow)</div>
-        <svg viewBox="0 0 400 150" style={{ width: "100%", maxWidth: 440, display: "block", background: "var(--paper-2)", borderRadius: 10, border: "1px solid var(--line)" }}>
+        <div style={{ fontSize: 13.5, lineHeight: 1.65, color: T.muted, marginBottom: 6 }}>Inner SCF loop converges electrons (fast), then outer ionic loop moves atoms (slow)</div>
+        <svg viewBox="0 0 440 175" style={{ width: "100%", maxWidth: 480, display: "block", background: "var(--paper-2)", borderRadius: 10, border: "1px solid var(--line)" }}>
           {(() => {
             const ionicStep = Math.floor(edFrame / 45);
             const scfPhase = (edFrame % 45) / 45;
-            const scfRadius = 40 - scfPhase * 30;
-            const ionicPositions = [{x:80, y:80}, {x:160, y:65}, {x:240, y:50}, {x:300, y:40}];
+            const scfRadius = 36 - scfPhase * 26;
+            const ionicPositions = [{x:75, y:100}, {x:155, y:85}, {x:235, y:70}, {x:305, y:58}];
             const pos = ionicPositions[Math.min(ionicStep, ionicPositions.length - 1)];
             return (
               <g>
@@ -1290,12 +1314,12 @@ function SecEdiff() {
                 <circle cx={pos.x} cy={pos.y} r={scfRadius} fill="none" stroke={T.main} strokeWidth={2} opacity={0.6} />
                 <circle cx={pos.x} cy={pos.y} r={Math.max(3, scfRadius * 0.3)} fill="none" stroke={tint(T.main, "40")} strokeWidth={1} />
                 <circle cx={pos.x} cy={pos.y} r={6} fill={T.main} />
-                <text x={pos.x + scfRadius + 8} y={pos.y + 4} fontSize={9} fill={T.main} fontWeight="500">
+                <text x={pos.x} y={pos.y + scfRadius + 16} textAnchor="middle" fontSize={12} fill={T.main} fontWeight="500">
                   SCF {Math.floor(scfPhase * 15) + 1}
                 </text>
-                <text x={20} y={140} fontSize={10} fill={T.accent} fontWeight="500">Ionic step {ionicStep + 1}</text>
-                <text x={350} y={35} fontSize={9} fill={T.xc} fontWeight="500">converged</text>
-                <circle cx={340} cy={32} r={4} fill={tint(T.xc, "40")} />
+                <text x={16} y={24} fontSize={12.5} fill={T.accent} fontWeight="500">Ionic step {ionicStep + 1}</text>
+                <text x={426} y={24} textAnchor="end" fontSize={12} fill={T.xc} fontWeight="500">converged</text>
+                <circle cx={354} cy={20} r={4} fill={tint(T.xc, "40")} />
               </g>
             );
           })()}
@@ -1303,7 +1327,7 @@ function SecEdiff() {
       </Card>
 
       <Card title="SCF vs Ionic Convergence" color={T.main}>
-        <div style={{ fontSize: 12, lineHeight: 1.8, color: T.ink }}>
+        <div style={{ fontSize: 14.5, lineHeight: 1.8, color: T.ink }}>
           DFT has <strong>two nested loops</strong>:
         </div>
         <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(280px, 1fr))", gap: 10, marginTop: 8 }}>
@@ -1311,8 +1335,8 @@ function SecEdiff() {
             background: tint(T.main, "08"), border: `2px solid ${tint(T.main, "30")}`,
             borderRadius: 12, padding: "14px 16px"
           }}>
-            <div style={{ fontSize: 13, fontWeight: 500, color: T.main }}>Inner Loop (SCF)</div>
-            <div style={{ fontSize: 12, color: T.ink, marginTop: 6, lineHeight: 1.6 }}>
+            <div style={{ fontSize: 14.5, fontWeight: 500, color: T.main }}>Inner Loop (SCF)</div>
+            <div style={{ fontSize: 14, color: T.ink, marginTop: 6, lineHeight: 1.75 }}>
               Fixed ions → solve for electron density<br />
               <strong>EDIFF</strong> = energy change between SCF steps<br />
               <span style={{ fontFamily: "monospace", color: T.main }}>|E<sub>n</sub> − E<sub>n-1</sub>| {"<"} EDIFF</span>
@@ -1322,12 +1346,12 @@ function SecEdiff() {
             background: tint(T.accent, "08"), border: `2px solid ${tint(T.accent, "30")}`,
             borderRadius: 12, padding: "14px 16px"
           }}>
-            <div style={{ fontSize: 13, fontWeight: 500, color: T.accent }}>Outer Loop (Ionic)</div>
-            <div style={{ fontSize: 12, color: T.ink, marginTop: 6, lineHeight: 1.6 }}>
+            <div style={{ fontSize: 14.5, fontWeight: 500, color: T.accent }}>Outer Loop (Ionic)</div>
+            <div style={{ fontSize: 14, color: T.ink, marginTop: 6, lineHeight: 1.75 }}>
               Move ions using forces → re-solve SCF<br />
               <strong>EDIFFG</strong> = force/energy threshold<br />
               <span style={{ fontFamily: "monospace", color: T.accent }}>
-                {ediffg < 0 ? "|F_max|" : "ΔE"} {"<"} |EDIFFG|
+                {ediffg < 0 ? <>|F<sub>max</sub>|</> : "ΔE"} {"<"} |EDIFFG|
               </span>
             </div>
           </div>
@@ -1340,17 +1364,17 @@ function SecEdiff() {
           desc={`~${cur.steps} SCF steps — ${cur.desc}`} />
 
         <div style={{ display: "flex", gap: 4, alignItems: "center", padding: "8px 0" }}>
-          <div style={{ fontSize: 11, color: T.muted, width: 60 }}>Precision:</div>
+          <div style={{ fontSize: 12.5, color: T.muted, width: 72 }}>Precision:</div>
           {[-4, -5, -6, -7, -8].map(e => (
             <div key={e} onClick={() => setEdiff(e)} style={{
               flex: 1, padding: "8px 4px", borderRadius: 8, textAlign: "center", cursor: "pointer",
               background: ediff === e ? tint(T.main, "15") : tint(T.main, "05"),
               border: `1.5px solid ${ediff === e ? T.main : T.border}`
             }}>
-              <div style={{ fontSize: 10, fontWeight: 500, color: ediff === e ? T.main : T.muted }}>
+              <div style={{ fontSize: 12.5, fontWeight: 500, color: ediff === e ? T.main : T.muted }}>
                 10<sup>{e}</sup>
               </div>
-              <div style={{ fontSize: 8, color: T.muted, marginTop: 2 }}>
+              <div style={{ fontSize: 12, color: T.muted, marginTop: 2 }}>
                 {e === -4 ? "rough" : e === -5 ? "ok" : e === -6 ? "std" : e === -7 ? "tight" : "ref"}
               </div>
             </div>
@@ -1359,7 +1383,7 @@ function SecEdiff() {
       </Card>
 
       <Card title="EDIFFG — Ionic Convergence" color={T.accent}>
-        <div style={{ fontSize: 12, lineHeight: 1.7, color: T.ink, marginBottom: 10 }}>
+        <div style={{ fontSize: 14.5, lineHeight: 1.8, color: T.ink, marginBottom: 10 }}>
           <strong style={{ color: T.accent }}>EDIFFG {"<"} 0:</strong> converge on <em>forces</em> (recommended) — |ediffg| = max force (eV/Å)<br />
           <strong style={{ color: T.accent }}>EDIFFG {">"} 0:</strong> converge on <em>energy change</em> — less reliable
         </div>
@@ -1380,9 +1404,9 @@ function SecEdiff() {
               textAlign: "center", padding: "10px 8px", borderRadius: 10, cursor: "pointer",
               background: tint(item.color, "08"), border: `1.5px solid ${tint(item.color, "20")}`
             }}>
-              <div style={{ fontSize: 11, fontWeight: 500, color: item.color }}>{item.label}</div>
-              <div style={{ fontSize: 14, fontWeight: 500, fontFamily: "monospace", color: T.ink }}>{item.val}</div>
-              <div style={{ fontSize: 10, color: T.muted }}>{item.desc}</div>
+              <div style={{ fontSize: 13, fontWeight: 500, color: item.color }}>{item.label}</div>
+              <div style={{ fontSize: 15, fontWeight: 500, fontFamily: "monospace", color: T.ink }}>{item.val}</div>
+              <div style={{ fontSize: 12.5, color: T.muted }}>{item.desc}</div>
             </div>
           ))}
         </div>
@@ -1420,33 +1444,33 @@ function SecIbrion() {
   return (
     <div style={{ display: "flex", flexDirection: "column", gap: 14 }}>
       <div style={{ background: "var(--paper-2)", border: "1.5px solid color-mix(in srgb, var(--ch-accent) 20%, transparent)", borderRadius: 10, padding: "12px 16px" }}>
-        <div style={{ fontSize: 12, fontWeight: 500, color: "var(--ch-accent)", marginBottom: 4 }}>Simple Analogy</div>
-        <div style={{ fontSize: 12, lineHeight: 1.8, color: T.ink }}>
+        <div style={{ fontSize: 13.5, fontWeight: 500, color: "var(--ch-accent)", marginBottom: 4 }}>Simple Analogy</div>
+        <div style={{ fontSize: 14.5, lineHeight: 1.8, color: T.ink }}>
           After solving for electrons (SCF), you need to move the atoms to their lowest-energy positions. <strong>IBRION</strong> controls how atoms move. Think of placing a ball on a hilly surface: <strong>IBRION = 2</strong> (Conjugate Gradient) rolls the ball downhill step by step {"\u2014"} always works, standard choice. <strong>IBRION = 1</strong> (Quasi-Newton) remembers the shape of the hill from previous steps and takes smarter jumps {"\u2014"} faster near the bottom but can overshoot. <strong>IBRION = 5/6</strong> don{"'"}t relax at all {"\u2014"} they wiggle each atom slightly to measure the hill{"'"}s curvature (phonons, elastic constants). <strong>NSW</strong> = maximum number of steps allowed.
         </div>
       </div>
 
       <Card title="Ionic Relaxation Animation" color={T.warm}>
-        <div style={{ fontSize: 11, color: T.muted, marginBottom: 6 }}>
+        <div style={{ fontSize: 13.5, lineHeight: 1.65, color: T.muted, marginBottom: 6 }}>
           {ibrion === 2 ? "Conjugate Gradient: steady downhill steps with line minimization" :
            ibrion === 1 ? "Quasi-Newton: uses history to take smarter, larger steps" :
            ibrion === -1 ? "No movement — atoms stay fixed (single-point calculation)" :
            "Finite differences: wiggle each atom to measure curvature (forces)"}
         </div>
-        <svg viewBox="0 0 400 170" style={{ width: "100%", maxWidth: 440, display: "block", background: "var(--paper-2)", borderRadius: 10, border: "1px solid var(--line)" }}>
-          <path d="M10,20 Q80,30 140,60 Q200,110 260,130 Q310,120 350,90 Q380,60 400,20" fill={tint(T.warm, "08")} stroke={tint(T.warm, "30")} strokeWidth={1.5} />
-          <circle cx={260} cy={130} r={4} fill={T.xc} />
-          <text x={260} y={148} textAnchor="middle" fontSize={9} fill={T.xc} fontWeight="500">E_min</text>
+        <svg viewBox="0 0 400 188" style={{ width: "100%", maxWidth: 460, display: "block", background: "var(--paper-2)", borderRadius: 10, border: "1px solid var(--line)" }}>
+          <path d="M10,34 Q80,44 140,74 Q200,124 260,144 Q310,134 350,104 Q380,74 400,34" fill={tint(T.warm, "08")} stroke={tint(T.warm, "30")} strokeWidth={1.5} />
+          <circle cx={260} cy={144} r={4} fill={T.xc} />
+          <text x={260} y={178} textAnchor="middle" fontSize={12} fill={T.xc} fontWeight="500">{svgFx("E_min")}</text>
 
           {ibrion === -1 && (
             <g>
-              <circle cx={100} cy={55} r={8} fill={T.muted} />
-              <text x={100} y={78} textAnchor="middle" fontSize={10} fill={T.muted} fontWeight="500">fixed (no relaxation)</text>
+              <circle cx={100} cy={69} r={8} fill={T.muted} />
+              <text x={100} y={96} textAnchor="middle" fontSize={12} fill={T.muted} fontWeight="500">fixed (no relaxation)</text>
             </g>
           )}
 
           {ibrion === 2 && (() => {
-            const steps = [{x:50, y:22}, {x:100, y:45}, {x:150, y:70}, {x:200, y:100}, {x:240, y:125}, {x:260, y:130}];
+            const steps = [{x:50, y:36}, {x:100, y:59}, {x:150, y:84}, {x:200, y:114}, {x:240, y:139}, {x:260, y:144}];
             const visCount = Math.min(steps.length, Math.floor(ibFrame / 25) + 1);
             const pts = steps.slice(0, visCount);
             const last = pts[pts.length - 1];
@@ -1454,13 +1478,13 @@ function SecIbrion() {
               <g>
                 {pts.length > 1 && <polyline fill="none" stroke={tint(T.xc, "60")} strokeWidth={1.5} points={pts.map(p => `${p.x},${p.y}`).join(" ")} />}
                 {pts.map((p, i) => <circle key={i} cx={p.x} cy={p.y} r={i === pts.length - 1 ? 7 : 3} fill={i === pts.length - 1 ? T.xc : tint(T.xc, "40")} />)}
-                <text x={last.x} y={last.y - 14} textAnchor="middle" fontSize={8} fill={T.xc} fontWeight="500">CG step {visCount}</text>
+                <text x={Math.max(46, last.x)} y={last.y - 14} textAnchor="middle" fontSize={12} fill={T.xc} fontWeight="500">CG step {visCount}</text>
               </g>
             );
           })()}
 
           {ibrion === 1 && (() => {
-            const steps = [{x:50, y:22}, {x:160, y:75}, {x:245, y:127}, {x:260, y:130}];
+            const steps = [{x:50, y:36}, {x:160, y:89}, {x:245, y:141}, {x:260, y:144}];
             const visCount = Math.min(steps.length, Math.floor(ibFrame / 35) + 1);
             const pts = steps.slice(0, visCount);
             const last = pts[pts.length - 1];
@@ -1468,26 +1492,26 @@ function SecIbrion() {
               <g>
                 {pts.length > 1 && <polyline fill="none" stroke={tint(T.eqn, "60")} strokeWidth={1.5} points={pts.map(p => `${p.x},${p.y}`).join(" ")} />}
                 {pts.map((p, i) => <circle key={i} cx={p.x} cy={p.y} r={i === pts.length - 1 ? 7 : 3} fill={i === pts.length - 1 ? T.eqn : tint(T.eqn, "40")} />)}
-                <text x={last.x} y={last.y - 14} textAnchor="middle" fontSize={8} fill={T.eqn} fontWeight="500">QN step {visCount}</text>
+                <text x={Math.max(46, last.x)} y={last.y - 14} textAnchor="middle" fontSize={12} fill={T.eqn} fontWeight="500">QN step {visCount}</text>
               </g>
             );
           })()}
 
           {(ibrion === 5 || ibrion === 6) && (() => {
             const atomX = 260;
-            const atomY = 130;
+            const atomY = 144;
             const disp = 15 * Math.sin(ibFrame * 0.12);
             return (
               <g>
                 <circle cx={atomX + disp} cy={atomY} r={7} fill={T.accent} />
                 <line x1={atomX - 18} y1={atomY} x2={atomX + 18} y2={atomY} stroke={tint(T.accent, "40")} strokeWidth={1} strokeDasharray="3,3" />
-                <text x={atomX} y={atomY - 18} textAnchor="middle" fontSize={9} fill={T.accent} fontWeight="500">
+                <text x={atomX} y={atomY - 20} textAnchor="middle" fontSize={12} fill={T.accent} fontWeight="500">
                   {ibrion === 5 ? "measuring force constants" : "measuring elastic response"}
                 </text>
                 <line x1={atomX} y1={atomY + 12} x2={atomX + 15} y2={atomY + 12} stroke={T.warn} strokeWidth={1.5} />
                 <line x1={atomX} y1={atomY + 12} x2={atomX - 15} y2={atomY + 12} stroke={T.warn} strokeWidth={1.5} />
-                <text x={atomX + 20} y={atomY + 16} fontSize={8} fill={T.warn}>+{"\u03B4"}</text>
-                <text x={atomX - 28} y={atomY + 16} fontSize={8} fill={T.warn}>-{"\u03B4"}</text>
+                <text x={atomX + 20} y={atomY + 16} fontSize={12} fill={T.warn}>+{"\u03B4"}</text>
+                <text x={atomX - 20} y={atomY + 16} textAnchor="end" fontSize={12} fill={T.warn}>-{"\u03B4"}</text>
               </g>
             );
           })()}
@@ -1495,7 +1519,7 @@ function SecIbrion() {
       </Card>
 
       <Card title="Ionic Relaxation Methods" color={T.warm}>
-        <div style={{ fontSize: 12, lineHeight: 1.8, color: T.ink }}>
+        <div style={{ fontSize: 14.5, lineHeight: 1.8, color: T.ink }}>
           <strong style={{ color: T.warm }}>IBRION</strong> controls how ions are moved between
           SCF cycles. <strong style={{ color: T.warm }}>NSW</strong> sets the maximum number of
           ionic steps (0 = single-point, 50-100 for relaxation).
@@ -1510,10 +1534,10 @@ function SecIbrion() {
               background: ibrion === m.val ? tint(m.color, "12") : T.surface,
               border: `1.5px solid ${ibrion === m.val ? m.color : T.border}`
             }}>
-              <div style={{ fontSize: 12, fontWeight: 500, color: ibrion === m.val ? m.color : T.ink }}>
+              <div style={{ fontSize: 14, fontWeight: 500, color: ibrion === m.val ? m.color : T.ink }}>
                 {m.label}
               </div>
-              <div style={{ fontSize: 11, color: T.muted, marginTop: 2 }}>{m.desc}</div>
+              <div style={{ fontSize: 13.5, lineHeight: 1.7, color: T.muted, marginTop: 2 }}>{m.desc}</div>
             </div>
           ))}
         </div>
@@ -1528,14 +1552,14 @@ function SecIbrion() {
               background: tint(sel.color, "06") 
             }}>
               <div style={{
-                width: 22, height: 22, borderRadius: "50%", flexShrink: 0,
+                width: 24, height: 24, borderRadius: "50%", flexShrink: 0,
                 background: sel.color, color: "var(--ch-on-accent)", display: "flex",
                 alignItems: "center", justifyContent: "center",
-                fontSize: 11, fontWeight: 500
+                fontSize: 12.5, fontWeight: 500
               }}>
                 {i + 1}
               </div>
-              <div style={{ fontSize: 12, color: T.ink, lineHeight: 1.6 }}>{step}</div>
+              <div style={{ fontSize: 14, color: T.ink, lineHeight: 1.7 }}>{step}</div>
             </div>
           ))}
         </div>
@@ -1546,11 +1570,11 @@ function SecIbrion() {
 
       <Card title="ISIF — What Gets Relaxed?" color={T.eqn}>
         <div style={{ overflowX: "auto" }}>
-          <table style={{ width: "100%", borderCollapse: "collapse", fontSize: 12 }}>
+          <table style={{ width: "100%", borderCollapse: "collapse", fontSize: 13 }}>
             <thead>
               <tr style={{ borderBottom: `2px solid ${tint(T.eqn, "30")}` }}>
                 {["ISIF", "Forces", "Stress", "Ions", "Cell Shape", "Cell Volume", "Use Case"].map(h => (
-                  <th key={h} style={{ padding: "6px 6px", textAlign: "center", color: T.eqn, fontWeight: 500, fontSize: 11 }}>{h}</th>
+                  <th key={h} style={{ padding: "6px 6px", textAlign: "center", color: T.eqn, fontWeight: 500, fontSize: 12.5 }}>{h}</th>
                 ))}
               </tr>
             </thead>
@@ -1567,7 +1591,7 @@ function SecIbrion() {
                   {[row.f, row.s, row.i, row.sh, row.v].map((v, j) => (
                     <td key={j} style={{ padding: "6px", textAlign: "center", color: v === "✓" ? T.xc : T.warn }}>{v}</td>
                   ))}
-                  <td style={{ padding: "6px", fontSize: 11, color: T.muted }}>{row.use}</td>
+                  <td style={{ padding: "6px", fontSize: 12.5, color: T.muted }}>{row.use}</td>
                 </tr>
               ))}
             </tbody>
@@ -1583,14 +1607,14 @@ function SecPrec() {
   return (
     <div style={{ display: "flex", flexDirection: "column", gap: 14 }}>
       <div style={{ background: "var(--paper-2)", border: "1.5px solid color-mix(in srgb, var(--ch-accent) 20%, transparent)", borderRadius: 10, padding: "12px 16px" }}>
-        <div style={{ fontSize: 12, fontWeight: 500, color: "var(--ch-accent)", marginBottom: 4 }}>Simple Analogy</div>
-        <div style={{ fontSize: 12, lineHeight: 1.8, color: T.ink }}>
+        <div style={{ fontSize: 13.5, fontWeight: 500, color: "var(--ch-accent)", marginBottom: 4 }}>Simple Analogy</div>
+        <div style={{ fontSize: 14.5, lineHeight: 1.8, color: T.ink }}>
           Think of PREC as choosing between a low-resolution and high-resolution camera. <strong>Normal</strong> is like a 720p camera — fine for viewing the big picture but blurs fine details. <strong>Accurate</strong> is 4K — every detail is sharp. The FFT grid is the pixel count: more grid points = more pixels = no aliasing artifacts. For forces and phonons, you need every pixel to be right.
         </div>
       </div>
 
       <Card title="What PREC Controls" color={T.warn}>
-        <div style={{ fontSize: 12, lineHeight: 1.8, color: T.ink, marginBottom: 10 }}>
+        <div style={{ fontSize: 14.5, lineHeight: 1.8, color: T.ink, marginBottom: 10 }}>
           <strong style={{ color: T.warn }}>Prec</strong> sets the FFT grid density used to represent the charge density and potentials in real space.
         </div>
         <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
@@ -1601,18 +1625,18 @@ function SecPrec() {
           ].map(item => (
             <div key={item.prec} style={{ padding: "3px 0" }}>
               <div style={{ display: "flex", justifyContent: "space-between", marginBottom: 4 }}>
-                <div style={{ fontSize: 13, fontWeight: 500, color: item.color, fontFamily: "monospace" }}>PREC = {item.prec}</div>
-                <div style={{ fontSize: 11, color: item.color }}>{item.grid}</div>
+                <div style={{ fontSize: 14, fontWeight: 500, color: item.color, fontFamily: "monospace" }}>PREC = {item.prec}</div>
+                <div style={{ fontSize: 12.5, color: item.color }}>{fx(item.grid)}</div>
               </div>
-              <div style={{ fontSize: 11, color: T.ink, lineHeight: 1.7 }}>{item.desc}</div>
-              <div style={{ fontSize: 11, color: T.muted, marginTop: 4, fontStyle: "italic" }}>When to use: {item.when}</div>
+              <div style={{ fontSize: 14, color: T.ink, lineHeight: 1.75 }}>{item.desc}</div>
+              <div style={{ fontSize: 13, color: T.muted, marginTop: 4, fontStyle: "italic" }}>When to use: {item.when}</div>
             </div>
           ))}
         </div>
       </Card>
 
       <Card title="Wrap-Around Error — Why PREC Matters" color={T.warn}>
-        <div style={{ fontSize: 12, lineHeight: 1.8, color: T.ink, marginBottom: 10 }}>
+        <div style={{ fontSize: 14.5, lineHeight: 1.8, color: T.ink, marginBottom: 10 }}>
           When you multiply two functions on an FFT grid (e.g., density × potential), high-frequency components can alias into low frequencies if the grid is too coarse. This is called <strong>wrap-around error</strong>.
         </div>
         <div style={mathBlock}>
@@ -1631,7 +1655,7 @@ function SecPrec() {
       </Card>
 
       <Card title="Recommendation" color={T.basis}>
-        <div style={{ fontSize: 12, lineHeight: 1.8, color: T.ink }}>
+        <div style={{ fontSize: 14.5, lineHeight: 1.8, color: T.ink }}>
           <strong style={{ color: T.basis }}>Always use prec = Accurate</strong> for production calculations. The ~10% speed cost is negligible compared to the risk of publishing wrong phonon frequencies or incorrect phase stability.
           The only exception: quick pre-relaxations where you just need atoms roughly in place before a final Accurate run.
         </div>
@@ -1645,26 +1669,26 @@ function SecLreal() {
   return (
     <div style={{ display: "flex", flexDirection: "column", gap: 14 }}>
       <div style={{ background: "var(--paper-2)", border: "1.5px solid color-mix(in srgb, var(--ch-accent) 20%, transparent)", borderRadius: 10, padding: "12px 16px" }}>
-        <div style={{ fontSize: 12, fontWeight: 500, color: "var(--ch-accent)", marginBottom: 4 }}>Simple Analogy</div>
-        <div style={{ fontSize: 12, lineHeight: 1.8, color: T.ink }}>
+        <div style={{ fontSize: 13.5, fontWeight: 500, color: "var(--ch-accent)", marginBottom: 4 }}>Simple Analogy</div>
+        <div style={{ fontSize: 14.5, lineHeight: 1.8, color: T.ink }}>
           PAW projections compute how much of each atomic orbital is "inside" each atom. <strong>Lreal = .false.</strong> does this calculation exactly using all plane waves (reciprocal space). <strong>Lreal = Auto</strong> approximates the same thing by only looking within a sphere around each atom (real space) — much faster for big cells, but the sphere has a finite radius, so you miss contributions from the edges. For small cells, the sphere overlaps with its own periodic image, causing errors.
         </div>
       </div>
 
       <Card title="LREAL: Real vs Reciprocal Space Projections" color={T.eqn}>
-        <div style={{ fontSize: 12, lineHeight: 1.8, color: T.ink, marginBottom: 10 }}>
-          The PAW method needs to evaluate overlap integrals {"<"}p_i|ψ_nk{">"} between projector functions p_i and KS orbitals.
+        <div style={{ fontSize: 14.5, lineHeight: 1.8, color: T.ink, marginBottom: 10 }}>
+          The PAW method needs to evaluate overlap integrals {"⟨"}p<sub>i</sub>|ψ<sub>nk</sub>{"⟩"} between projector functions p<sub>i</sub> and KS orbitals.
         </div>
         <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
           {[
             { val: ".FALSE.", desc: "Compute projections in reciprocal space. Exact — no truncation error. Cost scales as N_pw × N_proj. Dominant cost for small cells.", when: "< 20 atoms. Always for phonons, elastic constants, and high-precision work.", color: T.eqn },
-            { val: "Auto", desc: "Compute projections in real space within a cutoff sphere around each atom. The radius is set automatically. Scales as N_atoms × N_grid_in_sphere. Much faster for large cells.", when: "> 50 atoms. MD runs, large supercell relaxations, defect calculations.", color: T.accent },
+            { val: "Auto", desc: "Compute projections in real space within a cutoff sphere around each atom. The radius is set automatically. Scales as N_atoms × N_{grid in sphere}. Much faster for large cells.", when: "> 50 atoms. MD runs, large supercell relaxations, defect calculations.", color: T.accent },
             { val: ".TRUE.", desc: "Same as Auto but with a user-defined (or default) cutoff. Rarely used — Auto picks good cutoffs automatically.", when: "Almost never. Use Auto instead.", color: T.muted },
           ].map(item => (
             <div key={item.val} style={{ padding: "3px 0" }}>
-              <div style={{ fontSize: 13, fontWeight: 500, color: item.color, fontFamily: "monospace", marginBottom: 4 }}>LREAL = {item.val}</div>
-              <div style={{ fontSize: 11, color: T.ink, lineHeight: 1.7 }}>{item.desc}</div>
-              <div style={{ fontSize: 11, color: T.muted, marginTop: 4, fontStyle: "italic" }}>When: {item.when}</div>
+              <div style={{ fontSize: 14, fontWeight: 500, color: item.color, fontFamily: "monospace", marginBottom: 4 }}>LREAL = {item.val}</div>
+              <div style={{ fontSize: 14, color: T.ink, lineHeight: 1.75 }}>{fx(item.desc)}</div>
+              <div style={{ fontSize: 13, color: T.muted, marginTop: 4, fontStyle: "italic" }}>When: {item.when}</div>
             </div>
           ))}
         </div>
@@ -1699,8 +1723,8 @@ function SecLreal() {
             { q: "Are you computing phonons or elastic constants?", a: "→ LREAL = .FALSE. regardless of cell size", color: T.warn },
           ].map((item, i) => (
             <div key={i} style={{ display: "flex", gap: 8, alignItems: "center", background: tint(item.color, "06"), borderRadius: 8, padding: "8px 12px", border: `1px solid ${tint(item.color, "18")}` }}>
-              <div style={{ fontSize: 11, fontWeight: 500, color: item.color, minWidth: 220 }}>{item.q}</div>
-              <div style={{ fontSize: 11, color: T.ink }}>{item.a}</div>
+              <div style={{ fontSize: 13, fontWeight: 500, color: item.color, minWidth: 240 }}>{item.q}</div>
+              <div style={{ fontSize: 13, color: T.ink }}>{item.a}</div>
             </div>
           ))}
         </div>
@@ -1714,14 +1738,14 @@ function SecReciprocal() {
   return (
     <div style={{ display: "flex", flexDirection: "column", gap: 14 }}>
       <div style={{ background: "var(--paper-2)", border: "1.5px solid color-mix(in srgb, var(--ch-accent) 20%, transparent)", borderRadius: 10, padding: "12px 16px" }}>
-        <div style={{ fontSize: 12, fontWeight: 500, color: "var(--ch-accent)", marginBottom: 4 }}>Why Reciprocal Space?</div>
-        <div style={{ fontSize: 12, lineHeight: 1.8, color: T.ink }}>
+        <div style={{ fontSize: 13.5, fontWeight: 500, color: "var(--ch-accent)", marginBottom: 4 }}>Why Reciprocal Space?</div>
+        <div style={{ fontSize: 14.5, lineHeight: 1.8, color: T.ink }}>
           In a periodic crystal, the electron density repeats every unit cell. Computing anything in real space means dealing with an infinite crystal. But in reciprocal space (Fourier space), periodicity becomes a discrete set of G-vectors — turning an infinite problem into a finite sum. This is why DFT codes like VASP work in reciprocal space: convolutions become multiplications, derivatives become multiplications by ik, and the Kohn-Sham equations become a matrix eigenvalue problem you can solve on a computer.
         </div>
       </div>
 
       <Card title="Real Space → Reciprocal Space: The Fourier Transform" color={T.basis}>
-        <div style={{ fontSize: 12, lineHeight: 1.8, color: T.ink, marginBottom: 10 }}>
+        <div style={{ fontSize: 14.5, lineHeight: 1.8, color: T.ink, marginBottom: 10 }}>
           Any periodic function f(r) (like electron density) can be written as a sum of plane waves:
         </div>
         <div style={{ fontFamily: "'IBM Plex Mono', ui-monospace, monospace", fontSize: 14, textAlign: "center",
@@ -1732,18 +1756,18 @@ function SecReciprocal() {
         </div>
         <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 10, marginBottom: 10 }}>
           <div style={{ padding: "3px 0" }}>
-            <div style={{ fontSize: 12, fontWeight: 500, color: T.main, marginBottom: 4 }}>Real Space</div>
-            <div style={{ fontSize: 11, color: T.ink, lineHeight: 1.7 }}>
+            <div style={{ fontSize: 14, fontWeight: 500, color: T.main, marginBottom: 4 }}>Real Space</div>
+            <div style={{ fontSize: 14, color: T.ink, lineHeight: 1.75 }}>
               • Functions defined on a 3D grid of points<br />
               • Convolution (Hartree potential) = expensive O(N²)<br />
               • Derivatives = finite differences (approximate)<br />
               • Kinetic energy = hard to compute<br />
-              • Good for: local operations (V_xc, forces)
+              • Good for: local operations (V<sub>xc</sub>, forces)
             </div>
           </div>
           <div style={{ padding: "3px 0" }}>
-            <div style={{ fontSize: 12, fontWeight: 500, color: T.basis, marginBottom: 4 }}>Reciprocal Space</div>
-            <div style={{ fontSize: 11, color: T.ink, lineHeight: 1.7 }}>
+            <div style={{ fontSize: 14, fontWeight: 500, color: T.basis, marginBottom: 4 }}>Reciprocal Space</div>
+            <div style={{ fontSize: 14, color: T.ink, lineHeight: 1.75 }}>
               • Functions stored as Fourier coefficients f̃(G)<br />
               • Convolution → simple multiplication O(N)<br />
               • Derivatives → multiply by iG (exact!)<br />
@@ -1753,15 +1777,15 @@ function SecReciprocal() {
           </div>
         </div>
         <div style={{ padding: "3px 0" }}>
-          <div style={{ fontSize: 11, fontWeight: 500, color: T.accent, marginBottom: 4 }}>The Key Insight</div>
-          <div style={{ fontSize: 11, color: T.ink, lineHeight: 1.7 }}>
-            VASP switches between real and reciprocal space using the <strong>Fast Fourier Transform (fft)</strong> — O(N log N) cost. It computes V_xc in real space (local), V_Hartree in reciprocal space (convolution → multiplication), and kinetic energy in reciprocal space (diagonal). This dual approach is the engine of every plane-wave DFT code.
+          <div style={{ fontSize: 13.5, fontWeight: 500, color: T.accent, marginBottom: 4 }}>The Key Insight</div>
+          <div style={{ fontSize: 14.5, color: T.ink, lineHeight: 1.8 }}>
+            VASP switches between real and reciprocal space using the <strong>Fast Fourier Transform (FFT)</strong> — O(N log N) cost. It computes V<sub>xc</sub> in real space (local), V<sub>Hartree</sub> in reciprocal space (convolution → multiplication), and kinetic energy in reciprocal space (diagonal). This dual approach is the engine of every plane-wave DFT code.
           </div>
         </div>
       </Card>
 
       <Card title="Complete Worked Example: Si Unit Cell" color={T.eqn}>
-        <div style={{ fontSize: 12, lineHeight: 1.8, color: T.ink, marginBottom: 8 }}>
+        <div style={{ fontSize: 14.5, lineHeight: 1.8, color: T.ink, marginBottom: 8 }}>
           Let{"'"}s convert a real-space quantity to reciprocal space step by step for a silicon unit cell.
         </div>
         <div style={mathBlock}>
@@ -1802,7 +1826,7 @@ function SecReciprocal() {
           {"  G(5,5,5): E = 7.62 × 100.4 = "}<span style={{ color: T.warn, fontWeight: 500 }}>{"765 eV  ✗ (> ENCUT=400)"}</span><br /><br />
 
           <span style={{ color: T.eqn, fontWeight: 500 }}>Step 4: Count the plane waves at ENCUT = 400 eV</span><br /><br />
-          {"  |G|_max = √(2 × 400 / 7.62) = √(104.99) = 10.25 Å⁻¹"}<br />
+          {"  |G|"}<sub>max</sub>{" = √(2 × 400 / 7.62) = √(104.99) = 10.25 Å⁻¹"}<br />
           {"  All G's inside a sphere of radius 10.25 Å⁻¹ are included"}<br />
           {"  Volume of G-sphere: (4π/3)(10.25)³ = 4510 ų⁻³"}<br />
           {"  G-points per unit volume: 1/Ω* = Ω/(2π)³ = 40.03/248.05 = 0.161"}<br />
@@ -1819,9 +1843,9 @@ function SecReciprocal() {
           {"  On an N-point grid: O(N²) operations"}<br />
           {"  For N = 64³ = 262,144: that's 6.9 × 10¹⁰ operations — impossibly slow"}<br /><br />
           <span style={{ color: T.accent, fontWeight: 500 }}>In reciprocal space (Poisson equation):</span><br />
-          {"  ∇²V_H = −4πn(r)  →  Fourier transform both sides:"}<br />
-          {"  −|G|²Ṽ_H(G) = −4π ñ(G)"}<br />
-          {"  Ṽ_H(G) = 4π ñ(G) / |G|²"}<br /><br />
+          {"  ∇²V"}<sub>H</sub>{" = −4πn(r)  →  Fourier transform both sides:"}<br />
+          {"  −|G|²Ṽ"}<sub>H</sub>{"(G) = −4π ñ(G)"}<br />
+          {"  Ṽ"}<sub>H</sub>{"(G) = 4π ñ(G) / |G|²"}<br /><br />
           {"  Just DIVIDE each Fourier coefficient by |G|²!"}<br />
           {"  Cost: O(N) — one division per G-vector"}<br />
           {"  For N = 2,700: only 2,700 divisions!"}<br /><br />
@@ -1830,7 +1854,7 @@ function SecReciprocal() {
           <span style={{ color: T.accent, fontWeight: 500 }}>Numerical example for Si:</span><br /><br />
           {"  Given: ñ(G₁₁₁) = 0.234 electrons/ų  (Fourier coeff of density)"}<br />
           {"         |G₁₁₁|² = 4.02 Å⁻²"}<br /><br />
-          {"  Ṽ_H(G₁₁₁) = 4π × 0.234 / 4.02 = "}<span style={{ color: T.basis, fontWeight: 500 }}>{"0.731 Ha·Å² = 19.9 eV·Å²"}</span><br /><br />
+          {"  Ṽ"}<sub>H</sub>{"(G₁₁₁) = 4π × 0.234 / 4.02 = "}<span style={{ color: T.basis, fontWeight: 500 }}>{"0.731 Ha·Å² = 19.9 eV·Å²"}</span><br /><br />
           {"  That's it — one multiplication and one division."}<br />
           {"  In real space, this single G-component would require"}<br />
           {"  integrating over the entire unit cell."}
@@ -1873,21 +1897,21 @@ function SecReciprocal() {
               </div>
               <div style={{ paddingBottom: 8, flex: 1 }}>
                 <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-                  <div style={{ fontSize: 11, fontWeight: 500, color: T.ink }}>{item.step}</div>
-                  <div style={{ fontSize: 9, fontWeight: 500, color: item.color, background: tint(item.color, "15"), padding: "1px 6px", borderRadius: 4 }}>{item.space}</div>
+                  <div style={{ fontSize: 13.5, fontWeight: 500, color: T.ink }}>{item.step === "7. Compute Ṽ_H(G) = 4πñ(G)/|G|²" ? <>7. Compute Ṽ<sub>H</sub>(G) = 4πñ(G)/|G|²</> : fx(item.step)}</div>
+                  <div style={{ fontSize: 12, fontWeight: 500, color: item.color, background: tint(item.color, "15"), padding: "2px 8px", borderRadius: 4 }}>{item.space}</div>
                 </div>
-                <div style={{ fontSize: 10, color: T.muted, lineHeight: 1.5 }}>{item.why}</div>
+                <div style={{ fontSize: 13, color: T.muted, lineHeight: 1.6 }}>{fx(item.why)}</div>
               </div>
             </div>
           ))}
         </div>
         <div style={{ padding: "3px 0", marginTop: 10 }}>
-          <div style={{ fontSize: 11, fontWeight: 500, color: T.main, marginBottom: 4 }}>Cost Summary for Si (2 atoms, ENCUT=400, 8×8×8 k-mesh)</div>
-          <div style={{ fontSize: 11, color: T.ink, lineHeight: 1.7 }}>
+          <div style={{ fontSize: 13.5, fontWeight: 500, color: T.main, marginBottom: 4 }}>Cost Summary for Si (2 atoms, ENCUT=400, 8×8×8 k-mesh)</div>
+          <div style={{ fontSize: 14, color: T.ink, lineHeight: 1.75 }}>
             • FFT: 4 transforms/SCF step × 2,700 PW × O(N log N) ≈ <strong>44,000 operations</strong><br />
             • Hartree: 2,700 divisions = <strong>2,700 operations</strong><br />
             • Kinetic: 2,700 multiplications = <strong>2,700 operations</strong><br />
-            • V_xc: 32³ = 32,768 grid evaluations<br />
+            • V<sub>xc</sub>: 32³ = 32,768 grid evaluations<br />
             • Diagonalization (Davidson): 2,700 × 4 bands × ~10 iterations ≈ <strong>108,000 operations</strong><br />
             <br />
             Without reciprocal space: Hartree alone would be 32,768² = <strong>1.07 billion operations</strong>.<br />
@@ -1907,32 +1931,32 @@ function SecCdTeWalkthrough() {
   return (
     <div style={{ display: "flex", flexDirection: "column", gap: 14 }}>
       <div style={{ background: "var(--paper-2)", border: "1.5px solid color-mix(in srgb, var(--ch-accent) 20%, transparent)", borderRadius: 10, padding: "12px 16px" }}>
-        <div style={{ fontSize: 12, fontWeight: 500, color: "var(--ch-accent)", marginBottom: 4 }}>What This Section Does</div>
-        <div style={{ fontSize: 12, lineHeight: 1.8, color: T.ink }}>
+        <div style={{ fontSize: 13.5, fontWeight: 500, color: "var(--ch-accent)", marginBottom: 4 }}>What This Section Does</div>
+        <div style={{ fontSize: 14.5, lineHeight: 1.8, color: T.ink }}>
           We take <strong>one CdTe unit cell (2 atoms)</strong> and walk through the <em>entire</em> DFT calculation with real numbers at every step — from choosing which electrons to treat, to the final converged energy. Nothing is skipped.
         </div>
       </div>
 
       {/* ── STEP 0: THE SYSTEM ── */}
       <Card title="Step 0 — Define the System" color={T.xc}>
-        <div style={{ fontSize: 12, lineHeight: 1.8, color: T.ink, marginBottom: 10 }}>
+        <div style={{ fontSize: 14.5, lineHeight: 1.8, color: T.ink, marginBottom: 10 }}>
           <span style={eqc(T.xc)}>CdTe zinc blende</span> (space group F4̄3m, #216)
         </div>
         <div style={{ display: "flex", flexDirection: "column", gap: 4, marginBottom: 14 }}>
-          <div style={{ display: "flex", justifyContent: "space-between", fontSize: 12, padding: "4px 0", borderBottom: `1px solid ${tint(T.border, "44")}` }}>
+          <div style={{ display: "flex", justifyContent: "space-between", fontSize: 13, padding: "4px 0", borderBottom: `1px solid ${tint(T.border, "44")}` }}>
             <span style={{ color: T.muted }}>Lattice constant</span>
             <span style={eq}><em>a</em> = 6.48 Å</span>
           </div>
-          <div style={{ display: "flex", justifyContent: "space-between", fontSize: 12, padding: "4px 0", borderBottom: `1px solid ${tint(T.border, "44")}` }}>
+          <div style={{ display: "flex", justifyContent: "space-between", fontSize: 13, padding: "4px 0", borderBottom: `1px solid ${tint(T.border, "44")}` }}>
             <span style={{ color: T.muted }}>Atoms per cell</span>
             <span style={eq}>2 &nbsp;(Cd at origin, Te at <sup>1</sup>&frasl;<sub>4</sub>, <sup>1</sup>&frasl;<sub>4</sub>, <sup>1</sup>&frasl;<sub>4</sub>)</span>
           </div>
-          <div style={{ display: "flex", justifyContent: "space-between", fontSize: 12, padding: "4px 0", borderBottom: `1px solid ${tint(T.border, "44")}` }}>
+          <div style={{ display: "flex", justifyContent: "space-between", fontSize: 13, padding: "4px 0", borderBottom: `1px solid ${tint(T.border, "44")}` }}>
             <span style={{ color: T.muted }}>Nearest-neighbor distance</span>
             <span style={eq}><em>d</em> = <sup><em>a</em>√3</sup>&frasl;<sub>4</sub> = <sup>6.48 × 1.732</sup>&frasl;<sub>4</sub> = 2.81 Å</span>
           </div>
         </div>
-        <div style={{ fontSize: 12, lineHeight: 1.8, color: T.ink, marginBottom: 6 }}>Primitive vectors (FCC):</div>
+        <div style={{ fontSize: 14, lineHeight: 1.8, color: T.ink, marginBottom: 6 }}>Primitive vectors (FCC):</div>
         <div style={mathBlock}>
           <span style={eq}><strong>a</strong><sub>1</sub> = <sup><em>a</em></sup>&frasl;<sub>2</sub>(0, 1, 1) = (0, 3.24, 3.24) Å</span><br />
           <span style={eq}><strong>a</strong><sub>2</sub> = <sup><em>a</em></sup>&frasl;<sub>2</sub>(1, 0, 1) = (3.24, 0, 3.24) Å</span><br />
@@ -1943,53 +1967,53 @@ function SecCdTeWalkthrough() {
 
       {/* ── STEP 1: CORE vs VALENCE ── */}
       <Card title="Step 1 — Split Electrons: Core vs Valence (PAW)" color={T.basis}>
-        <div style={{ fontSize: 12, lineHeight: 1.8, color: T.ink, marginBottom: 10 }}>
+        <div style={{ fontSize: 14.5, lineHeight: 1.8, color: T.ink, marginBottom: 10 }}>
           PAW pseudopotentials freeze deep core electrons and only solve for valence electrons. This is why DFT is fast — we skip most electrons.
         </div>
         <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 10, marginBottom: 14 }}>
           <div style={{ padding: "12px 14px" }}>
-            <div style={{ fontSize: 13, fontWeight: 500, color: T.xc, marginBottom: 6 }}>Cadmium (Z = 48)</div>
-            <div style={{ fontSize: 11, lineHeight: 2.0, color: T.ink }}>
+            <div style={{ fontSize: 14, fontWeight: 500, color: T.xc, marginBottom: 6 }}>Cadmium (Z = 48)</div>
+            <div style={{ fontSize: 13.5, lineHeight: 1.9, color: T.ink, textAlign: "left" }}>
               <span style={eq}>Full: 1s² 2s² 2p⁶ 3s² 3p⁶ 3d¹⁰ 4s² 4p⁶ 4d¹⁰ 5s²</span><br /><br />
               <span style={{ color: T.muted, fontWeight: 500 }}>Core (frozen):</span><br />
               <span style={eq}>1s² 2s² 2p⁶ 3s² 3p⁶ 3d¹⁰ 4s² 4p⁶</span><br />
-              = <span style={{ color: T.warn, fontWeight: 500, fontSize: 13 }}>36 electrons frozen</span><br /><br />
+              = <span style={{ color: T.warn, fontWeight: 500, fontSize: 13.5 }}>36 electrons frozen</span><br /><br />
               <span style={{ color: T.xc, fontWeight: 500 }}>Valence (DFT solves):</span><br />
-              <span style={eq}>4d¹⁰ 5s²</span> = <span style={{ color: T.xc, fontWeight: 500, fontSize: 13 }}>12 valence e⁻</span>
+              <span style={eq}>4d¹⁰ 5s²</span> = <span style={{ color: T.xc, fontWeight: 500, fontSize: 13.5 }}>12 valence e⁻</span>
             </div>
           </div>
           <div style={{ padding: "12px 14px" }}>
-            <div style={{ fontSize: 13, fontWeight: 500, color: T.eqn, marginBottom: 6 }}>Tellurium (Z = 52)</div>
-            <div style={{ fontSize: 11, lineHeight: 2.0, color: T.ink }}>
+            <div style={{ fontSize: 14, fontWeight: 500, color: T.eqn, marginBottom: 6 }}>Tellurium (Z = 52)</div>
+            <div style={{ fontSize: 13.5, lineHeight: 1.9, color: T.ink, textAlign: "left" }}>
               <span style={eq}>Full: 1s² 2s² 2p⁶ 3s² 3p⁶ 3d¹⁰ 4s² 4p⁶ 4d¹⁰ 5s² 5p⁴</span><br /><br />
               <span style={{ color: T.muted, fontWeight: 500 }}>Core (frozen):</span><br />
               <span style={eq}>1s² 2s² 2p⁶ 3s² 3p⁶ 3d¹⁰ 4s² 4p⁶ 4d¹⁰</span><br />
-              = <span style={{ color: T.warn, fontWeight: 500, fontSize: 13 }}>46 electrons frozen</span><br /><br />
+              = <span style={{ color: T.warn, fontWeight: 500, fontSize: 13.5 }}>46 electrons frozen</span><br /><br />
               <span style={{ color: T.eqn, fontWeight: 500 }}>Valence (DFT solves):</span><br />
-              <span style={eq}>5s² 5p⁴</span> = <span style={{ color: T.eqn, fontWeight: 500, fontSize: 13 }}>6 valence e⁻</span>
+              <span style={eq}>5s² 5p⁴</span> = <span style={{ color: T.eqn, fontWeight: 500, fontSize: 13.5 }}>6 valence e⁻</span>
             </div>
           </div>
         </div>
         <div style={{ padding: "12px 14px" }}>
-          <div style={{ fontSize: 12, fontWeight: 500, color: T.basis, marginBottom: 8 }}>Summary</div>
+          <div style={{ fontSize: 14, fontWeight: 500, color: T.basis, marginBottom: 8 }}>Summary</div>
           <div style={{ display: "flex", flexDirection: "column", gap: 3 }}>
-            <div style={{ display: "flex", justifyContent: "space-between", fontSize: 12, padding: "3px 0", borderBottom: `1px solid ${tint(T.border, "44")}` }}>
+            <div style={{ display: "flex", justifyContent: "space-between", fontSize: 13, padding: "3px 0", borderBottom: `1px solid ${tint(T.border, "44")}` }}>
               <span style={{ color: T.muted }}>Total electrons in CdTe</span>
               <span style={eq}>48 + 52 = <strong>100</strong></span>
             </div>
-            <div style={{ display: "flex", justifyContent: "space-between", fontSize: 12, padding: "3px 0", borderBottom: `1px solid ${tint(T.border, "44")}` }}>
+            <div style={{ display: "flex", justifyContent: "space-between", fontSize: 13, padding: "3px 0", borderBottom: `1px solid ${tint(T.border, "44")}` }}>
               <span style={{ color: T.warn }}>Core (frozen by PAW)</span>
               <span style={eq}>36 + 46 = <strong style={{ color: T.warn }}>82</strong> (not computed!)</span>
             </div>
-            <div style={{ display: "flex", justifyContent: "space-between", fontSize: 12, padding: "3px 0", borderBottom: `1px solid ${tint(T.border, "44")}` }}>
+            <div style={{ display: "flex", justifyContent: "space-between", fontSize: 13, padding: "3px 0", borderBottom: `1px solid ${tint(T.border, "44")}` }}>
               <span style={{ color: T.basis }}>Valence (solved by DFT)</span>
               <span style={eq}>12 + 6 = <strong style={{ color: T.basis }}>18</strong></span>
             </div>
-            <div style={{ display: "flex", justifyContent: "space-between", fontSize: 12, padding: "3px 0", borderBottom: `1px solid ${tint(T.border, "44")}` }}>
+            <div style={{ display: "flex", justifyContent: "space-between", fontSize: 13, padding: "3px 0", borderBottom: `1px solid ${tint(T.border, "44")}` }}>
               <span style={{ color: T.muted }}>Occupied bands</span>
               <span style={eq}><sup>18</sup>&frasl;<sub>2</sub> = <strong style={{ color: T.basis }}>9 bands</strong> (2 e⁻ per band)</span>
             </div>
-            <div style={{ display: "flex", justifyContent: "space-between", fontSize: 12, padding: "3px 0" }}>
+            <div style={{ display: "flex", justifyContent: "space-between", fontSize: 13, padding: "3px 0" }}>
               <span style={{ color: T.muted }}>Work saved by PAW</span>
               <span style={eq}><sup>82</sup>&frasl;<sub>100</sub> = <strong>82%</strong></span>
             </div>
@@ -2003,24 +2027,24 @@ function SecCdTeWalkthrough() {
           Monkhorst–Pack grid: 8 × 8 × 8
         </div>
         <div style={{ display: "flex", flexDirection: "column", gap: 3, marginBottom: 14 }}>
-          <div style={{ display: "flex", justifyContent: "space-between", fontSize: 12, padding: "3px 0", borderBottom: `1px solid ${tint(T.border, "44")}` }}>
+          <div style={{ display: "flex", justifyContent: "space-between", fontSize: 13, padding: "3px 0", borderBottom: `1px solid ${tint(T.border, "44")}` }}>
             <span style={{ color: T.muted }}>Total <strong>k</strong>-points in full BZ</span>
             <span style={eq}>8 × 8 × 8 = <strong>512</strong></span>
           </div>
-          <div style={{ display: "flex", justifyContent: "space-between", fontSize: 12, padding: "3px 0", borderBottom: `1px solid ${tint(T.border, "44")}` }}>
+          <div style={{ display: "flex", justifyContent: "space-between", fontSize: 13, padding: "3px 0", borderBottom: `1px solid ${tint(T.border, "44")}` }}>
             <span style={{ color: T.muted }}>FCC symmetry operations</span>
             <span style={eq}>48</span>
           </div>
-          <div style={{ display: "flex", justifyContent: "space-between", fontSize: 12, padding: "3px 0", borderBottom: `1px solid ${tint(T.border, "44")}` }}>
+          <div style={{ display: "flex", justifyContent: "space-between", fontSize: 13, padding: "3px 0", borderBottom: `1px solid ${tint(T.border, "44")}` }}>
             <span style={{ color: T.eqn }}>Irreducible <strong>k</strong>-points</span>
             <span style={eq}><sup>512</sup>&frasl;<sub>48</sub> ≈ <strong style={{ color: T.eqn }}>60</strong></span>
           </div>
-          <div style={{ display: "flex", justifyContent: "space-between", fontSize: 12, padding: "3px 0" }}>
+          <div style={{ display: "flex", justifyContent: "space-between", fontSize: 13, padding: "3px 0" }}>
             <span style={{ color: T.muted }}>Diagonalizations needed</span>
             <span style={eq}>60 (one per irreducible <strong>k</strong>)</span>
           </div>
         </div>
-        <div style={{ fontSize: 11, color: T.muted, lineHeight: 1.8 }}>
+        <div style={{ fontSize: 13.5, color: T.muted, lineHeight: 1.8 }}>
           Special <strong>k</strong>-points: &nbsp;
           <span style={eq}>Γ = (0, 0, 0)</span>, &nbsp;
           <span style={eq}>X = (0, <sup>1</sup>&frasl;<sub>2</sub>, 0) · <sup>2π</sup>&frasl;<sub><em>a</em></sub></span>, &nbsp;
@@ -2034,23 +2058,23 @@ function SecCdTeWalkthrough() {
           |<strong>G</strong>|<sub>max</sub> = √(<sup>2 m<sub>e</sub> × E<sub>cut</sub></sup>&frasl;<sub>ℏ²</sub>) = √(<sup>2 × 400</sup>&frasl;<sub>7.62</sub>) = <strong>10.24 Å⁻¹</strong>
         </div>
         <div style={{ display: "flex", flexDirection: "column", gap: 3, marginBottom: 14 }}>
-          <div style={{ display: "flex", justifyContent: "space-between", fontSize: 12, padding: "3px 0", borderBottom: `1px solid ${tint(T.border, "44")}` }}>
+          <div style={{ display: "flex", justifyContent: "space-between", fontSize: 13, padding: "3px 0", borderBottom: `1px solid ${tint(T.border, "44")}` }}>
             <span style={{ color: T.muted }}>Volume of <strong>G</strong>-sphere</span>
             <span style={eq}><sup>4π</sup>&frasl;<sub>3</sub> × (10.24)³ = 4,499 ų⁻³</span>
           </div>
-          <div style={{ display: "flex", justifyContent: "space-between", fontSize: 12, padding: "3px 0", borderBottom: `1px solid ${tint(T.border, "44")}` }}>
+          <div style={{ display: "flex", justifyContent: "space-between", fontSize: 13, padding: "3px 0", borderBottom: `1px solid ${tint(T.border, "44")}` }}>
             <span style={{ color: T.muted }}><strong>G</strong>-point density</span>
             <span style={eq}><sup>Ω</sup>&frasl;<sub>(2π)³</sub> = <sup>68.02</sup>&frasl;<sub>248.05</sub> = 0.274</span>
           </div>
-          <div style={{ display: "flex", justifyContent: "space-between", fontSize: 12, padding: "3px 0", borderBottom: `1px solid ${tint(T.border, "44")}` }}>
+          <div style={{ display: "flex", justifyContent: "space-between", fontSize: 13, padding: "3px 0", borderBottom: `1px solid ${tint(T.border, "44")}` }}>
             <span style={{ color: T.basis }}><strong>N</strong><sub>PW</sub></span>
             <span style={eq}>4,499 × 0.274 ≈ <strong style={{ color: T.basis }}>1,233 plane waves</strong></span>
           </div>
-          <div style={{ display: "flex", justifyContent: "space-between", fontSize: 12, padding: "3px 0", borderBottom: `1px solid ${tint(T.border, "44")}` }}>
+          <div style={{ display: "flex", justifyContent: "space-between", fontSize: 13, padding: "3px 0", borderBottom: `1px solid ${tint(T.border, "44")}` }}>
             <span style={{ color: T.muted }}>NBANDS</span>
             <span style={eq}>16 (9 occupied + 7 empty)</span>
           </div>
-          <div style={{ display: "flex", justifyContent: "space-between", fontSize: 12, padding: "3px 0" }}>
+          <div style={{ display: "flex", justifyContent: "space-between", fontSize: 13, padding: "3px 0" }}>
             <span style={{ color: T.muted }}>Matrix to diagonalize</span>
             <span style={eq}><strong>1233 × 1233</strong> per <strong>k</strong></span>
           </div>
@@ -2067,7 +2091,7 @@ function SecCdTeWalkthrough() {
         <div style={{ fontFamily: "'IBM Plex Mono', ui-monospace, monospace", fontSize: 14, textAlign: "center", background: tint(T.main, "08"), padding: "12px 16px", borderRadius: 10, color: T.main, marginBottom: 12 }}>
           n⁰(<strong>r</strong>) = n<sub>Cd</sub><sup>atom</sup>(<strong>r</strong> − <strong>R</strong><sub>Cd</sub>) + n<sub>Te</sub><sup>atom</sup>(<strong>r</strong> − <strong>R</strong><sub>Te</sub>)
         </div>
-        <div style={{ fontSize: 12, lineHeight: 1.8, color: T.ink }}>
+        <div style={{ fontSize: 14.5, lineHeight: 1.8, color: T.ink }}>
           Superposition of free-atom densities — a rough guess that ignores bonding.<br />
           Cd contributes 12 valence e⁻, Te contributes 6 valence e⁻.<br />
           Check: ∫ n⁰(<strong>r</strong>) d<strong>r</strong> = 18 electrons ✓<br />
@@ -2077,16 +2101,16 @@ function SecCdTeWalkthrough() {
 
       {/* ── STEP 5: SCF ITERATION 1 ── */}
       <Card title="Step 5 — SCF Iteration 1 (The Big One)" color={T.xc}>
-        <div style={{ fontSize: 12, lineHeight: 1.8, color: T.ink, marginBottom: 8 }}>
+        <div style={{ fontSize: 14.5, lineHeight: 1.8, color: T.ink, marginBottom: 8 }}>
           This is where the real computation happens. Every step is shown.
         </div>
 
         <div style={{ padding: "4px 0", marginBottom: 12 }}>
-          <div style={{ fontSize: 12, fontWeight: 500, color: T.accent, marginBottom: 8 }}>5a. Build the effective potential from n⁰(<strong>r</strong>)</div>
+          <div style={{ fontSize: 14, fontWeight: 500, color: T.accent, marginBottom: 8 }}>5a. Build the effective potential from n⁰(<strong>r</strong>)</div>
           <div style={{ fontFamily: "'IBM Plex Mono', ui-monospace, monospace", fontSize: 14, textAlign: "center", color: T.ink, marginBottom: 10, lineHeight: 2.2 }}>
             V<sub>eff</sub>(<strong>r</strong>) = V<sub>ext</sub>(<strong>r</strong>) + V<sub>H</sub>(<strong>r</strong>) + V<sub>xc</sub>(<strong>r</strong>)
           </div>
-          <div style={{ fontSize: 11, color: T.ink, lineHeight: 1.8 }}>
+          <div style={{ fontSize: 14, color: T.ink, lineHeight: 1.8 }}>
             <strong style={{ color: T.accent }}>V<sub>ext</sub>(<strong>r</strong>)</strong> — PAW pseudopotential (read from potcar, not computed)<br /><br />
             <strong style={{ color: T.accent }}>V<sub>H</sub>(<strong>r</strong>)</strong> — Hartree potential (e⁻–e⁻ Coulomb):<br />
             &nbsp;&nbsp;FFT: n⁰(<strong>r</strong>) → ñ⁰(<strong>G</strong>)<br />
@@ -2098,12 +2122,12 @@ function SecCdTeWalkthrough() {
         </div>
 
         <div style={{ padding: "4px 0", marginBottom: 12 }}>
-          <div style={{ fontSize: 12, fontWeight: 500, color: T.eqn, marginBottom: 8 }}>5b. Solve Kohn–Sham equations (Davidson algorithm)</div>
+          <div style={{ fontSize: 14, fontWeight: 500, color: T.eqn, marginBottom: 8 }}>5b. Solve Kohn–Sham equations (Davidson algorithm)</div>
           <div style={{ fontFamily: "'IBM Plex Mono', ui-monospace, monospace", fontSize: 13, textAlign: "center", color: T.ink, marginBottom: 10, lineHeight: 2.0 }}>
             H<sub><strong>GG</strong>′</sub>(<strong>k</strong>) = <sup>ℏ²</sup>&frasl;<sub>2m<sub>e</sub></sub> |<strong>k</strong>+<strong>G</strong>|² δ<sub><strong>GG</strong>′</sub> + Ṽ<sub>eff</sub>(<strong>G</strong>−<strong>G</strong>′)
           </div>
-          <div style={{ fontSize: 11, color: T.muted, marginBottom: 8 }}>For each of 60 irreducible <strong>k</strong>-points, diagonalize the 1233×1233 matrix → lowest 16 eigenvalues:</div>
-          <div style={{ fontFamily: "'Courier New', monospace", fontSize: 11, background: "var(--paper-2)", borderRadius: 8, padding: 12, lineHeight: 2.0, color: T.ink }}>
+          <div style={{ fontSize: 13.5, lineHeight: 1.65, color: T.muted, marginBottom: 8 }}>For each of 60 irreducible <strong>k</strong>-points, diagonalize the 1233×1233 matrix for the lowest 16 eigenvalues:</div>
+          <div style={{ fontFamily: "'Courier New', monospace", fontSize: 12.5, background: "var(--paper-2)", borderRadius: 8, padding: 12, lineHeight: 1.9, color: T.ink, textAlign: "left" }}>
             <strong style={{ color: T.eqn }}>At <strong>k</strong> = Γ (0,0,0):</strong><br />
             Band 1: &nbsp; ε<sub>1</sub> = −9.83 eV &nbsp; (Te 5<em>s</em>, deep) &nbsp; ← 2e⁻<br />
             Band 2: &nbsp; ε<sub>2</sub> = −8.12 eV &nbsp; (Cd 4<em>d</em>) &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; ← 2e⁻<br />
@@ -2117,15 +2141,15 @@ function SecCdTeWalkthrough() {
             <span style={{ color: T.warn }}>════════ band gap ≈ 0.6 eV ════════</span><br />
             Band 10: ε<sub>10</sub> = −0.62 eV &nbsp; (antibonding, <em>empty</em>)
           </div>
-          <div style={{ fontSize: 11, color: T.muted, marginTop: 8 }}>Bands 1–9 occupied → 9 × 2 = 18 electrons ✓ &nbsp; Repeat for all 60 <strong>k</strong>-points.</div>
+          <div style={{ fontSize: 13.5, lineHeight: 1.65, color: T.muted, marginTop: 8, fontFamily: "var(--mono)" }}>Bands 1–9 occupied → 9 × 2 = 18 electrons ✓ &nbsp; Repeat for all 60 <strong>k</strong>-points.</div>
         </div>
 
         <div style={{ padding: "4px 0", marginBottom: 12 }}>
-          <div style={{ fontSize: 12, fontWeight: 500, color: T.main, marginBottom: 8 }}>5c. Compute new electron density</div>
+          <div style={{ fontSize: 14, fontWeight: 500, color: T.main, marginBottom: 8 }}>5c. Compute new electron density</div>
           <div style={{ fontFamily: "'IBM Plex Mono', ui-monospace, monospace", fontSize: 14, textAlign: "center", color: T.ink, marginBottom: 10, lineHeight: 2.0 }}>
             n<sup>(1)</sup>(<strong>r</strong>) = <sup>2</sup>&frasl;<sub>N<sub>k</sub></sub> Σ<sub><strong>k</strong></sub> Σ<sub>n=1</sub><sup>9</sup> |ψ<sub>n<strong>k</strong></sub>(<strong>r</strong>)|²
           </div>
-          <div style={{ fontSize: 11, color: T.ink, lineHeight: 1.8 }}>
+          <div style={{ fontSize: 14, color: T.ink, lineHeight: 1.8 }}>
             For each of 9 occupied bands at each of 60 <strong>k</strong>-points:<br />
             &nbsp;&nbsp;1. Take c<sub>n<strong>k</strong></sub>(<strong>G</strong>) from Davidson<br />
             &nbsp;&nbsp;2. FFT: c<sub>n<strong>k</strong></sub>(<strong>G</strong>) → ψ<sub>n<strong>k</strong></sub>(<strong>r</strong>)<br />
@@ -2136,28 +2160,28 @@ function SecCdTeWalkthrough() {
         </div>
 
         <div style={{ padding: "4px 0" }}>
-          <div style={{ fontSize: 12, fontWeight: 500, color: T.xc, marginBottom: 8 }}>5d. Total energy (iteration 1)</div>
+          <div style={{ fontSize: 14, fontWeight: 500, color: T.xc, marginBottom: 8 }}>5d. Total energy (iteration 1)</div>
           <div style={{ fontFamily: "'IBM Plex Mono', ui-monospace, monospace", fontSize: 14, textAlign: "center", color: T.ink, marginBottom: 10, lineHeight: 2.0 }}>
             E<sub>total</sub> = E<sub>kin</sub> + E<sub>ext</sub> + E<sub>H</sub> + E<sub>xc</sub> + E<sub>ion-ion</sub>
           </div>
           <div style={{ display: "flex", flexDirection: "column", gap: 3 }}>
-            <div style={{ display: "flex", justifyContent: "space-between", fontSize: 12, padding: "4px 0", borderBottom: `1px solid ${tint(T.border, "44")}` }}>
+            <div style={{ display: "flex", justifyContent: "space-between", fontSize: 13, padding: "4px 0", borderBottom: `1px solid ${tint(T.border, "44")}` }}>
               <span style={{ fontFamily: "'IBM Plex Mono', ui-monospace, monospace" }}>E<sub>kin</sub> = Σ<sub>n<strong>k</strong></sub> f<sub>n<strong>k</strong></sub> ⟨ψ<sub>n<strong>k</strong></sub>| −<sup>∇²</sup>&frasl;<sub>2</sub> |ψ<sub>n<strong>k</strong></sub>⟩</span>
               <span style={{ color: T.basis, fontWeight: 500 }}>+28.34 eV</span>
             </div>
-            <div style={{ display: "flex", justifyContent: "space-between", fontSize: 12, padding: "4px 0", borderBottom: `1px solid ${tint(T.border, "44")}` }}>
+            <div style={{ display: "flex", justifyContent: "space-between", fontSize: 13, padding: "4px 0", borderBottom: `1px solid ${tint(T.border, "44")}` }}>
               <span style={{ fontFamily: "'IBM Plex Mono', ui-monospace, monospace" }}>E<sub>ext</sub> = ∫ n(<strong>r</strong>) V<sub>ext</sub>(<strong>r</strong>) d<strong>r</strong></span>
               <span style={{ color: T.warn, fontWeight: 500 }}>−142.56 eV</span>
             </div>
-            <div style={{ display: "flex", justifyContent: "space-between", fontSize: 12, padding: "4px 0", borderBottom: `1px solid ${tint(T.border, "44")}` }}>
+            <div style={{ display: "flex", justifyContent: "space-between", fontSize: 13, padding: "4px 0", borderBottom: `1px solid ${tint(T.border, "44")}` }}>
               <span style={{ fontFamily: "'IBM Plex Mono', ui-monospace, monospace" }}>E<sub>H</sub> = <sup>1</sup>&frasl;<sub>2</sub> ∫∫ <sup>n(<strong>r</strong>) n(<strong>r</strong>′)</sup>&frasl;<sub>|<strong>r</strong>−<strong>r</strong>′|</sub> d<strong>r</strong> d<strong>r</strong>′</span>
               <span style={{ color: T.basis, fontWeight: 500 }}>+63.21 eV</span>
             </div>
-            <div style={{ display: "flex", justifyContent: "space-between", fontSize: 12, padding: "4px 0", borderBottom: `1px solid ${tint(T.border, "44")}` }}>
+            <div style={{ display: "flex", justifyContent: "space-between", fontSize: 13, padding: "4px 0", borderBottom: `1px solid ${tint(T.border, "44")}` }}>
               <span style={{ fontFamily: "'IBM Plex Mono', ui-monospace, monospace" }}>E<sub>xc</sub> = ∫ ε<sub>xc</sub>[n] · n(<strong>r</strong>) d<strong>r</strong></span>
               <span style={{ color: T.warn, fontWeight: 500 }}>−18.45 eV</span>
             </div>
-            <div style={{ display: "flex", justifyContent: "space-between", fontSize: 12, padding: "4px 0", borderBottom: `1px solid ${tint(T.border, "44")}` }}>
+            <div style={{ display: "flex", justifyContent: "space-between", fontSize: 13, padding: "4px 0", borderBottom: `1px solid ${tint(T.border, "44")}` }}>
               <span style={{ fontFamily: "'IBM Plex Mono', ui-monospace, monospace" }}>E<sub>ion-ion</sub> (Ewald, Cd²⁺–Te²⁻)</span>
               <span style={{ color: T.warn, fontWeight: 500 }}>−24.82 eV</span>
             </div>
@@ -2171,18 +2195,18 @@ function SecCdTeWalkthrough() {
 
       {/* ── STEP 6: SCF ITERATIONS 2-N ── */}
       <Card title="Step 6 — SCF Iterations 2→N (Convergence)" color={T.accent}>
-        <div style={{ fontSize: 12, lineHeight: 1.8, color: T.ink, marginBottom: 8 }}>
+        <div style={{ fontSize: 14.5, lineHeight: 1.8, color: T.ink, marginBottom: 8 }}>
           The density from iteration 1 is mixed with the guess, then we repeat.
         </div>
         <div style={{ fontFamily: "'IBM Plex Mono', ui-monospace, monospace", fontSize: 14, textAlign: "center", background: tint(T.accent, "08"), padding: "12px 16px", borderRadius: 10, color: T.ink, marginBottom: 12 }}>
           n<sub>in</sub><sup>(2)</sup> = 0.4 × n<sub>out</sub><sup>(1)</sup> + 0.6 × n<sub>in</sub><sup>(1)</sup> &nbsp;&nbsp; (Pulay mixing, AMIX = 0.4)
         </div>
         <div style={{ overflowX: "auto", marginBottom: 14 }}>
-          <table style={{ width: "100%", borderCollapse: "collapse", fontSize: 11, fontFamily: "'Courier New', monospace" }}>
+          <table style={{ width: "100%", borderCollapse: "collapse", fontSize: 12.5, fontFamily: "'Courier New', monospace" }}>
             <thead>
               <tr style={{ borderBottom: `2px solid ${T.border}` }}>
                 {["Iter", "E_total (eV)", "ΔE (eV)", "|Δn|", ""].map(h => (
-                  <th key={h} style={{ padding: "6px 8px", textAlign: h === "" ? "center" : "right", color: T.muted, fontWeight: 500 }}>{h}</th>
+                  <th key={h} style={{ padding: "6px 8px", textAlign: h === "" ? "center" : "right", color: T.muted, fontWeight: 500 }}>{fx(h)}</th>
                 ))}
               </tr>
             </thead>
@@ -2208,7 +2232,7 @@ function SecCdTeWalkthrough() {
             </tbody>
           </table>
         </div>
-        <div style={{ fontSize: 12, lineHeight: 1.8, color: T.ink }}>
+        <div style={{ fontSize: 14, lineHeight: 1.8, color: T.ink }}>
           <span style={{ fontFamily: "'IBM Plex Mono', ui-monospace, monospace", fontSize: 14, color: T.basis, fontWeight: 500 }}>Converged: E = −94.7100 eV</span> per unit cell<br />
           <span style={{ fontFamily: "'IBM Plex Mono', ui-monospace, monospace" }}>= <sup>−94.7100</sup>&frasl;<sub>2</sub> = −47.355 eV per atom</span><br />
           Wall time: ~45 seconds on 4 cores
@@ -2219,8 +2243,8 @@ function SecCdTeWalkthrough() {
       <Card title="Step 7 — Converged Results" color={T.basis}>
         <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 10, marginBottom: 14 }}>
           <div style={{ padding: "12px 14px" }}>
-            <div style={{ fontSize: 12, fontWeight: 500, color: T.basis, marginBottom: 6 }}>Energies</div>
-            <div style={{ display: "flex", flexDirection: "column", gap: 2, fontFamily: "'IBM Plex Mono', ui-monospace, monospace", fontSize: 12 }}>
+            <div style={{ fontSize: 14, fontWeight: 500, color: T.basis, marginBottom: 6 }}>Energies</div>
+            <div style={{ display: "flex", flexDirection: "column", gap: 2, fontFamily: "'IBM Plex Mono', ui-monospace, monospace", fontSize: 13 }}>
               {[
                 { l: "E_total", v: "−94.710 eV" },
                 { l: "E / atom", v: "−47.355 eV" },
@@ -2230,15 +2254,15 @@ function SecCdTeWalkthrough() {
                 { l: "E_Fermi", v: "−0.93 eV" },
               ].map(r => (
                 <div key={r.l} style={{ display: "flex", justifyContent: "space-between", padding: "2px 0", borderBottom: `1px solid ${tint(T.border, "33")}` }}>
-                  <span style={{ color: T.muted }}><span dangerouslySetInnerHTML={{ __html: r.l.replace(/_(\w+)/g, '<sub>$1</sub>') }} /></span>
+                  <span style={{ color: T.muted }}>{fx(r.l)}</span>
                   <span style={{ fontWeight: 500 }}>{r.v}</span>
                 </div>
               ))}
             </div>
           </div>
           <div style={{ padding: "12px 14px" }}>
-            <div style={{ fontSize: 12, fontWeight: 500, color: T.eqn, marginBottom: 6 }}>Band Structure at Γ</div>
-            <div style={{ fontFamily: "'Courier New', monospace", fontSize: 11, lineHeight: 1.8 }}>
+            <div style={{ fontSize: 14, fontWeight: 500, color: T.eqn, marginBottom: 6 }}>Band Structure at Γ</div>
+            <div style={{ fontFamily: "'Courier New', monospace", fontSize: 12.5, lineHeight: 1.8, textAlign: "left" }}>
               Band 1 (Te 5<em>s</em>): &nbsp; −9.61 eV<br />
               Bands 2–6 (Cd 4<em>d</em>): −7.8 to −8.1 eV<br />
               Bands 7–9 (VBM): &nbsp; −1.12 eV<br />
@@ -2250,8 +2274,8 @@ function SecCdTeWalkthrough() {
           </div>
         </div>
         <div style={{ padding: "12px 14px" }}>
-          <div style={{ fontSize: 12, fontWeight: 500, color: T.main, marginBottom: 6 }}>Formation Energy</div>
-          <div style={{ fontFamily: "'IBM Plex Mono', ui-monospace, monospace", fontSize: 13, lineHeight: 2.2, color: T.ink }}>
+          <div style={{ fontSize: 14, fontWeight: 500, color: T.main, marginBottom: 6 }}>Formation Energy</div>
+          <div style={{ fontFamily: "'IBM Plex Mono', ui-monospace, monospace", fontSize: 13.5, lineHeight: 2.1, color: T.ink, textAlign: "left" }}>
             ΔH<sub>f</sub>(CdTe) = E(CdTe) − E(Cd<sub>bulk</sub>) − E(Te<sub>bulk</sub>)<br />
             &nbsp;&nbsp;= −94.710 − (−46.380) − (−47.780)<br />
             &nbsp;&nbsp;= <strong style={{ color: T.main }}>−0.550 eV/f.u.</strong> = −53.1 kJ/mol<br />
@@ -2272,7 +2296,7 @@ function SecCdTeWalkthrough() {
             { l: "Total per SCF", v: "~9 × 10⁹ FLOP" },
             { l: "× 8 SCF steps", v: "~72 × 10⁹ FLOP total" },
           ].map(r => (
-            <div key={r.l} style={{ display: "flex", justifyContent: "space-between", fontSize: 12, padding: "3px 0", borderBottom: `1px solid ${tint(T.border, "44")}` }}>
+            <div key={r.l} style={{ display: "flex", justifyContent: "space-between", fontSize: 13, padding: "3px 0", borderBottom: `1px solid ${tint(T.border, "44")}` }}>
               <span style={{ color: T.muted }}>{r.l}</span>
               <span style={{ fontFamily: "'IBM Plex Mono', ui-monospace, monospace", fontWeight: 500 }}>{r.v}</span>
             </div>
@@ -2280,14 +2304,14 @@ function SecCdTeWalkthrough() {
         </div>
         <div style={{ display: "flex", gap: 10 }}>
           <div style={{ flex: 1, background: tint(T.basis, "10"), borderRadius: 8, padding: 10, textAlign: "center" }}>
-            <div style={{ fontSize: 10, color: T.muted }}>With PAW (18 e⁻)</div>
+            <div style={{ fontSize: 12.5, color: T.muted }}>With PAW (18 e⁻)</div>
             <div style={{ fontSize: 16, fontWeight: 500, color: T.basis }}>~45 sec</div>
-            <div style={{ fontSize: 10, color: T.muted }}>on 4 cores</div>
+            <div style={{ fontSize: 12.5, color: T.muted }}>on 4 cores</div>
           </div>
           <div style={{ flex: 1, background: tint(T.warn, "10"), borderRadius: 8, padding: 10, textAlign: "center" }}>
-            <div style={{ fontSize: 10, color: T.muted }}>Without PAW (100 e⁻)</div>
+            <div style={{ fontSize: 12.5, color: T.muted }}>Without PAW (100 e⁻)</div>
             <div style={{ fontSize: 16, fontWeight: 500, color: T.warn }}>~months</div>
-            <div style={{ fontSize: 10, color: T.muted }}>ENCUT {">"} 5000, N<sub>PW</sub> ≈ 200,000</div>
+            <div style={{ fontSize: 12.5, color: T.muted }}>ENCUT {">"} 5000, N<sub>PW</sub> ≈ 200,000</div>
           </div>
         </div>
       </Card>
@@ -2352,20 +2376,20 @@ function SecIncar() {
   return (
     <div style={{ display: "flex", flexDirection: "column", gap: 14 }}>
       <div style={{ background: "var(--paper-2)", border: "1.5px solid color-mix(in srgb, var(--ch-accent) 20%, transparent)", borderRadius: 10, padding: "12px 16px" }}>
-        <div style={{ fontSize: 12, fontWeight: 500, color: "var(--ch-accent)", marginBottom: 4 }}>Simple Analogy</div>
-        <div style={{ fontSize: 12, lineHeight: 1.8, color: T.ink }}>
+        <div style={{ fontSize: 13.5, fontWeight: 500, color: "var(--ch-accent)", marginBottom: 4 }}>Simple Analogy</div>
+        <div style={{ fontSize: 14.5, lineHeight: 1.8, color: T.ink }}>
           The <strong>INCAR</strong> file is the instruction sheet you give VASP before it starts calculating. It{"'"}s like a recipe card: you tell it what ingredients to use (ENCUT, KPOINTS), how to cook (ALGO, IBRION), and when to stop (EDIFF, EDIFFG). Different dishes (relaxation, band structure, phonons) need different recipes. This builder picks the right recipe for your system.
         </div>
       </div>
 
       <Card title="Build Your INCAR" color={T.eqn}>
-        <div style={{ fontSize: 12, lineHeight: 1.8, color: T.ink, marginBottom: 12 }}>
+        <div style={{ fontSize: 14.5, lineHeight: 1.8, color: T.ink, marginBottom: 12 }}>
           Select your <strong>system type</strong> and <strong>calculation task</strong> to generate
           a ready-to-use INCAR file with recommended parameters.
         </div>
 
         <div style={{ marginBottom: 12 }}>
-          <div style={{ fontSize: 11, fontWeight: 500, color: T.eqn, marginBottom: 6 }}>System Type</div>
+          <div style={{ fontSize: 13, fontWeight: 500, color: T.eqn, marginBottom: 6 }}>System Type</div>
           <div style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>
             {[
               { val: "semiconductor", label: "Semiconductor", icon: "" },
@@ -2373,7 +2397,7 @@ function SecIncar() {
               { val: "defect", label: "Defect Calc", icon: "" },
             ].map(s => (
               <button key={s.val} onClick={() => setSystem(s.val)} style={{
-                padding: "8px 16px", borderRadius: 8, fontSize: 12, cursor: "pointer",
+                padding: "8px 16px", borderRadius: 8, fontSize: 13, cursor: "pointer",
                 background: system === s.val ? T.eqn : T.surface,
                 color: system === s.val ? "var(--ch-on-accent)" : T.ink,
                 border: `1.5px solid ${system === s.val ? T.eqn : T.border}`,
@@ -2386,7 +2410,7 @@ function SecIncar() {
         </div>
 
         <div>
-          <div style={{ fontSize: 11, fontWeight: 500, color: T.eqn, marginBottom: 6 }}>Calculation Task</div>
+          <div style={{ fontSize: 13, fontWeight: 500, color: T.eqn, marginBottom: 6 }}>Calculation Task</div>
           <div style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>
             {[
               { val: "relax", label: "Relaxation" },
@@ -2396,7 +2420,7 @@ function SecIncar() {
               { val: "phonon", label: "Phonons" },
             ].map(t => (
               <button key={t.val} onClick={() => setTask(t.val)} style={{
-                padding: "6px 14px", borderRadius: 8, fontSize: 11, cursor: "pointer",
+                padding: "6px 14px", borderRadius: 8, fontSize: 12.5, cursor: "pointer",
                 background: task === t.val ? T.accent : T.surface,
                 color: task === t.val ? "var(--ch-on-accent)" : T.ink,
                 border: `1.5px solid ${task === t.val ? T.accent : T.border}`,
@@ -2411,14 +2435,14 @@ function SecIncar() {
 
       <Card title="Generated INCAR" color={T.eqn}>
         <pre style={{
-          fontFamily: "'JetBrains Mono', 'Fira Code', monospace", fontSize: 12, lineHeight: 1.7,
+          fontFamily: "'JetBrains Mono', 'Fira Code', monospace", fontSize: 13, lineHeight: 1.75,
           background: "var(--paper-2)", color: "var(--ink)", borderRadius: 12,
-          padding: "18px 20px", margin: 0, overflowX: "auto",
+          padding: "18px 20px", margin: 0, overflowX: "auto", textAlign: "left",
           border: `2px solid ${tint(T.eqn, "40")}`, whiteSpace: "pre-wrap", wordBreak: "break-word"
         }}>
           {incarText}
         </pre>
-        <div style={{ marginTop: 8, fontSize: 11, color: T.muted }}>
+        <div style={{ marginTop: 8, fontSize: 13.5, lineHeight: 1.65, color: T.muted }}>
           Each parameter is explained in the previous sections. Click through tabs 1-7 for details.
         </div>
       </Card>
@@ -2440,9 +2464,9 @@ function SecIncar() {
               padding: "6px 10px", borderRadius: 8,
               background: tint(T.main, "05"), border: `1px solid ${tint(T.main, "10")}`
             }}>
-              <div style={{ fontFamily: "monospace", fontSize: 12, fontWeight: 500, color: T.main, minWidth: 65 }}>{item.tag}</div>
-              <div style={{ fontFamily: "monospace", fontSize: 12, fontWeight: 500, color: T.ink, minWidth: 60 }}>{item.val}</div>
-              <div style={{ fontSize: 10, color: T.muted }}>{item.why}</div>
+              <div style={{ fontFamily: "monospace", fontSize: 13, fontWeight: 500, color: T.main, minWidth: 68 }}>{item.tag}</div>
+              <div style={{ fontFamily: "monospace", fontSize: 13, fontWeight: 500, color: T.ink, minWidth: 64 }}>{item.val}</div>
+              <div style={{ fontSize: 12.5, color: T.muted }}>{fx(item.why)}</div>
             </div>
           ))}
         </div>
@@ -2484,7 +2508,7 @@ export default function DFTParamsInteractive() {
       <div style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>
         {PARAM_SECTIONS.map((s, i) => (
           <button key={s.id} onClick={() => setActive(s.id)} style={{
-            padding: "6px 14px", borderRadius: 8, fontSize: 11, cursor: "pointer",
+            padding: "6px 14px", borderRadius: 8, fontSize: 12.5, cursor: "pointer",
             background: active === s.id ? (s.color || T.main) : T.surface,
             color: active === s.id ? "var(--ch-on-accent)" : T.ink,
             border: `1.5px solid ${active === s.id ? (s.color || T.main) : T.border}`,

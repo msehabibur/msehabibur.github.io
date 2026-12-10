@@ -97,7 +97,7 @@
 //
 // FONTS:
 //   - All text: monospace font family
-//   - Font sizes: xs(9), sm(11), base(12), md(13), lg(14), xl(15)
+//   - Font sizes: xs(13.5), sm(14.5), base(16), md(17), lg(18), xl(20)
 //   - No raw font size numbers — always use FONT.xx
 //   - No textTransform: "none" anywhere
 //   - No ALL CAPS in titles or headings — use normal case
@@ -107,7 +107,7 @@
 //   - Content (buttons, panels, cards) stacked BELOW the figure
 //   - Main wrapper: display flex, flexDirection column, alignItems center
 //   - Never use side-by-side (flex-row + flexWrap) for main layout
-//   - SVG maxWidth: 374 (or smaller for small diagrams, e.g. 320)
+//   - SVG maxWidth: 640 (or smaller for compact diagrams, e.g. 540)
 //   - Wrap large SVGs in: <div style={{ display: "flex", justifyContent: "center" }}>
 //
 // ANALOGY BOX:
@@ -211,12 +211,12 @@ export const T = {
 // 2. FONT SIZES
 // ══════════════════════════════════════════════════════════════════════════════
 export const FONT = {
-  xs: 9,       // tiny labels, footnotes, subscripts
-  sm: 11,      // button text, small labels, secondary info
-  base: 12,    // body text, analogy text, info rows, table cells
-  md: 13,      // SVG text, descriptions, emphasis
-  lg: 14,      // card titles, formula text, subheadings
-  xl: 15,      // section titles
+  xs: 13.5,    // compact labels, footnotes, subscripts
+  sm: 14.5,    // button text, small labels, secondary info
+  base: 16,    // body text, info rows, table cells
+  md: 17,      // analogy text, descriptions, emphasis
+  lg: 18,      // card titles, formula text, subheadings
+  xl: 20,      // section titles
 };
 
 // ══════════════════════════════════════════════════════════════════════════════
@@ -242,7 +242,7 @@ export const LAYOUT = {
     flexDirection: "column",
     gap: 10,
   },
-  svgMaxWidth: 374,
+  svgMaxWidth: 640,
   radiusSm: 4,
   radiusMd: 6,
   radiusLg: 8,
@@ -257,8 +257,8 @@ export const ANALOGY = {
     background: tint(ACCENT, "0d"),
     border: `1.5px solid ${tint(ACCENT, "33")}`,
     borderRadius: LAYOUT.radiusXl,
-    padding: "12px 16px",
-    marginBottom: 12,
+    padding: "16px 20px",
+    marginBottom: 14,
     width: "100%",
     flexShrink: 0,
     alignSelf: "flex-start",
@@ -267,12 +267,12 @@ export const ANALOGY = {
     fontSize: FONT.base,
     fontWeight: 500,
     color: ACCENT,
-    marginBottom: 4,
+    marginBottom: 6,
   },
   body: {
     fontFamily: 'var(--sans)',
     fontSize: FONT.md,
-    lineHeight: 1.7,
+    lineHeight: 1.8,
     color: T.ink,
   },
 };
@@ -286,9 +286,10 @@ export const BUTTON = {
     fontSize: FONT.sm,
     cursor: "pointer",
     borderRadius: LAYOUT.radiusSm,
+    textAlign: "center",
   },
   toggle: (isActive) => ({
-    padding: "5px 9px",
+    padding: "7px 13px",
     borderRadius: LAYOUT.radiusSm,
     border: `1px solid ${isActive ? ACCENT : T.border}`,
     background: isActive ? ACCENT : T.panel,
@@ -296,7 +297,8 @@ export const BUTTON = {
     fontFamily: 'var(--sans)',
     fontSize: FONT.sm,
     cursor: "pointer",
-    lineHeight: 1.25,
+    lineHeight: 1.3,
+    textAlign: "center",
   }),
 };
 
@@ -308,7 +310,7 @@ export const PANEL = {
     background: T.panel,
     border: `1px solid ${T.border}`,
     borderRadius: LAYOUT.radiusMd,
-    padding: 10,
+    padding: 14,
   },
   title: {
     fontSize: FONT.lg,
@@ -340,21 +342,21 @@ export const NCARD = {
     border: `1.5px solid ${tint(ACCENT, "44")}`,
     borderLeft: `4px solid ${ACCENT}`,
     borderRadius: LAYOUT.radiusXl,
-    padding: "16px 18px",
-    marginBottom: 14,
+    padding: "18px 22px",
+    marginBottom: 16,
   }),
   title: () => ({
     fontSize: FONT.base,
-    letterSpacing: 1.5,
+    letterSpacing: 1.2,
     color: ACCENT,
     fontWeight: 500,
   }),
   formula: () => ({
     fontFamily: "'IBM Plex Mono', ui-monospace, monospace",
-    fontSize: FONT.lg,
+    fontSize: FONT.base,
     color: T.ink,
     background: tint(ACCENT, "14"),
-    padding: "4px 11px",
+    padding: "5px 12px",
     borderRadius: LAYOUT.radiusSm,
     border: `1px solid ${tint(ACCENT, "33")}`,
   }),
@@ -367,9 +369,9 @@ export const SVG = {
   background: T.bg,
   borderRadius: LAYOUT.radiusLg,
   textFont: "monospace",
-  textSize: FONT.md,
-  labelSize: FONT.base,
-  smallLabel: FONT.sm,
+  textSize: 15,
+  labelSize: 14,
+  smallLabel: 13,
   strokeWidth: 1.5,
   thinStroke: 1,
 };
@@ -390,7 +392,7 @@ export const SVG = {
 //  [ ] Wrap every section's main SVG in LAYOUT.svgWrapper (centered column)
 //  [ ] Move all content below the SVG (never side-by-side)
 //  [ ] Add AnalogyBox at top of every section (plain English, 2-3 sentences)
-//  [ ] Set SVG maxWidth to LAYOUT.svgMaxWidth (374) or smaller
+//  [ ] Set SVG maxWidth to LAYOUT.svgMaxWidth (640) or smaller
 //  [ ] Check all SVG text/legends fit inside the viewBox
 //  [ ] Use BUTTON.toggle(isActive) for all toggle buttons
 //  [ ] Use real material systems for phase diagrams
