@@ -1250,37 +1250,26 @@ function SolarCellDesignSchematic() {
           MLIP
         </text>
 
-        {/* Right: MLIP force parity plot (dense spindle cloud centered at F = 0) */}
+        {/* Right: MLIP force parity plot (dense solid spindle cloud centered at F = 0) */}
         <g>
-          <text
-            x="1016"
-            y="111"
-            textAnchor="middle"
-            fontFamily="var(--sans)"
-            fontSize="12.5"
-            fontWeight="600"
-            fill="var(--ink)"
-          >
-            Force parity
-          </text>
           <rect
             x="938"
-            y="122"
+            y="108"
             width="156"
-            height="96"
+            height="110"
             fill="var(--field)"
             stroke="var(--ink)"
             strokeWidth="1.25"
           />
-          {/* Subtle zero crosshairs and grid */}
-          <line x1="938" y1="170" x2="1094" y2="170" stroke="var(--rule)" strokeWidth="0.8" strokeDasharray="2.5 2" opacity="0.65" />
-          <line x1="1016" y1="122" x2="1016" y2="218" stroke="var(--rule)" strokeWidth="0.8" strokeDasharray="2.5 2" opacity="0.65" />
+          {/* Subtle zero crosshairs */}
+          <line x1="938" y1="163" x2="1094" y2="163" stroke="var(--rule)" strokeWidth="0.8" strokeDasharray="2.5 2" opacity="0.65" />
+          <line x1="1016" y1="108" x2="1016" y2="218" stroke="var(--rule)" strokeWidth="0.8" strokeDasharray="2.5 2" opacity="0.65" />
           {/* Ideal parity diagonal */}
           <line
             x1="939"
             y1="217"
             x2="1093"
-            y2="123"
+            y2="109"
             stroke="var(--ink)"
             strokeWidth="1"
             opacity="0.45"
@@ -1303,7 +1292,7 @@ function SolarCellDesignSchematic() {
               const u = Math.max(-0.92, Math.min(0.92, gauss() * 0.34));
               const spread = 0.03 + 0.145 * Math.exp(-u * u * 5.2);
               const v = Math.max(-0.94, Math.min(0.94, u + gauss() * spread));
-              pts.push([1016 + u * 74, 170 - v * 44, 1.35, 0.24]);
+              pts.push([1016 + u * 74, 163 - v * 50, 1.35]);
             }
             // 2. Long diagonal tails reaching both corners tightly
             for (let i = 0; i < 160; i++) {
@@ -1311,14 +1300,14 @@ function SolarCellDesignSchematic() {
               const mag = 0.28 + Math.pow(rand(), 1.35) * 0.68;
               const u = sign * mag;
               const v = Math.max(-0.95, Math.min(0.95, u + gauss() * (0.022 + 0.042 * (1 - mag))));
-              pts.push([1016 + u * 74, 170 - v * 44, 1.35, 0.42]);
+              pts.push([1016 + u * 74, 163 - v * 50, 1.35]);
             }
             // 3. Dense spindle core centered at F = 0
             for (let i = 0; i < 420; i++) {
               const u = Math.max(-0.62, Math.min(0.62, gauss() * 0.21));
               const spread = 0.022 + 0.095 * Math.exp(-u * u * 7.2);
               const v = Math.max(-0.88, Math.min(0.88, u + gauss() * spread));
-              pts.push([1016 + u * 74, 170 - v * 44, 1.45, 0.38]);
+              pts.push([1016 + u * 74, 163 - v * 50, 1.45]);
             }
             return pts.map(([px, py, r], idx) => (
               <circle key={idx} cx={px.toFixed(1)} cy={py.toFixed(1)} r={r} fill="var(--accent)" />
@@ -1327,12 +1316,12 @@ function SolarCellDesignSchematic() {
           {/* Axis labels */}
           <text
             x="924"
-            y="170"
+            y="163"
             textAnchor="middle"
             fontFamily="var(--sans)"
             fontSize="12"
             fill="var(--ink)"
-            transform="rotate(-90 924 170)"
+            transform="rotate(-90 924 163)"
           >
             MLIP force
           </text>
@@ -2185,8 +2174,8 @@ export default function AboutMeModule({ dark, onToggleDark }) {
       <main id="main">
         {/* ═══ OVERVIEW ═══ */}
         {tab === "overview" && (
-          <>
-            <section className="sbb-lead">
+          <section className="sbb-overview-split">
+            <div className="sbb-overview-main">
               <div>
                 <div className="sbb-identity">
                   <img
@@ -2267,7 +2256,21 @@ export default function AboutMeModule({ dark, onToggleDark }) {
                 </div>
               </div>
 
-              {/* Right rail matching SBB homepage "Most wanted" */}
+              <div className="sbb-overview-summary">
+                <h2 className="sbb-section-head">Summary & honors</h2>
+                <ul className="sbb-summary-list">
+                  {SUMMARY_ITEMS.map((item, i) => (
+                    <li key={i}>
+                      <span className="sbb-summary-bullet" aria-hidden="true">{"\u2022"}</span>
+                      <span>{item}</span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            </div>
+
+            <aside className="sbb-overview-rail">
+              {/* Top 4 most-cited publications */}
               <div className="sbb-wanted">
                 <h2 className="sbb-kick">Selected publications</h2>
                 <ul>
@@ -2299,23 +2302,8 @@ export default function AboutMeModule({ dark, onToggleDark }) {
                   <ArrowRight size={13} strokeWidth={2} />
                 </button>
               </div>
-            </section>
 
-            {/* 2-column main + aside */}
-            <section className="sbb-grid-main" style={{ marginTop: 12 }}>
-              <div>
-                <h2 className="sbb-section-head">Summary & honors</h2>
-                <ul className="sbb-summary-list">
-                  {SUMMARY_ITEMS.map((item, i) => (
-                    <li key={i}>
-                      <span className="sbb-summary-bullet" aria-hidden="true">{"\u2022"}</span>
-                      <span>{item}</span>
-                    </li>
-                  ))}
-                </ul>
-              </div>
-
-              <aside className="sbb-aside">
+              <div className="sbb-rail-block">
                 <h2 className="sbb-section-head">Research keywords</h2>
                 <div className="sbb-dom-grid">
                   {RESEARCH_KEYWORDS.map((kw) => (
@@ -2352,9 +2340,9 @@ export default function AboutMeModule({ dark, onToggleDark }) {
                     </a>
                   </div>
                 </div>
-              </aside>
-            </section>
-          </>
+              </div>
+            </aside>
+          </section>
         )}
 
         {/* ═══ EDUCATION ═══ */}
@@ -2421,16 +2409,6 @@ export default function AboutMeModule({ dark, onToggleDark }) {
             <div className="sbb-schematic-wrap">
               <div className="sbb-schematic-frame">
                 <SolarCellDesignSchematic />
-              </div>
-              <div className="sbb-schematic-foot">
-                <button
-                  type="button"
-                  className="sbb-btn solid sbb-btn-sm"
-                  onClick={() => selectTab("publications")}
-                >
-                  <span>Inspect published studies</span>
-                  <ArrowRight size={14} strokeWidth={1.8} />
-                </button>
               </div>
             </div>
 

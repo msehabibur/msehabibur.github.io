@@ -599,6 +599,41 @@ img {
   line-height: 1.45;
 }
 
+/* Balanced 2-column Overview layout (no blank gap under hero) */
+.sbb-overview-split {
+  display: grid;
+  grid-template-columns: minmax(0, 1.38fr) minmax(0, 1fr);
+  gap: 44px;
+  margin-top: 30px;
+  padding-bottom: 24px;
+  align-items: start;
+}
+
+.sbb-overview-summary {
+  margin-top: 32px;
+}
+
+.sbb-overview-rail {
+  position: relative;
+  padding-left: 28px;
+}
+
+.sbb-overview-rail::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 50%;
+  transform: translateY(-50%);
+  height: 180px;
+  width: 1px;
+  background: var(--ink);
+  opacity: 0.45;
+}
+
+.sbb-rail-block {
+  margin-top: 30px;
+}
+
 /* Two-column editorial grid */
 .sbb-grid-main {
   display: grid;
@@ -1380,6 +1415,22 @@ img {
 
   .sbb-part:first-child {
     border-top: 0;
+  }
+
+  .sbb-overview-split {
+    grid-template-columns: 1fr;
+    gap: 28px;
+    margin-top: 22px;
+  }
+
+  .sbb-overview-rail {
+    padding-left: 0;
+    border-top: 1px solid var(--ink);
+    padding-top: 22px;
+  }
+
+  .sbb-overview-rail::before {
+    display: none;
   }
 
   .sbb-grid-main {
