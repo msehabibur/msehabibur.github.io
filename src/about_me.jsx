@@ -19,7 +19,7 @@ const TABS = [
   { id: "conferences", label: "Conferences" },
   { id: "awards", label: "Awards" },
   { id: "software", label: "Tools" },
-  { id: "blog", label: "MicroLab" },
+  { id: "blog", label: "Scientific Blog" },
 ];
 
 const VALID_TABS = new Set(TABS.filter((t) => t.id !== "blog").map((t) => t.id));
@@ -32,7 +32,7 @@ const PUBLICATIONS = [
     title: "DeFecT-FF: a machine learning force field framework for high throughput defect modeling in CdTe-based solar cells",
     journal: "Physical Chemistry Chemical Physics, 28, 10718-10730",
     year: "2026",
-    citations: 8,
+    citations: 12,
     topics: ["defects", "ml_ai", "photovoltaics"],
     link: "https://doi.org/10.1039/D6CP00170J",
     abstract: "The DeFecT-FF framework predicts energies and ground state configurations of native defects, extrinsic dopants and impurities, and defect complexes across Cd/Zn-Te/Se/S compounds, important for CdTe-based solar cells.",
@@ -100,7 +100,7 @@ const PUBLICATIONS = [
     title: "Out-of-distribution machine learning for materials discovery: challenges and opportunities",
     journal: "Chemical Physics Reviews, 7 (1), 011317",
     year: "2026",
-    citations: 6,
+    citations: 12,
     topics: ["ml_ai"],
     link: "https://doi.org/10.1063/5.0228239",
     abstract: "This review examines the challenge of out-of-distribution (OOD) generalization in machine learning models for materials science. We survey methods for detecting and handling distribution shifts, discuss failure modes of ML models when extrapolating beyond training data, and highlight opportunities for robust materials discovery using uncertainty quantification, domain adaptation, and active learning strategies.",
@@ -118,7 +118,7 @@ const PUBLICATIONS = [
     title: "Using Machine Learning to Explore Defect Configurations in Cd/Zn-Se/Te Compounds",
     journal: "2025 IEEE 53rd Photovoltaic Specialists Conference (PVSC), 0717-0719",
     year: "2025",
-    citations: 3,
+    citations: 4,
     topics: ["defects", "ml_ai", "photovoltaics"],
     link: "https://doi.org/10.1109/PVSC59419.2025.11133092",
     abstract: "To address the challenge of accurately and quickly predicting defect properties in semiconductors, we developed a workflow combining high-throughput density functional theory computations with active learning and crystal graph-based neural networks. Using a comprehensive DFT dataset of Cd/Zn-S/Se/Te configurations, we trained graph neural network models on over 6200 crystal structures to predict crystal formation energy for bulk and defective structures, then applied them to 13,000 hypothetical defects.",
@@ -152,7 +152,7 @@ const PUBLICATIONS = [
     title: "High-throughput screening of ternary and quaternary chalcogenide semiconductors for photovoltaics",
     journal: "Computational Materials Science 249, 113654",
     year: "2025",
-    citations: 8,
+    citations: 10,
     topics: ["photovoltaics", "dft"],
     link: "https://doi.org/10.1016/j.commatsci.2024.113654",
     abstract: "We perform high-throughput first-principles calculations to screen ternary and quaternary chalcogenide semiconductors for photovoltaic applications. By computing band gaps, absorption spectra, and thermodynamic stability across a wide compositional space, we identify promising candidates with optimal optoelectronic properties for thin-film solar cells.",
@@ -169,7 +169,7 @@ const PUBLICATIONS = [
     title: "Defect modeling in semiconductors: the role of first principles simulations and machine learning",
     journal: "Journal of Physics: Materials, 8 (2), 022001",
     year: "2025",
-    citations: 23,
+    citations: 34,
     topics: ["defects", "ml_ai", "dft"],
     link: "https://doi.org/10.1088/2515-7639/adb181",
     abstract: "This topical review covers the state-of-the-art in computational defect modeling for semiconductors. We discuss the theoretical foundations of defect thermodynamics, practical aspects of DFT supercell calculations including finite-size corrections, and emerging machine learning approaches that accelerate defect property predictions. The review bridges the gap between traditional first-principles methods and data-driven acceleration strategies.",
@@ -187,7 +187,7 @@ const PUBLICATIONS = [
     title: "Understanding Defect-Mediated Ion Migration in Semiconductors using Atomistic Simulations and Machine Learning",
     journal: "ACS Materials Au, 4 (6), 557-573",
     year: "2024",
-    citations: 35,
+    citations: 48,
     topics: ["defects", "ml_ai", "dft"],
     link: "https://doi.org/10.1021/acsmaterialsau.4c00095",
     abstract: "We investigate defect-mediated ion migration mechanisms in II-VI and halide perovskite semiconductors using a combination of nudged elastic band DFT calculations and machine learning models. By training graph neural networks on computed migration barriers, we enable rapid screening of diffusion pathways and identify compositional trends that govern ionic transport, critical for understanding device degradation and stability.",
@@ -204,7 +204,7 @@ const PUBLICATIONS = [
     title: "High-throughput screening of single atom co-catalysts in ZnIn\u2082S\u2084 for photocatalysis",
     journal: "Materials Advances, 5 (21), 8673-8683",
     year: "2024",
-    citations: 9,
+    citations: 10,
     topics: ["dft", "catalysis_thermal"],
     link: "https://doi.org/10.1039/D4MA00726C",
     abstract: "We perform high-throughput DFT screening of 30+ transition metal single-atom co-catalysts embedded in ZnIn\u2082S\u2084, a promising photocatalyst for hydrogen evolution. By computing adsorption energies, charge transfer, and catalytic activity descriptors, we identify optimal co-catalyst species that enhance photocatalytic performance and provide design rules for rational catalyst engineering.",
@@ -221,7 +221,7 @@ const PUBLICATIONS = [
     title: "Accelerating defect predictions in semiconductors using graph neural networks",
     journal: "APL Machine Learning, 2, 016122",
     year: "2024",
-    citations: 53,
+    citations: 58,
     topics: ["defects", "ml_ai", "photovoltaics"],
     link: "https://doi.org/10.1063/5.0176333",
     abstract: "We develop a graph neural network framework for predicting point defect properties in semiconductors directly from crystal structure. Trained on a curated dataset of DFT-computed defect formation energies across multiple semiconductor families, the model achieves chemical accuracy while reducing computational cost by orders of magnitude, enabling rapid screening of defect-tolerant materials for optoelectronic applications.",
@@ -239,7 +239,7 @@ const PUBLICATIONS = [
     title: "Photocatalytic Ketyl Radical Initiated C-C Coupling on ZnIn\u2082S\u2084",
     journal: "Chemistry - A European Journal, e202203785",
     year: "2023",
-    citations: 11,
+    citations: 12,
     topics: ["dft", "catalysis_thermal"],
     link: "https://doi.org/10.1002/chem.202203785",
     abstract: "We demonstrate a photocatalytic strategy for C-C bond formation via ketyl radical intermediates on ZnIn\u2082S\u2084 semiconductor photocatalysts. Combined experimental and DFT studies reveal the mechanism of radical generation and coupling, providing insights into selective organic transformations driven by visible light on earth-abundant catalysts.",
@@ -256,7 +256,7 @@ const PUBLICATIONS = [
     title: "Defect engineering in ZnIn\u2082X\u2084 (X=S, Se, Te) semiconductors for improved photocatalysis",
     journal: "Surfaces and Interfaces, 39, 102960",
     year: "2023",
-    citations: 31,
+    citations: 35,
     topics: ["defects", "dft", "catalysis_thermal"],
     link: "https://doi.org/10.1016/j.surfin.2023.102960",
     abstract: "We systematically investigate native point defects in ZnIn\u2082X\u2084 (X = S, Se, Te) photocatalysts using first-principles calculations. By mapping defect formation energies and charge transition levels across the three chalcogenides, we establish composition-dependent defect engineering strategies to optimize carrier concentrations and photocatalytic activity for water splitting applications.",
@@ -273,7 +273,7 @@ const PUBLICATIONS = [
     title: "Two-Dimensional Halide Pb-Perovskite-Double Perovskite Epitaxial Heterostructures",
     journal: "J. Am. Chem. Soc., 145 (36), 19885-19893",
     year: "2023",
-    citations: 55,
+    citations: 60,
     topics: ["photovoltaics", "two_d", "dft"],
     link: "https://doi.org/10.1021/jacs.3c06127",
     abstract: "We report the first epitaxial heterostructures between 2D lead halide perovskites and lead-free double perovskites, achieving atomically sharp interfaces. Through a combination of advanced electron microscopy, spectroscopy, and DFT calculations, we characterize the interfacial band alignment and charge transfer properties, opening new possibilities for stable, efficient perovskite optoelectronic devices.",
@@ -291,7 +291,7 @@ const PUBLICATIONS = [
     title: "RbSnX\u2083 (X=Cl, Br, I): promising lead-free metal halide perovskites for photovoltaics and optoelectronics",
     journal: "RSC Advances, 12 (12), 7497-7505",
     year: "2022",
-    citations: 112,
+    citations: 123,
     topics: ["photovoltaics", "dft"],
     link: "https://doi.org/10.1039/D2RA00414C",
     abstract: "We investigate RbSnX\u2083 (X = Cl, Br, I) as lead-free alternatives for perovskite photovoltaics using first-principles calculations. Analysis of structural, electronic, optical, and mechanical properties reveals favorable band gaps, strong optical absorption, and good mechanical stability, establishing these materials as promising candidates for environmentally sustainable optoelectronic applications.",
@@ -308,7 +308,7 @@ const PUBLICATIONS = [
     title: "Understanding the role of rare-earth metal doping on the electronic structure and optical characteristics of ZnO",
     journal: "Molecular Systems Design & Engineering, 7, 1516-1528",
     year: "2022",
-    citations: 48,
+    citations: 58,
     topics: ["dft", "catalysis_thermal"],
     link: "https://doi.org/10.1039/D2ME00093H",
     abstract: "Using density functional theory, we investigate the effects of rare-earth metal doping on the electronic and optical properties of ZnO. All tested RE-doped samples exhibit negative formation energies and mechanical stability. Doping with Ce, Nd, Pm, Sm, Eu, and Gd substantially increases absorption and optical conductivity in the visible range, while electronic band structure analysis reveals reduced effective bandgaps facilitating photoelectron transfer.",
@@ -325,7 +325,7 @@ const PUBLICATIONS = [
     title: "First-principles prediction of outstanding mechanical and thermodynamic properties of YX\u2082Si\u2082 (X= Pd and Rh) superconductors",
     journal: "Materials Today Communications 31, 103785",
     year: "2022",
-    citations: 10,
+    citations: 12,
     topics: ["dft", "catalysis_thermal"],
     link: "https://doi.org/10.1016/j.mtcomm.2022.103785",
     abstract: "We investigate the mechanical and thermodynamic properties of YX\u2082Si\u2082 (X = Pd, Rh) superconductors using first-principles calculations. Analysis of elastic constants, hardness, Debye temperature, and phonon properties reveals strong mechanical stability and favorable thermodynamic characteristics, establishing these materials as candidates for superconducting applications.",
@@ -342,7 +342,7 @@ const PUBLICATIONS = [
     title: "Atomic-level investigation on the oxidation efficiency and corrosion resistance of lithium enhanced by the addition of two dimensional materials",
     journal: "RSC Advances 12 (9), 5458-5465",
     year: "2022",
-    citations: 4,
+    citations: 5,
     topics: ["two_d", "md_mech"],
     link: "https://doi.org/10.1039/D1RA07659K",
     abstract: "We investigate the oxidation and corrosion resistance of lithium metal enhanced by two-dimensional material coatings using reactive molecular dynamics simulations. The addition of 2D materials such as graphene and hBN significantly improves the oxidation resistance of lithium surfaces, providing insights for designing protective coatings for lithium metal anodes in batteries.",
@@ -377,7 +377,7 @@ const PUBLICATIONS = [
     title: "High temperature oxidation of monolayer MoS\u2082 and its effect on mechanical properties: A ReaxFF molecular dynamics study",
     journal: "Surfaces and Interfaces 26, 101371",
     year: "2021",
-    citations: 58,
+    citations: 64,
     topics: ["two_d", "md_mech"],
     link: "https://www.sciencedirect.com/science/article/pii/S246802302100448X",
     abstract: "We investigate the oxidation kinetics of monolayer MoS\u2082 at elevated temperatures (1400-1800 K) using ReaxFF molecular dynamics. Oxidation starts by O\u2082 adsorption on S atoms and forms oxy-sulfide solid solution. Tensile simulations show oxidation notably degrades fracture strength, fracture strain, Young's modulus, and fracture toughness, with a phase transition from 2H to 1T phase observed in both pristine and oxidized MoS\u2082.",
@@ -394,7 +394,7 @@ const PUBLICATIONS = [
     title: "Computational characterization of thermal and mechanical properties of single and bilayer germanene nanoribbon",
     journal: "Computational Materials Science, 190, 110272",
     year: "2021",
-    citations: 40,
+    citations: 41,
     topics: ["two_d", "md_mech", "catalysis_thermal"],
     link: "https://www.sciencedirect.com/science/article/abs/pii/S0927025620307229",
     abstract: "We employ equilibrium molecular dynamics simulations to reveal the mechanical strength, melting temperature, and phonon thermal conductivity of single-layer and bilayer germanene nanoribbon. Bilayer structures substantially reduce thermal conductivity compared to single-layer variants, while tensile strain increases phonon thermal conductivity. The study provides guidelines for engineering the thermal conductivity of germanene for flexible nanoelectronics and thermoelectric devices.",
@@ -411,7 +411,7 @@ const PUBLICATIONS = [
     title: "Engineered defects to modulate the phonon thermal conductivity of silicene: A nonequilibrium molecular dynamics study",
     journal: "Computational Materials Science, 191, 110338",
     year: "2021",
-    citations: 40,
+    citations: 42,
     topics: ["defects", "two_d", "md_mech", "catalysis_thermal"],
     link: "https://doi.org/10.1016/j.commatsci.2021.110338",
     abstract: "We employ optimized Tersoff potential to investigate the thermal conductivity of pristine and defective silicene using non-equilibrium molecular dynamics simulations, analyzing the influence of temperature, carbon doping, and monovacancy concentration on phonon thermal conductivity along armchair and zigzag directions. The study offers a roadmap for engineering the thermal conductivity of silicene for the semiconductor industry.",
@@ -479,7 +479,7 @@ const PUBLICATIONS = [
     title: "Investigation of the mechanical properties and fracture mechanisms of graphene/WSe\u2082 vertical heterostructure: A molecular dynamics study",
     journal: "Computational Materials Science 188, 110231",
     year: "2021",
-    citations: 48,
+    citations: 50,
     topics: ["two_d", "md_mech"],
     link: "https://doi.org/10.1016/j.commatsci.2020.110231",
     abstract: "We investigate the mechanical properties and fracture mechanisms of graphene/WSe\u2082 vertical heterostructures using molecular dynamics simulations. The effects of temperature, strain rate, and layer stacking on tensile behavior are systematically analyzed, revealing the role of interlayer interactions in determining the mechanical response of this 2D heterostructure.",
@@ -513,7 +513,7 @@ const PUBLICATIONS = [
     title: "Tuning the mechanical properties of functionally graded nickel and aluminium alloy at the nanoscale",
     journal: "RSC Advances 11 (49), 30705-30718",
     year: "2021",
-    citations: 22,
+    citations: 23,
     topics: ["md_mech"],
     link: "https://doi.org/10.1039/D1RA04571G",
     abstract: "We investigate the mechanical properties of functionally graded nickel-aluminium alloy at the nanoscale using molecular dynamics simulations. The effects of composition gradient, temperature, and strain rate on tensile behavior are systematically analyzed, revealing how functional grading can be used to tune mechanical properties for structural applications.",
@@ -633,7 +633,7 @@ const PUBLICATIONS = [
     title: "Investigation on the mechanical properties and fracture phenomenon of silicon doped graphene by molecular dynamics simulation",
     journal: "RSC Advances 10 (52), 31318-31332",
     year: "2020",
-    citations: 52,
+    citations: 55,
     topics: ["two_d", "md_mech"],
     link: "https://doi.org/10.1039/D0RA06085B",
     abstract: "We investigate the mechanical properties and fracture phenomenon of silicon-doped graphene using molecular dynamics simulations. The effects of silicon doping concentration, temperature, and strain rate on tensile behavior are systematically analyzed, revealing how silicon substitution modifies the mechanical response and fracture mechanisms of graphene.",
@@ -938,7 +938,7 @@ function SolarCellDesignSchematic() {
           fontWeight="600"
           fill="var(--muted)"
         >
-          Quantum scale (VASP, HSE06, FNV, NEB)
+          Quantum scale
         </text>
 
         <rect
@@ -1123,14 +1123,14 @@ function SolarCellDesignSchematic() {
           strokeWidth="1.25"
         />
         <text
-          x="750"
+          x="746"
           y="39"
           fontFamily="var(--sans)"
-          fontSize="13.5"
+          fontSize="12"
           fontWeight="600"
           fill="var(--ink)"
         >
-          2. Machine learning potentials (MLIP)
+          2. Machine learning interatomic potentials (MLIP)
         </text>
         <text
           x="750"
@@ -1238,7 +1238,7 @@ function SolarCellDesignSchematic() {
           fontWeight="600"
           fill="var(--accent-ink)"
         >
-          GNN
+          MLIP
         </text>
 
         {/* Right: MLIP vs DFT parity plot */}
@@ -1264,49 +1264,48 @@ function SolarCellDesignSchematic() {
             stroke="var(--ink)"
             strokeWidth="1.15"
           />
-          {/* Ideal y = x diagonal */}
+          {/* Subtle parity grid */}
+          {[130, 151, 172].map((gy) => (
+            <line key={`hg${gy}`} x1="916" y1={gy} x2="1022" y2={gy} stroke="var(--rule)" strokeWidth="0.6" opacity="0.45" />
+          ))}
+          {[942, 969, 996].map((gx) => (
+            <line key={`vg${gx}`} x1={gx} y1="110" x2={gx} y2="192" stroke="var(--rule)" strokeWidth="0.6" opacity="0.45" />
+          ))}
+          {/* Ideal parity diagonal */}
           <line
             x1="918"
             y1="190"
             x2="1020"
             y2="112"
-            stroke="var(--rule)"
-            strokeWidth="1.2"
+            stroke="var(--ink)"
+            strokeWidth="1"
             strokeDasharray="3 2"
+            opacity="0.45"
           />
-          {/* Parity scatter points hugging diagonal */}
+          {/* Rich scatter cloud hugging parity line */}
           {[
-            [928, 182, false],
-            [935, 177, true],
-            [944, 171, false],
-            [952, 163, true],
-            [959, 159, false],
-            [967, 151, true],
-            [974, 148, false],
-            [983, 140, true],
-            [991, 135, false],
-            [999, 128, true],
-            [1008, 122, false],
-            [1014, 117, true],
+            [923, 187, false], [926, 184, true],  [929, 183, false],
+            [932, 178, true],  [934, 180, false], [937, 174, true],
+            [940, 175, false], [943, 170, true],  [945, 172, false],
+            [948, 166, true],  [950, 168, false], [953, 162, true],
+            [955, 163, false], [958, 158, true],  [960, 160, false],
+            [962, 155, true],  [965, 157, false], [967, 152, true],
+            [970, 153, false], [972, 148, true],  [975, 150, false],
+            [977, 145, true],  [980, 146, false], [982, 141, true],
+            [985, 142, false], [988, 137, true],  [990, 139, false],
+            [993, 134, true],  [996, 132, false], [999, 127, true],
+            [1002, 128, false], [1006, 123, true], [1010, 120, false],
+            [1015, 116, true],
           ].map(([px, py, acc], idx) => (
             <circle
               key={idx}
               cx={px}
               cy={py}
-              r="2.8"
+              r="2.2"
               fill={acc ? "var(--accent)" : "var(--ink)"}
-              opacity="0.88"
+              opacity="0.82"
             />
           ))}
-          <text
-            x="925"
-            y="124"
-            fontFamily="var(--sans)"
-            fontSize="9"
-            fill="var(--muted)"
-          >
-            y = x
-          </text>
           {/* Axis labels */}
           <text
             x="904"
@@ -1405,11 +1404,11 @@ function SolarCellDesignSchematic() {
             y="397"
             textAnchor="middle"
             fontFamily="var(--sans)"
-            fontSize="10.5"
+            fontSize="10"
             fontWeight="600"
             fill="var(--ink)"
           >
-            Module power trajectory under T, RH, light &amp; bias
+            Power under T, relative humidity, light &amp; bias
           </text>
           {/* Plot area */}
           <rect
@@ -1517,7 +1516,7 @@ function SolarCellDesignSchematic() {
           fontWeight="600"
           fill="var(--ink)"
         >
-          4. LLM-built defect database
+          4. Large language model data mining
         </text>
         <text
           x="750"
@@ -1540,21 +1539,19 @@ function SolarCellDesignSchematic() {
           strokeWidth="1"
         />
 
-        {/* Top strip: Literature -> LLM agents -> Defect DB */}
+        {/* Top strip: Literature --LLM--> Curated database */}
         <g>
-          <rect x="760" y="390" width="80" height="22" fill="var(--field)" stroke="var(--ink)" strokeWidth="1.1" />
-          <text x="800" y="405" textAnchor="middle" fontFamily="var(--sans)" fontSize="10.5" fontWeight="600" fill="var(--ink)">
+          <rect x="760" y="390" width="88" height="22" fill="var(--field)" stroke="var(--ink)" strokeWidth="1.1" />
+          <text x="804" y="405" textAnchor="middle" fontFamily="var(--sans)" fontSize="10.5" fontWeight="600" fill="var(--ink)">
             Literature
           </text>
-          <line x1="840" y1="401" x2="858" y2="401" stroke="var(--ink)" strokeWidth="1.2" markerEnd="url(#sbb-arr-ink)" />
-          <rect x="862" y="390" width="82" height="22" fill="var(--paper-2)" stroke="var(--accent)" strokeWidth="1.2" />
-          <text x="903" y="405" textAnchor="middle" fontFamily="var(--sans)" fontSize="10.5" fontWeight="600" fill="var(--accent)">
-            LLM agents
+          <line x1="848" y1="401" x2="898" y2="401" stroke="var(--ink)" strokeWidth="1.3" markerEnd="url(#sbb-arr-ink)" />
+          <text x="873" y="395" textAnchor="middle" fontFamily="var(--sans)" fontSize="9" fontWeight="600" fill="var(--accent-ink)">
+            LLM
           </text>
-          <line x1="944" y1="401" x2="962" y2="401" stroke="var(--ink)" strokeWidth="1.2" markerEnd="url(#sbb-arr-ink)" />
-          <rect x="966" y="390" width="80" height="22" fill="var(--field)" stroke="var(--ink)" strokeWidth="1.1" />
-          <text x="1006" y="405" textAnchor="middle" fontFamily="var(--sans)" fontSize="10.5" fontWeight="600" fill="var(--ink)">
-            Defect DB
+          <rect x="902" y="390" width="144" height="22" fill="var(--paper-2)" stroke="var(--accent)" strokeWidth="1.2" />
+          <text x="974" y="405" textAnchor="middle" fontFamily="var(--sans)" fontSize="10.5" fontWeight="600" fill="var(--accent)">
+            Curated database
           </text>
         </g>
 
@@ -1664,15 +1661,15 @@ function SolarCellDesignSchematic() {
 
         {/* Incident sunlight + field stresses */}
         <text
-          x="526"
+          x="540"
           y="71"
           textAnchor="middle"
           fontFamily="var(--sans)"
-          fontSize="11.5"
+          fontSize="10.5"
           fontWeight="600"
           fill="var(--accent)"
         >
-          Sunlight hν · T, RH, field bias
+          Sunlight hν · T, relative humidity, bias
         </text>
         {[468, 506, 544, 582].map((rx) => (
           <path
@@ -1805,7 +1802,7 @@ function SolarCellDesignSchematic() {
           <line x1="474" y1="350" x2="474" y2="367" stroke="var(--accent)" strokeWidth="1.4" markerEnd="url(#sbb-arr-acc)" />
         </g>
 
-        {/* Defects & ions motif */}
+        {/* Defects & ions motif (3x3 atomic lattice) */}
         <g>
           <rect
             x="516"
@@ -1817,21 +1814,22 @@ function SolarCellDesignSchematic() {
             strokeWidth="1"
             strokeDasharray="3 2"
           />
-          <text x="560" y="290" textAnchor="middle" fontFamily="var(--sans)" fontSize="10.5" fontWeight="600" fill="var(--muted)">
+          <text x="560" y="289" textAnchor="middle" fontFamily="var(--sans)" fontSize="10.5" fontWeight="600" fill="var(--muted)">
             Defects &amp; ions
           </text>
-          <circle cx="538" cy="310" r="4" fill="var(--ink)" />
-          <circle cx="560" cy="310" r="4.5" fill="none" stroke="var(--accent)" strokeWidth="1.6" strokeDasharray="2 1.5" />
-          <circle cx="582" cy="310" r="4" fill="var(--ink)" />
-          <circle cx="538" cy="331" r="4" fill="var(--ink)" />
-          <circle cx="560" cy="331" r="4" fill="var(--ink)" />
-          <circle cx="582" cy="331" r="4" fill="var(--accent)" />
-          <path d="M 578 328 Q 570 318 565 314" fill="none" stroke="var(--accent)" strokeWidth="1.2" markerEnd="url(#sbb-arr-acc)" />
-          <text x="560" y="350" textAnchor="middle" fontFamily="var(--serif)" fontSize="11" fontStyle="italic" fill="var(--ink-2)">
-            D<tspan dy="-3" fontSize="8">q</tspan>
-            <tspan dy="3">, Na/Cu, E</tspan>
-            <tspan dy="2" fontSize="8">a</tspan>
-          </text>
+          {/* Row 1 */}
+          <circle cx="538" cy="306" r="4" fill="var(--ink)" />
+          <circle cx="560" cy="306" r="4.5" fill="none" stroke="var(--accent)" strokeWidth="1.6" strokeDasharray="2 1.5" />
+          <circle cx="582" cy="306" r="4" fill="var(--ink)" />
+          {/* Row 2 */}
+          <circle cx="538" cy="326" r="4" fill="var(--ink)" />
+          <circle cx="560" cy="326" r="4" fill="var(--ink)" />
+          <circle cx="582" cy="326" r="4" fill="var(--accent)" />
+          <path d="M 578 323 Q 570 314 565 310" fill="none" stroke="var(--accent)" strokeWidth="1.2" markerEnd="url(#sbb-arr-acc)" />
+          {/* Row 3 */}
+          <circle cx="538" cy="346" r="4" fill="var(--ink)" />
+          <circle cx="560" cy="346" r="4" fill="var(--ink)" />
+          <circle cx="582" cy="346" r="4" fill="var(--ink)" />
         </g>
 
         {/* Layer 4: Back metal contact */}
@@ -1891,42 +1889,43 @@ function SolarCellDesignSchematic() {
             stroke="var(--ink)"
             strokeWidth="1.1"
           />
-          {/* Shaded MPP power rectangle */}
+          {/* Shaded maximum power point rectangle */}
           <rect
             x="462"
-            y="456"
+            y="461"
             width="126"
-            height="63"
+            height="58"
             fill="var(--accent)"
             opacity="0.11"
           />
           {/* Initial J-V curve */}
           <path
-            d="M 463 454 H 566 C 594 454 606 468 614 518"
+            d="M 463 459 H 566 C 594 459 606 472 614 518"
             fill="none"
             stroke="var(--accent)"
             strokeWidth="2.1"
           />
           {/* Degraded J-V curve */}
           <path
-            d="M 463 466 H 542 C 566 466 580 480 589 518"
+            d="M 463 471 H 542 C 566 471 580 484 589 518"
             fill="none"
             stroke="var(--ink)"
             strokeWidth="1.5"
             strokeDasharray="4 2.5"
           />
-          {/* MPP point */}
-          <circle cx="588" cy="458" r="3.4" fill="var(--accent)" />
-          <text x="588" y="451" textAnchor="middle" fontFamily="var(--sans)" fontSize="9" fontWeight="600" fill="var(--accent-ink)">
-            MPP
+          {/* Maximum power point */}
+          <circle cx="588" cy="463" r="3.4" fill="var(--accent)" />
+          <line x1="588" y1="454" x2="588" y2="459" stroke="var(--accent)" strokeWidth="1" />
+          <text x="631" y="452" textAnchor="end" fontFamily="var(--sans)" fontSize="8.3" fontWeight="600" fill="var(--accent-ink)">
+            Maximum power point
           </text>
           {/* Curve labels */}
-          <text x="470" y="479" fontFamily="var(--sans)" fontSize="9" fill="var(--ink)">Degraded</text>
-          <text x="470" y="497" fontFamily="var(--sans)" fontSize="9" fill="var(--accent-ink)" fontWeight="600">
+          <text x="470" y="484" fontFamily="var(--sans)" fontSize="9" fill="var(--ink)">Degraded</text>
+          <text x="470" y="502" fontFamily="var(--sans)" fontSize="9" fill="var(--accent-ink)" fontWeight="600">
             Target: high η(t)
           </text>
           {/* Axis labels */}
-          <text x="456" y="458" textAnchor="end" fontFamily="var(--serif)" fontSize="10" fontStyle="italic" fill="var(--ink)">
+          <text x="456" y="463" textAnchor="end" fontFamily="var(--serif)" fontSize="10" fontStyle="italic" fill="var(--ink)">
             J<tspan dy="2" fontSize="7.5" fontStyle="normal">sc</tspan>
           </text>
           <text x="444" y="484" textAnchor="middle" fontFamily="var(--serif)" fontSize="10.5" fontStyle="italic" fill="var(--ink)">
@@ -1968,7 +1967,7 @@ function SolarCellDesignSchematic() {
       <g>
         <path d="M 736 412 H 676" fill="none" stroke="var(--ink)" strokeWidth="1.8" markerEnd="url(#sbb-arr-ink)" />
         <text x="705" y="401" textAnchor="middle" fontFamily="var(--sans)" fontSize="11" fontWeight="600" fill="var(--accent-ink)">
-          Defect DB
+          Curated DB
         </text>
       </g>
     </svg>
@@ -2291,7 +2290,7 @@ export default function AboutMeModule({ dark, onToggleDark }) {
                 <span className="sbb-part-label">Publications</span>
                 <span className="sbb-part-stat">{stats.totalCitations} citations</span>
                 <span className="sbb-part-desc">
-                  h-index {stats.hIndex} and i10-index {stats.i10Index} across defect physics, ML force fields, and photovoltaics.
+                  h-index {stats.hIndex} and i10-index {stats.i10Index}
                 </span>
               </button>
 
@@ -2381,7 +2380,6 @@ export default function AboutMeModule({ dark, onToggleDark }) {
           <section>
             <header className="sbb-board-head">
               <h1 className="sbb-page-title">Education</h1>
-              <p className="sbb-sub">Academic degrees in materials and mechanical engineering.</p>
             </header>
 
             <ul className="sbb-timeline">
@@ -2441,9 +2439,6 @@ export default function AboutMeModule({ dark, onToggleDark }) {
                 <SolarCellDesignSchematic />
               </div>
               <div className="sbb-schematic-foot">
-                <span>
-                  Four coupled pillars linking first-principles defect physics, ML potentials, field degradation kinetics, and LLM-built defect databases.
-                </span>
                 <button
                   type="button"
                   className="sbb-btn solid sbb-btn-sm"
@@ -2900,7 +2895,7 @@ export default function AboutMeModule({ dark, onToggleDark }) {
             <header className="sbb-board-head">
               <h1 className="sbb-page-title">Tools</h1>
               <p className="sbb-sub">
-                Community databases and atomistic simulation interfaces hosted on nanoHUB.
+                Community databases and atomistic simulation interfaces.
               </p>
             </header>
 
@@ -2965,8 +2960,6 @@ export default function AboutMeModule({ dark, onToggleDark }) {
           >
             nanoHUB
           </a>
-          <span>·</span>
-          <a href="/blog">MicroLab</a>
         </span>
       </footer>
     </div>

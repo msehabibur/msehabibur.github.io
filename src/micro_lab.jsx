@@ -21332,7 +21332,7 @@ export default function MicroLab({ initialModule = null, blogMode = false }) {
         <button className="cs-home" onClick={() => {
           if (blogMode) { window.location.href = "/blog"; } else { setModule(null); }
         }}>
-          <span>←</span><span className="cs-homelabel">{blogMode ? "MicroLab" : "Home"}</span>
+          <span>←</span><span className="cs-homelabel">{blogMode ? "Scientific Blog" : "Home"}</span>
         </button>
 
         <button

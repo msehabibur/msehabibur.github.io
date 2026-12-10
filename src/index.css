@@ -1167,6 +1167,10 @@ img {
   border-top: 1px solid var(--ink);
 }
 
+.sbb-section-head + .sbb-timeline {
+  border-top: 0;
+}
+
 .sbb-timeline li {
   border-bottom: 1px solid var(--rule);
   display: grid;
@@ -1229,7 +1233,7 @@ img {
 
 .sbb-schematic-foot {
   display: flex;
-  justify-content: space-between;
+  justify-content: flex-end;
   align-items: center;
   gap: 16px;
   flex-wrap: wrap;

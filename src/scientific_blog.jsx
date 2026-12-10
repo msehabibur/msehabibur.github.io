@@ -204,7 +204,7 @@ export default function ScientificBlog() {
               <Link to="/?tab=conferences">Conferences</Link>
               <Link to="/?tab=awards">Awards</Link>
               <Link to="/?tab=software">Tools</Link>
-              <Link to="/blog" aria-current="page">MicroLab</Link>
+              <Link to="/blog" aria-current="page">Scientific Blog</Link>
             </nav>
             <button
               type="button"
@@ -220,7 +220,7 @@ export default function ScientificBlog() {
 
         <main id="main">
           <header className="sbb-board-head">
-            <h1 className="sbb-page-title">MicroLab</h1>
+            <h1 className="sbb-page-title">Scientific Blog</h1>
             <p className="sbb-sub">
               Interactive learning modules across computational materials science, from quantum foundations to ML force fields.
             </p>
@@ -238,7 +238,7 @@ export default function ScientificBlog() {
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             placeholder="Search chapters or methods, e.g. DFT, XRD, CdTe, ReaxFF, ML"
-            aria-label="Search MicroLab chapters"
+            aria-label="Search Scientific Blog chapters"
           />
 
           <div className="sbb-pills" role="group" aria-label="Filter chapters by topic">
