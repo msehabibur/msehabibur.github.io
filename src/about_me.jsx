@@ -1320,8 +1320,8 @@ function SolarCellDesignSchematic() {
               const v = Math.max(-0.88, Math.min(0.88, u + gauss() * spread));
               pts.push([1016 + u * 74, 170 - v * 44, 1.45, 0.38]);
             }
-            return pts.map(([px, py, r, op], idx) => (
-              <circle key={idx} cx={px.toFixed(1)} cy={py.toFixed(1)} r={r} fill="var(--accent)" opacity={op} />
+            return pts.map(([px, py, r], idx) => (
+              <circle key={idx} cx={px.toFixed(1)} cy={py.toFixed(1)} r={r} fill="var(--accent)" />
             ));
           })()}
           {/* Axis labels */}
