@@ -981,32 +981,30 @@ function SolarCellDesignSchematic() {
           <circle cx="86" cy="144" r="3" fill="var(--accent)" />
           <circle cx="124" cy="144" r="3" fill="var(--accent)" />
           {/* Slope / charge labels */}
-          <text x="82" y="172" textAnchor="middle" fontFamily="var(--sans)" fontSize="9.5" fill="var(--accent-ink)">+1</text>
-          <text x="105" y="138" textAnchor="middle" fontFamily="var(--sans)" fontSize="9.5" fill="var(--accent-ink)">0</text>
-          <text x="128" y="172" textAnchor="middle" fontFamily="var(--sans)" fontSize="9.5" fill="var(--accent-ink)">-1</text>
+          <text x="82" y="176" textAnchor="middle" fontFamily="var(--sans)" fontSize="8.5" fill="var(--accent-ink)">q=+1</text>
+          <text x="105" y="138" textAnchor="middle" fontFamily="var(--sans)" fontSize="8.5" fill="var(--accent-ink)">q=0</text>
+          <text x="126" y="176" textAnchor="middle" fontFamily="var(--sans)" fontSize="8.5" fill="var(--accent-ink)">q=-1</text>
           {/* Axis labels */}
           <text
             x="38"
             y="151"
             textAnchor="middle"
-            fontFamily="var(--serif)"
-            fontSize="11.5"
-            fontStyle="italic"
+            fontFamily="var(--sans)"
+            fontSize="9"
             fill="var(--ink)"
+            transform="rotate(-90 38 151)"
           >
-            E<tspan dy="-4" fontSize="8" fontStyle="normal">f</tspan>
+            Formation energy
           </text>
-          <text x="53" y="206" fontFamily="var(--sans)" fontSize="9.5" fill="var(--muted)">VBM</text>
-          <text x="104" y="207" textAnchor="middle" fontFamily="var(--serif)" fontSize="11" fontStyle="italic" fill="var(--ink)">
-            E<tspan dy="2.5" fontSize="8">F</tspan>
+          <text x="104" y="207" textAnchor="middle" fontFamily="var(--sans)" fontSize="9.5" fill="var(--muted)">
+            Fermi level
           </text>
-          <text x="155" y="206" textAnchor="end" fontFamily="var(--sans)" fontSize="9.5" fill="var(--muted)">CBM</text>
         </g>
 
         {/* Subtle vertical divider between 1A and 1B */}
         <line x1="176" y1="94" x2="176" y2="208" stroke="var(--rule)" strokeWidth="1" />
 
-        {/* Mini plot 1B: NEB migration barrier */}
+        {/* Mini plot 1B: Migration barrier */}
         <g>
           <text
             x="254"
@@ -1017,7 +1015,7 @@ function SolarCellDesignSchematic() {
             fontWeight="600"
             fill="var(--ink)"
           >
-            NEB migration barrier
+            Migration barrier
           </text>
           {/* Axes */}
           <line x1="196" y1="110" x2="196" y2="192" stroke="var(--ink)" strokeWidth="1.15" />
@@ -1031,7 +1029,7 @@ function SolarCellDesignSchematic() {
             stroke="var(--ink)"
             strokeWidth="1.8"
           />
-          {/* NEB image points */}
+          {/* Migration path image points */}
           <circle cx="204" cy="178" r="2.8" fill="var(--ink)" />
           <circle cx="222" cy="166" r="2.8" fill="var(--ink)" />
           <circle cx="238" cy="136" r="2.8" fill="var(--ink)" />
@@ -1039,7 +1037,7 @@ function SolarCellDesignSchematic() {
           <circle cx="270" cy="135" r="2.8" fill="var(--ink)" />
           <circle cx="288" cy="161" r="2.8" fill="var(--ink)" />
           <circle cx="306" cy="168" r="2.8" fill="var(--ink)" />
-          {/* Barrier height arrow Ea */}
+          {/* Barrier height arrow */}
           <line
             x1="254"
             y1="176"
@@ -1049,27 +1047,29 @@ function SolarCellDesignSchematic() {
             strokeWidth="1.3"
             markerEnd="url(#sbb-arr-acc)"
           />
+          <rect x="237" y="149" width="34" height="12" fill="var(--paper)" />
           <text
-            x="266"
-            y="156"
-            fontFamily="var(--serif)"
-            fontSize="11.5"
-            fontStyle="italic"
+            x="254"
+            y="158"
+            textAnchor="middle"
+            fontFamily="var(--sans)"
+            fontSize="8.5"
+            fontWeight="600"
             fill="var(--accent-ink)"
           >
-            E<tspan dy="2.5" fontSize="8">a</tspan>
+            Barrier
           </text>
           {/* Axis labels */}
           <text
-            x="187"
+            x="186"
             y="151"
             textAnchor="middle"
-            fontFamily="var(--serif)"
-            fontSize="11"
-            fontStyle="italic"
+            fontFamily="var(--sans)"
+            fontSize="9"
             fill="var(--ink)"
+            transform="rotate(-90 186 151)"
           >
-            E
+            Energy
           </text>
           <text
             x="255"
@@ -1300,18 +1300,18 @@ function SolarCellDesignSchematic() {
               opacity="0.9"
             />
           ))}
-          {/* Compact charge-state legend (q = +2 to -2) */}
+          {/* Compact charge-state legend (q=+2 to q=-2) */}
           <g>
             {[
-              { q: "q = +2", col: "#b04a14", y: 120 },
-              { q: "+1", col: "#d08a22", y: 129 },
-              { q: "0", col: "#6f685c", y: 138 },
-              { q: "-1", col: "#2e7266", y: 147 },
-              { q: "-2", col: "#2b5c8a", y: 156 },
+              { q: "q=+2", col: "#b04a14", y: 118 },
+              { q: "q=+1", col: "#d08a22", y: 126.5 },
+              { q: "q=0", col: "#6f685c", y: 135 },
+              { q: "q=-1", col: "#2e7266", y: 143.5 },
+              { q: "q=-2", col: "#2b5c8a", y: 152 },
             ].map((item) => (
               <g key={item.q}>
-                <circle cx="924" cy={item.y - 2.5} r="2.2" fill={item.col} />
-                <text x="929" y={item.y} fontFamily="var(--mono)" fontSize="7.2" fill="var(--ink)">
+                <circle cx="923" cy={item.y - 2.4} r="2.1" fill={item.col} />
+                <text x="928" y={item.y} fontFamily="var(--mono)" fontSize="7" fill="var(--ink)">
                   {item.q}
                 </text>
               </g>
@@ -1322,25 +1322,22 @@ function SolarCellDesignSchematic() {
             x="904"
             y="151"
             textAnchor="middle"
-            fontFamily="var(--serif)"
-            fontSize="10.5"
-            fontStyle="italic"
+            fontFamily="var(--sans)"
+            fontSize="9.2"
             fill="var(--ink)"
             transform="rotate(-90 904 151)"
           >
-            E<tspan dy="2" fontSize="7.5" fontStyle="normal">MLIP</tspan>
+            MLIP energy
           </text>
           <text
             x="969"
             y="207"
             textAnchor="middle"
-            fontFamily="var(--serif)"
-            fontSize="10.5"
-            fontStyle="italic"
-            fill="var(--ink)"
+            fontFamily="var(--sans)"
+            fontSize="9.5"
+            fill="var(--muted)"
           >
-            E<tspan dy="2" fontSize="7.5" fontStyle="normal">DFT</tspan>
-            <tspan dy="-2" fontFamily="var(--sans)" fontStyle="normal" fontSize="9.5" fill="var(--muted)"> (energy &amp; forces)</tspan>
+            Reference energy
           </text>
         </g>
 
@@ -1385,7 +1382,7 @@ function SolarCellDesignSchematic() {
           fontWeight="600"
           fill="var(--ink)"
         >
-          3. Physics-based PV degradation models
+          3. Physics-based solar degradation models
         </text>
         <text
           x="24"
@@ -1395,7 +1392,7 @@ function SolarCellDesignSchematic() {
           fontWeight="600"
           fill="var(--muted)"
         >
-          Chamber &amp; field reliability (LeTID, damp heat, PID)
+          Chamber &amp; field reliability (LeTID &amp; damp heat)
         </text>
 
         <rect
@@ -1458,22 +1455,21 @@ function SolarCellDesignSchematic() {
             LeTID (degrade → recover)
           </text>
           <text x="224" y="483" textAnchor="middle" fontFamily="var(--sans)" fontSize="10" fontWeight="600" fill="var(--ink)">
-            Damp heat / PID
+            Damp heat
           </text>
           {/* Axis labels */}
           <text x="58" y="422" textAnchor="end" fontFamily="var(--mono)" fontSize="9" fill="var(--muted)">1.0</text>
           <text x="58" y="488" textAnchor="end" fontFamily="var(--mono)" fontSize="9" fill="var(--muted)">0.8</text>
           <text
-            x="40"
+            x="38"
             y="448"
             textAnchor="middle"
-            fontFamily="var(--serif)"
-            fontSize="11"
-            fontStyle="italic"
+            fontFamily="var(--sans)"
+            fontSize="9.2"
             fill="var(--ink)"
-            transform="rotate(-90 40 448)"
+            transform="rotate(-90 38 448)"
           >
-            P / P<tspan dy="2" fontSize="8" fontStyle="normal">0</tspan>
+            Relative power
           </text>
           <text
             x="188"
@@ -1538,7 +1534,7 @@ function SolarCellDesignSchematic() {
           fontWeight="600"
           fill="var(--muted)"
         >
-          Multi-LLM literature extraction &amp; cross-validation
+          Automated literature extraction &amp; cross-validation
         </text>
 
         <rect
@@ -1551,18 +1547,18 @@ function SolarCellDesignSchematic() {
           strokeWidth="1"
         />
 
-        {/* Top strip: Literature --LLM--> Curated database */}
+        {/* Top strip: Literature --Agents--> Curated database */}
         <g>
-          <rect x="760" y="390" width="88" height="22" fill="var(--field)" stroke="var(--ink)" strokeWidth="1.1" />
-          <text x="804" y="405" textAnchor="middle" fontFamily="var(--sans)" fontSize="10.5" fontWeight="600" fill="var(--ink)">
+          <rect x="760" y="390" width="84" height="22" fill="var(--field)" stroke="var(--ink)" strokeWidth="1.1" />
+          <text x="802" y="405" textAnchor="middle" fontFamily="var(--sans)" fontSize="10.5" fontWeight="600" fill="var(--ink)">
             Literature
           </text>
-          <line x1="848" y1="401" x2="898" y2="401" stroke="var(--ink)" strokeWidth="1.3" markerEnd="url(#sbb-arr-ink)" />
-          <text x="873" y="395" textAnchor="middle" fontFamily="var(--sans)" fontSize="9" fontWeight="600" fill="var(--accent-ink)">
-            LLM
+          <line x1="844" y1="401" x2="900" y2="401" stroke="var(--ink)" strokeWidth="1.3" markerEnd="url(#sbb-arr-ink)" />
+          <text x="872" y="395" textAnchor="middle" fontFamily="var(--sans)" fontSize="9" fontWeight="600" fill="var(--accent-ink)">
+            Agents
           </text>
-          <rect x="902" y="390" width="144" height="22" fill="var(--paper-2)" stroke="var(--accent)" strokeWidth="1.2" />
-          <text x="974" y="405" textAnchor="middle" fontFamily="var(--sans)" fontSize="10.5" fontWeight="600" fill="var(--accent)">
+          <rect x="904" y="390" width="142" height="22" fill="var(--paper-2)" stroke="var(--accent)" strokeWidth="1.2" />
+          <text x="975" y="405" textAnchor="middle" fontFamily="var(--sans)" fontSize="10.5" fontWeight="600" fill="var(--accent)">
             Curated database
           </text>
         </g>
@@ -1570,26 +1566,26 @@ function SolarCellDesignSchematic() {
         {/* Bottom mini-plot: Extracted band-gap transition levels across hosts */}
         <g>
           <rect
-            x="788"
+            x="806"
             y="424"
-            width="258"
+            width="240"
             height="68"
             fill="var(--field)"
             stroke="var(--ink)"
             strokeWidth="1.1"
           />
-          {/* VBM / CBM band lines */}
-          <line x1="788" y1="436" x2="1046" y2="436" stroke="var(--rule)" strokeWidth="1" strokeDasharray="3 2" />
-          <line x1="788" y1="480" x2="1046" y2="480" stroke="var(--rule)" strokeWidth="1" strokeDasharray="3 2" />
-          <text x="783" y="439" textAnchor="end" fontFamily="var(--sans)" fontSize="8.5" fill="var(--muted)">CBM</text>
-          <text x="783" y="483" textAnchor="end" fontFamily="var(--sans)" fontSize="8.5" fill="var(--muted)">VBM</text>
+          {/* Band edge lines */}
+          <line x1="806" y1="436" x2="1046" y2="436" stroke="var(--rule)" strokeWidth="1" strokeDasharray="3 2" />
+          <line x1="806" y1="480" x2="1046" y2="480" stroke="var(--rule)" strokeWidth="1" strokeDasharray="3 2" />
+          <text x="802" y="439" textAnchor="end" fontFamily="var(--sans)" fontSize="7.6" fill="var(--muted)">Conduction</text>
+          <text x="802" y="483" textAnchor="end" fontFamily="var(--sans)" fontSize="7.6" fill="var(--muted)">Valence</text>
 
           {/* Host columns with defect level bars */}
           {[
-            { name: "Si", cx: 822, levels: [447, 463, 471] },
-            { name: "CdTe", cx: 886, levels: [443, 456, 468] },
-            { name: "GaAs", cx: 950, levels: [451, 461, 474] },
-            { name: "GaN", cx: 1014, levels: [445, 458, 469] },
+            { name: "Si", cx: 836, levels: [447, 463, 471] },
+            { name: "CdTe", cx: 896, levels: [443, 456, 468] },
+            { name: "GaAs", cx: 956, levels: [451, 461, 474] },
+            { name: "GaN", cx: 1016, levels: [445, 458, 469] },
           ].map((host) => (
             <g key={host.name}>
               <rect
@@ -1682,7 +1678,7 @@ function SolarCellDesignSchematic() {
           fontWeight="600"
           fill="var(--accent)"
         >
-          Sunlight hν
+          Sunlight
         </text>
         <text
           x="540"
@@ -1711,7 +1707,7 @@ function SolarCellDesignSchematic() {
         <rect x="512" y="130" width="26" height="8" fill="var(--ink)" />
         <rect x="578" y="130" width="26" height="8" fill="var(--ink)" />
 
-        {/* Layer 1: Glass / encapsulant & TCO */}
+        {/* Layer 1: Glass, encapsulant & top contact */}
         <rect
           x="434"
           y="138"
@@ -1726,11 +1722,11 @@ function SolarCellDesignSchematic() {
           y="158"
           textAnchor="middle"
           fontFamily="var(--sans)"
-          fontSize="11.5"
+          fontSize="10.5"
           fontWeight="600"
           fill="var(--ink)"
         >
-          Glass / encapsulant &amp; TCO
+          Glass, encapsulant &amp; top contact
         </text>
 
         {/* Layer 2: n-type emitter / buffer */}
@@ -1878,11 +1874,11 @@ function SolarCellDesignSchematic() {
           strokeWidth="1.3"
         />
         <rect x="631" y="248" width="26" height="42" fill="var(--paper-2)" stroke="var(--ink)" strokeWidth="1.2" />
-        <text x="644" y="273" textAnchor="middle" fontFamily="var(--serif)" fontSize="12" fontStyle="italic" fill="var(--ink)">
-          R<tspan dy="2.5" fontSize="8.5" fontStyle="normal">L</tspan>
+        <text x="644" y="272" textAnchor="middle" fontFamily="var(--sans)" fontSize="9.5" fontWeight="600" fill="var(--ink)">
+          Load
         </text>
 
-        {/* Bottom mini-plot: Solar cell J-V output curve */}
+        {/* Bottom mini-plot: Solar cell current-voltage output curve */}
         <g>
           <rect
             x="424"
@@ -1898,11 +1894,11 @@ function SolarCellDesignSchematic() {
             y="435"
             textAnchor="middle"
             fontFamily="var(--sans)"
-            fontSize="11"
+            fontSize="10.5"
             fontWeight="600"
             fill="var(--ink)"
           >
-            Device J-V curve &amp; power output
+            Current-voltage curve &amp; power output
           </text>
           <rect
             x="462"
@@ -1946,20 +1942,22 @@ function SolarCellDesignSchematic() {
           {/* Curve labels */}
           <text x="470" y="484" fontFamily="var(--sans)" fontSize="9" fill="var(--ink)">Degraded</text>
           <text x="470" y="502" fontFamily="var(--sans)" fontSize="9" fill="var(--accent-ink)" fontWeight="600">
-            Target: high η(t)
+            Target: high efficiency
           </text>
           {/* Axis labels */}
-          <text x="456" y="463" textAnchor="end" fontFamily="var(--serif)" fontSize="10" fontStyle="italic" fill="var(--ink)">
-            J<tspan dy="2" fontSize="7.5" fontStyle="normal">sc</tspan>
+          <text
+            x="449"
+            y="481"
+            textAnchor="middle"
+            fontFamily="var(--sans)"
+            fontSize="9.2"
+            fill="var(--ink)"
+            transform="rotate(-90 449 481)"
+          >
+            Current
           </text>
-          <text x="444" y="484" textAnchor="middle" fontFamily="var(--serif)" fontSize="10.5" fontStyle="italic" fill="var(--ink)">
-            J
-          </text>
-          <text x="614" y="532" textAnchor="middle" fontFamily="var(--serif)" fontSize="10" fontStyle="italic" fill="var(--ink)">
-            V<tspan dy="2" fontSize="7.5" fontStyle="normal">oc</tspan>
-          </text>
-          <text x="548" y="532" textAnchor="middle" fontFamily="var(--sans)" fontSize="9.5" fill="var(--muted)">
-            Voltage V
+          <text x="549" y="532" textAnchor="middle" fontFamily="var(--sans)" fontSize="9.5" fill="var(--muted)">
+            Voltage
           </text>
         </g>
       </g>
@@ -1967,31 +1965,41 @@ function SolarCellDesignSchematic() {
       {/* ═══ FOUR DISTINCT CONNECTIONS INTO THE CENTRAL SOLAR CELL ═══ */}
       <g>
         <path d="M 344 162 H 404" fill="none" stroke="var(--ink)" strokeWidth="1.8" markerEnd="url(#sbb-arr-ink)" />
-        <text x="375" y="151" textAnchor="middle" fontFamily="var(--sans)" fontSize="11" fontWeight="600" fill="var(--accent-ink)">
-          E<tspan dy="-3" fontSize="8">f</tspan>
-          <tspan dy="3">, E</tspan>
-          <tspan dy="2.5" fontSize="8">a</tspan>
+        <text x="375" y="142" textAnchor="middle" fontFamily="var(--sans)" fontSize="9.8" fontWeight="600" fill="var(--accent-ink)">
+          Defects &amp;
+        </text>
+        <text x="375" y="154" textAnchor="middle" fontFamily="var(--sans)" fontSize="9.8" fontWeight="600" fill="var(--accent-ink)">
+          barriers
         </text>
       </g>
 
       <g>
         <path d="M 736 162 H 676" fill="none" stroke="var(--ink)" strokeWidth="1.8" markerEnd="url(#sbb-arr-ink)" />
-        <text x="705" y="151" textAnchor="middle" fontFamily="var(--sans)" fontSize="11" fontWeight="600" fill="var(--accent-ink)">
-          MLIP, MD
+        <text x="705" y="142" textAnchor="middle" fontFamily="var(--sans)" fontSize="9.8" fontWeight="600" fill="var(--accent-ink)">
+          Potentials &amp;
+        </text>
+        <text x="705" y="154" textAnchor="middle" fontFamily="var(--sans)" fontSize="9.8" fontWeight="600" fill="var(--accent-ink)">
+          dynamics
         </text>
       </g>
 
       <g>
         <path d="M 344 412 H 404" fill="none" stroke="var(--ink)" strokeWidth="1.8" markerEnd="url(#sbb-arr-ink)" />
-        <text x="375" y="401" textAnchor="middle" fontFamily="var(--sans)" fontSize="11" fontWeight="600" fill="var(--accent-ink)">
-          LeTID, DH
+        <text x="375" y="392" textAnchor="middle" fontFamily="var(--sans)" fontSize="9.8" fontWeight="600" fill="var(--accent-ink)">
+          LeTID &amp;
+        </text>
+        <text x="375" y="404" textAnchor="middle" fontFamily="var(--sans)" fontSize="9.8" fontWeight="600" fill="var(--accent-ink)">
+          damp heat
         </text>
       </g>
 
       <g>
         <path d="M 736 412 H 676" fill="none" stroke="var(--ink)" strokeWidth="1.8" markerEnd="url(#sbb-arr-ink)" />
-        <text x="705" y="401" textAnchor="middle" fontFamily="var(--sans)" fontSize="11" fontWeight="600" fill="var(--accent-ink)">
-          Curated DB
+        <text x="705" y="392" textAnchor="middle" fontFamily="var(--sans)" fontSize="9.8" fontWeight="600" fill="var(--accent-ink)">
+          Curated
+        </text>
+        <text x="705" y="404" textAnchor="middle" fontFamily="var(--sans)" fontSize="9.8" fontWeight="600" fill="var(--accent-ink)">
+          database
         </text>
       </g>
     </svg>
