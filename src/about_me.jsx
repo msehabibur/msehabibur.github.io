@@ -864,9 +864,9 @@ function SolarCellDesignSchematic() {
   return (
     <svg
       className="sbb-schematic-svg"
-      viewBox="0 0 1080 572"
+      viewBox="0 0 1120 616"
       role="img"
-      aria-label="Schematic connecting four distinct computational methods with plot schematics to a central solar cell design: DFT defect formation energy and NEB barrier, MLIP parity plot, LeTID and damp heat degradation curves, and LLM-built defect database"
+      aria-label="Schematic connecting four distinct computational methods with plot schematics to a central solar cell design: DFT defect formation energy and migration barrier, MLIP parity plot, LeTID and damp heat degradation curves, and large language model curated defect database"
     >
       <defs>
         <marker
@@ -893,41 +893,41 @@ function SolarCellDesignSchematic() {
         </marker>
       </defs>
 
-      {/* ═══ PANEL 1 (TOP-LEFT): First-principles DFT — Ef(EF) + NEB barrier plots ═══ */}
+      {/* ═══ PANEL 1 (TOP-LEFT): First-principles DFT — formation energy + migration barrier ═══ */}
       <g>
         <rect
           x="10"
-          y="16"
-          width="334"
-          height="244"
+          y="14"
+          width="342"
+          height="266"
           fill="var(--field)"
           stroke="var(--ink)"
           strokeWidth="1.25"
         />
         <rect
           x="10"
-          y="16"
-          width="334"
-          height="36"
+          y="14"
+          width="342"
+          height="38"
           fill="var(--paper-2)"
           stroke="var(--ink)"
           strokeWidth="1.25"
         />
         <text
-          x="24"
-          y="39"
+          x="22"
+          y="38"
           fontFamily="var(--sans)"
-          fontSize="13.5"
+          fontSize="14.2"
           fontWeight="600"
           fill="var(--ink)"
         >
           1. First-principles DFT: defects &amp; migration
         </text>
         <text
-          x="24"
-          y="72"
+          x="22"
+          y="74"
           fontFamily="var(--sans)"
-          fontSize="12"
+          fontSize="13"
           fontWeight="600"
           fill="var(--muted)"
         >
@@ -935,148 +935,139 @@ function SolarCellDesignSchematic() {
         </text>
 
         <rect
-          x="24"
-          y="84"
-          width="306"
-          height="134"
+          x="22"
+          y="86"
+          width="318"
+          height="152"
           fill="var(--paper)"
           stroke="var(--rule)"
           strokeWidth="1"
         />
 
-        {/* Mini plot 1A: Defect formation energy Ef vs EF */}
+        {/* Mini plot 1A: Defect formation energy */}
         <g>
           <text
-            x="104"
-            y="101"
+            x="102"
+            y="105"
             textAnchor="middle"
             fontFamily="var(--sans)"
-            fontSize="10.5"
+            fontSize="11.5"
             fontWeight="600"
             fill="var(--ink)"
           >
             Defect formation energy
           </text>
           {/* Plot axes */}
-          <line x1="50" y1="110" x2="50" y2="192" stroke="var(--ink)" strokeWidth="1.15" />
-          <line x1="50" y1="192" x2="158" y2="192" stroke="var(--ink)" strokeWidth="1.15" />
-          {/* Band edges (VBM & CBM) */}
-          <line x1="154" y1="110" x2="154" y2="192" stroke="var(--rule)" strokeWidth="1" strokeDasharray="3 2" />
-          {/* Piecewise linear hull: q=+1 -> q=0 -> q=-1 */}
+          <line x1="50" y1="115" x2="50" y2="207" stroke="var(--ink)" strokeWidth="1.2" />
+          <line x1="50" y1="207" x2="160" y2="207" stroke="var(--ink)" strokeWidth="1.2" />
+          <line x1="156" y1="115" x2="156" y2="207" stroke="var(--rule)" strokeWidth="1" strokeDasharray="3 2" />
+          {/* Piecewise linear hull */}
           <polyline
-            points="52,178 86,144 124,144 152,174"
+            points="52,191 86,153 124,153 154,187"
             fill="none"
             stroke="var(--accent)"
-            strokeWidth="2"
+            strokeWidth="2.1"
           />
-          {/* Second defect line (shallow donor) */}
           <polyline
-            points="52,158 106,120 152,120"
+            points="52,169 106,127 154,127"
             fill="none"
             stroke="var(--ink)"
-            strokeWidth="1.4"
+            strokeWidth="1.5"
             strokeDasharray="3 2"
           />
-          {/* Charge transition dots */}
-          <circle cx="86" cy="144" r="3" fill="var(--accent)" />
-          <circle cx="124" cy="144" r="3" fill="var(--accent)" />
+          <circle cx="86" cy="153" r="3.2" fill="var(--accent)" />
+          <circle cx="124" cy="153" r="3.2" fill="var(--accent)" />
           {/* Slope / charge labels */}
-          <text x="82" y="176" textAnchor="middle" fontFamily="var(--sans)" fontSize="8.5" fill="var(--accent-ink)">q=+1</text>
-          <text x="105" y="138" textAnchor="middle" fontFamily="var(--sans)" fontSize="8.5" fill="var(--accent-ink)">q=0</text>
-          <text x="126" y="176" textAnchor="middle" fontFamily="var(--sans)" fontSize="8.5" fill="var(--accent-ink)">q=-1</text>
+          <text x="80" y="191" textAnchor="middle" fontFamily="var(--sans)" fontSize="10.2" fontWeight="600" fill="var(--accent-ink)">q=+1</text>
+          <text x="105" y="146" textAnchor="middle" fontFamily="var(--sans)" fontSize="10.2" fontWeight="600" fill="var(--accent-ink)">q=0</text>
+          <text x="128" y="191" textAnchor="middle" fontFamily="var(--sans)" fontSize="10.2" fontWeight="600" fill="var(--accent-ink)">q=-1</text>
           {/* Axis labels */}
           <text
-            x="38"
-            y="151"
+            x="36"
+            y="161"
             textAnchor="middle"
             fontFamily="var(--sans)"
-            fontSize="9"
+            fontSize="10.5"
             fill="var(--ink)"
-            transform="rotate(-90 38 151)"
+            transform="rotate(-90 36 161)"
           >
             Formation energy
           </text>
-          <text x="104" y="207" textAnchor="middle" fontFamily="var(--sans)" fontSize="9.5" fill="var(--muted)">
+          <text x="105" y="226" textAnchor="middle" fontFamily="var(--sans)" fontSize="11" fill="var(--muted)">
             Fermi level
           </text>
         </g>
 
-        {/* Subtle vertical divider between 1A and 1B */}
-        <line x1="176" y1="94" x2="176" y2="208" stroke="var(--rule)" strokeWidth="1" />
+        <line x1="178" y1="96" x2="178" y2="226" stroke="var(--rule)" strokeWidth="1" />
 
         {/* Mini plot 1B: Migration barrier */}
         <g>
           <text
-            x="254"
-            y="101"
+            x="259"
+            y="105"
             textAnchor="middle"
             fontFamily="var(--sans)"
-            fontSize="10.5"
+            fontSize="11.5"
             fontWeight="600"
             fill="var(--ink)"
           >
             Migration barrier
           </text>
-          {/* Axes */}
-          <line x1="196" y1="110" x2="196" y2="192" stroke="var(--ink)" strokeWidth="1.15" />
-          <line x1="196" y1="192" x2="314" y2="192" stroke="var(--ink)" strokeWidth="1.15" />
-          {/* Baseline from initial minimum */}
-          <line x1="202" y1="178" x2="278" y2="178" stroke="var(--rule)" strokeWidth="1" strokeDasharray="2.5 2" />
-          {/* Smooth saddle curve */}
+          <line x1="201" y1="115" x2="201" y2="207" stroke="var(--ink)" strokeWidth="1.2" />
+          <line x1="201" y1="207" x2="324" y2="207" stroke="var(--ink)" strokeWidth="1.2" />
+          <line x1="207" y1="191" x2="288" y2="191" stroke="var(--rule)" strokeWidth="1" strokeDasharray="2.5 2" />
           <path
-            d="M 204 178 C 222 178 232 122 254 122 C 276 122 286 168 306 168"
+            d="M 209 191 C 228 191 239 128 263 128 C 287 128 298 180 318 180"
             fill="none"
             stroke="var(--ink)"
-            strokeWidth="1.8"
+            strokeWidth="1.9"
           />
-          {/* Migration path image points */}
-          <circle cx="204" cy="178" r="2.8" fill="var(--ink)" />
-          <circle cx="222" cy="166" r="2.8" fill="var(--ink)" />
-          <circle cx="238" cy="136" r="2.8" fill="var(--ink)" />
-          <circle cx="254" cy="122" r="3.4" fill="var(--accent)" />
-          <circle cx="270" cy="135" r="2.8" fill="var(--ink)" />
-          <circle cx="288" cy="161" r="2.8" fill="var(--ink)" />
-          <circle cx="306" cy="168" r="2.8" fill="var(--ink)" />
+          <circle cx="209" cy="191" r="3" fill="var(--ink)" />
+          <circle cx="228" cy="177" r="3" fill="var(--ink)" />
+          <circle cx="245" cy="144" r="3" fill="var(--ink)" />
+          <circle cx="263" cy="128" r="3.6" fill="var(--accent)" />
+          <circle cx="280" cy="143" r="3" fill="var(--ink)" />
+          <circle cx="299" cy="172" r="3" fill="var(--ink)" />
+          <circle cx="318" cy="180" r="3" fill="var(--ink)" />
           {/* Barrier height arrow */}
           <line
-            x1="254"
-            y1="176"
-            x2="254"
-            y2="128"
+            x1="263"
+            y1="189"
+            x2="263"
+            y2="135"
             stroke="var(--accent)"
-            strokeWidth="1.3"
+            strokeWidth="1.4"
             markerEnd="url(#sbb-arr-acc)"
           />
-          <rect x="237" y="149" width="34" height="12" fill="var(--paper)" />
+          <rect x="242" y="159" width="42" height="14" fill="var(--paper)" />
           <text
-            x="254"
-            y="158"
+            x="263"
+            y="170"
             textAnchor="middle"
             fontFamily="var(--sans)"
-            fontSize="8.5"
+            fontSize="10.2"
             fontWeight="600"
             fill="var(--accent-ink)"
           >
             Barrier
           </text>
-          {/* Axis labels */}
           <text
-            x="186"
-            y="151"
+            x="190"
+            y="161"
             textAnchor="middle"
             fontFamily="var(--sans)"
-            fontSize="9"
+            fontSize="10.5"
             fill="var(--ink)"
-            transform="rotate(-90 186 151)"
+            transform="rotate(-90 190 161)"
           >
             Energy
           </text>
           <text
-            x="255"
-            y="207"
+            x="263"
+            y="226"
             textAnchor="middle"
             fontFamily="var(--sans)"
-            fontSize="9.5"
+            fontSize="11"
             fill="var(--muted)"
           >
             Migration path
@@ -1084,11 +1075,11 @@ function SolarCellDesignSchematic() {
         </g>
 
         <text
-          x="177"
-          y="243"
+          x="181"
+          y="264"
           textAnchor="middle"
           fontFamily="var(--sans)"
-          fontSize="12.5"
+          fontSize="13.2"
           fill="var(--accent-ink)"
           fontWeight="600"
         >
@@ -1099,38 +1090,38 @@ function SolarCellDesignSchematic() {
       {/* ═══ PANEL 2 (TOP-RIGHT): MLIP — 3D unit cell -> Parity plot ═══ */}
       <g>
         <rect
-          x="736"
-          y="16"
-          width="334"
-          height="244"
+          x="768"
+          y="14"
+          width="342"
+          height="266"
           fill="var(--field)"
           stroke="var(--ink)"
           strokeWidth="1.25"
         />
         <rect
-          x="736"
-          y="16"
-          width="334"
-          height="36"
+          x="768"
+          y="14"
+          width="342"
+          height="38"
           fill="var(--paper-2)"
           stroke="var(--ink)"
           strokeWidth="1.25"
         />
         <text
-          x="746"
-          y="39"
+          x="778"
+          y="38"
           fontFamily="var(--sans)"
-          fontSize="12"
+          fontSize="12.7"
           fontWeight="600"
           fill="var(--ink)"
         >
           2. Machine learning interatomic potentials (MLIP)
         </text>
         <text
-          x="750"
-          y="72"
+          x="780"
+          y="74"
           fontFamily="var(--sans)"
-          fontSize="12"
+          fontSize="12.8"
           fontWeight="600"
           fill="var(--muted)"
         >
@@ -1138,10 +1129,10 @@ function SolarCellDesignSchematic() {
         </text>
 
         <rect
-          x="750"
-          y="84"
-          width="306"
-          height="134"
+          x="780"
+          y="86"
+          width="318"
+          height="152"
           fill="var(--paper)"
           stroke="var(--rule)"
           strokeWidth="1"
@@ -1150,85 +1141,80 @@ function SolarCellDesignSchematic() {
         {/* Left: Clean 3D cubic/tetrahedral crystal cell */}
         <g>
           <text
-            x="803"
-            y="101"
+            x="834"
+            y="105"
             textAnchor="middle"
             fontFamily="var(--sans)"
-            fontSize="10.5"
+            fontSize="11.5"
             fontWeight="600"
             fill="var(--ink)"
           >
             Defect supercell
           </text>
-          {/* Back face edges */}
           <rect
-            x="788"
-            y="118"
-            width="44"
-            height="44"
+            x="819"
+            y="124"
+            width="46"
+            height="46"
             fill="none"
             stroke="var(--rule)"
-            strokeWidth="1.15"
+            strokeWidth="1.2"
             strokeDasharray="2.5 2"
           />
-          {/* Depth edges */}
-          <line x1="788" y1="118" x2="772" y2="134" stroke="var(--rule)" strokeWidth="1.15" />
-          <line x1="832" y1="118" x2="816" y2="134" stroke="var(--ink)" strokeWidth="1.15" />
-          <line x1="788" y1="162" x2="772" y2="178" stroke="var(--rule)" strokeWidth="1.15" strokeDasharray="2.5 2" />
-          <line x1="832" y1="162" x2="816" y2="178" stroke="var(--ink)" strokeWidth="1.15" />
-          {/* Front face */}
+          <line x1="819" y1="124" x2="803" y2="140" stroke="var(--rule)" strokeWidth="1.2" />
+          <line x1="865" y1="124" x2="849" y2="140" stroke="var(--ink)" strokeWidth="1.2" />
+          <line x1="819" y1="170" x2="803" y2="186" stroke="var(--rule)" strokeWidth="1.2" strokeDasharray="2.5 2" />
+          <line x1="865" y1="170" x2="849" y2="186" stroke="var(--ink)" strokeWidth="1.2" />
           <rect
-            x="772"
-            y="134"
-            width="44"
-            height="44"
+            x="803"
+            y="140"
+            width="46"
+            height="46"
             fill="none"
             stroke="var(--ink)"
-            strokeWidth="1.25"
+            strokeWidth="1.3"
           />
-          {/* Tetrahedral bonds to central defect site */}
-          <line x1="802" y1="148" x2="772" y2="134" stroke="var(--accent)" strokeWidth="1.4" />
-          <line x1="802" y1="148" x2="816" y2="178" stroke="var(--accent)" strokeWidth="1.4" />
-          <line x1="802" y1="148" x2="832" y2="118" stroke="var(--accent)" strokeWidth="1.4" />
-          <line x1="802" y1="148" x2="788" y2="162" stroke="var(--accent)" strokeWidth="1.25" opacity="0.7" />
-          {/* Atoms */}
-          <circle cx="788" cy="118" r="3.3" fill="var(--muted)" />
-          <circle cx="832" cy="118" r="3.6" fill="var(--ink)" />
-          <circle cx="788" cy="162" r="3.3" fill="var(--muted)" />
-          <circle cx="832" cy="162" r="3.6" fill="var(--ink)" />
-          <circle cx="802" cy="148" r="5" fill="var(--accent)" stroke="var(--paper)" strokeWidth="1.1" />
-          <circle cx="772" cy="134" r="3.9" fill="var(--ink)" />
-          <circle cx="816" cy="134" r="3.9" fill="var(--ink)" />
-          <circle cx="772" cy="178" r="3.9" fill="var(--ink)" />
-          <circle cx="816" cy="178" r="3.9" fill="var(--ink)" />
+          <line x1="834" y1="155" x2="803" y2="140" stroke="var(--accent)" strokeWidth="1.5" />
+          <line x1="834" y1="155" x2="849" y2="186" stroke="var(--accent)" strokeWidth="1.5" />
+          <line x1="834" y1="155" x2="865" y2="124" stroke="var(--accent)" strokeWidth="1.5" />
+          <line x1="834" y1="155" x2="819" y2="170" stroke="var(--accent)" strokeWidth="1.3" opacity="0.7" />
+          <circle cx="819" cy="124" r="3.4" fill="var(--muted)" />
+          <circle cx="865" cy="124" r="3.8" fill="var(--ink)" />
+          <circle cx="819" cy="170" r="3.4" fill="var(--muted)" />
+          <circle cx="865" cy="170" r="3.8" fill="var(--ink)" />
+          <circle cx="834" cy="155" r="5.3" fill="var(--accent)" stroke="var(--paper)" strokeWidth="1.1" />
+          <circle cx="803" cy="140" r="4" fill="var(--ink)" />
+          <circle cx="849" cy="140" r="4" fill="var(--ink)" />
+          <circle cx="803" cy="186" r="4" fill="var(--ink)" />
+          <circle cx="849" cy="186" r="4" fill="var(--ink)" />
           <text
-            x="803"
-            y="204"
+            x="834"
+            y="224"
             textAnchor="middle"
             fontFamily="var(--sans)"
-            fontSize="9.5"
+            fontSize="10.8"
             fill="var(--muted)"
           >
             Atomic coordinates
           </text>
         </g>
 
-        {/* Flow arrow from crystal cell to parity plot */}
+        {/* Flow arrow */}
         <line
-          x1="846"
-          y1="152"
-          x2="876"
-          y2="152"
+          x1="874"
+          y1="160"
+          x2="904"
+          y2="160"
           stroke="var(--ink)"
-          strokeWidth="1.4"
+          strokeWidth="1.5"
           markerEnd="url(#sbb-arr-ink)"
         />
         <text
-          x="861"
-          y="144"
+          x="889"
+          y="151"
           textAnchor="middle"
           fontFamily="var(--sans)"
-          fontSize="9.5"
+          fontSize="10.8"
           fontWeight="600"
           fill="var(--accent-ink)"
         >
@@ -1238,80 +1224,76 @@ function SolarCellDesignSchematic() {
         {/* Right: MLIP vs DFT parity plot */}
         <g>
           <text
-            x="968"
-            y="101"
+            x="1014"
+            y="105"
             textAnchor="middle"
             fontFamily="var(--sans)"
-            fontSize="10.5"
+            fontSize="11.5"
             fontWeight="600"
             fill="var(--ink)"
           >
             MLIP vs DFT parity
           </text>
-          {/* Plot box */}
           <rect
-            x="916"
-            y="110"
-            width="106"
-            height="82"
+            x="942"
+            y="115"
+            width="144"
+            height="92"
             fill="var(--field)"
             stroke="var(--ink)"
-            strokeWidth="1.15"
+            strokeWidth="1.2"
           />
-          {/* Subtle parity grid */}
-          {[130, 151, 172].map((gy) => (
-            <line key={`hg${gy}`} x1="916" y1={gy} x2="1022" y2={gy} stroke="var(--rule)" strokeWidth="0.6" opacity="0.45" />
+          {[138, 161, 184].map((gy) => (
+            <line key={`hg${gy}`} x1="942" y1={gy} x2="1086" y2={gy} stroke="var(--rule)" strokeWidth="0.6" opacity="0.45" />
           ))}
-          {[942, 969, 996].map((gx) => (
-            <line key={`vg${gx}`} x1={gx} y1="110" x2={gx} y2="192" stroke="var(--rule)" strokeWidth="0.6" opacity="0.45" />
+          {[978, 1014, 1050].map((gx) => (
+            <line key={`vg${gx}`} x1={gx} y1="115" x2={gx} y2="207" stroke="var(--rule)" strokeWidth="0.6" opacity="0.45" />
           ))}
-          {/* Ideal parity diagonal */}
           <line
-            x1="918"
-            y1="190"
-            x2="1020"
-            y2="112"
+            x1="946"
+            y1="204"
+            x2="1082"
+            y2="118"
             stroke="var(--ink)"
             strokeWidth="1"
             strokeDasharray="3 2"
             opacity="0.45"
           />
-          {/* Rich 5-charge scatter cloud (q = +2, +1, 0, -1, -2) hugging parity line */}
+          {/* Rich 5-charge scatter cloud (q=+2 to q=-2) */}
           {[
-            [923, 187, "#2b5c8a"], [926, 184, "#b04a14"], [929, 182, "#2e7266"],
-            [932, 179, "#d08a22"], [935, 178, "#6f685c"], [937, 174, "#b04a14"],
-            [940, 175, "#2b5c8a"], [943, 170, "#2e7266"], [945, 171, "#d08a22"],
-            [948, 166, "#6f685c"], [950, 167, "#b04a14"], [953, 162, "#2b5c8a"],
-            [955, 163, "#2e7266"], [958, 158, "#d08a22"], [960, 159, "#6f685c"],
-            [962, 155, "#b04a14"], [965, 156, "#2b5c8a"], [967, 151, "#2e7266"],
-            [970, 152, "#d08a22"], [972, 147, "#6f685c"], [975, 149, "#b04a14"],
-            [977, 144, "#2b5c8a"], [980, 145, "#2e7266"], [982, 140, "#d08a22"],
-            [985, 141, "#6f685c"], [988, 136, "#b04a14"], [990, 138, "#2b5c8a"],
-            [993, 133, "#2e7266"], [996, 132, "#d08a22"], [999, 127, "#6f685c"],
-            [1002, 128, "#b04a14"], [1005, 124, "#2b5c8a"], [1008, 122, "#2e7266"],
-            [1012, 118, "#d08a22"], [1016, 115, "#b04a14"],
+            [950, 202, "#2b5c8a"], [954, 198, "#b04a14"], [959, 196, "#2e7266"],
+            [963, 192, "#d08a22"], [967, 191, "#6f685c"], [971, 186, "#b04a14"],
+            [975, 187, "#2b5c8a"], [979, 181, "#2e7266"], [983, 182, "#d08a22"],
+            [987, 177, "#6f685c"], [991, 177, "#b04a14"], [995, 171, "#2b5c8a"],
+            [999, 172, "#2e7266"], [1003, 166, "#d08a22"], [1007, 167, "#6f685c"],
+            [1011, 161, "#b04a14"], [1015, 162, "#2b5c8a"], [1020, 156, "#2e7266"],
+            [1024, 157, "#d08a22"], [1028, 152, "#6f685c"], [1032, 152, "#b04a14"],
+            [1036, 146, "#2b5c8a"], [1040, 147, "#2e7266"], [1044, 142, "#d08a22"],
+            [1048, 142, "#6f685c"], [1052, 136, "#b04a14"], [1056, 137, "#2b5c8a"],
+            [1060, 131, "#2e7266"], [1064, 132, "#d08a22"], [1068, 127, "#6f685c"],
+            [1072, 126, "#b04a14"], [1076, 122, "#2b5c8a"], [1080, 120, "#2e7266"],
           ].map(([px, py, col], idx) => (
             <circle
               key={idx}
               cx={px}
               cy={py}
-              r="2.2"
+              r="2.4"
               fill={col}
               opacity="0.9"
             />
           ))}
-          {/* Compact charge-state legend (q=+2 to q=-2) */}
+          {/* Large readable 2-column charge-state legend */}
           <g>
             {[
-              { q: "q=+2", col: "#b04a14", y: 118 },
-              { q: "q=+1", col: "#d08a22", y: 126.5 },
-              { q: "q=0", col: "#6f685c", y: 135 },
-              { q: "q=-1", col: "#2e7266", y: 143.5 },
-              { q: "q=-2", col: "#2b5c8a", y: 152 },
+              { q: "q=+2", col: "#b04a14", x: 950, y: 128 },
+              { q: "q=+1", col: "#d08a22", x: 950, y: 142 },
+              { q: "q=0", col: "#6f685c", x: 950, y: 156 },
+              { q: "q=-1", col: "#2e7266", x: 993, y: 128 },
+              { q: "q=-2", col: "#2b5c8a", x: 993, y: 142 },
             ].map((item) => (
               <g key={item.q}>
-                <circle cx="923" cy={item.y - 2.4} r="2.1" fill={item.col} />
-                <text x="928" y={item.y} fontFamily="var(--mono)" fontSize="7" fill="var(--ink)">
+                <circle cx={item.x} cy={item.y - 3.5} r="2.8" fill={item.col} />
+                <text x={item.x + 6} y={item.y} fontFamily="var(--sans)" fontSize="10.5" fontWeight="600" fill="var(--ink)">
                   {item.q}
                 </text>
               </g>
@@ -1319,22 +1301,22 @@ function SolarCellDesignSchematic() {
           </g>
           {/* Axis labels */}
           <text
-            x="904"
-            y="151"
+            x="928"
+            y="161"
             textAnchor="middle"
             fontFamily="var(--sans)"
-            fontSize="9.2"
+            fontSize="10.5"
             fill="var(--ink)"
-            transform="rotate(-90 904 151)"
+            transform="rotate(-90 928 161)"
           >
             MLIP energy
           </text>
           <text
-            x="969"
-            y="207"
+            x="1014"
+            y="226"
             textAnchor="middle"
             fontFamily="var(--sans)"
-            fontSize="9.5"
+            fontSize="11"
             fill="var(--muted)"
           >
             Reference energy
@@ -1342,11 +1324,11 @@ function SolarCellDesignSchematic() {
         </g>
 
         <text
-          x="903"
-          y="243"
+          x="939"
+          y="264"
           textAnchor="middle"
           fontFamily="var(--sans)"
-          fontSize="12.5"
+          fontSize="13.2"
           fill="var(--accent-ink)"
           fontWeight="600"
         >
@@ -1354,41 +1336,41 @@ function SolarCellDesignSchematic() {
         </text>
       </g>
 
-      {/* ═══ PANEL 3 (BOTTOM-LEFT): Physics-based PV degradation curves ═══ */}
+      {/* ═══ PANEL 3 (BOTTOM-LEFT): Physics-based solar degradation models ═══ */}
       <g>
         <rect
           x="10"
-          y="312"
-          width="334"
-          height="244"
+          y="334"
+          width="342"
+          height="266"
           fill="var(--field)"
           stroke="var(--ink)"
           strokeWidth="1.25"
         />
         <rect
           x="10"
-          y="312"
-          width="334"
-          height="36"
+          y="334"
+          width="342"
+          height="38"
           fill="var(--paper-2)"
           stroke="var(--ink)"
           strokeWidth="1.25"
         />
         <text
-          x="24"
-          y="335"
+          x="22"
+          y="358"
           fontFamily="var(--sans)"
-          fontSize="13.5"
+          fontSize="14.2"
           fontWeight="600"
           fill="var(--ink)"
         >
           3. Physics-based solar degradation models
         </text>
         <text
-          x="24"
-          y="368"
+          x="22"
+          y="394"
           fontFamily="var(--sans)"
-          fontSize="12"
+          fontSize="13"
           fontWeight="600"
           fill="var(--muted)"
         >
@@ -1396,87 +1378,80 @@ function SolarCellDesignSchematic() {
         </text>
 
         <rect
-          x="24"
-          y="380"
-          width="306"
-          height="134"
+          x="22"
+          y="406"
+          width="318"
+          height="152"
           fill="var(--paper)"
           stroke="var(--rule)"
           strokeWidth="1"
         />
 
-        {/* Power retention P/P0 vs time schematic plot */}
+        {/* Power retention plot */}
         <g>
           <text
-            x="177"
-            y="397"
+            x="181"
+            y="425"
             textAnchor="middle"
             fontFamily="var(--sans)"
-            fontSize="9.5"
+            fontSize="10.8"
             fontWeight="600"
             fill="var(--ink)"
           >
             Power under temperature, relative humidity, light &amp; bias
           </text>
-          {/* Plot area */}
           <rect
-            x="64"
-            y="406"
-            width="248"
-            height="84"
+            x="66"
+            y="435"
+            width="258"
+            height="92"
             fill="var(--field)"
             stroke="var(--ink)"
-            strokeWidth="1.15"
+            strokeWidth="1.2"
           />
-          {/* Horizontal 100% baseline */}
-          <line x1="64" y1="418" x2="312" y2="418" stroke="var(--rule)" strokeWidth="1" strokeDasharray="3 2" />
-          {/* LeTID U-shaped degradation -> regeneration curve */}
+          <line x1="66" y1="448" x2="324" y2="448" stroke="var(--rule)" strokeWidth="1" strokeDasharray="3 2" />
           <path
-            d="M 66 418 C 96 420 120 452 154 452 C 194 452 238 431 308 426"
+            d="M 68 448 C 99 450 124 485 160 485 C 202 485 247 462 320 456"
             fill="none"
             stroke="var(--accent)"
-            strokeWidth="2.1"
+            strokeWidth="2.2"
           />
-          {/* Damp heat / PID monotonic decay curve */}
           <path
-            d="M 66 418 C 122 420 184 431 236 451 C 268 463 290 473 308 480"
+            d="M 68 448 C 126 450 190 462 245 484 C 278 497 301 508 320 516"
             fill="none"
             stroke="var(--ink)"
-            strokeWidth="1.8"
+            strokeWidth="1.9"
             strokeDasharray="5 3"
           />
-          {/* Small field data dots on LeTID curve */}
-          <circle cx="104" cy="435" r="2.5" fill="var(--accent)" />
-          <circle cx="154" cy="452" r="2.5" fill="var(--accent)" />
-          <circle cx="212" cy="440" r="2.5" fill="var(--accent)" />
-          <circle cx="268" cy="429" r="2.5" fill="var(--accent)" />
-          {/* Direct inline curve labels */}
-          <text x="134" y="467" textAnchor="middle" fontFamily="var(--sans)" fontSize="10" fontWeight="600" fill="var(--accent-ink)">
+          <circle cx="108" cy="466" r="2.7" fill="var(--accent)" />
+          <circle cx="160" cy="485" r="2.7" fill="var(--accent)" />
+          <circle cx="220" cy="472" r="2.7" fill="var(--accent)" />
+          <circle cx="278" cy="460" r="2.7" fill="var(--accent)" />
+          <text x="142" y="503" textAnchor="middle" fontFamily="var(--sans)" fontSize="11" fontWeight="600" fill="var(--accent-ink)">
             LeTID (degrade → recover)
           </text>
-          <text x="224" y="483" textAnchor="middle" fontFamily="var(--sans)" fontSize="10" fontWeight="600" fill="var(--ink)">
+          <text x="234" y="520" textAnchor="middle" fontFamily="var(--sans)" fontSize="11" fontWeight="600" fill="var(--ink)">
             Damp heat
           </text>
-          {/* Axis labels */}
-          <text x="58" y="422" textAnchor="end" fontFamily="var(--mono)" fontSize="9" fill="var(--muted)">1.0</text>
-          <text x="58" y="488" textAnchor="end" fontFamily="var(--mono)" fontSize="9" fill="var(--muted)">0.8</text>
+          <text x="60" y="452" textAnchor="end" fontFamily="var(--mono)" fontSize="10" fill="var(--muted)">1.0</text>
+          <text x="60" y="523" textAnchor="end" fontFamily="var(--mono)" fontSize="10" fill="var(--muted)">0.8</text>
           <text
             x="38"
-            y="448"
+            y="481"
             textAnchor="middle"
             fontFamily="var(--sans)"
-            fontSize="9.2"
+            fontSize="10.5"
             fill="var(--ink)"
-            transform="rotate(-90 38 448)"
+            transform="rotate(-90 38 481)"
           >
             Relative power
           </text>
           <text
-            x="188"
-            y="505"
+            x="195"
+            y="546"
             textAnchor="middle"
             fontFamily="var(--sans)"
-            fontSize="9.5"
+            fontSize="10.8"
             fill="var(--muted)"
           >
             Exposure time (chamber hours / field years)
@@ -1484,11 +1459,11 @@ function SolarCellDesignSchematic() {
         </g>
 
         <text
-          x="177"
-          y="539"
+          x="181"
+          y="584"
           textAnchor="middle"
           fontFamily="var(--sans)"
-          fontSize="12.5"
+          fontSize="13.2"
           fill="var(--accent-ink)"
           fontWeight="600"
         >
@@ -1496,41 +1471,41 @@ function SolarCellDesignSchematic() {
         </text>
       </g>
 
-      {/* ═══ PANEL 4 (BOTTOM-RIGHT): LLM-built defect database ═══ */}
+      {/* ═══ PANEL 4 (BOTTOM-RIGHT): Large language model data mining ═══ */}
       <g>
         <rect
-          x="736"
-          y="312"
-          width="334"
-          height="244"
+          x="768"
+          y="334"
+          width="342"
+          height="266"
           fill="var(--field)"
           stroke="var(--ink)"
           strokeWidth="1.25"
         />
         <rect
-          x="736"
-          y="312"
-          width="334"
-          height="36"
+          x="768"
+          y="334"
+          width="342"
+          height="38"
           fill="var(--paper-2)"
           stroke="var(--ink)"
           strokeWidth="1.25"
         />
         <text
-          x="750"
-          y="335"
+          x="780"
+          y="358"
           fontFamily="var(--sans)"
-          fontSize="13.5"
+          fontSize="14.2"
           fontWeight="600"
           fill="var(--ink)"
         >
           4. Large language model data mining
         </text>
         <text
-          x="750"
-          y="368"
+          x="780"
+          y="394"
           fontFamily="var(--sans)"
-          fontSize="12"
+          fontSize="12.8"
           fontWeight="600"
           fill="var(--muted)"
         >
@@ -1538,10 +1513,10 @@ function SolarCellDesignSchematic() {
         </text>
 
         <rect
-          x="750"
-          y="380"
-          width="306"
-          height="134"
+          x="780"
+          y="406"
+          width="318"
+          height="152"
           fill="var(--paper)"
           stroke="var(--rule)"
           strokeWidth="1"
@@ -1549,16 +1524,16 @@ function SolarCellDesignSchematic() {
 
         {/* Top strip: Literature --Agents--> Curated database */}
         <g>
-          <rect x="760" y="390" width="84" height="22" fill="var(--field)" stroke="var(--ink)" strokeWidth="1.1" />
-          <text x="802" y="405" textAnchor="middle" fontFamily="var(--sans)" fontSize="10.5" fontWeight="600" fill="var(--ink)">
+          <rect x="790" y="416" width="90" height="26" fill="var(--field)" stroke="var(--ink)" strokeWidth="1.15" />
+          <text x="835" y="433" textAnchor="middle" fontFamily="var(--sans)" fontSize="11.5" fontWeight="600" fill="var(--ink)">
             Literature
           </text>
-          <line x1="844" y1="401" x2="900" y2="401" stroke="var(--ink)" strokeWidth="1.3" markerEnd="url(#sbb-arr-ink)" />
-          <text x="872" y="395" textAnchor="middle" fontFamily="var(--sans)" fontSize="9" fontWeight="600" fill="var(--accent-ink)">
+          <line x1="880" y1="429" x2="938" y2="429" stroke="var(--ink)" strokeWidth="1.4" markerEnd="url(#sbb-arr-ink)" />
+          <text x="909" y="423" textAnchor="middle" fontFamily="var(--sans)" fontSize="10.2" fontWeight="600" fill="var(--accent-ink)">
             Agents
           </text>
-          <rect x="904" y="390" width="142" height="22" fill="var(--paper-2)" stroke="var(--accent)" strokeWidth="1.2" />
-          <text x="975" y="405" textAnchor="middle" fontFamily="var(--sans)" fontSize="10.5" fontWeight="600" fill="var(--accent)">
+          <rect x="942" y="416" width="146" height="26" fill="var(--field)" stroke="var(--ink)" strokeWidth="1.15" />
+          <text x="1015" y="433" textAnchor="middle" fontFamily="var(--sans)" fontSize="11.5" fontWeight="600" fill="var(--ink)">
             Curated database
           </text>
         </g>
@@ -1566,33 +1541,31 @@ function SolarCellDesignSchematic() {
         {/* Bottom mini-plot: Extracted band-gap transition levels across hosts */}
         <g>
           <rect
-            x="806"
-            y="424"
-            width="240"
-            height="68"
+            x="846"
+            y="456"
+            width="242"
+            height="74"
             fill="var(--field)"
             stroke="var(--ink)"
-            strokeWidth="1.1"
+            strokeWidth="1.15"
           />
-          {/* Band edge lines */}
-          <line x1="806" y1="436" x2="1046" y2="436" stroke="var(--rule)" strokeWidth="1" strokeDasharray="3 2" />
-          <line x1="806" y1="480" x2="1046" y2="480" stroke="var(--rule)" strokeWidth="1" strokeDasharray="3 2" />
-          <text x="802" y="439" textAnchor="end" fontFamily="var(--sans)" fontSize="7.6" fill="var(--muted)">Conduction</text>
-          <text x="802" y="483" textAnchor="end" fontFamily="var(--sans)" fontSize="7.6" fill="var(--muted)">Valence</text>
+          <line x1="846" y1="469" x2="1088" y2="469" stroke="var(--rule)" strokeWidth="1" strokeDasharray="3 2" />
+          <line x1="846" y1="517" x2="1088" y2="517" stroke="var(--rule)" strokeWidth="1" strokeDasharray="3 2" />
+          <text x="841" y="473" textAnchor="end" fontFamily="var(--sans)" fontSize="9.8" fill="var(--muted)">Conduction</text>
+          <text x="841" y="521" textAnchor="end" fontFamily="var(--sans)" fontSize="9.8" fill="var(--muted)">Valence</text>
 
-          {/* Host columns with defect level bars */}
           {[
-            { name: "Si", cx: 836, levels: [447, 463, 471] },
-            { name: "CdTe", cx: 896, levels: [443, 456, 468] },
-            { name: "GaAs", cx: 956, levels: [451, 461, 474] },
-            { name: "GaN", cx: 1016, levels: [445, 458, 469] },
+            { name: "Si", cx: 877, levels: [481, 498, 507] },
+            { name: "CdTe", cx: 937, levels: [477, 491, 504] },
+            { name: "GaAs", cx: 997, levels: [485, 496, 510] },
+            { name: "GaN", cx: 1057, levels: [479, 493, 505] },
           ].map((host) => (
             <g key={host.name}>
               <rect
                 x={host.cx - 18}
-                y="436"
+                y="469"
                 width="36"
-                height="44"
+                height="48"
                 fill="var(--paper)"
                 stroke="var(--rule)"
                 strokeWidth="0.9"
@@ -1605,15 +1578,15 @@ function SolarCellDesignSchematic() {
                   x2={host.cx + 12}
                   y2={ly}
                   stroke={li === 1 ? "var(--accent)" : "var(--ink)"}
-                  strokeWidth={li === 1 ? "2.1" : "1.5"}
+                  strokeWidth={li === 1 ? "2.2" : "1.6"}
                 />
               ))}
               <text
                 x={host.cx}
-                y="505"
+                y="547"
                 textAnchor="middle"
                 fontFamily="var(--sans)"
-                fontSize="10"
+                fontSize="11.2"
                 fontWeight="600"
                 fill="var(--ink)"
               >
@@ -1624,11 +1597,11 @@ function SolarCellDesignSchematic() {
         </g>
 
         <text
-          x="903"
-          y="539"
+          x="939"
+          y="584"
           textAnchor="middle"
           fontFamily="var(--sans)"
-          fontSize="12.5"
+          fontSize="13.2"
           fill="var(--accent-ink)"
           fontWeight="600"
         >
@@ -1636,32 +1609,32 @@ function SolarCellDesignSchematic() {
         </text>
       </g>
 
-      {/* ═══ CENTER HUB: Solar cell schematic + J-V curve ═══ */}
+      {/* ═══ CENTER HUB: Solar cell schematic + current-voltage output curve ═══ */}
       <g>
         <rect
-          x="408"
-          y="16"
-          width="264"
-          height="540"
+          x="426"
+          y="14"
+          width="268"
+          height="586"
           fill="var(--field)"
           stroke="var(--ink)"
           strokeWidth="1.6"
         />
         <rect
-          x="408"
-          y="16"
-          width="264"
-          height="36"
+          x="426"
+          y="14"
+          width="268"
+          height="38"
           fill="var(--paper-2)"
           stroke="var(--ink)"
           strokeWidth="1.6"
         />
         <text
-          x="540"
+          x="560"
           y="39"
           textAnchor="middle"
           fontFamily="var(--serif-display)"
-          fontSize="15.5"
+          fontSize="16.2"
           fontWeight="700"
           fill="var(--ink)"
         >
@@ -1670,59 +1643,59 @@ function SolarCellDesignSchematic() {
 
         {/* Incident sunlight + field stresses */}
         <text
-          x="540"
-          y="67"
+          x="560"
+          y="69"
           textAnchor="middle"
           fontFamily="var(--sans)"
-          fontSize="10.5"
+          fontSize="12"
           fontWeight="600"
           fill="var(--accent)"
         >
           Sunlight
         </text>
         <text
-          x="540"
-          y="80"
+          x="560"
+          y="85"
           textAnchor="middle"
           fontFamily="var(--sans)"
-          fontSize="10"
+          fontSize="11.2"
           fontWeight="600"
           fill="var(--accent)"
         >
           Temperature, relative humidity &amp; bias
         </text>
-        {[468, 506, 544, 582].map((rx) => (
+        {[484, 524, 564, 604].map((rx) => (
           <path
             key={rx}
-            d={`M ${rx} 86 C ${rx - 5} 93 ${rx + 5} 100 ${rx} 107 C ${rx - 4} 112 ${rx + 4} 116 ${rx} 120 L ${rx} 123`}
+            d={`M ${rx} 92 C ${rx - 5} 99 ${rx + 5} 106 ${rx} 113 C ${rx - 4} 119 ${rx + 4} 123 ${rx} 128 L ${rx} 131`}
             fill="none"
             stroke="var(--accent)"
-            strokeWidth="1.6"
+            strokeWidth="1.7"
             markerEnd="url(#sbb-arr-acc)"
           />
         ))}
 
         {/* Front metal contact fingers */}
-        <rect x="446" y="130" width="26" height="8" fill="var(--ink)" />
-        <rect x="512" y="130" width="26" height="8" fill="var(--ink)" />
-        <rect x="578" y="130" width="26" height="8" fill="var(--ink)" />
+        <rect x="462" y="138" width="26" height="8" fill="var(--ink)" />
+        <rect x="530" y="138" width="26" height="8" fill="var(--ink)" />
+        <rect x="598" y="138" width="26" height="8" fill="var(--ink)" />
 
         {/* Layer 1: Glass, encapsulant & top contact */}
         <rect
-          x="434"
-          y="138"
-          width="184"
-          height="32"
+          x="448"
+          y="146"
+          width="190"
+          height="34"
           fill="var(--paper)"
           stroke="var(--ink)"
           strokeWidth="1.2"
         />
         <text
-          x="526"
-          y="158"
+          x="543"
+          y="167"
           textAnchor="middle"
           fontFamily="var(--sans)"
-          fontSize="10.5"
+          fontSize="11.2"
           fontWeight="600"
           fill="var(--ink)"
         >
@@ -1731,20 +1704,20 @@ function SolarCellDesignSchematic() {
 
         {/* Layer 2: n-type emitter / buffer */}
         <rect
-          x="434"
-          y="170"
-          width="184"
-          height="38"
+          x="448"
+          y="180"
+          width="190"
+          height="40"
           fill="var(--paper-2)"
           stroke="var(--ink)"
           strokeWidth="1.2"
         />
         <text
-          x="526"
-          y="192"
+          x="543"
+          y="203"
           textAnchor="middle"
           fontFamily="var(--sans)"
-          fontSize="12"
+          fontSize="12.8"
           fontWeight="600"
           fill="var(--ink)"
         >
@@ -1753,32 +1726,32 @@ function SolarCellDesignSchematic() {
 
         {/* Layer 3: p-type absorber */}
         <rect
-          x="434"
-          y="208"
-          width="184"
-          height="164"
+          x="448"
+          y="220"
+          width="190"
+          height="174"
           fill="var(--paper)"
           stroke="var(--ink)"
           strokeWidth="1.2"
         />
 
-        {/* p-n junction dashed indicator drawn ON TOP */}
+        {/* p-n junction indicator */}
         <line
-          x1="434"
-          y1="208"
-          x2="618"
-          y2="208"
+          x1="448"
+          y1="220"
+          x2="638"
+          y2="220"
           stroke="var(--accent)"
           strokeWidth="2"
           strokeDasharray="5 3"
         />
-        <rect x="486" y="199" width="80" height="18" fill="var(--field)" stroke="var(--accent)" strokeWidth="1" />
+        <rect x="498" y="210" width="90" height="20" fill="var(--field)" stroke="var(--accent)" strokeWidth="1" />
         <text
-          x="526"
-          y="212"
+          x="543"
+          y="224"
           textAnchor="middle"
           fontFamily="var(--sans)"
-          fontSize="10.5"
+          fontSize="11.5"
           fontWeight="600"
           fill="var(--accent)"
         >
@@ -1786,22 +1759,22 @@ function SolarCellDesignSchematic() {
         </text>
 
         <text
-          x="526"
-          y="238"
+          x="543"
+          y="252"
           textAnchor="middle"
           fontFamily="var(--serif-display)"
-          fontSize="14.5"
+          fontSize="15.5"
           fontWeight="700"
           fill="var(--ink)"
         >
           p-type absorber
         </text>
         <text
-          x="526"
-          y="254"
+          x="543"
+          y="270"
           textAnchor="middle"
           fontFamily="var(--sans)"
-          fontSize="11"
+          fontSize="12"
           fill="var(--muted)"
         >
           Si · CdTe · chalcogenides
@@ -1809,154 +1782,145 @@ function SolarCellDesignSchematic() {
 
         {/* Carrier separation */}
         <g>
-          <circle cx="474" cy="300" r="11" fill="var(--field)" stroke="var(--ink)" strokeWidth="1.2" />
-          <text x="474" y="304" textAnchor="middle" fontFamily="var(--sans)" fontSize="11" fontWeight="600" fill="var(--ink)">
-            e<tspan dy="-3" fontSize="8">-</tspan>
+          <circle cx="488" cy="318" r="12" fill="var(--field)" stroke="var(--ink)" strokeWidth="1.25" />
+          <text x="488" y="322" textAnchor="middle" fontFamily="var(--sans)" fontSize="12" fontWeight="600" fill="var(--ink)">
+            e<tspan dy="-3.5" fontSize="8.5">-</tspan>
           </text>
-          <line x1="474" y1="288" x2="474" y2="266" stroke="var(--ink)" strokeWidth="1.4" markerEnd="url(#sbb-arr-ink)" />
+          <line x1="488" y1="305" x2="488" y2="282" stroke="var(--ink)" strokeWidth="1.5" markerEnd="url(#sbb-arr-ink)" />
 
-          <circle cx="474" cy="338" r="11" fill="var(--field)" stroke="var(--accent)" strokeWidth="1.2" />
-          <text x="474" y="342" textAnchor="middle" fontFamily="var(--sans)" fontSize="11" fontWeight="600" fill="var(--accent)">
-            h<tspan dy="-3" fontSize="8">+</tspan>
+          <circle cx="488" cy="358" r="12" fill="var(--field)" stroke="var(--accent)" strokeWidth="1.25" />
+          <text x="488" y="362" textAnchor="middle" fontFamily="var(--sans)" fontSize="12" fontWeight="600" fill="var(--accent)">
+            h<tspan dy="-3.5" fontSize="8.5">+</tspan>
           </text>
-          <line x1="474" y1="350" x2="474" y2="367" stroke="var(--accent)" strokeWidth="1.4" markerEnd="url(#sbb-arr-acc)" />
+          <line x1="488" y1="371" x2="488" y2="389" stroke="var(--accent)" strokeWidth="1.5" markerEnd="url(#sbb-arr-acc)" />
         </g>
 
         {/* Defects & ions motif (3x3 atomic lattice) */}
         <g>
           <rect
-            x="516"
-            y="273"
-            width="88"
-            height="86"
+            x="530"
+            y="290"
+            width="94"
+            height="92"
             fill="var(--field)"
             stroke="var(--rule)"
             strokeWidth="1"
             strokeDasharray="3 2"
           />
-          <text x="560" y="289" textAnchor="middle" fontFamily="var(--sans)" fontSize="10.5" fontWeight="600" fill="var(--muted)">
+          <text x="577" y="307" textAnchor="middle" fontFamily="var(--sans)" fontSize="11.5" fontWeight="600" fill="var(--muted)">
             Defects &amp; ions
           </text>
-          {/* Row 1 */}
-          <circle cx="538" cy="306" r="4" fill="var(--ink)" />
-          <circle cx="560" cy="306" r="4.5" fill="none" stroke="var(--accent)" strokeWidth="1.6" strokeDasharray="2 1.5" />
-          <circle cx="582" cy="306" r="4" fill="var(--ink)" />
-          {/* Row 2 */}
-          <circle cx="538" cy="326" r="4" fill="var(--ink)" />
-          <circle cx="560" cy="326" r="4" fill="var(--ink)" />
-          <circle cx="582" cy="326" r="4" fill="var(--accent)" />
-          <path d="M 578 323 Q 570 314 565 310" fill="none" stroke="var(--accent)" strokeWidth="1.2" markerEnd="url(#sbb-arr-acc)" />
-          {/* Row 3 */}
-          <circle cx="538" cy="346" r="4" fill="var(--ink)" />
-          <circle cx="560" cy="346" r="4" fill="var(--ink)" />
-          <circle cx="582" cy="346" r="4" fill="var(--ink)" />
+          <circle cx="553" cy="325" r="4.2" fill="var(--ink)" />
+          <circle cx="577" cy="325" r="4.7" fill="none" stroke="var(--accent)" strokeWidth="1.6" strokeDasharray="2 1.5" />
+          <circle cx="601" cy="325" r="4.2" fill="var(--ink)" />
+          <circle cx="553" cy="347" r="4.2" fill="var(--ink)" />
+          <circle cx="577" cy="347" r="4.2" fill="var(--ink)" />
+          <circle cx="601" cy="347" r="4.2" fill="var(--accent)" />
+          <path d="M 596 344 Q 588 334 582 329" fill="none" stroke="var(--accent)" strokeWidth="1.3" markerEnd="url(#sbb-arr-acc)" />
+          <circle cx="553" cy="369" r="4.2" fill="var(--ink)" />
+          <circle cx="577" cy="369" r="4.2" fill="var(--ink)" />
+          <circle cx="601" cy="369" r="4.2" fill="var(--ink)" />
         </g>
 
         {/* Layer 4: Back metal contact */}
         <rect
-          x="434"
-          y="372"
-          width="184"
-          height="30"
+          x="448"
+          y="394"
+          width="190"
+          height="32"
           fill="var(--ink)"
           stroke="var(--ink)"
           strokeWidth="1.2"
         />
-        <text x="526" y="391" textAnchor="middle" fontFamily="var(--sans)" fontSize="12" fontWeight="600" fill="var(--paper)">
+        <text x="543" y="415" textAnchor="middle" fontFamily="var(--sans)" fontSize="12.8" fontWeight="600" fill="var(--paper)">
           Back metal contact
         </text>
 
         {/* External circuit wire */}
         <path
-          d="M 604 134 H 644 V 248 M 644 290 V 387 H 618"
+          d="M 624 142 H 666 V 264 M 666 312 V 410 H 638"
           fill="none"
           stroke="var(--ink)"
-          strokeWidth="1.3"
+          strokeWidth="1.4"
         />
-        <rect x="631" y="248" width="26" height="42" fill="var(--paper-2)" stroke="var(--ink)" strokeWidth="1.2" />
-        <text x="644" y="272" textAnchor="middle" fontFamily="var(--sans)" fontSize="9.5" fontWeight="600" fill="var(--ink)">
+        <rect x="650" y="264" width="32" height="48" fill="var(--paper-2)" stroke="var(--ink)" strokeWidth="1.2" />
+        <text x="666" y="292" textAnchor="middle" fontFamily="var(--sans)" fontSize="10.8" fontWeight="600" fill="var(--ink)">
           Load
         </text>
 
         {/* Bottom mini-plot: Solar cell current-voltage output curve */}
         <g>
           <rect
-            x="424"
-            y="418"
-            width="232"
-            height="122"
+            x="440"
+            y="444"
+            width="240"
+            height="138"
             fill="var(--paper-2)"
             stroke="var(--ink)"
             strokeWidth="1.2"
           />
           <text
-            x="540"
-            y="435"
+            x="560"
+            y="463"
             textAnchor="middle"
             fontFamily="var(--sans)"
-            fontSize="10.5"
+            fontSize="11.5"
             fontWeight="600"
             fill="var(--ink)"
           >
             Current-voltage curve &amp; power output
           </text>
           <rect
-            x="462"
-            y="443"
-            width="174"
-            height="76"
+            x="478"
+            y="472"
+            width="184"
+            height="84"
             fill="var(--paper)"
             stroke="var(--ink)"
-            strokeWidth="1.1"
+            strokeWidth="1.15"
           />
-          {/* Shaded maximum power point rectangle */}
           <rect
-            x="462"
-            y="461"
-            width="126"
-            height="58"
+            x="478"
+            y="492"
+            width="134"
+            height="64"
             fill="var(--accent)"
             opacity="0.11"
           />
-          {/* Initial J-V curve */}
           <path
-            d="M 463 459 H 566 C 594 459 606 472 614 518"
+            d="M 479 491 H 588 C 618 491 631 505 639 555"
             fill="none"
             stroke="var(--accent)"
-            strokeWidth="2.1"
+            strokeWidth="2.2"
           />
-          {/* Degraded J-V curve */}
           <path
-            d="M 463 471 H 542 C 566 471 580 484 589 518"
+            d="M 479 505 H 563 C 588 505 603 519 613 555"
             fill="none"
             stroke="var(--ink)"
-            strokeWidth="1.5"
+            strokeWidth="1.6"
             strokeDasharray="4 2.5"
           />
-          {/* Maximum power point */}
-          <circle cx="588" cy="463" r="3.4" fill="var(--accent)" />
-          <line x1="588" y1="454" x2="588" y2="459" stroke="var(--accent)" strokeWidth="1" />
-          <text x="631" y="452" textAnchor="end" fontFamily="var(--sans)" fontSize="8.3" fontWeight="600" fill="var(--accent-ink)">
+          <circle cx="611" cy="495" r="3.6" fill="var(--accent)" />
+          <line x1="611" y1="487" x2="611" y2="491" stroke="var(--accent)" strokeWidth="1.1" />
+          <text x="656" y="484" textAnchor="end" fontFamily="var(--sans)" fontSize="10" fontWeight="600" fill="var(--accent-ink)">
             Maximum power point
           </text>
-          {/* Curve labels */}
-          <text x="470" y="484" fontFamily="var(--sans)" fontSize="9" fill="var(--ink)">Degraded</text>
-          <text x="470" y="502" fontFamily="var(--sans)" fontSize="9" fill="var(--accent-ink)" fontWeight="600">
+          <text x="486" y="520" fontFamily="var(--sans)" fontSize="10.5" fill="var(--ink)">Degraded</text>
+          <text x="486" y="540" fontFamily="var(--sans)" fontSize="10.5" fill="var(--accent-ink)" fontWeight="600">
             Target: high efficiency
           </text>
-          {/* Axis labels */}
           <text
-            x="449"
-            y="481"
+            x="464"
+            y="514"
             textAnchor="middle"
             fontFamily="var(--sans)"
-            fontSize="9.2"
+            fontSize="10.8"
             fill="var(--ink)"
-            transform="rotate(-90 449 481)"
+            transform="rotate(-90 464 514)"
           >
             Current
           </text>
-          <text x="549" y="532" textAnchor="middle" fontFamily="var(--sans)" fontSize="9.5" fill="var(--muted)">
+          <text x="570" y="572" textAnchor="middle" fontFamily="var(--sans)" fontSize="11" fill="var(--muted)">
             Voltage
           </text>
         </g>
@@ -1964,41 +1928,41 @@ function SolarCellDesignSchematic() {
 
       {/* ═══ FOUR DISTINCT CONNECTIONS INTO THE CENTRAL SOLAR CELL ═══ */}
       <g>
-        <path d="M 344 162 H 404" fill="none" stroke="var(--ink)" strokeWidth="1.8" markerEnd="url(#sbb-arr-ink)" />
-        <text x="375" y="142" textAnchor="middle" fontFamily="var(--sans)" fontSize="9.8" fontWeight="600" fill="var(--accent-ink)">
+        <path d="M 352 174 H 422" fill="none" stroke="var(--ink)" strokeWidth="1.9" markerEnd="url(#sbb-arr-ink)" />
+        <text x="389" y="151" textAnchor="middle" fontFamily="var(--sans)" fontSize="11.2" fontWeight="600" fill="var(--accent-ink)">
           Defects &amp;
         </text>
-        <text x="375" y="154" textAnchor="middle" fontFamily="var(--sans)" fontSize="9.8" fontWeight="600" fill="var(--accent-ink)">
+        <text x="389" y="165" textAnchor="middle" fontFamily="var(--sans)" fontSize="11.2" fontWeight="600" fill="var(--accent-ink)">
           barriers
         </text>
       </g>
 
       <g>
-        <path d="M 736 162 H 676" fill="none" stroke="var(--ink)" strokeWidth="1.8" markerEnd="url(#sbb-arr-ink)" />
-        <text x="705" y="142" textAnchor="middle" fontFamily="var(--sans)" fontSize="9.8" fontWeight="600" fill="var(--accent-ink)">
+        <path d="M 768 174 H 698" fill="none" stroke="var(--ink)" strokeWidth="1.9" markerEnd="url(#sbb-arr-ink)" />
+        <text x="731" y="151" textAnchor="middle" fontFamily="var(--sans)" fontSize="11.2" fontWeight="600" fill="var(--accent-ink)">
           Potentials &amp;
         </text>
-        <text x="705" y="154" textAnchor="middle" fontFamily="var(--sans)" fontSize="9.8" fontWeight="600" fill="var(--accent-ink)">
+        <text x="731" y="165" textAnchor="middle" fontFamily="var(--sans)" fontSize="11.2" fontWeight="600" fill="var(--accent-ink)">
           dynamics
         </text>
       </g>
 
       <g>
-        <path d="M 344 412 H 404" fill="none" stroke="var(--ink)" strokeWidth="1.8" markerEnd="url(#sbb-arr-ink)" />
-        <text x="375" y="392" textAnchor="middle" fontFamily="var(--sans)" fontSize="9.8" fontWeight="600" fill="var(--accent-ink)">
+        <path d="M 352 442 H 422" fill="none" stroke="var(--ink)" strokeWidth="1.9" markerEnd="url(#sbb-arr-ink)" />
+        <text x="389" y="419" textAnchor="middle" fontFamily="var(--sans)" fontSize="11.2" fontWeight="600" fill="var(--accent-ink)">
           LeTID &amp;
         </text>
-        <text x="375" y="404" textAnchor="middle" fontFamily="var(--sans)" fontSize="9.8" fontWeight="600" fill="var(--accent-ink)">
+        <text x="389" y="433" textAnchor="middle" fontFamily="var(--sans)" fontSize="11.2" fontWeight="600" fill="var(--accent-ink)">
           damp heat
         </text>
       </g>
 
       <g>
-        <path d="M 736 412 H 676" fill="none" stroke="var(--ink)" strokeWidth="1.8" markerEnd="url(#sbb-arr-ink)" />
-        <text x="705" y="392" textAnchor="middle" fontFamily="var(--sans)" fontSize="9.8" fontWeight="600" fill="var(--accent-ink)">
+        <path d="M 768 442 H 698" fill="none" stroke="var(--ink)" strokeWidth="1.9" markerEnd="url(#sbb-arr-ink)" />
+        <text x="731" y="419" textAnchor="middle" fontFamily="var(--sans)" fontSize="11.2" fontWeight="600" fill="var(--accent-ink)">
           Curated
         </text>
-        <text x="705" y="404" textAnchor="middle" fontFamily="var(--sans)" fontSize="9.8" fontWeight="600" fill="var(--accent-ink)">
+        <text x="731" y="433" textAnchor="middle" fontFamily="var(--sans)" fontSize="11.2" fontWeight="600" fill="var(--accent-ink)">
           database
         </text>
       </g>

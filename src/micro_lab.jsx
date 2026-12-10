@@ -3473,8 +3473,8 @@ const sq  = x => x * x;
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 
 // ── SVG PLOT ─────────────────────────────────────────────────────────────────
-function Plot({ data, xMin, xMax, yMin, yMax, color, markerX, width=340, height=180, xLabel="", yLabel="", extra=[] }) {
-  const pad = { l:44, r:22, t:12, b:34 };
+function Plot({ data, xMin, xMax, yMin, yMax, color, markerX, width=380, height=200, xLabel="", yLabel="", extra=[] }) {
+  const pad = { l:56, r:22, t:14, b:38 };
   const W = width - pad.l - pad.r;
   const H = height - pad.t - pad.b;
 
@@ -3504,7 +3504,7 @@ function Plot({ data, xMin, xMax, yMin, yMax, color, markerX, width=340, height=
         return (
           <g key={i}>
             <line x1={sx} y1={pad.t+H} x2={sx} y2={pad.t+H+4} stroke={T.dim} strokeWidth={1}/>
-            <text x={sx} y={pad.t+H+14} textAnchor="middle" fill={T.muted} fontSize={9}>{v.toFixed(1)}</text>
+            <text x={sx} y={pad.t+H+15} textAnchor="middle" fill={T.muted} fontSize={10.5}>{v.toFixed(1)}</text>
           </g>
         );
       })}
@@ -3514,13 +3514,13 @@ function Plot({ data, xMin, xMax, yMin, yMax, color, markerX, width=340, height=
         return (
           <g key={i}>
             <line x1={pad.l-4} y1={sy} x2={pad.l} y2={sy} stroke={T.dim} strokeWidth={1}/>
-            <text x={pad.l-6} y={sy+3} textAnchor="end" fill={T.muted} fontSize={9}>{v.toFixed(1)}</text>
+            <text x={pad.l-6} y={sy+3.5} textAnchor="end" fill={T.muted} fontSize={10.5}>{v.toFixed(1)}</text>
           </g>
         );
       })}
-      <text x={pad.l+W/2} y={height-5} textAnchor="middle" fill={T.muted} fontSize={10}>{xLabel}</text>
-      <text x={10} y={pad.t+H/2} textAnchor="middle" fill={T.muted} fontSize={10}
-        transform={`rotate(-90, 10, ${pad.t+H/2})`}>{yLabel}</text>
+      <text x={pad.l+W/2} y={height-5} textAnchor="middle" fill={T.muted} fontSize={11.5}>{xLabel}</text>
+      <text x={12} y={pad.t+H/2} textAnchor="middle" fill={T.muted} fontSize={11.5}
+        transform={`rotate(-90, 12, ${pad.t+H/2})`}>{yLabel}</text>
       {extra.map(({pts:ep, color:ec, dash}, i) => (
         <polyline key={i} points={ep} fill="none" stroke={ec} strokeWidth={1.5}
           strokeDasharray={dash||"none"} opacity={0.5}/>

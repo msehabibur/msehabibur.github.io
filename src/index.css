@@ -1763,3 +1763,15 @@ input[type="range"], input[type="checkbox"], progress { accent-color: var(--acce
   text-align: justify;
   text-justify: inter-word;
 }
+
+/* Larger, more legible prose and figure captions in Scientific Blog */
+.cs-stage p,
+.cs-stage li,
+.cs-stage div[style*="line-height: 1.7"],
+.cs-stage div[style*="line-height: 1.8"] {
+  font-size: 14px !important;
+}
+.cs-stage div[style*="letter-spacing: 1px"],
+.cs-stage div[style*="letter-spacing: 2px"] {
+  font-size: 12px !important;
+}
