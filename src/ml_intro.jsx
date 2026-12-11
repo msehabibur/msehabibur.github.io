@@ -732,10 +732,10 @@ function CrossValidationSection() {
                 {d.id}
               </text>
             ))}
-            <rect x={36} y={251} width={12} height={10} rx={2} fill={tint(C, "22")} stroke={C} strokeWidth={1.2} />
-            <text x={54} y={261} fontSize={12} fill={T.muted}>Test fold</text>
-            <rect x={144} y={251} width={12} height={10} rx={2} fill={T.panel} stroke={T.border} strokeWidth={0.7} />
-            <text x={162} y={261} fontSize={12} fill={T.muted}>Train fold</text>
+            <rect x={174} y={251} width={12} height={10} rx={2} fill={tint(C, "22")} stroke={C} strokeWidth={1.2} />
+            <text x={192} y={261} fontSize={12} fill={T.muted}>Test fold</text>
+            <rect x={282} y={251} width={12} height={10} rx={2} fill={T.panel} stroke={T.border} strokeWidth={0.7} />
+            <text x={300} y={261} fontSize={12} fill={T.muted}>Train fold</text>
           </svg>
         </div>
 
@@ -1299,7 +1299,7 @@ function PCASection() {
 
       <div style={{ display: "flex", flexDirection: "column", gap: 14 }}>
         <div>
-          <svg viewBox={`106 0 ${svgW - 194} ${svgH - 6}`} style={{ display: "block", width: "100%", maxWidth: Math.round(svgW * 1.22), margin: "0 auto", background: T.surface, borderRadius: 8, border: `1px solid ${T.border}` }}>
+          <svg viewBox={`102 0 ${svgW - 194} ${svgH - 6}`} style={{ display: "block", width: "100%", maxWidth: Math.round(svgW * 1.22), margin: "0 auto", background: T.surface, borderRadius: 8, border: `1px solid ${T.border}` }}>
             <text x={svgW / 2} y={22} textAnchor="middle" fontSize={14} fill={T.muted} fontWeight={500}>Explained Variance by Component</text>
             {/* Bar chart */}
             {eigenvalues.map((ev, i) => {
@@ -1439,7 +1439,7 @@ function PerceptronSection() {
       <div style={{ display: "flex", flexDirection: "column", gap: 14 }}>
         <div>
           <svg viewBox={`53 0 ${svgW - 124} ${svgH - 33}`} style={{ display: "block", width: "100%", maxWidth: Math.round(svgW * 1.22), margin: "0 auto", background: T.surface, borderRadius: 8, border: `1px solid ${T.border}` }}>
-            <text x={svgW / 2} y={22} textAnchor="middle" fontSize={14} fill={T.muted} fontWeight={500}>Single Neuron Diagram</text>
+            <text x={53 + (svgW - 124) / 2} y={22} textAnchor="middle" fontSize={14} fill={T.muted} fontWeight={500}>Single Neuron Diagram</text>
 
             {/* Input nodes */}
             <circle cx={90} cy={88} r={24} fill="color-mix(in srgb, var(--ch-indigo) 8%, transparent)" stroke="var(--ch-indigo)" strokeWidth={1.5} />
@@ -2313,8 +2313,8 @@ function PropertyPredictionSection() {
             <text x={svgW / 2} y={16} textAnchor="middle" fontSize={13} fill={T.muted} fontWeight={500}>Parity Plot: Predicted vs Actual Bandgap</text>
             <line x1={44} y1={svgH - 36} x2={svgW - 10} y2={svgH - 36} stroke={T.border} />
             <line x1={44} y1={22} x2={44} y2={svgH - 36} stroke={T.border} />
-            <text x={svgW / 2} y={svgH - 5} textAnchor="middle" fontSize={12} fill={T.muted}>Actual (eV)</text>
-            <text x={14} y={svgH / 2} fontSize={12} fill={T.muted} transform={`rotate(-90,14,${svgH / 2})`}>Predicted (eV)</text>
+            <text x={sx(2)} y={svgH - 5} textAnchor="middle" fontSize={12} fill={T.muted}>Actual (eV)</text>
+            <text x={14} y={sy(2)} textAnchor="middle" fontSize={12} fill={T.muted} transform={`rotate(-90,14,${sy(2)})`}>Predicted (eV)</text>
             {/* Perfect line */}
             <line x1={sx(0)} y1={sy(0)} x2={sx(4)} y2={sy(4)} stroke={T.dim} strokeWidth={1} strokeDasharray="4,3" />
             {/* Data points */}
@@ -2896,14 +2896,14 @@ function ActiveLearningSection() {
           Instead of testing all compositions, we use a Gaussian Process (GP) surrogate model that predicts hardness ± uncertainty at untested compositions,
           then pick the most informative composition to test next.
           <br/><br/><strong>Known data:</strong> 0% Cu → hardness 30, 4% Cu → hardness 95, 10% Cu → hardness 60, 50% Cu → hardness 45.
-          The GP sees high uncertainty near ~6% Cu (between the peak at 4% and the drop at 10%) — suggesting it next.
+          The GP is least certain far from every measurement, at the Cu-rich end, so it suggests a composition there next.
         </div>
       </div>
 
       <HowItWorks color={C} steps={[
         "Start with 4 measured Al-Cu alloy compositions and their hardness values.",
         "Train a Gaussian Process (GP) surrogate that predicts hardness ± uncertainty at every composition.",
-        "The acquisition function scores each untested composition — high uncertainty near the peak at 4% Cu suggests ~6% Cu as the next experiment.",
+        "The acquisition function scores each untested composition. Here it picks the one with the highest uncertainty, the composition farthest from the measured points.",
         "Test the suggested composition, add the result, and retrain the GP.",
         "Repeat until the optimum is found — typically in 8–15 iterations instead of 100+ random experiments."
       ]} />
@@ -2914,8 +2914,8 @@ function ActiveLearningSection() {
             <text x={svgW / 2} y={16} textAnchor="middle" fontSize={13} fill={T.muted} fontWeight={500}>Al-Cu Alloy Optimization: {known.length} experiments</text>
             <line x1={44} y1={svgH - 36} x2={svgW - 10} y2={svgH - 36} stroke={T.border} />
             <line x1={44} y1={22} x2={44} y2={svgH - 36} stroke={T.border} />
-            <text x={svgW / 2} y={svgH - 5} textAnchor="middle" fontSize={12} fill={T.muted}>Cu content (%)</text>
-            <text x={14} y={svgH / 2} fontSize={12} fill={T.muted} transform={`rotate(-90,14,${svgH / 2})`}>Hardness (HV)</text>
+            <text x={sx(50)} y={svgH - 5} textAnchor="middle" fontSize={12} fill={T.muted}>Cu content (%)</text>
+            <text x={14} y={sy(60)} textAnchor="middle" fontSize={12} fill={T.muted} transform={`rotate(-90,14,${sy(60)})`}>Hardness (HV)</text>
             {/* True function (hidden from model) */}
             {Array.from({ length: 50 }, (_, i) => {
               const x1 = i * 2;
@@ -3016,8 +3016,8 @@ function ActiveLearningSection() {
           <div style={{ marginTop: 12, fontSize: 14.5, color: T.muted, lineHeight: 1.8,
             background: T.surface, padding: "12px 14px", borderRadius: 8, border: `1px solid ${T.border}` }}>
             <strong style={{ color: T.ink }}>Key insight.</strong> Active learning with Bayesian optimization reduces the number of expensive experiments
-            needed. The GP uncertainty band (shaded) shows where the model is least confident — near 6% Cu, there is high uncertainty
-            close to the peak at 4% Cu. Testing there is the most informative experiment. After 8–15 strategic experiments, the optimal composition is found.
+            needed. The GP uncertainty band (shaded) shows where the model is least confident: far from the measured compositions.
+            Testing there is the most informative experiment. After 8–15 strategic experiments, the optimal composition is found.
           </div>
 
           <CommonMistakes mistakes={[
@@ -3205,8 +3205,8 @@ function HyperparamSection() {
       <div style={{ display: "flex", gap: 14, flexWrap: "wrap" }}>
         <div style={{ flex: "0 0 510px" }}>
           <svg viewBox={`58 0 ${svgW - 158} ${svgH - 30}`} style={{ display: "block", width: "100%", maxWidth: Math.round(svgW * 1.22), margin: "0 auto", background: T.surface, borderRadius: 8, border: `1px solid ${T.border}` }}>
-            <text x={svgW / 2} y={16} textAnchor="middle" fontSize={13} fill={T.muted} fontWeight={500}>Validation Error Heatmap</text>
-            <text x={svgW / 2} y={svgH - 36} textAnchor="middle" fontSize={12} fill={T.muted}>Hidden Size</text>
+            <text x={58 + (svgW - 158) / 2} y={16} textAnchor="middle" fontSize={13} fill={T.muted} fontWeight={500}>Validation Error Heatmap</text>
+            <text x={259} y={svgH - 36} textAnchor="middle" fontSize={12} fill={T.muted}>Hidden Size</text>
             <g transform="translate(76, 6)">
             <text x={6} y={96} textAnchor="middle" fontSize={12} fill={T.muted} transform="rotate(-90,6,96)">Learning Rate</text>
             {/* Heatmap cells */}

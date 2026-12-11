@@ -798,7 +798,7 @@ function BandSection() {
         <text key="cnt2" x={(xL + xR) / 2} y={(yCB + yVB) / 2 + 4} textAnchor="middle" fontSize={12.5} fill={T.eo_gap} fontWeight="500">
           Gap narrowing...
         </text>,
-        <text key="lbl2" x={W / 2} y={H - 12} textAnchor="middle" fontSize={12} fill={T.muted}>
+        <text key="lbl2" x={(xL + xR) / 2} y={H - 12} textAnchor="middle" fontSize={12} fill={T.muted}>
           1 level → 8 levels — quasi-bands forming
         </text>,
       );
@@ -815,8 +815,8 @@ function BandSection() {
           stroke={T.eo_valence} strokeWidth={2.5} />,
         <line key="vbb" x1={xL} y1={yVB + bandH / 2} x2={xR} y2={yVB + bandH / 2}
           stroke={T.eo_valence} strokeWidth={2.5} />,
-        <text key="vblbl" x={xL + 10} y={yVB - 3} fontSize={13.5} fontWeight="500" fill={T.eo_valence}>Valence Band</text>,
-        <text key="vbsub" x={xL + 10} y={yVB + 15} fontSize={11.5} fill={T.muted}>Te 5p — fully filled (256 e⁻)</text>,
+        <text key="vblbl" x={(xL + xR) / 2} y={yVB + 2} textAnchor="middle" fontSize={13.5} fontWeight="500" fill={T.eo_valence}>Valence Band</text>,
+        <text key="vbsub" x={(xL + xR) / 2} y={yVB + 18} textAnchor="middle" fontSize={11.5} fill={T.muted}>Te 5p — fully filled (256 e⁻)</text>,
       );
       // CB empty band
       els.push(
@@ -826,8 +826,8 @@ function BandSection() {
           stroke={T.eo_cond} strokeWidth={2.5} />,
         <line key="cbb" x1={xL} y1={yCB + bandH / 2} x2={xR} y2={yCB + bandH / 2}
           stroke={T.eo_cond} strokeWidth={2.5} />,
-        <text key="cblbl" x={xL + 10} y={yCB - 3} fontSize={13.5} fontWeight="500" fill={T.eo_cond}>Conduction Band</text>,
-        <text key="cbsub" x={xL + 10} y={yCB + 15} fontSize={11.5} fill={T.muted}>Cd 5s* — empty at 0 K</text>,
+        <text key="cblbl" x={(xL + xR) / 2} y={yCB + 2} textAnchor="middle" fontSize={13.5} fontWeight="500" fill={T.eo_cond}>Conduction Band</text>,
+        <text key="cbsub" x={(xL + xR) / 2} y={yCB + 18} textAnchor="middle" fontSize={11.5} fill={T.muted}>Cd 5s* — empty at 0 K</text>,
       );
       // Gap bracket + label
       const gapTop = yCB + bandH / 2;
@@ -845,18 +845,18 @@ function BandSection() {
         <text key="gaplbl2" x={xR + 20} y={(gapTop + gapBot) / 2 + 4} fontSize={11.5} fill={T.eo_gap}>band gap</text>,
         <text key="gapdirect" x={xR + 20} y={(gapTop + gapBot) / 2 + 20} fontSize={11.5} fill={T.muted}>direct at Γ</text>,
       );
-      // Animated electrons drifting in right half of VB (clear of band labels)
+      // Animated electrons drifting along the top edge of the VB (above the centred band labels)
       for (let i = 0; i < 10; i++) {
-        const span = bW - 210;
-        const ex = xL + 198 + ((i * (span / 10) + frame * 0.6) % span);
-        const ey = yVB - 12 + Math.sin(frame * 0.06 + i * 0.8) * 10;
+        const span = bW - 24;
+        const ex = xL + 12 + ((i * (span / 10) + frame * 0.6) % span);
+        const ey = yVB - 18 + Math.sin(frame * 0.06 + i * 0.8) * 2;
         els.push(
           <circle key={`ve${i}`} cx={ex} cy={ey} r={3} fill={T.eo_valence} opacity={0.7} />
         );
       }
       // Label: N atoms
       els.push(
-        <text key="natoms" x={W / 2} y={H - 12} textAnchor="middle" fontSize={12} fill={T.muted}>
+        <text key="natoms" x={(xL + xR) / 2} y={H - 12} textAnchor="middle" fontSize={12} fill={T.muted}>
           ~10²³ atoms → continuous bands — 1.44 eV gap opens
         </text>
       );
@@ -1230,32 +1230,32 @@ function DefectSection() {
             const f = filling[i];
             return (
               <g key={i}>
-                <line x1={64} y1={y} x2={244} y2={y}
+                <line x1={55} y1={y} x2={235} y2={y}
                   stroke={T.eo_gap} strokeWidth={2} opacity={0.6} />
                 <text x={40} y={y + 4} textAnchor="middle" fill={T.muted} fontSize={12}>
                   D{i + 1}
                 </text>
                 {f >= 1 && (
-                  <circle cx={120} cy={y - 8} r={5.5} fill={T.eo_e}>
+                  <circle cx={128} cy={y - 8} r={5.5} fill={T.eo_e}>
                     <animate attributeName="cy" values={`${y - 8};${y - 10};${y - 8}`}
                       dur="2s" repeatCount="indefinite" />
                   </circle>
                 )}
                 {f >= 2 && (
-                  <circle cx={154} cy={y - 8} r={5.5} fill={T.eo_e}>
+                  <circle cx={162} cy={y - 8} r={5.5} fill={T.eo_e}>
                     <animate attributeName="cy" values={`${y - 8};${y - 10};${y - 8}`}
                       dur="2.3s" repeatCount="indefinite" />
                   </circle>
                 )}
                 {f === 1 && (
-                  <circle cx={154} cy={y - 8} r={5.5}
+                  <circle cx={162} cy={y - 8} r={5.5}
                     fill="none" stroke={T.eo_hole} strokeWidth={1.5} />
                 )}
                 {f === 0 && (
                   <>
-                    <circle cx={120} cy={y - 8} r={5.5}
+                    <circle cx={128} cy={y - 8} r={5.5}
                       fill="none" stroke={T.muted} strokeWidth={1} opacity={0.4} />
-                    <circle cx={154} cy={y - 8} r={5.5}
+                    <circle cx={162} cy={y - 8} r={5.5}
                       fill="none" stroke={T.muted} strokeWidth={1} opacity={0.4} />
                   </>
                 )}
@@ -1264,9 +1264,9 @@ function DefectSection() {
           })}
 
           {/* Vacancy site label */}
-          <rect x={60} y={316} width={210} height={28} rx={5}
+          <rect x={20} y={316} width={250} height={28} rx={5}
             fill={tint(T.eo_gap, "11")} stroke={T.eo_gap} strokeWidth={1} strokeDasharray="4 3" />
-          <text x={165} y={335} textAnchor="middle" fill={T.eo_gap} fontSize={12.5} fontWeight="500">
+          <text x={145} y={335} textAnchor="middle" fill={T.eo_gap} fontSize={12.5} fontWeight="500">
             V<tspan baselineShift="sub" fontSize="0.72em">Cd</tspan>{charge === 0 ? "⁰ (neutral)" : charge === 1 ? "⁻¹" : "⁻²"}
           </text>
         </svg>
@@ -1390,7 +1390,7 @@ function DefectConfigSection() {
   }
   const vacIdx = gridAtoms.findIndex(a => a.r === 1 && a.c === 1);
   const interX = ox + 1.5 * sp, interY = oy + 1.5 * sp;
-  const antiIdx = gridAtoms.findIndex(a => a.r === 1 && a.c === 2);
+  const antiIdx = gridAtoms.findIndex(a => a.r === (selDefect === 3 ? 2 : 1) && a.c === 2);
   const pulse = 0.5 + 0.5 * Math.sin(frame * 0.08);
 
   return (
@@ -1807,12 +1807,12 @@ function DefectElectronsSection() {
 
           {/* CB */}
           <rect x={20} y={cbY} width={bW - 58} height={cbH} rx={4} fill={tint(T.eo_cond, "15")} stroke={T.eo_cond} strokeWidth={1.5} />
-          <text x={bW - 48} y={cbY + 23} textAnchor="end" fill={T.eo_cond} fontSize={12.5} fontWeight="500">{totalFreeE > 0 ? "CB" : "CB (empty)"}</text>
+          <text x={totalFreeE > 0 ? bW - 48 : (20 + bW - 38) / 2} y={cbY + 23} textAnchor={totalFreeE > 0 ? "end" : "middle"} fill={T.eo_cond} fontSize={12.5} fontWeight="500">{totalFreeE > 0 ? "CB" : "CB (empty)"}</text>
 
           {/* VB */}
           <rect x={20} y={vbY} width={bW - 58} height={vbH} rx={4}
             fill={totalFreeH > 0 ? tint(T.eo_valence, "22") : tint(T.eo_valence, "33")} stroke={T.eo_valence} strokeWidth={1.5} />
-          <text x={bW - 48} y={vbY + 23} textAnchor="end" fill={T.eo_valence} fontSize={12.5} fontWeight="500">
+          <text x={totalFreeH > 0 ? bW - 48 : (20 + bW - 38) / 2} y={vbY + 23} textAnchor={totalFreeH > 0 ? "end" : "middle"} fill={T.eo_valence} fontSize={12.5} fontWeight="500">
             VB ({Math.max(0, d.vbFill - extraH)}e⁻)
           </text>
 
@@ -2236,8 +2236,8 @@ function RecombinationSection() {
                 </g>
 
                 {/* SRH formula */}
-                <rect x={44} y={302} width={260} height={36} rx={6} fill={T.surface} stroke={T.border} strokeWidth={1} />
-                <text x={174} y={325} textAnchor="middle" fill={T.ink} fontSize={12.5} fontFamily="monospace">
+                <rect x={33} y={302} width={260} height={36} rx={6} fill={T.surface} stroke={T.border} strokeWidth={1} />
+                <text x={163} y={325} textAnchor="middle" fill={T.ink} fontSize={12.5} fontFamily="monospace">
                   τ = 1 / (N<tspan baselineShift="sub" fontSize="0.72em">t</tspan> · σ · v<tspan baselineShift="sub" fontSize="0.72em">th</tspan>)
                 </text>
               </g>
@@ -2697,8 +2697,8 @@ function MacroSection() {
           {/* Defect traps (opaque fill with var(--ch-on-accent) for high contrast in light & dark) */}
           {Array.from({length: Math.min(defects, 5)}, (_, i) => (
             <g key={`trap${i}`}>
-              <circle cx={64 + i * 64} cy={74} r={12} fill={T.eo_gap} stroke={T.eo_gap} strokeWidth={1.6} />
-              <text x={64 + i * 64} y={78} textAnchor="middle" fill="var(--ch-on-accent)" fontSize={12} fontWeight="500">V</text>
+              <circle cx={190 + (i - (Math.min(defects, 5) - 1) / 2) * 64} cy={74} r={12} fill={T.eo_gap} stroke={T.eo_gap} strokeWidth={1.6} />
+              <text x={190 + (i - (Math.min(defects, 5) - 1) / 2) * 64} y={78} textAnchor="middle" fill="var(--ch-on-accent)" fontSize={12} fontWeight="500">V</text>
             </g>
           ))}
           <text x={190} y={128} textAnchor="middle" fill={T.muted} fontSize={12}>
@@ -2960,12 +2960,12 @@ function SolarCellDeviceSection() {
                     rx={i === 0 ? 6 : 0}
                   />
                   {/* Layer label inside (right of photon/carrier strip) */}
-                  <text x={stackX + 56} y={l.yMid + (l.h > 40 ? -6 : 4)} textAnchor="start"
+                  <text x={stackX + stackW / 2} y={l.yMid + (l.h > 40 ? -6 : 4)} textAnchor="middle"
                     fontSize={l.h > 40 ? 13.5 : 12} fontWeight={500} fill="var(--ch-on-accent)">
                     {l.name}
                   </text>
                   {l.h > 40 && (
-                    <text x={stackX + 56} y={l.yMid + 14} textAnchor="start"
+                    <text x={stackX + stackW / 2} y={l.yMid + 14} textAnchor="middle"
                       fontSize={12} fill="var(--ch-on-accent)" opacity={0.9}>
                       {l.thickness}
                     </text>
@@ -3435,7 +3435,7 @@ function CdTeManufacturingSection() {
           {/* Animated layer stack */}
           <div style={{ flex: "0 0 280px" }}>
             <svg viewBox="0 0 337 315" style={{ background: T.bg, borderRadius: 10, border: `1px solid ${T.border}`, display: "block", width: "100%", maxWidth: 460, margin: "0 auto" }}>
-              <text x={190} y={24} textAnchor="middle" fill={T.ink} fontSize={14} fontWeight={500}>CdTe Cell Cross-Section</text>
+              <text x={168} y={24} textAnchor="middle" fill={T.ink} fontSize={14} fontWeight={500}>CdTe Cell Cross-Section</text>
 
               {/* Sunlight arrows */}
               {mfgStep >= 3 && [56, 98, 140, 182, 224].map((x, i) => (
@@ -3461,7 +3461,7 @@ function CdTeManufacturingSection() {
                     <animate attributeName="cy" values={`${132};${174};${132}`} dur="2s" repeatCount="indefinite" begin={`${i * 0.3}s`} />
                   </circle>
                 ))}
-                <text x={190} y={294} textAnchor="middle" fill={T.muted} fontSize={12}>Cl diffuses → grains grow 1→10 μm</text>
+                <text x={135} y={294} textAnchor="middle" fill={T.muted} fontSize={12}>Cl diffuses → grains grow 1→10 μm</text>
               </>}
 
               {/* Cu diffusion */}
@@ -3477,13 +3477,13 @@ function CdTeManufacturingSection() {
               {/* Characterization */}
               {mfgStep === 6 && <>
                 <text x={135} y={84} textAnchor="middle" fill={T.eo_cond} fontSize={12.5} fontWeight={500}>Testing</text>
-                <text x={190} y={294} textAnchor="middle" fill={T.muted} fontSize={12}>J-V, EQE, DLTS, PL, C-V</text>
+                <text x={135} y={294} textAnchor="middle" fill={T.muted} fontSize={12}>J-V, EQE, DLTS, PL, C-V</text>
               </>}
 
               {/* Encapsulation */}
               {mfgStep === 7 && <>
                 <rect x={24} y={88} width={222} height={186} rx={6} fill="none" stroke="var(--ch-plum)" strokeWidth={3} strokeDasharray="6 3" />
-                <text x={190} y={298} textAnchor="middle" fill="var(--ch-plum)" fontSize={12.5} fontWeight={500}>Encapsulated — 25+ year lifetime</text>
+                <text x={135} y={298} textAnchor="middle" fill="var(--ch-plum)" fontSize={12.5} fontWeight={500}>Encapsulated — 25+ year lifetime</text>
               </>}
 
               {/* e-h pair generation animation */}
@@ -3494,7 +3494,7 @@ function CdTeManufacturingSection() {
                 <circle cx={128 + (tick * 2) % 70} cy={164} r={3.5} fill={T.eo_hole}>
                   <animate attributeName="cy" values="164;176;164" dur="1s" repeatCount="indefinite" />
                 </circle>
-                <text x={190} y={294} textAnchor="middle" fill={T.muted} fontSize={12}>e⁻/h⁺ pairs generated in CdTe</text>
+                <text x={135} y={294} textAnchor="middle" fill={T.muted} fontSize={12}>e⁻/h⁺ pairs generated in CdTe</text>
               </>}
             </svg>
           </div>
@@ -3619,10 +3619,10 @@ const CDTE_SOLAR_SECTIONS = [
   { id: "bands",   label: "Energy Bands",         color: T.eo_cond,    Component: BandSection,              nextReason: "Pure CdTe has a 1.44 eV gap but no free carriers. Controlled conductivity requires doping. The next section covers both n-type and p-type doping in CdTe — showing which dopants are used, how they shift the Fermi level, and how they set up the p-n junction." },
   { id: "doping",  label: "Doping (N & P type)",  color: "var(--ch-accent-2)",    Component: DopingModule, nextReason: "Dopants are atoms added on purpose. The crystal also has its own native defects, such as missing or extra Cd and Te atoms, which also act as donors and acceptors." },
   { id: "config",  label: "Defect Types",         color: T.eo_e,       Component: DefectConfigSection,      nextReason: "Each defect type leaves its own levels in the gap. The next topic takes the Cd vacancy and shows its four dangling-bond levels, how they fill with electrons, and its transition levels." },
-  { id: "defect",  label: "Defect States",        color: T.eo_gap,     Component: DefectSection,            nextReason: "The vacancy levels hold a fixed number of electrons. The next topic counts the electrons for each defect, the NELECT value in VASP, and shows why V_Cd makes CdTe p-type while Cd_i makes it n-type." },
+  { id: "defect",  label: "Defect States",        color: T.eo_gap,     Component: DefectSection,            nextReason: "The vacancy levels hold a fixed number of electrons. The next topic counts the electrons for each defect, the NELECT value in VASP, and shows why the Cd vacancy makes CdTe p-type while the Cd interstitial makes it n-type." },
   { id: "defect_e",label: "Defect Electrons",     color: T.eo_cond,    Component: DefectElectronsSection,   nextReason: "Electron counting tells us what each defect does. How many of each defect form depends on the growth conditions, which set the formation energy." },
-  { id: "thermo",  label: "Defect Thermo",        color: T.eo_core,    Component: DefectThermoSection,      nextReason: "Formation energies set how many V_Cd and Cd_Te defects are present. Deep levels from these defects capture carriers, and the next topic shows how that recombination works." },
-  { id: "recomb",  label: "Recombination",        color: T.eo_photon,  Component: RecombinationSection,     nextReason: "Recombination through defects shortens the carrier lifetime. The next topic follows that loss to the cell: how the number of V_Cd defects changes lifetime and efficiency." },
+  { id: "thermo",  label: "Defect Thermo",        color: T.eo_core,    Component: DefectThermoSection,      nextReason: "Formation energies set how many Cd vacancies and Cd-on-Te antisites are present. Deep levels from these defects capture carriers, and the next topic shows how that recombination works." },
+  { id: "recomb",  label: "Recombination",        color: T.eo_photon,  Component: RecombinationSection,     nextReason: "Recombination through defects shortens the carrier lifetime. The next topic follows that loss to the cell: how the number of Cd vacancies changes lifetime and efficiency." },
   { id: "macro",   label: "CdTe Solar Cell",      color: T.eo_hole,    Component: MacroSection,             nextReason: "With defect physics established, we can now plot the full J-V curve — showing exactly how Voc, Jsc, fill factor, and efficiency emerge from the atomic-scale physics we've been building up." },
   { id: "ivcurve", label: "J-V Curve & Efficiency", color: "var(--ch-accent-2)",    Component: IVCurveSection,           nextReason: "The J-V curve summarises all device physics in one plot. The Device Animation shows all of these microscopic processes — photon absorption, carrier generation, drift, and collection — happening simultaneously in real time." },
   { id: "device",  label: "Device Animation",     color: T.eo_photon,  Component: SolarCellDeviceSection,   nextReason: "The device animation shows how the layer stack works. Manufacturing shows how that stack is built, from the glass substrate through CdCl₂ activation and the Cu back contact to the finished module." },

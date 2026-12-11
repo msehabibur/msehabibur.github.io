@@ -118,6 +118,7 @@ function HealthyDeviceSection() {
         <svg viewBox={`0 0 ${W} ${H}`} style={{ width: "100%", maxWidth: Math.round(W * 1.2), display: "block", margin: "0 auto", borderRadius: 8 }}>
           <rect width={W} height={H} fill={T.surface} rx={8} />
 
+          <g transform="translate(24 0)">
           {/* Sun rays (stop cleanly above r=9 photon circle so dashed line never crosses γ) */}
           {photons.map((p, i) => (
             <g key={i} opacity={p.opacity}>
@@ -148,7 +149,8 @@ function HealthyDeviceSection() {
               <text x={p.cx} y={p.hy + 4} textAnchor="middle" fontSize={11.5} fill="var(--ch-on-accent)" fontWeight={500}>h⁺</text>
             </g>
           ))}
-
+</g>
+          
           {/* Band gap label */}
           <rect x={28} y={306} width={504} height={36} rx={6} fill={tint(C.healthy, "15")} stroke={C.healthy} strokeWidth={1} />
           <text x={280} y={329} textAnchor="middle" fontSize={12.5} fill={C.healthy} fontWeight={500}>

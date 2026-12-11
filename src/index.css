@@ -2252,3 +2252,14 @@ input[type="range"], input[type="checkbox"], progress { accent-color: var(--acce
 .cs-stage :is(button, [style*="cursor: pointer"][style*="text-align: center"]) :is(div, p, li):not([style*="text-align"]) {
   text-align: inherit !important;
 }
+
+/* A text line directly under a centred box keeps the box's alignment (tile titles, legend captions); monospace tables stay flush left */
+.cs-stage [style*="text-align: center"]:not([style*="monospace"]):not([style*="Mono"]):not([style*="white-space: pre"]) > div:not([style*="text-align"]):not(:has(br, div, p, ul, ol, table, svg, button, input)) {
+  text-align: inherit !important;
+}
+/* Buttons that share a row share its width equally on wide screens */
+@media (min-width: 900px) {
+  .cs-stage div[style*="display: flex"]:not([style*="flex-direction: column"]) > button[style*="flex: 1"] {
+    flex: 1 1 0 !important;
+  }
+}

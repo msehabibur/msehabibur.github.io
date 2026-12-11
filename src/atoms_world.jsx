@@ -1377,7 +1377,7 @@ function ElectronOriginsZnTeSection() {
 
  if (stage === 2) {
  const unitSize = 60;
- const ox = 170 - unitSize, oy = 80;
+ const ox = 185 - unitSize, oy = 80;
  const atoms = [
  { x: 0, y: 0, type: "Zn" }, { x: unitSize, y: 0, type: "Te" },
  { x: 0, y: unitSize, type: "Te" }, { x: unitSize, y: unitSize, type: "Zn" },
@@ -1411,7 +1411,7 @@ function ElectronOriginsZnTeSection() {
  const dots = [];
  for (let ix = 0; ix < 4; ix++) {
  for (let iy = 0; iy < 4; iy++) {
- const bx = 30 + ix * 72;
+ const bx = 44 + ix * 72;
  const by = 30 + iy * 55;
  const isZn = (ix + iy) % 2 === 0;
  dots.push({ x: bx, y: by, type: isZn ? "Zn" : "Te" });
@@ -3979,8 +3979,8 @@ function ChemicalBondingSection() {
  <circle cx={240} cy={120} r={36} fill={T.eo_e} opacity={0.92} />
  <text x={240} y={125} textAnchor="middle" fontSize={12} fontWeight={500} fill="var(--ch-on-accent)">Cl</text>
  <text x={284} y={98} textAnchor="middle" fontSize={18} fontWeight={500} fill={T.eo_e}>{"−"}</text>
- <circle cx={240 + 10 * Math.sin(frame * 0.15)} cy={95 + 6 * Math.cos(frame * 0.2)} r={5 * pulse} fill={T.eo_e} opacity={0.6} />
- <text x={240 + 10 * Math.sin(frame * 0.15)} y={95 + 6 * Math.cos(frame * 0.2) - 8} textAnchor="middle" fontSize={12} fill={T.muted}>{"e⁻"}</text>
+ <circle cx={240 + 10 * Math.sin(frame * 0.15)} cy={76 + 4 * Math.cos(frame * 0.2)} r={5 * pulse} fill={T.eo_e} opacity={0.6} />
+ <text x={240 + 10 * Math.sin(frame * 0.15) + 9} y={76 + 4 * Math.cos(frame * 0.2) + 2} textAnchor="start" fontSize={12} fill={T.muted}>{"e⁻"}</text>
  <text x={170} y={170} textAnchor="middle" fontSize={13} fill={T.muted}>Complete electron transfer</text>
  </>)}
 
@@ -4956,10 +4956,10 @@ function MolecularOrbitalSection() {
  <text x={170} y={55} textAnchor="middle" fontSize={12} fontWeight={500} fill={T.eo_cond}>
  Conduction Band
  </text>
- <text x={260} y={260} fontSize={13} fill={T.eo_valence}>
+ <text x={260} y={194} fontSize={13} fill={T.eo_valence}>
  VBM
  </text>
- <text x={260} y={72} fontSize={13} fill={T.eo_cond}>
+ <text x={260} y={124} fontSize={13} fill={T.eo_cond}>
  CBM
  </text>
  {/* Band gap */}
@@ -6707,7 +6707,7 @@ function DensityOfStatesSection() {
  <svg viewBox={`0 0 ${W} ${H}`} style={{ display: "block", width: "100%", maxWidth: 460, margin: "0 auto", background: T.surface, borderRadius: 6 }}>
  <rect x={marginL} y={eToY(Ec)} width={plotW} height={eToY(Ev) - eToY(Ec)}
  fill={T.eo_gap} opacity={0.1} />
- <text x={marginL + plotW * 0.42} y={eToY(0.45)}
+ <text x={marginL + plotW / 2} y={eToY(0.45)}
  textAnchor="middle" fontSize={12} fill={T.eo_gap} fontFamily="monospace">
  Band Gap
  </text>
@@ -9685,9 +9685,9 @@ function KineticsSection() {
  <text x={160} y={adjBarrierY - 10} fontSize={12} fill={T.accent} fontWeight={500} textAnchor="middle">Eₐ = {ea.toFixed(2)} eV</text>
 
  {/* Ea arrow */}
- <line x1={135} y1={reactY} x2={135} y2={adjBarrierY + 4} stroke={T.accent} strokeWidth={1.5} strokeDasharray="4,2" />
- <line x1={132} y1={adjBarrierY + 10} x2={135} y2={adjBarrierY + 4} stroke={T.accent} strokeWidth={1.5} />
- <line x1={138} y1={adjBarrierY + 10} x2={135} y2={adjBarrierY + 4} stroke={T.accent} strokeWidth={1.5} />
+ <line x1={160} y1={reactY} x2={160} y2={adjBarrierY + 4} stroke={T.accent} strokeWidth={1.5} strokeDasharray="4,2" />
+ <line x1={157} y1={adjBarrierY + 10} x2={160} y2={adjBarrierY + 4} stroke={T.accent} strokeWidth={1.5} />
+ <line x1={163} y1={adjBarrierY + 10} x2={160} y2={adjBarrierY + 4} stroke={T.accent} strokeWidth={1.5} />
 
  {/* Animated ball */}
  <circle cx={ballX} cy={ballY - 6} r={6} fill={T.accent} opacity={0.8} />
@@ -10320,7 +10320,7 @@ function PhaseDiagramSection() {
  return <g>
  {/* Step labels */}
  {["Precursor", "Mix", "Heat", "Cool", "Product"].map((s, i) => (
- <text key={i} x={42 + i * 79} y={18} textAnchor="middle" fontSize={12} fontFamily="monospace"
+ <text key={i} x={[38, 96, 178, 253, 324][i]} y={18} textAnchor="middle" fontSize={12} fontFamily="monospace"
  fill={stage === i ? T.eo_e : T.muted} fontWeight={stage === i ? 600 : 400}>{s}</text>
  ))}
  {/* Stacked left precursors — clear channel to furnace */}
@@ -12560,16 +12560,16 @@ function AtomToDeviceSection() {
 
  const svgW = 500, svgH = 330;
  const stages = [
- { label: "Atom", x: 45, color: T.eo_core },
- { label: "Bond", x: 125, color: T.eo_e },
- { label: "Crystal", x: 205, color: T.eo_valence },
- { label: "Bands", x: 285, color: T.eo_cond },
- { label: "Defects", x: 365, color: T.eo_gap },
+ { label: "Atom", x: 50, color: T.eo_core },
+ { label: "Bond", x: 130, color: T.eo_e },
+ { label: "Crystal", x: 210, color: T.eo_valence },
+ { label: "Bands", x: 290, color: T.eo_cond },
+ { label: "Defects", x: 370, color: T.eo_gap },
  { label: "Solar Cell", x: 450, color: T.eo_photon },
  ];
 
  const signalProgress = (frame % 360) / 360;
- const signalX = 45 + signalProgress * (450 - 45);
+ const signalX = 50 + signalProgress * (450 - 50);
 
  const stageDescriptions = [
  "Atomic properties: electron configuration, electronegativity, ionization energy determine bonding behavior.",
@@ -13403,7 +13403,7 @@ function AtomsBigQuestionsSection() {
  Insulator (diamond): Eg = 5.5 eV, σ ≈ 10⁻¹⁴ S/m{"\n"}
  Insulator (SiO₂): Eg = 9 eV, σ ≈ 10⁻¹⁸ S/m{"\n"}
  {"\n"}
- Conductivity range: 10²⁵ orders of magnitude!{"\n"}
+ Conductivity range: 10²⁵ (25 orders of magnitude)!{"\n"}
  This is the largest variation of any physical property.
  </div>
  </FAQAccordion>

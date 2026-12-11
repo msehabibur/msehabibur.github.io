@@ -1648,7 +1648,7 @@ export default function MDMovieModule() {
           </span>
           <span style={{ fontSize: 14.5, fontWeight: 500, color: P.ink }}>{scene.label}</span>
         </div>
-        <div className="mv-credit" style={{ position: "absolute", top: 10, right: 14, zIndex: 2, fontSize: 14.5, color: P.muted, fontWeight: 500 }}>
+        <div className="mv-credit" style={{ position: "absolute", top: 10, right: 14, zIndex: 2, padding: "3px 0", fontSize: 14.5, color: P.muted, fontWeight: 500 }}>
           Habibur Rahman · mhrahman@lbl.gov
         </div>
         <div style={{ opacity: fadeOpacity, transition: "opacity 0.25s ease-in-out", willChange: "opacity" }}>

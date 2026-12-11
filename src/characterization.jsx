@@ -2273,7 +2273,7 @@ function AESSection() {
             ))}
           </g>
 
-          <text x={270} y={314} textAnchor="middle" fontSize={13} fill={T.muted}>
+          <text x={282} y={314} textAnchor="middle" fontSize={13} fill={T.muted}>
             {svgFx(`Auger process animated (E_Auger = ${eAuger > 0 ? eAuger : "---"} eV)`)}
           </text>
         </svg>
@@ -4984,7 +4984,7 @@ function UVVisSection() {
             <polyline points={Array.from({ length: 80 }, (_, i) => {
               const hv = 1.0 + i * 0.05;
               const x = 38 + (hv - 1.0) / 4.0 * 204;
-              const alpha = hv > bg ? Math.pow(hv - bg, 1 / n) * 56 : 0;
+              const alpha = hv > bg ? Math.pow(hv - bg, 1 / n) * (n < 1 ? 94 / Math.pow(Math.max(0.3, 4.95 - bg), 2) : 46) : 0;
               const y = 130 - Math.min(98, alpha);
               return `${x},${y}`;
             }).join(" ")} fill="none" stroke={C.spec} strokeWidth={1.6} />
@@ -6543,9 +6543,9 @@ function AFMSection() {
               return `${x},${Math.max(48, Math.min(194, y))}`;
             }).join(" ")} fill="none" stroke={T.ink} strokeWidth={1.6} />
 
-            <text x={82} y={218} textAnchor="middle" fontSize={12} fill={C.micro} fontWeight={500}>contact</text>
-            <text x={172} y={218} textAnchor="middle" fontSize={12} fill={C.accent} fontWeight={500}>tapping</text>
-            <text x={276} y={218} textAnchor="middle" fontSize={12} fill={C.spec} fontWeight={500}>non-contact</text>
+            <text x={76} y={218} textAnchor="middle" fontSize={12} fill={C.micro} fontWeight={500}>contact</text>
+            <text x={136} y={218} textAnchor="middle" fontSize={12} fill={C.accent} fontWeight={500}>tapping</text>
+            <text x={233} y={218} textAnchor="middle" fontSize={12} fill={C.spec} fontWeight={500}>non-contact</text>
             <text x={106} y={64} textAnchor="middle" fontSize={11.5} fill={C.adv} fontWeight={500}>repulsive</text>
             <text x={248} y={158} textAnchor="middle" fontSize={11.5} fill={C.micro} fontWeight={500}>attractive</text>
           </svg>
@@ -6915,7 +6915,7 @@ function STMSection() {
           {/* Constant current mode */}
           <g transform="translate(274, 214)">
             <text x={124} y={0} textAnchor="middle" fontSize={13} fill={T.ink} fontWeight={500}>STM Modes</text>
-            <rect x={0} y={10} width={248} height={82} fill={T.panel} stroke={T.border} strokeWidth={0.9} rx={4} />
+            <rect x={0} y={10} width={248} height={118} fill={T.panel} stroke={T.border} strokeWidth={0.9} rx={4} />
             {/* Constant current - tip follows surface */}
             <polyline points="20,52 44,36 68,44 92,28 116,42 140,32 164,52 188,44 212,36 232,48"
               fill="none" stroke={C.micro} strokeWidth={1.5} />
@@ -7059,7 +7059,10 @@ function STMSection() {
               {stmScanData.length > 0 && stmScanData[stmScanData.length - 1].map((val, i) => (
                 val > 0.5 ? <circle key={i} cx={46 + i * 12.8} cy={246 - val * 185} r={4} fill={C.accent} opacity={0.8} /> : null
               ))}
-              <text x={171} y={24} textAnchor="middle" fontSize={13.5} fill={C.micro} fontWeight={500}>
+              {stmScanData.length === 0 && (
+                <text x={171} y={146} textAnchor="middle" fontSize={13} fill={T.muted}>Trace appears after Run Scan</text>
+                )}
+                <text x={171} y={24} textAnchor="middle" fontSize={13.5} fill={C.micro} fontWeight={500}>
                 Line {stmScanData.length} / 20
               </text>
             </svg>
@@ -8324,7 +8327,7 @@ function APTSection() {
               <line x1={20} y1={28 + aptSlicePos * 2.26} x2={320} y2={28 + aptSlicePos * 2.26}
                 stroke={C.accent} strokeWidth={1.3} strokeDasharray="4,4" opacity={0.75} />
               {/* Legend */}
-              <g transform="translate(46, 282)">
+              <g transform="translate(64, 282)">
                 {[["Fe", aptShowFe, C.adv, 3.5], ["Cu", aptShowCu, C.micro, 4], ["C", aptShowC, C.accent, 3.5]].filter(e => e[1]).map(([lbl, , col, r], k, arr) => {
                   const ox = (3 - arr.length) * 47 + k * 94;
                   return <g key={lbl}><circle cx={ox + 6} cy={-4} r={r} fill={col} /><text x={ox + 15} y={0} fontSize={12} fill={T.muted}>{lbl}</text></g>;

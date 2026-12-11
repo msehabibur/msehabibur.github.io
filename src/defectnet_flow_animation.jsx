@@ -631,12 +631,12 @@ export default function DefectNetFlowAnimation() {
 
             {/* Neural network mini visualization */}
             <NeuralNetMini
-              cx={200} cy={detailY + 114} w={280} h={140}
+              cx={296} cy={detailY + 114} w={280} h={140}
               activeLayer={Math.floor(t * 0.8) % 3} t={t}
             />
 
             {/* Block labels */}
-            <g transform={`translate(${380}, ${detailY + 52})`}>
+            <g transform={`translate(${476}, ${detailY + 52})`}>
               <text x={0} y={0} fill={T.highlight} fontSize={16} fontWeight={500}>
                 2-body convolution (CGCNN-style):
               </text>
@@ -651,7 +651,7 @@ export default function DefectNetFlowAnimation() {
                 {svgFx("h''_i = sp( h'_i + BN( Σ_j,k g(h'_i, e_ij, e_ik, a_jik) ) )")}
               </text>
 
-              <line x1={0} y1={102} x2={520} y2={102} stroke={T.border} strokeWidth={0.5} />
+              <line x1={0} y1={102} x2={350} y2={102} stroke={T.border} strokeWidth={0.5} />
 
               {[
                 "• Gating: σ(·) ⊙ softplus(·) controls info flow",
@@ -666,22 +666,22 @@ export default function DefectNetFlowAnimation() {
             </g>
 
             {/* Block iteration indicator */}
-            <g transform={`translate(${36}, ${detailY + 206})`}>
+            <g transform={`translate(${124}, ${detailY + 206})`}>
               {[1, 2, 3, 4].map((block, i) => {
                 const isActive = Math.floor(t % 4) === i;
                 return (
                   <g key={i}>
-                    <rect x={i * 84} y={0} width={70} height={30} rx={6}
+                    <rect x={i * 92} y={0} width={70} height={30} rx={6}
                       fill={isActive ? T.highlightLight : "var(--panel)"}
                       stroke={isActive ? T.highlight : T.border}
                       strokeWidth={isActive ? 2 : 1} />
-                    <text x={i * 84 + 35} y={20} textAnchor="middle"
+                    <text x={i * 92 + 35} y={20} textAnchor="middle"
                       fill={isActive ? T.highlight : T.textMid}
                       fontSize={16} fontWeight={isActive ? 500 : 400}>
                       Block {block}
                     </text>
                     {i < 3 && (
-                      <text x={i * 84 + 72} y={20} fill={T.textLight} fontSize={16}>→</text>
+                      <text x={i * 92 + 81} y={20} textAnchor="middle" fill={T.textLight} fontSize={16}>→</text>
                     )}
                   </g>
                 );

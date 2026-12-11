@@ -155,7 +155,7 @@ export default function DefectMovieModule() {
     if (sceneIdx > 0) goScene(sceneIdx - 1);
   };
 
-  const t = progress; // 0-1 within current scene
+  const t = (!playing && !manualMode && progress === 0) ? 1 : progress; // 0-1 within current scene; the idle first load shows the finished title frame
 
   // Smooth fade-in / fade-out between scenes
   const fadeIn = clamp01(t * 8);       // fade in over first ~12%
@@ -669,7 +669,7 @@ export default function DefectMovieModule() {
           <text x={280} y={cbBot - 17} textAnchor="middle" fill={P.electron} fontSize="13.5" fontWeight="500">Conduction Band</text>
           {/* Band gap */}
           <text x={54} y={mid} textAnchor="middle" fill={P.muted} fontSize="11.5"
-            transform={`rotate(-90,54,${mid})`}>{svgFx("E_g = 1.5 eV")}</text>
+            transform={`rotate(-90,54,${mid})`}>{svgFx("E_g = 1.44 eV")}</text>
           {/* Deep trap level */}
           <line x1={195} y1={mid} x2={365} y2={mid} stroke={P.defect}
             strokeWidth={3} opacity={trapAppear} strokeDasharray="none" />
@@ -839,7 +839,7 @@ export default function DefectMovieModule() {
               { h: 22, fill: "#e5b554" + "12", stroke: "#e5b554" + "30", label: "ITO / FTO",              role: "Transparent conductor",    lc: "#e5b554" },
               { h: 22, fill: "#9aa6d6" + "12", stroke: "#9aa6d6" + "30", label: "ZnO buffer",             role: "Shunt prevention",         lc: "#9aa6d6" },
               { h: 26, fill: P.electron + "12", stroke: P.electron + "30", label: "n-CdS window",          role: "n-type partner",           lc: P.electron },
-              { h: 92, fill: P.solar + "10",   stroke: P.solar + "30",   label: "p-CdTe absorber",       role: "Absorber (1.5 eV)",        lc: P.solar },
+              { h: 92, fill: P.solar + "10",   stroke: P.solar + "30",   label: "p-CdTe absorber",       role: "Absorber (1.44 eV)",        lc: P.solar },
               { h: 24, fill: "#c2b8a6" + "10", stroke: "#c2b8a6" + "30", label: "ZnTe:Cu buffer",        role: "Ohmic back barrier",       lc: "#c2b8a6" },
               { h: 24, fill: P.dim + "25",     stroke: P.dim + "50",     label: "Cu / Mo contact",       role: "Current collection",       lc: P.muted },
             ];
@@ -991,7 +991,7 @@ export default function DefectMovieModule() {
               CdS/CdTe {"\u2014"} p-n junction separates pairs
             </text>
             <text x={386} y={384} fill={P.muted} fontSize="13" fontWeight="500">
-              {svgFx("p-CdTe \u2014 main absorber (E_g \u2248 1.5 eV)")}
+              {svgFx("p-CdTe \u2014 main absorber (E_g \u2248 1.44 eV)")}
             </text>
             <text x={386} y={404} fill={P.muted} fontSize="13" fontWeight="500">
               {svgFx("CdSeTe \u2014 graded gap, boosts V_oc")}

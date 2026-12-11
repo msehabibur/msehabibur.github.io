@@ -250,7 +250,7 @@ function CVDSection() {
                 <animate attributeName="cy" values="180;84" dur="2s" repeatCount="indefinite" begin={`${i * 0.3}s`} />
               </circle>
             ))}
-            <text x={335} y={66} textAnchor="middle" fill={T.muted} fontSize={12.5} fontWeight={500}>Byproducts ↑</text>
+            <text x={250} y={66} textAnchor="middle" fill={T.muted} fontSize={12.5} fontWeight={500}>Byproducts ↑</text>
           </>}
 
           <text x={250} y={264} textAnchor="middle" fill={T.muted} fontSize={12.5} fontWeight={500}>{step.title}</text>
@@ -866,7 +866,7 @@ function SolGelSection() {
               <InfoRow label="Spin speed" value="3000 RPM, 30 seconds" />
               <InfoRow label="Target per-coat thickness" value="40 nm" />
               <InfoRow label="Empirical rule" value="t(nm) ≈ K × c(M) at 3000 RPM" />
-              <InfoRow label="K for ZnAc/MEE system" value="~130 nm per M" />
+              <InfoRow label="K for ZnAc/MEA system" value="~130 nm per M" />
             </div>
             <div style={{ fontSize: 14.5, color: T.muted, marginBottom: 8 }}><strong style={{ color: T.ink }}>Step 2 — Required Concentration:</strong></div>
             <div style={{ display: "flex", flexDirection: "column", gap: 2, marginBottom: 14 }}>
@@ -1232,10 +1232,10 @@ function MBESection() {
 
           {/* Effusion cells (Knudsen cells) */}
           {[
-            { x: 80, label: "Ga", color: T.syn_cvd },
-            { x: 190, label: "As", color: T.syn_ald },
-            { x: 310, label: "Al", color: T.syn_pvd },
-            { x: 420, label: "In", color: T.syn_sol },
+            { x: 85, label: "Ga", color: T.syn_cvd },
+            { x: 195, label: "As", color: T.syn_ald },
+            { x: 305, label: "Al", color: T.syn_pvd },
+            { x: 415, label: "In", color: T.syn_sol },
           ].map((cell, ci) => (
             <g key={ci}>
               <rect x={cell.x - 23} y={208} width={46} height={44} rx={4} fill={tint(cell.color, "20")} stroke={cell.color} strokeWidth={1.5} />
@@ -1256,7 +1256,7 @@ function MBESection() {
           <text x={440} y={79} textAnchor="middle" fill={T.syn_mbe} fontSize={12} fontWeight={500}>Screen</text>
 
           {/* Shutters */}
-          {[80, 190, 310, 420].map((x, i) => (
+          {[85, 195, 305, 415].map((x, i) => (
             <rect key={i} x={x - 18} y={200} width={36} height={5} rx={1.5} fill={i % 2 === tick % 4 ? T.syn_main : T.muted} stroke={"color-mix(in srgb, var(--ink) 19%, transparent)"} strokeWidth={0.5} />
           ))}
 
@@ -1535,8 +1535,8 @@ function SpinCoatingSection() {
             <rect x={90} y={144} width={24} height={16} rx={3} fill={tint(T.syn_spin, "65")} stroke={T.syn_spin} strokeWidth={0.8}/>
             <rect x={386} y={144} width={24} height={16} rx={3} fill={tint(T.syn_spin, "65")} stroke={T.syn_spin} strokeWidth={0.8}/>
             {/* Edge bead labels */}
-            <text x={96} y={124} textAnchor="middle" fill={T.syn_cvd} fontSize={11.5} fontWeight={500}>Edge bead</text>
-            <text x={404} y={124} textAnchor="middle" fill={T.syn_cvd} fontSize={11.5} fontWeight={500}>Edge bead</text>
+            <text x={102} y={124} textAnchor="middle" fill={T.syn_cvd} fontSize={11.5} fontWeight={500}>Edge bead</text>
+            <text x={398} y={124} textAnchor="middle" fill={T.syn_cvd} fontSize={11.5} fontWeight={500}>Edge bead</text>
             {/* Arrows pointing to edge beads */}
             <line x1={102} y1={129} x2={102} y2={144} stroke={T.syn_cvd} strokeWidth={1.2}/>
             <line x1={398} y1={129} x2={398} y2={144} stroke={T.syn_cvd} strokeWidth={1.2}/>
@@ -1869,7 +1869,7 @@ function HydrothermalSection() {
           {/* Step 5: Cool, Wash & Harvest */}
           {htStep === 4 && <>
             {/* Cooling autoclave */}
-            <rect x={30} y={64} width={116} height={116} rx={10} fill={tint(T.syn_ald, "08")} stroke={T.syn_ald} strokeWidth={1.5}/>
+            <rect x={30} y={68} width={116} height={112} rx={10} fill={tint(T.syn_ald, "08")} stroke={T.syn_ald} strokeWidth={1.5}/>
             <text x={88} y={52} textAnchor="middle" fill={T.syn_ald} fontSize={12.5} fontWeight={500}>Cool Down</text>
             {/* Cooling arrows */}
             {Array.from({length:3},(_,i)=><line key={i} x1={52+i*36+Math.sin(tick*0.12+i)*3} y1={186} x2={52+i*36} y2={200+Math.sin(tick*0.08+i)*6} stroke={tint(T.syn_ald, "45")} strokeWidth={2} strokeLinecap="round" strokeDasharray="3,3"/>)}
