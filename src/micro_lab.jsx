@@ -21444,7 +21444,7 @@ const MODULE_TABS = [
   { id: "characterization", chapter: 3,  label: "Materials Characterization", color: T.eo_e, desc: "XRD, XPS, SEM, TEM, AFM, STM, Raman, XANES — interactive guides to every major characterization technique", topics: 18 },
   { id: "dft",              chapter: 4,  label: "DFT Basics",                color: T.eo_e, desc: "Density functional theory from first principles", topics: 14 },
   { id: "md",               chapter: 5,  label: "Molecular Dynamics",        color: T.eo_e, desc: "Classical and ab initio molecular dynamics", topics: 10 },
-  { id: "phonons",          chapter: 6,  label: "Phonons",                   color: T.eo_e, desc: "Lattice vibrations, dispersion, density of states, heat capacity and lattice thermal conductivity", topics: 18 },
+  { id: "phonons",          chapter: 6,  label: "Phonons",                   color: T.eo_e, desc: "Lattice vibrations, dispersion, density of states, heat capacity and lattice thermal conductivity", topics: 19 },
   { id: "convexhull",       chapter: 7,  label: "Computational Phase Diagram", color: T.eo_e, desc: "Phase stability, convex hull, and chemical potential diagrams", topics: 12 },
   { id: "defectsemi",       chapter: 8,  label: "Defects in Semiconductors", color: T.eo_e, desc: "Point defect thermodynamics — formation energy, entropy, equilibrium concentrations, defect diagrams, and FNV correction", topics: 18 },
   { id: "cdtesolar",        chapter: 9,  label: "CdTe Solar Cell",           color: T.eo_e, desc: "CdTe device physics and defect engineering", topics: 15 },

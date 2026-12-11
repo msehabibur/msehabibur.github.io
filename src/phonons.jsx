@@ -2,6 +2,7 @@ import { useState, useEffect, useMemo } from "react";
 import { tint } from "./blogPalette.js";
 import ChapterShell from "./chapter_shell.jsx";
 import fx from "./fx.jsx";
+import PhononMovieModule from "./phonon_movie.jsx";
 
 const T = {
   bg: "var(--paper)", panel: "var(--panel)", surface: "var(--sunk)", border: "var(--line)",
@@ -2020,6 +2021,22 @@ function MeasuringSection() {
 }
 
 /* ════════════════════════════════════════════════════════════════
+   Phonon movie
+   ════════════════════════════════════════════════════════════════ */
+function PhononMovieSection() {
+  return (
+    <div style={{ display: "flex", flexDirection: "column", gap: 14 }}>
+      <Prose>
+        The movie replays the chapter in nine short scenes: atoms on springs, the dispersion relation, acoustic and optical modes, the density of states, heat capacity, phonon scattering and thermal conductivity. Press play, or pick a scene from the list under the player.
+      </Prose>
+      <div style={{ maxWidth: 980, margin: "0 auto", width: "100%", borderRadius: 14, overflow: "hidden", border: `2px solid ${tint(P.ac, "50")}`, boxShadow: `0 4px 24px ${tint(P.ac, "20")}` }}>
+        <PhononMovieModule />
+      </div>
+    </div>
+  );
+}
+
+/* ════════════════════════════════════════════════════════════════
    18 — Big questions
    ════════════════════════════════════════════════════════════════ */
 const PHONON_FAQ = [
@@ -2113,6 +2130,8 @@ const PH_SECTIONS = [
   { id: "imag", block: "practice", label: "Imaginary Modes", Component: ImaginaryModesSection,
     nextReason: "Calculated frequencies have to be checked against experiment. The next topic lists the measurements that give phonon frequencies and thermal conductivities." },
   { id: "measure", block: "practice", label: "Measuring Phonons", Component: MeasuringSection,
+    nextReason: "The movie that follows replays the main ideas of the chapter in nine short scenes." },
+  { id: "movie", block: "practice", label: "Phonon Movie", Component: PhononMovieSection,
     nextReason: "The last topic collects questions that come up often about phonons and answers them briefly." },
   { id: "faq", block: "bigq", label: "Big Questions", Component: PhononFAQSection }
 ];
