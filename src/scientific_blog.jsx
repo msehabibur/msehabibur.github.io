@@ -79,8 +79,16 @@ const BLOG_CHAPTERS = [
     scope: "Thermodynamic stability",
   },
   {
-    id: "defectsemi",
+    id: "catalysis",
     chapter: 8,
+    label: "Catalysis",
+    category: "simulation",
+    desc: "Heterogeneous catalysis from adsorption and transition state theory to volcano plots, the d-band model, and CO₂ hydrogenation to methanol.",
+    scope: "Surface reactions & catalyst design",
+  },
+  {
+    id: "defectsemi",
+    chapter: 9,
     label: "Defects in Semiconductors",
     category: "semiconductors",
     desc: "Point defect thermodynamics: formation energy, charge transition levels, equilibrium concentrations, and FNV correction.",
@@ -88,7 +96,7 @@ const BLOG_CHAPTERS = [
   },
   {
     id: "cdtesolar",
-    chapter: 9,
+    chapter: 10,
     label: "CdTe Solar Cell",
     category: "semiconductors",
     desc: "CdTe device physics, defect engineering, and thin-film photovoltaic performance optimization.",
@@ -96,7 +104,7 @@ const BLOG_CHAPTERS = [
   },
   {
     id: "forcefield",
-    chapter: 10,
+    chapter: 11,
     label: "Force Fields",
     category: "simulation",
     desc: "Classical and machine-learned interatomic potentials from harmonic bonds to ReaxFF and EAM.",
@@ -104,7 +112,7 @@ const BLOG_CHAPTERS = [
   },
   {
     id: "pipeline",
-    chapter: 11,
+    chapter: 12,
     label: "MLFF Pipeline",
     category: "ml_ai",
     desc: "DefectNet force field: graph neural network architecture, active training, and deployment.",
@@ -112,7 +120,7 @@ const BLOG_CHAPTERS = [
   },
   {
     id: "mlintro",
-    chapter: 12,
+    chapter: 13,
     label: "Introduction to ML",
     category: "ml_ai",
     desc: "Machine learning foundations, supervised algorithms, neural networks, and applications in materials science.",

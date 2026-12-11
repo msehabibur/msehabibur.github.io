@@ -17,6 +17,7 @@ import MongoDBMovieModule from "./mongodb_movie.jsx";
 import CdTeSolarCellModule from "./cdte_solar.jsx";
 import MaterialsSynthesisModule from "./materials_synthesis.jsx";
 import PhononsModule from "./phonons.jsx";
+import CatalysisModule from "./catalysis.jsx";
 import MDMovieModule from "./md_movie.jsx";
 import AboutMeModule from "./about_me.jsx";
 import _baseFx from "./fx.jsx";
@@ -253,6 +254,39 @@ const CHAPTER_REFERENCES = {
     "Pedregosa, F. et al. Scikit-learn: Machine Learning in Python. JMLR 12, 2825 (2011)",
     "Paszke, A. et al. PyTorch: An Imperative Style, High-Performance Deep Learning Library. NeurIPS (2019)",
     "Rupp, M. et al. Fast and Accurate Modeling of Molecular Atomization Energies with Machine Learning. Phys. Rev. Lett. 108, 058301 (2012)",
+  ],
+  catalysis: [
+    "Chorkendorff, I. & Niemantsverdriet, J.W. Concepts of Modern Catalysis and Kinetics. Wiley-VCH (2003)",
+    "Nørskov, J.K. et al. Fundamental Concepts in Heterogeneous Catalysis. Wiley (2014)",
+    "Langmuir, I. The Adsorption of Gases on Plane Surfaces of Glass, Mica and Platinum. J. Am. Chem. Soc. 40, 1361 (1918)",
+    "Eyring, H. The Activated Complex in Chemical Reactions. J. Chem. Phys. 3, 107 (1935)",
+    "Evans, M.G. & Polanyi, M. Inertia and Driving Force of Chemical Reactions. Trans. Faraday Soc. 34, 11 (1938)",
+    "Mars, P. & van Krevelen, D.W. Oxidations Carried Out by Means of Vanadium Oxide Catalysts. Chem. Eng. Sci. 3, 41 (1954)",
+    "Hammer, B. & Nørskov, J.K. Why Gold Is the Noblest of All the Metals. Nature 376, 238 (1995)",
+    "Hammer, B., Hansen, L.B. & Nørskov, J.K. Improved Adsorption Energetics within Density-Functional Theory Using Revised Perdew-Burke-Ernzerhof Functionals. Phys. Rev. B 59, 7413 (1999)",
+    "Hammer, B. & Nørskov, J.K. Theoretical Surface Science and Catalysis: Calculations and Concepts. Adv. Catal. 45, 71 (2000)",
+    "Henkelman, G., Uberuaga, B.P. & Jónsson, H. A Climbing Image Nudged Elastic Band Method for Finding Saddle Points and Minimum Energy Paths. J. Chem. Phys. 113, 9901 (2000)",
+    "Jacobsen, C.J.H. et al. Catalyst Design by Interpolation in the Periodic Table: Bimetallic Ammonia Synthesis Catalysts. J. Am. Chem. Soc. 123, 8404 (2001)",
+    "Bligaard, T. et al. The Brønsted–Evans–Polanyi Relation and the Volcano Curve in Heterogeneous Catalysis. J. Catal. 224, 206 (2004)",
+    "Nørskov, J.K. et al. Origin of the Overpotential for Oxygen Reduction at a Fuel-Cell Cathode. J. Phys. Chem. B 108, 17886 (2004)",
+    "Nørskov, J.K. et al. Trends in the Exchange Current for Hydrogen Evolution. J. Electrochem. Soc. 152, J23 (2005)",
+    "Greeley, J. et al. Computational High-Throughput Screening of Electrocatalytic Materials for Hydrogen Evolution. Nat. Mater. 5, 909 (2006)",
+    "Abild-Pedersen, F. et al. Scaling Properties of Adsorption Energies for Hydrogen-Containing Molecules on Transition-Metal Surfaces. Phys. Rev. Lett. 99, 016105 (2007)",
+    "Ertl, G. Reactions at Surfaces: From Atoms to Complexity (Nobel Lecture). Angew. Chem. Int. Ed. 47, 3524 (2008)",
+    "Nørskov, J.K. et al. Towards the Computational Design of Solid Catalysts. Nat. Chem. 1, 37 (2009)",
+    "Kozuch, S. & Shaik, S. How to Conceptualize Catalytic Cycles? The Energetic Span Model. Acc. Chem. Res. 44, 101 (2011)",
+    "Grabow, L.C. & Mavrikakis, M. Mechanism of Methanol Synthesis on Cu through CO₂ and CO Hydrogenation. ACS Catal. 1, 365 (2011)",
+    "Behrens, M. et al. The Active Site of Methanol Synthesis over Cu/ZnO/Al₂O₃ Industrial Catalysts. Science 336, 893 (2012)",
+    "Wellendorff, J. et al. Density Functionals for Surface Science: Exchange-Correlation Model Development with Bayesian Error Estimation. Phys. Rev. B 85, 235149 (2012)",
+    "Studt, F. et al. Discovery of a Ni-Ga Catalyst for Carbon Dioxide Reduction to Methanol. Nat. Chem. 6, 320 (2014)",
+    "Medford, A.J. et al. From the Sabatier Principle to a Predictive Theory of Transition-Metal Heterogeneous Catalysis. J. Catal. 328, 36 (2015)",
+    "Martin, O. et al. Indium Oxide as a Superior Catalyst for Methanol Synthesis by CO₂ Hydrogenation. Angew. Chem. Int. Ed. 55, 6261 (2016)",
+    "Campbell, C.T. The Degree of Rate Control: A Powerful Tool for Catalysis Research. ACS Catal. 7, 2770 (2017)",
+    "Kattel, S. et al. Active Sites for CO₂ Hydrogenation to Methanol on Cu/ZnO Catalysts. Science 355, 1296 (2017)",
+    "Wang, J. et al. A Highly Selective and Stable ZnO-ZrO₂ Solid Solution Catalyst for CO₂ Hydrogenation to Methanol. Sci. Adv. 3, e1701290 (2017)",
+    "Frei, M.S. et al. Mechanism and Microkinetics of Methanol Synthesis via CO₂ Hydrogenation on Indium Oxide. J. Catal. 361, 313 (2018)",
+    "Chanussot, L. et al. Open Catalyst 2020 (OC20) Dataset and Community Challenges. ACS Catal. 11, 6059 (2021)",
+    "NIST Chemistry WebBook and Computational Chemistry Comparison and Benchmark Database. webbook.nist.gov, cccbdb.nist.gov",
   ],
   phonons: [
     "Born, M. & Huang, K. Dynamical Theory of Crystal Lattices. Oxford University Press (1954)",
@@ -21446,11 +21480,12 @@ const MODULE_TABS = [
   { id: "md",               chapter: 5,  label: "Molecular Dynamics",        color: T.eo_e, desc: "Classical and ab initio molecular dynamics", topics: 10 },
   { id: "phonons",          chapter: 6,  label: "Phonons",                   color: T.eo_e, desc: "Lattice vibrations, dispersion, density of states, heat capacity and lattice thermal conductivity", topics: 19 },
   { id: "convexhull",       chapter: 7,  label: "Computational Phase Diagram", color: T.eo_e, desc: "Phase stability, convex hull, and chemical potential diagrams", topics: 12 },
-  { id: "defectsemi",       chapter: 8,  label: "Defects in Semiconductors", color: T.eo_e, desc: "Point defect thermodynamics — formation energy, entropy, equilibrium concentrations, defect diagrams, and FNV correction", topics: 18 },
-  { id: "cdtesolar",        chapter: 9,  label: "CdTe Solar Cell",           color: T.eo_e, desc: "CdTe device physics and defect engineering", topics: 15 },
-  { id: "forcefield",       chapter: 10, label: "Force Fields",              color: T.eo_e, desc: "Classical and machine-learned interatomic potentials — from harmonic bonds to ReaxFF and EAM", topics: 12 },
-  { id: "pipeline",         chapter: 11, label: "MLFF Pipeline",             color: T.eo_e, desc: "DefectNet force field: graph neural network step by step", topics: 14 },
-  { id: "mlintro",          chapter: 12, label: "Introduction to ML",        color: T.eo_e, desc: "Machine learning foundations, algorithms, neural networks, and applications in materials science", topics: 20 },
+  { id: "catalysis",        chapter: 8,  label: "Catalysis",                 color: T.eo_e, desc: "Adsorption, reaction rates, volcano plots, the d-band model and CO₂ hydrogenation to methanol", topics: 15 },
+  { id: "defectsemi",       chapter: 9,  label: "Defects in Semiconductors", color: T.eo_e, desc: "Point defect thermodynamics — formation energy, entropy, equilibrium concentrations, defect diagrams, and FNV correction", topics: 18 },
+  { id: "cdtesolar",        chapter: 10, label: "CdTe Solar Cell",           color: T.eo_e, desc: "CdTe device physics and defect engineering", topics: 15 },
+  { id: "forcefield",       chapter: 11, label: "Force Fields",              color: T.eo_e, desc: "Classical and machine-learned interatomic potentials — from harmonic bonds to ReaxFF and EAM", topics: 12 },
+  { id: "pipeline",         chapter: 12, label: "MLFF Pipeline",             color: T.eo_e, desc: "DefectNet force field: graph neural network step by step", topics: 14 },
+  { id: "mlintro",          chapter: 13, label: "Introduction to ML",        color: T.eo_e, desc: "Machine learning foundations, algorithms, neural networks, and applications in materials science", topics: 20 },
 ];
 
 // ═══════════════════════════════════════════════════════════════════════════
@@ -21607,6 +21642,7 @@ export default function MicroLab({ initialModule = null, blogMode = false }) {
       {module === "mlintro" && <ErrorBoundary><MLIntroModule references={CHAPTER_REFERENCES["mlintro"] || []} /></ErrorBoundary>}
       {module === "synthesis" && <MaterialsSynthesisModule references={CHAPTER_REFERENCES["synthesis"] || []} />}
       {module === "phonons" && <ErrorBoundary><PhononsModule references={CHAPTER_REFERENCES["phonons"] || []} /></ErrorBoundary>}
+      {module === "catalysis" && <ErrorBoundary><CatalysisModule references={CHAPTER_REFERENCES["catalysis"] || []} /></ErrorBoundary>}
 
       <footer className="cs-credit">
         Developed by Habibur Rahman · Lawrence Berkeley National Laboratory ·{" "}
