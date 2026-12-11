@@ -2446,7 +2446,7 @@ export default function AboutMeModule({ dark, onToggleDark }) {
                   </div>
                   <div className="sbb-tl-place">Berkeley, California</div>
                   <div className="sbb-tl-body">
-                    Agentic system design for simulations at scale, spanning high-throughput DFT databases, graph neural networks, machine learning force fields, active learning and uncertainty quantification, and LLM-based data mining.
+                    Modeling and simulations of silicon solar cells and of catalysts for the reduction of carbon dioxide to methanol.
                   </div>
                 </div>
               </li>
