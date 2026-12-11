@@ -278,7 +278,7 @@ export default function DefectNetFlowAnimation() {
         <h2 style={{ color: T.text, fontSize: 22, fontWeight: 500, margin: 0 }}>
           DefectNet: Information Flow
         </h2>
-        <p style={{ color: T.textMid, fontSize: 14.5, lineHeight: 1.6, margin: "4px 0 0", textAlign: "center" }}>
+        <p style={{ color: T.textMid, fontSize: 16.5, lineHeight: 1.6, margin: "4px 0 0", textAlign: "center" }}>
           Crystal Structure → Graph → Features → Message Passing → Predictions
         </p>
       </div>
@@ -292,7 +292,7 @@ export default function DefectNetFlowAnimation() {
             color: playing ? T.red : T.green,
             border: `1px solid ${playing ? T.red : T.green}`,
             borderRadius: 6, padding: "4px 14px", cursor: "pointer",
-            fontSize: 13, fontWeight: 500
+            fontSize: 15, fontWeight: 500
           }}
         >
           {playing ? "⏸ Pause" : "▶ Play"}
@@ -306,7 +306,7 @@ export default function DefectNetFlowAnimation() {
               color: activeStage === i ? s.color : T.textMid,
               border: `1px solid ${activeStage === i ? s.color : T.border}`,
               borderRadius: 6, padding: "5px 11px", cursor: "pointer",
-              fontSize: 12.5, fontWeight: activeStage === i ? 500 : 400
+              fontSize: 15, fontWeight: activeStage === i ? 500 : 400
             }}
           >
             {s.label.split(" ")[0]}
@@ -341,7 +341,7 @@ export default function DefectNetFlowAnimation() {
                 x={pos.cx} y={pos.y + 44}
                 textAnchor="middle"
                 fill={isActive ? s.color : T.text}
-                fontSize={14} fontWeight={500}
+                fontSize={16} fontWeight={500}
               >
                 {s.label}
               </text>
@@ -349,7 +349,7 @@ export default function DefectNetFlowAnimation() {
                 x={pos.cx} y={pos.y + 68}
                 textAnchor="middle"
                 fill={T.textLight}
-                fontSize={13.5}
+                fontSize={16}
               >
                 {s.subShort}
               </text>
@@ -357,7 +357,7 @@ export default function DefectNetFlowAnimation() {
               <circle cx={pos.x + 15} cy={pos.y + 15} r={11}
                 fill={isActive ? s.color : T.border} />
               <text x={pos.x + 15} y={pos.y + 20}
-                textAnchor="middle" fill={isActive ? "var(--ch-on-accent)" : T.text} fontSize={13.5} fontWeight={500}>
+                textAnchor="middle" fill={isActive ? "var(--ch-on-accent)" : T.text} fontSize={16} fontWeight={500}>
                 {i + 1}
               </text>
             </g>
@@ -417,11 +417,11 @@ export default function DefectNetFlowAnimation() {
         {activeStage === 0 && (
           <g>
             <text x={W / 2} y={detailY + 28} textAnchor="middle"
-              fill={T.accent} fontSize={15.5} fontWeight={500}>
+              fill={T.accent} fontSize={17.5} fontWeight={500}>
               Crystal Structure Input
             </text>
             {/* Lattice */}
-            <g transform={`translate(${W / 2 - 220}, ${detailY + 56})`}>
+            <g transform={`translate(${W / 2 - 330}, ${detailY + 40}) scale(1.5)`}>
               {LATTICE_BONDS.map(([a, b], i) => {
                 const aa = LATTICE_ATOMS[a], bb = LATTICE_ATOMS[b];
                 const dx = bb.x - aa.x, dy = bb.y - aa.y, len = Math.hypot(dx, dy) || 1;
@@ -445,7 +445,7 @@ export default function DefectNetFlowAnimation() {
                       fill={a.color} opacity={a.el === "V" ? 0.92 : 1}
                       stroke={a.el === "V" ? T.red : "var(--panel)"} strokeWidth={a.el === "V" ? 2 : 1} />
                     <text x={a.x} y={a.y + 5} textAnchor="middle"
-                      fill="var(--ch-on-accent)" fontSize={13.5} fontWeight={500}>
+                      fill="var(--ch-on-accent)" fontSize={16} fontWeight={500}>
                       {a.el === "V" ? svgFx("V_Cd") : a.el}
                     </text>
                   </g>
@@ -462,8 +462,8 @@ export default function DefectNetFlowAnimation() {
                 "  encoded as global conditioning",
                 "• PBC: periodic boundary conditions",
               ].map((line, i) => (
-                <text key={i} x={0} y={i * 26} fill={T.text} fontSize={13.5}>
-                  {svgFx(line)}
+                <text key={i} x={line.startsWith(" ") ? 10 : 0} y={i * 26} fill={T.text} fontSize={16}>
+                  {svgFx(line.trim())}
                 </text>
               ))}
             </g>
@@ -474,10 +474,10 @@ export default function DefectNetFlowAnimation() {
         {activeStage === 1 && (
           <g>
             <text x={W / 2} y={detailY + 28} textAnchor="middle"
-              fill={T.purple} fontSize={15.5} fontWeight={500}>
+              fill={T.purple} fontSize={17.5} fontWeight={500}>
               Graph Construction: Atoms → Nodes, Bonds → Directed Edges
             </text>
-            <g transform={`translate(${W / 2 - 220}, ${detailY + 46})`}>
+            <g transform={`translate(${W / 2 - 330}, ${detailY + 34}) scale(1.5)`}>
               {/* Edges with animation (terminated cleanly at node radius) */}
               {GRAPH_EDGES.map(([a, b], i) => {
                 const na = GRAPH_NODES[a];
@@ -510,13 +510,13 @@ export default function DefectNetFlowAnimation() {
                   <circle cx={n.x} cy={n.y} r={20}
                     fill={T.purpleLight} stroke={T.purple} strokeWidth={1.5} />
                   <text x={n.x} y={n.y + 5} textAnchor="middle"
-                    fill={T.purple} fontSize={13.5} fontWeight={500}>
+                    fill={T.purple} fontSize={16} fontWeight={500}>
                     {n.label}
                   </text>
                 </g>
               ))}
             </g>
-            <g transform={`translate(${W / 2 + 40}, ${detailY + 62})`}>
+            <g transform={`translate(${W / 2 + 40}, ${detailY + 92})`}>
               {[
                 "• Each atom becomes a graph node",
                 "• Bonds within cutoff r_c = 5 Å → edges",
@@ -525,7 +525,7 @@ export default function DefectNetFlowAnimation() {
                 "• 3-body: store angle θ_jik for triplets",
                 "• Periodic boundary via Cartesian offsets",
               ].map((line, i) => (
-                <text key={i} x={0} y={i * 26} fill={T.text} fontSize={13.5}>
+                <text key={i} x={0} y={i * 26} fill={T.text} fontSize={16}>
                   {svgFx(line)}
                 </text>
               ))}
@@ -537,12 +537,12 @@ export default function DefectNetFlowAnimation() {
         {activeStage === 2 && (
           <g>
             <text x={W / 2} y={detailY + 28} textAnchor="middle"
-              fill={T.green} fontSize={15.5} fontWeight={500}>
+              fill={T.green} fontSize={17.5} fontWeight={500}>
               Feature Encoding
             </text>
             {/* Gaussian smearing visualization */}
             <g transform={`translate(${50}, ${detailY + 55})`}>
-              <text x={110} y={0} textAnchor="middle" fill={T.green} fontSize={14} fontWeight={500}>
+              <text x={110} y={0} textAnchor="middle" fill={T.green} fontSize={16} fontWeight={500}>
                 Gaussian Smearing (80 centers)
               </text>
               {/* Draw Gaussian curves */}
@@ -565,13 +565,13 @@ export default function DefectNetFlowAnimation() {
                 );
               })}
               <line x1={0} y1={106} x2={220} y2={106} stroke={T.textLight} strokeWidth={0.5} />
-              <text x={0} y={125} textAnchor="start" fill={T.textLight} fontSize={13.5}>0 Å</text>
-              <text x={220} y={125} textAnchor="end" fill={T.textLight} fontSize={13.5}>5 Å</text>
+              <text x={0} y={125} textAnchor="start" fill={T.textLight} fontSize={16}>0 Å</text>
+              <text x={220} y={125} textAnchor="end" fill={T.textLight} fontSize={16}>5 Å</text>
             </g>
 
             {/* Angular basis */}
             <g transform={`translate(${310}, ${detailY + 55})`}>
-              <text x={100} y={0} textAnchor="middle" fill={T.green} fontSize={14} fontWeight={500}>
+              <text x={100} y={0} textAnchor="middle" fill={T.green} fontSize={16} fontWeight={500}>
                 Angular Basis (16 centers)
               </text>
               {[...Array(4)].map((_, i) => {
@@ -589,8 +589,8 @@ export default function DefectNetFlowAnimation() {
                 );
               })}
               <line x1={0} y1={106} x2={200} y2={106} stroke={T.textLight} strokeWidth={0.5} />
-              <text x={0} y={125} textAnchor="start" fill={T.textLight} fontSize={13.5}>cos θ = −1</text>
-              <text x={200} y={125} textAnchor="end" fill={T.textLight} fontSize={13.5}>cos θ = 1</text>
+              <text x={0} y={125} textAnchor="start" fill={T.textLight} fontSize={16}>cos θ = −1</text>
+              <text x={200} y={125} textAnchor="end" fill={T.textLight} fontSize={16}>cos θ = 1</text>
             </g>
 
             {/* Feature list */}
@@ -608,10 +608,10 @@ export default function DefectNetFlowAnimation() {
                   <g key={i}>
                     <rect x={-6} y={i * 30 - 4} width={394} height={26} rx={4}
                       fill={isHighlighted ? T.greenLight : "transparent"} />
-                    <text x={0} y={i * 30 + 14} fill={T.green} fontSize={13.5} fontWeight={500}>
+                    <text x={0} y={i * 30 + 14} fill={T.green} fontSize={16} fontWeight={500}>
                       {label}
                     </text>
-                    <text x={118} y={i * 30 + 14} fill={T.text} fontSize={13.5}>
+                    <text x={118} y={i * 30 + 14} fill={T.text} fontSize={16}>
                       {svgFx(desc)}
                     </text>
                   </g>
@@ -625,7 +625,7 @@ export default function DefectNetFlowAnimation() {
         {activeStage === 3 && (
           <g>
             <text x={W / 2} y={detailY + 28} textAnchor="middle"
-              fill={T.highlight} fontSize={15.5} fontWeight={500}>
+              fill={T.highlight} fontSize={17.5} fontWeight={500}>
               Message Passing: 4 Interaction Blocks
             </text>
 
@@ -637,17 +637,17 @@ export default function DefectNetFlowAnimation() {
 
             {/* Block labels */}
             <g transform={`translate(${380}, ${detailY + 52})`}>
-              <text x={0} y={0} fill={T.highlight} fontSize={14} fontWeight={500}>
+              <text x={0} y={0} fill={T.highlight} fontSize={16} fontWeight={500}>
                 2-body convolution (CGCNN-style):
               </text>
-              <text x={0} y={24} fill={T.text} fontSize={13.5}>
+              <text x={0} y={24} fill={T.text} fontSize={16}>
                 {svgFx("h'_i = sp( h_i + BN( Σ_j σ(W[h_i, h_j, e_ij]) ⊙ sp(·) ) )")}
               </text>
 
-              <text x={0} y={58} fill={T.highlight} fontSize={14} fontWeight={500}>
+              <text x={0} y={58} fill={T.highlight} fontSize={16} fontWeight={500}>
                 3-body convolution (angular):
               </text>
-              <text x={0} y={82} fill={T.text} fontSize={13.5}>
+              <text x={0} y={82} fill={T.text} fontSize={16}>
                 {svgFx("h''_i = sp( h'_i + BN( Σ_j,k g(h'_i, e_ij, e_ik, a_jik) ) )")}
               </text>
 
@@ -659,7 +659,7 @@ export default function DefectNetFlowAnimation() {
                 "• Residual connection + BatchNorm for stability",
                 "• 4 blocks → progressively richer atom features",
               ].map((line, i) => (
-                <text key={i} x={0} y={124 + i * 24} fill={T.text} fontSize={13.5}>
+                <text key={i} x={0} y={124 + i * 24} fill={T.text} fontSize={16}>
                   {line}
                 </text>
               ))}
@@ -677,11 +677,11 @@ export default function DefectNetFlowAnimation() {
                       strokeWidth={isActive ? 2 : 1} />
                     <text x={i * 84 + 35} y={20} textAnchor="middle"
                       fill={isActive ? T.highlight : T.textMid}
-                      fontSize={13.5} fontWeight={isActive ? 500 : 400}>
+                      fontSize={16} fontWeight={isActive ? 500 : 400}>
                       Block {block}
                     </text>
                     {i < 3 && (
-                      <text x={i * 84 + 72} y={20} fill={T.textLight} fontSize={14}>→</text>
+                      <text x={i * 84 + 72} y={20} fill={T.textLight} fontSize={16}>→</text>
                     )}
                   </g>
                 );
@@ -694,7 +694,7 @@ export default function DefectNetFlowAnimation() {
         {activeStage === 4 && (
           <g>
             <text x={W / 2} y={detailY + 28} textAnchor="middle"
-              fill={T.red} fontSize={15.5} fontWeight={500}>
+              fill={T.red} fontSize={17.5} fontWeight={500}>
               Output: Energy, Forces, Stress
             </text>
 
@@ -735,12 +735,12 @@ export default function DefectNetFlowAnimation() {
                   <rect x={out.x + 8} y={cy + 44} width={cardW - 16} height={32} rx={5}
                     fill={T.bg} />
                   <text x={out.x + cardW / 2} y={cy + 65} textAnchor="middle"
-                    fill={T.text} fontSize={13.5} fontWeight={500}>
+                    fill={T.text} fontSize={16} fontWeight={500}>
                     {svgFx(out.eq)}
                   </text>
                   {out.desc.split("\n").map((line, j) => (
                     <text key={j} x={out.x + cardW / 2} y={cy + 100 + j * 21}
-                      textAnchor="middle" fill={T.textMid} fontSize={13.5}>
+                      textAnchor="middle" fill={T.textMid} fontSize={16}>
                       {line}
                     </text>
                   ))}
@@ -756,16 +756,18 @@ export default function DefectNetFlowAnimation() {
 
             {/* Arrow from Energy to Forces to Stress */}
             <g>
-              <text x={325} y={detailY + 224} textAnchor="middle" fill={T.textMid} fontSize={20}>→</text>
-              <text x={634} y={detailY + 224} textAnchor="middle" fill={T.textMid} fontSize={20}>→</text>
-              <text x={325} y={detailY + 246} textAnchor="middle" fill={T.textLight} fontSize={13.5}>differentiate</text>
-              <text x={634} y={detailY + 246} textAnchor="middle" fill={T.textLight} fontSize={13.5}>strain derivative</text>
+              <text x={325} y={detailY + 128} textAnchor="middle" fill={T.textMid} fontSize={20}>→</text>
+              <text x={634} y={detailY + 128} textAnchor="middle" fill={T.textMid} fontSize={20}>→</text>
+              <line x1={325} y1={detailY + 136} x2={325} y2={detailY + 202} stroke={T.border} strokeWidth={1} strokeDasharray="3,3" />
+              <line x1={634} y1={detailY + 136} x2={634} y2={detailY + 202} stroke={T.border} strokeWidth={1} strokeDasharray="3,3" />
+              <text x={325} y={detailY + 218} textAnchor="middle" fill={T.textLight} fontSize={16}>differentiate</text>
+              <text x={634} y={detailY + 218} textAnchor="middle" fill={T.textLight} fontSize={16}>strain derivative</text>
             </g>
           </g>
         )}
 
         {/* Footer info */}
-        <text x={W / 2} y={H - 12} textAnchor="middle" fill={T.textLight} fontSize={13.5}>
+        <text x={W / 2} y={H - 12} textAnchor="middle" fill={T.textLight} fontSize={16}>
           {svgFx("DefectNet: 257,921 params | F=64, r_c=5 Å, 80 Gaussians, 16 angular bases, 4 interaction blocks")}
         </text>
       </svg>

@@ -35,7 +35,7 @@ const M = {
 };
 
 /* ─── Inline math & subscript formatter (also wraps = / → for clean justification) ─── */
-const MATH_TOK = /([A-Za-z0-9\u0370-\u03ff\u0101\u2080-\u2089)\]])([_^])(\{[^}]{1,14}\}|\([^)]{1,16}\)|[A-Za-z0-9+\-]{1,8})/g;
+const MATH_TOK = /([A-Za-z0-9\u0370-\u03ff\u0101\u1fb1\u2080-\u2089)\]])([_^])(\{[^}]{1,14}\}|\([^)]{1,16}\)|[A-Za-z0-9+\-]{1,8})/g;
 function fmtMath(s) {
   if (typeof s !== "string" || !/[_^]/.test(s)) return s;
   const out = [];
@@ -185,7 +185,7 @@ function WhatIsMLSection() {
     { name: "Reinforcement", desc: "Learn by trial and reward", example: "Optimize synthesis conditions" },
   ];
 
-  const scaleX = (en) => 78 + (en - 1.55) * 405;
+  const scaleX = (en) => 78 + (en - 1.55) * 560;
   const scaleY = (r) => 192 - (r - 1.12) * 425;
 
   return (
@@ -214,9 +214,9 @@ function WhatIsMLSection() {
           <svg viewBox="0 0 520 265" style={{ display: "block", width: "100%", maxWidth: 634, margin: "0 auto", background: T.surface, borderRadius: 8, border: `1px solid ${T.border}` }}>
             <text x={260} y={20} textAnchor="middle" fontSize={14} fill={T.muted} fontWeight={500}>Materials Classification Dataset</text>
             {/* Axes */}
-            <line x1={68} y1={200} x2={360} y2={200} stroke={T.border} strokeWidth={1.2} />
+            <line x1={68} y1={200} x2={470} y2={200} stroke={T.border} strokeWidth={1.2} />
             <line x1={68} y1={32} x2={68} y2={200} stroke={T.border} strokeWidth={1.2} />
-            <text x={214} y={250} textAnchor="middle" fontSize={13} fill={T.muted}>Electronegativity</text>
+            <text x={269} y={250} textAnchor="middle" fontSize={13} fill={T.muted}>Electronegativity</text>
             <text x={16} y={116} textAnchor="middle" fontSize={13} fill={T.muted} transform="rotate(-90,16,116)">Atomic Radius (Å)</text>
             {/* Axis ticks */}
             {[1.6, 1.8, 2.0, 2.2].map(v => (
@@ -259,7 +259,7 @@ function WhatIsMLSection() {
           </svg>
 
           {/* Type comparison table */}
-          <div style={{ marginTop: 12, background: T.surface, borderRadius: 8, padding: 12, border: `1px solid ${T.border}` }}>
+          <div style={{ marginTop: 12, background: T.surface, borderRadius: 8, padding: 14, border: `1px solid ${T.border}` }}>
             <div style={{ fontSize: 13, fontWeight: 500, color: T.muted, marginBottom: 8, letterSpacing: 0.8 }}>Three types of ML</div>
             {types.map((t, i) => (
               <div key={i} style={{ display: "flex", gap: 10, padding: "5px 0", borderBottom: i < 2 ? `1px solid ${T.border}` : "none", fontSize: 13.5 }}>
@@ -419,10 +419,10 @@ function LinearRegressionSection() {
             {/* Data points */}
             {data.map((d, i) => {
               const offsets = [
-                { dx: 0, dy: -12, anc: "middle" },  // Si
+                { dx: -10, dy: 4, anc: "end" },  // Si
                 { dx: 0, dy: -12, anc: "middle" },  // Ge
                 { dx: 12, dy: 16, anc: "start" },   // GaAs
-                { dx: 10, dy: -8, anc: "start" },   // Al
+                { dx: 10, dy: 16, anc: "start" },   // Al
                 { dx: 10, dy: -8, anc: "start" },   // NaCl
               ];
               const off = offsets[i] || { dx: 10, dy: -6, anc: "start" };
@@ -544,7 +544,7 @@ function OverfittingSection() {
   const testRMSE = Math.sqrt(testPts.reduce((s, p) => s + Math.pow(p.y - evalPoly(p.x), 2), 0) / testPts.length);
 
   const svgW = 520, svgH = 260;
-  const xMin = 0, xMax = 5, yMin = -2, yMax = 22;
+  const xMin = 0, xMax = 5, yMin = -2, yMax = 27;
   const sx = (v) => 52 + (v - xMin) / (xMax - xMin) * (svgW - 76);
   const sy = (v) => 204 - (v - yMin) / (yMax - yMin) * 172;
 
@@ -576,8 +576,8 @@ function OverfittingSection() {
 
       <div style={{ display: "flex", flexDirection: "column", gap: 14 }}>
         <div>
-          <svg viewBox={`0 0 ${svgW} ${svgH}`} style={{ display: "block", width: "100%", maxWidth: Math.round(svgW * 1.22), margin: "0 auto", background: T.surface, borderRadius: 8, border: `1px solid ${T.border}` }}>
-            <text x={svgW / 2} y={20} textAnchor="middle" fontSize={14} fill={T.muted} fontWeight={500}>Polynomial Degree {degree} Fit</text>
+          <svg viewBox={`39 0 ${svgW - 39} ${svgH}`} style={{ display: "block", width: "100%", maxWidth: Math.round(svgW * 1.22), margin: "0 auto", background: T.surface, borderRadius: 8, border: `1px solid ${T.border}` }}>
+            <text x={(svgW + 39) / 2} y={20} textAnchor="middle" fontSize={14} fill={T.muted} fontWeight={500}>Polynomial Degree {degree} Fit</text>
             <line x1={52} y1={204} x2={svgW - 24} y2={204} stroke={T.border} strokeWidth={1.2} />
             <line x1={52} y1={32} x2={52} y2={204} stroke={T.border} strokeWidth={1.2} />
             {/* True curve y=x² */}
@@ -600,10 +600,10 @@ function OverfittingSection() {
             {testPts.map((p, i) => (
               <circle key={`te${i}`} cx={sx(p.x)} cy={sy(p.y)} r={5.5} fill="color-mix(in srgb, var(--ch-sage) 27%, transparent)" stroke="var(--ch-sage)" strokeWidth={1.5} />
             ))}
-            <circle cx={195} cy={236} r={5} fill={tint(C, "44")} stroke={C} strokeWidth={1.5} />
-            <text x={206} y={240} fontSize={12.5} fill={T.muted}>Train</text>
-            <circle cx={275} cy={236} r={5} fill="color-mix(in srgb, var(--ch-sage) 27%, transparent)" stroke="var(--ch-sage)" strokeWidth={1.5} />
-            <text x={286} y={240} fontSize={12.5} fill={T.muted}>Test</text>
+            <circle cx={223} cy={236} r={5} fill={tint(C, "44")} stroke={C} strokeWidth={1.5} />
+            <text x={234} y={240} fontSize={12.5} fill={T.muted}>Train</text>
+            <circle cx={303} cy={236} r={5} fill="color-mix(in srgb, var(--ch-sage) 27%, transparent)" stroke="var(--ch-sage)" strokeWidth={1.5} />
+            <text x={314} y={240} fontSize={12.5} fill={T.muted}>Test</text>
           </svg>
         </div>
 
@@ -1299,7 +1299,7 @@ function PCASection() {
 
       <div style={{ display: "flex", flexDirection: "column", gap: 14 }}>
         <div>
-          <svg viewBox={`0 0 ${svgW} ${svgH}`} style={{ display: "block", width: "100%", maxWidth: Math.round(svgW * 1.22), margin: "0 auto", background: T.surface, borderRadius: 8, border: `1px solid ${T.border}` }}>
+          <svg viewBox={`106 0 ${svgW - 194} ${svgH - 6}`} style={{ display: "block", width: "100%", maxWidth: Math.round(svgW * 1.22), margin: "0 auto", background: T.surface, borderRadius: 8, border: `1px solid ${T.border}` }}>
             <text x={svgW / 2} y={22} textAnchor="middle" fontSize={14} fill={T.muted} fontWeight={500}>Explained Variance by Component</text>
             {/* Bar chart */}
             {eigenvalues.map((ev, i) => {
@@ -1340,7 +1340,7 @@ function PCASection() {
           </svg>
 
           {/* Covariance matrix */}
-          <div style={{ marginTop: 10, background: T.surface, borderRadius: 8, padding: 12, border: `1px solid ${T.border}`, textAlign: "left" }}>
+          <div style={{ marginTop: 10, background: T.surface, borderRadius: 8, padding: 14, border: `1px solid ${T.border}`, textAlign: "left" }}>
             <div style={{ fontSize: 13, fontWeight: 500, color: T.muted, marginBottom: 6, letterSpacing: 0.8 }}>Covariance matrix (standardized)</div>
             <div style={{ fontFamily: "monospace", fontSize: 12.5, lineHeight: 1.75, textAlign: "left" }}>
               {cov.map((row, i) => (
@@ -1438,7 +1438,7 @@ function PerceptronSection() {
 
       <div style={{ display: "flex", flexDirection: "column", gap: 14 }}>
         <div>
-          <svg viewBox={`0 0 ${svgW} ${svgH}`} style={{ display: "block", width: "100%", maxWidth: Math.round(svgW * 1.22), margin: "0 auto", background: T.surface, borderRadius: 8, border: `1px solid ${T.border}` }}>
+          <svg viewBox={`53 0 ${svgW - 124} ${svgH - 33}`} style={{ display: "block", width: "100%", maxWidth: Math.round(svgW * 1.22), margin: "0 auto", background: T.surface, borderRadius: 8, border: `1px solid ${T.border}` }}>
             <text x={svgW / 2} y={22} textAnchor="middle" fontSize={14} fill={T.muted} fontWeight={500}>Single Neuron Diagram</text>
 
             {/* Input nodes */}
@@ -1584,7 +1584,7 @@ function DNNSection() {
 
       <div style={{ display: "flex", flexDirection: "column", gap: 14 }}>
         <div>
-          <svg viewBox={`0 0 ${svgW} ${svgH}`} style={{ display: "block", width: "100%", maxWidth: Math.round(svgW * 1.22), margin: "0 auto", background: T.surface, borderRadius: 8, border: `1px solid ${T.border}` }}>
+          <svg viewBox={`65 0 ${svgW - 126} ${svgH - 7}`} style={{ display: "block", width: "100%", maxWidth: Math.round(svgW * 1.22), margin: "0 auto", background: T.surface, borderRadius: 8, border: `1px solid ${T.border}` }}>
             <text x={svgW / 2} y={22} textAnchor="middle" fontSize={14} fill={T.muted} fontWeight={500}>2-Layer Network: Forward Pass</text>
             {/* Input layer */}
             <circle cx={102} cy={84} r={24} fill="color-mix(in srgb, var(--ch-indigo) 8%, transparent)" stroke="var(--ch-indigo)" strokeWidth={1.5} />
@@ -1850,8 +1850,9 @@ function CNNSection() {
 
       <div style={{ display: "flex", flexDirection: "column", gap: 14 }}>
         <div>
-          <svg viewBox={`0 0 ${svgW} ${svgH}`} style={{ display: "block", width: "100%", maxWidth: Math.round(svgW * 1.22), margin: "0 auto", background: T.surface, borderRadius: 8, border: `1px solid ${T.border}` }}>
+          <svg viewBox={`41 0 ${svgW - 82} ${svgH - 11}`} style={{ display: "block", width: "100%", maxWidth: Math.round(svgW * 1.22), margin: "0 auto", background: T.surface, borderRadius: 8, border: `1px solid ${T.border}` }}>
             <text x={svgW / 2} y={20} textAnchor="middle" fontSize={14} fill={T.muted} fontWeight={500}>3×3 Convolution Operation</text>
+            <g transform="translate(21,0)">
             {/* Input patch */}
             <text x={112} y={44} textAnchor="middle" fontSize={12.5} fill={T.muted} fontWeight={500}>Input Patch</text>
             {inputPatch.map((row, i) => row.map((v, j) => (
@@ -1875,6 +1876,7 @@ function CNNSection() {
             {/* Result */}
             <rect x={352} y={80} width={60} height={44} rx={6} fill={tint(C, "22")} stroke={C} strokeWidth={1.5} />
             <text x={382} y={108} textAnchor="middle" fontSize={18} fill={C} fontWeight={500}>{convResult}</text>
+            </g>
             {/* Element-wise detail */}
             <text x={svgW / 2} y={180} textAnchor="middle" fontSize={12.5} fill={T.muted}>Element-wise multiply then sum:</text>
             <text x={svgW / 2} y={206} textAnchor="middle" fontSize={11.5} fill={T.ink} fontFamily="monospace">
@@ -1975,7 +1977,7 @@ function TransformerSection() {
 
       <div style={{ display: "flex", flexDirection: "column", gap: 14 }}>
         <div>
-          <svg viewBox={`0 0 ${svgW} ${svgH}`} style={{ display: "block", width: "100%", maxWidth: Math.round(svgW * 1.22), margin: "0 auto", background: T.surface, borderRadius: 8, border: `1px solid ${T.border}` }}>
+          <svg viewBox={`89 0 ${svgW - 178} ${svgH}`} style={{ display: "block", width: "100%", maxWidth: Math.round(svgW * 1.22), margin: "0 auto", background: T.surface, borderRadius: 8, border: `1px solid ${T.border}` }}>
             <text x={svgW / 2} y={20} textAnchor="middle" fontSize={14} fill={T.muted} fontWeight={500}>Self-Attention Weights</text>
             <g transform="translate(88, 12)">
             {attnTokens.map((t, i) => (
@@ -2057,7 +2059,7 @@ function TransformerSection() {
                   <div style={{ fontFamily: "monospace", fontSize: 12.5, lineHeight: 1.8 }}>
                     {["Fe₁", " O ", "Fe₂"].map((atom, i) => (
                       <div key={i} style={{ color: T.ink }}>
-                        <span style={{ fontSize: 12, color: T.muted }}>{atom}</span> [{mat[i].map(v => v.toFixed(1)).join(", ")}]
+                        <span style={{ fontSize: 12, color: T.muted, display: "inline-block", minWidth: "3ch" }}>{atom.trim()}</span> [{mat[i].map(v => v.toFixed(1)).join(", ")}]
                       </div>
                     ))}
                   </div>
@@ -2072,8 +2074,8 @@ function TransformerSection() {
               {["Fe₁", " O ", "Fe₂"].map((rowAtom, i) => (
                 <div key={i}>
                   {["Fe₁", " O ", "Fe₂"].map((colAtom, j) => (
-                    <div key={j} style={{ marginLeft: 8, fontSize: 12.5 }}>
-                      <span style={{ color: T.muted }}>{rowAtom}·{colAtom}:</span>{" "}
+                    <div key={j} style={{ fontSize: 12.5 }}>
+                      <span style={{ color: T.muted, display: "inline-block", minWidth: "9ch" }}>{rowAtom.trim()}·{colAtom.trim()}:</span>{" "}
                       {Q[i].map((q, k) => `${q.toFixed(1)}×${K[j][k].toFixed(1)}`).join(" + ")}{" "}
                       = <strong style={{ color: C }}>{QKt[i][j].toFixed(2)}</strong>
                     </div>
@@ -2188,20 +2190,20 @@ function FeatureEngineeringSection() {
             ))}
           </div>
 
-          <svg viewBox={`0 0 ${svgW} ${svgH}`} style={{ display: "block", width: "100%", maxWidth: Math.round(svgW * 1.22), margin: "0 auto", background: T.surface, borderRadius: 8, border: `1px solid ${T.border}` }}>
+          <svg viewBox={`95 0 ${svgW - 191} ${svgH - 82}`} style={{ display: "block", width: "100%", maxWidth: Math.round(svgW * 1.22), margin: "0 auto", background: T.surface, borderRadius: 8, border: `1px solid ${T.border}` }}>
             <text x={svgW / 2} y={16} textAnchor="middle" fontSize={12} fill={T.muted} fontWeight={500}>{c.name} — Elemental Properties</text>
             <g transform="translate(77, 0)">
             {/* Element A */}
-            <rect x={30} y={30} width={130} height={140} rx={8} fill={tint(C, "10")} stroke={tint(C, "44")} />
+            <rect x={30} y={30} width={130} height={96} rx={8} fill={tint(C, "10")} stroke={tint(C, "44")} />
             <text x={95} y={50} textAnchor="middle" fontSize={14} fill={C} fontWeight={500}>{c.a}</text>
             <text x={95} y={65} textAnchor="middle" fontSize={12} fill={T.muted}>Z = {c.Za}</text>
             <text x={95} y={80} textAnchor="middle" fontSize={12} fill={T.muted}>Mass = {c.ma}</text>
             <text x={95} y={95} textAnchor="middle" fontSize={12} fill={T.muted}>EN = {c.ena}</text>
             <text x={95} y={110} textAnchor="middle" fontSize={12} fill={T.muted}>r = {c.ra} Å</text>
             {/* Arrow */}
-            <text x={172} y={100} textAnchor="middle" fontSize={14} fill={T.muted}>+</text>
+            <text x={172} y={84} textAnchor="middle" fontSize={14} fill={T.muted}>+</text>
             {/* Element B */}
-            <rect x={185} y={30} width={130} height={140} rx={8} fill={tint(M.accent, "10")} stroke={tint(M.accent, "44")} />
+            <rect x={185} y={30} width={130} height={96} rx={8} fill={tint(M.accent, "10")} stroke={tint(M.accent, "44")} />
             <text x={250} y={50} textAnchor="middle" fontSize={14} fill={M.accent} fontWeight={500}>{c.b}</text>
             <text x={250} y={65} textAnchor="middle" fontSize={12} fill={T.muted}>Z = {c.Zb}</text>
             <text x={250} y={80} textAnchor="middle" fontSize={12} fill={T.muted}>Mass = {c.mb}</text>
@@ -2209,7 +2211,7 @@ function FeatureEngineeringSection() {
             <text x={250} y={110} textAnchor="middle" fontSize={12} fill={T.muted}>r = {c.rb} Å</text>
             </g>
             {/* Arrow to feature vector */}
-            <text x={svgW / 2} y={185} textAnchor="middle" fontSize={12} fill={C} fontWeight={500}>
+            <text x={svgW / 2} y={148} textAnchor="middle" fontSize={12} fill={C} fontWeight={500}>
               → Feature Vector: [{meanEN.toFixed(2)}, {diffEN.toFixed(2)}, {meanMass.toFixed(1)}, {meanRadius.toFixed(2)}, ...]
             </text>
           </svg>
@@ -2322,14 +2324,15 @@ function PropertyPredictionSection() {
                 { dx: 10, dy: 14 },   // Ge — below right
                 { dx: 10, dy: 14 },   // GaAs — below right to clear CdTe
                 { dx: -40, dy: -8 },  // CdTe — upper left to clear GaAs
-                { dx: -35, dy: -8 },  // ZnO — left to avoid GaN
-                { dx: 10, dy: 30 },   // InP — open lower right, clear of Si & GaAs
-                { dx: 10, dy: -8 },   // GaN
+                { dx: 10, dy: 14 },   // ZnO — below right, clear of the diagonal
+                { dx: 10, dy: 30, lead: true },   // InP — open lower right, clear of Si & GaAs
+                { dx: -36, dy: 4 },   // GaN — left of point, clear of the diagonal
                 { dx: -30, dy: 14 },  // AlAs — lower left
               ];
               const off = offsets[i] || { dx: 10, dy: -8 };
               return (
                 <g key={i}>
+                  {off.lead && <line x1={sx(p.actual) + 3} y1={sy(p.pred) + 6} x2={sx(p.actual) + off.dx + 2} y2={sy(p.pred) + off.dy - 11} stroke={T.muted} strokeWidth={0.8} />}
                   <circle cx={sx(p.actual)} cy={sy(p.pred)} r={6} fill={tint(C, "1c")} stroke={C} strokeWidth={1.5} />
                   <text x={sx(p.actual) + off.dx} y={sy(p.pred) + off.dy} fontSize={12} fill={T.ink} fontWeight={500}>{p.name}</text>
                 </g>
@@ -2426,9 +2429,9 @@ function AutoencoderSection() {
   const klTotal = klTerms.reduce((a, b) => a + b, 0);
   const elboLoss = reconLoss + klTotal;
 
-  const svgW = 500, svgH = 240;
+  const svgW = 500, svgH = 282;
   const sx = (v) => svgW / 2 + v * 60;
-  const sy = (v) => svgH / 2 - v * 55;
+  const sy = (v) => 162 - v * 55;
   const labelDY = labelShift(knownMaterials.map(m => ({ x: sx(m.lx), y: sy(m.ly) })));
 
   return (
@@ -2458,20 +2461,20 @@ function AutoencoderSection() {
           <svg viewBox={`0 0 ${svgW} ${svgH}`} style={{ display: "block", width: "100%", maxWidth: Math.round(svgW * 1.22), margin: "0 auto", background: T.surface, borderRadius: 8, border: `1px solid ${T.border}` }}>
             <text x={svgW / 2} y={16} textAnchor="middle" fontSize={13} fill={T.muted} fontWeight={500}>2D Latent Space</text>
             {/* Axes */}
-            <line x1={20} y1={svgH / 2} x2={svgW - 10} y2={svgH / 2} stroke={T.border} strokeDasharray="3,3" />
+            <line x1={20} y1={sy(0)} x2={svgW - 10} y2={sy(0)} stroke={T.border} strokeDasharray="3,3" />
             <line x1={svgW / 2} y1={26} x2={svgW / 2} y2={svgH - 15} stroke={T.border} strokeDasharray="3,3" />
-            <text x={svgW - 10} y={svgH / 2 - 5} textAnchor="end" fontSize={11.5} fill={T.muted}>z₁</text>
-            <text x={svgW / 2 + 8} y={38} fontSize={11.5} fill={T.muted}>z₂</text>
+            <text x={svgW - 10} y={sy(0) - 5} textAnchor="end" fontSize={11.5} fill={T.muted}>z₁</text>
+            <text x={svgW / 2 + 8} y={30} fontSize={11.5} fill={T.muted}>z₂</text>
             {/* Known materials */}
             {knownMaterials.map((m, i) => (
               <g key={i}>
                 <circle cx={sx(m.lx)} cy={sy(m.ly)} r={6} fill={tint(C, "33")} stroke={C} strokeWidth={1.5} />
-                <text x={sx(m.lx)} y={sy(m.ly) - 9 - labelDY[i]} textAnchor="middle" fontSize={11.5} fill={C} fontWeight={500}>{m.name}</text>
+                <text x={m.name === "GaAs" ? sx(m.lx) - 10 : sx(m.lx)} y={m.name === "GaAs" ? sy(m.ly) + 4 : sy(m.ly) - 9 - labelDY[i]} textAnchor={m.name === "GaAs" ? "end" : "middle"} fontSize={11.5} fill={C} fontWeight={500}>{m.name}</text>
               </g>
             ))}
             {/* Current point */}
             <circle cx={sx(latentX)} cy={sy(latentY)} r={7} fill="color-mix(in srgb, var(--ch-sage) 27%, transparent)" stroke="var(--ch-sage)" strokeWidth={2} />
-            <text x={sx(latentX)} y={sy(latentY) - 10} textAnchor="middle" fontSize={11.5} fill="var(--ch-sage)" fontWeight={500}>
+            <text x={sx(latentX) + 9} y={sy(latentY) - 9} textAnchor="start" fontSize={11.5} fill="var(--ch-sage)" fontWeight={500}>
               ? ({decodedBG.toFixed(2)} eV)
             </text>
             {/* Line to nearest */}
@@ -2926,7 +2929,7 @@ function ActiveLearningSection() {
               const unc = uncertainty(xv);
               return (
                 <g key={`p${i}`}>
-                  <line x1={sx(xv)} y1={sy(pred - unc)} x2={sx(xv)} y2={sy(pred + unc)}
+                  <line x1={sx(xv)} y1={sy(Math.max(yMin, pred - unc))} x2={sx(xv)} y2={sy(Math.min(yMax, pred + unc))}
                     stroke={C} strokeWidth={2} opacity={0.12} />
                 </g>
               );
@@ -2946,7 +2949,7 @@ function ActiveLearningSection() {
               return (
                 <g key={i}>
                   <circle cx={px} cy={py} r={5} fill={tint(C, "44")} stroke={C} strokeWidth={2} />
-                  <text x={lx} y={ly} textAnchor={anc} fontSize={12} fill={C} fontWeight={500}>{p.x}%→{p.y}</text>
+                  <text x={lx} y={ly} textAnchor={anc} fontSize={12} fill={C} fontWeight={500} stroke={T.surface} strokeWidth={3} strokeLinejoin="round" paintOrder="stroke">{p.x}%→{p.y}</text>
                 </g>
               );
             })}
@@ -2954,12 +2957,13 @@ function ActiveLearningSection() {
             <circle cx={sx(bestCandidate.x)} cy={sy(predict(bestCandidate.x))} r={6}
               fill="color-mix(in srgb, var(--ch-sage) 27%, transparent)" stroke="var(--ch-sage)" strokeWidth={2} />
             <text
-              x={bestCandidate.x > 80 ? sx(bestCandidate.x) - 6 : sx(bestCandidate.x)}
+              x={bestCandidate.x > 80 ? sx(bestCandidate.x) - 6 : sx(bestCandidate.x) + 8}
               y={sy(predict(bestCandidate.x)) - 10}
-              textAnchor={bestCandidate.x > 80 ? "end" : bestCandidate.x < 20 ? "start" : "middle"}
+              textAnchor={bestCandidate.x > 80 ? "end" : "start"}
               fontSize={11.5}
               fill="var(--ch-sage)"
               fontWeight={500}
+              stroke={T.surface} strokeWidth={3} strokeLinejoin="round" paintOrder="stroke"
             >
               Next? ({bestCandidate.x}% Cu)
             </text>
@@ -3071,37 +3075,37 @@ function DataPipelineSection() {
 
       <div style={{ display: "flex", gap: 14, flexWrap: "wrap" }}>
         <div style={{ flex: "0 0 510px" }}>
-          <svg viewBox={`0 0 ${svgW} ${svgH}`} style={{ display: "block", width: "100%", maxWidth: Math.round(svgW * 1.22), margin: "0 auto", background: T.surface, borderRadius: 8, border: `1px solid ${T.border}` }}>
+          <svg viewBox={`84 0 ${svgW - 162} ${svgH}`} style={{ display: "block", width: "100%", maxWidth: Math.round(svgW * 1.22), margin: "0 auto", background: T.surface, borderRadius: 8, border: `1px solid ${T.border}` }}>
             <text x={svgW / 2} y={18} textAnchor="middle" fontSize={13} fill={T.muted} fontWeight={500}>Pipeline Flow</text>
-            <g transform="translate(77, 10)">
+            <g transform="translate(80, 10)">
             {stages.map((s, i) => {
               const x = 20 + (i % 3) * 108;
               const y = i < 3 ? 28 : 118;
               const active = i === stage;
               return (
                 <g key={i} onClick={() => setStage(i)} style={{ cursor: "pointer" }}>
-                  <rect x={x} y={y} width={96} height={62} rx={8}
+                  <rect x={x} y={y} width={90} height={62} rx={8}
                     fill={active ? tint(C, "22") : T.panel} stroke={active ? C : T.border} strokeWidth={active ? 2 : 1} />
-                  <text x={x + 48} y={y + 19} textAnchor="middle" fontSize={12.5} fill={active ? C : T.muted} fontWeight={500}>
+                  <text x={x + 45} y={y + 19} textAnchor="middle" fontSize={12.5} fill={active ? C : T.muted} fontWeight={500}>
                     {s.icon}
                   </text>
-                  <text x={x + 48} y={y + 37} textAnchor="middle" fontSize={11.5} fill={T.muted}>{s.name}</text>
-                  <text x={x + 48} y={y + 53} textAnchor="middle" fontSize={11.5} fill={active ? C : T.muted}>
+                  <text x={x + 45} y={y + 37} textAnchor="middle" fontSize={11.5} fill={T.muted}>{s.name}</text>
+                  <text x={x + 45} y={y + 53} textAnchor="middle" fontSize={11.5} fill={active ? C : T.muted}>
                     n={typeof s.count === "string" ? s.count : s.count}
                   </text>
                   {/* Arrow to next */}
                   {i < stages.length - 1 && i !== 2 && (
-                    <text x={x + 98} y={y + 34} fontSize={12} fill={T.muted}>→</text>
+                    <text x={x + 99} y={y + 34} textAnchor="middle" fontSize={12} fill={T.muted}>→</text>
                   )}
                 </g>
               );
             })}
             {/* Arrow from row 1 to row 2 */}
-            <path d="M 284 90 L 284 106 L 68 106 L 68 118" fill="none" stroke={T.muted} strokeWidth={1} markerEnd="url(#pipeArrow)" />
+            <path d="M 281 90 L 281 106 L 65 106 L 65 118" fill="none" stroke={T.muted} strokeWidth={1} markerEnd="url(#pipeArrow)" />
             </g>
             <defs>
-              <marker id="pipeArrow" markerWidth="6" markerHeight="4" refX="6" refY="2" orient="auto">
-                <path d="M0,0 L6,2 L0,4" fill={T.dim} />
+              <marker id="pipeArrow" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto">
+                <path d="M0,0 L8,3 L0,6 Z" fill={T.muted} />
               </marker>
             </defs>
           </svg>
@@ -3200,9 +3204,9 @@ function HyperparamSection() {
 
       <div style={{ display: "flex", gap: 14, flexWrap: "wrap" }}>
         <div style={{ flex: "0 0 510px" }}>
-          <svg viewBox={`0 0 ${svgW} ${svgH}`} style={{ display: "block", width: "100%", maxWidth: Math.round(svgW * 1.22), margin: "0 auto", background: T.surface, borderRadius: 8, border: `1px solid ${T.border}` }}>
+          <svg viewBox={`58 0 ${svgW - 158} ${svgH - 30}`} style={{ display: "block", width: "100%", maxWidth: Math.round(svgW * 1.22), margin: "0 auto", background: T.surface, borderRadius: 8, border: `1px solid ${T.border}` }}>
             <text x={svgW / 2} y={16} textAnchor="middle" fontSize={13} fill={T.muted} fontWeight={500}>Validation Error Heatmap</text>
-            <text x={svgW / 2} y={svgH - 4} textAnchor="middle" fontSize={12} fill={T.muted}>Hidden Size</text>
+            <text x={svgW / 2} y={svgH - 36} textAnchor="middle" fontSize={12} fill={T.muted}>Hidden Size</text>
             <g transform="translate(76, 6)">
             <text x={6} y={96} textAnchor="middle" fontSize={12} fill={T.muted} transform="rotate(-90,6,96)">Learning Rate</text>
             {/* Heatmap cells */}
@@ -3322,7 +3326,7 @@ function InterpretabilitySection() {
   const totalShap = m.features.reduce((s, f) => s + f.shap, 0);
   const prediction = m.base + totalShap;
 
-  const svgW = 500, svgH = 240;
+  const svgW = 500, svgH = 210;
   const centerX = svgW / 2;
 
   return (
@@ -3359,14 +3363,14 @@ function InterpretabilitySection() {
           <svg viewBox={`0 0 ${svgW} ${svgH}`} style={{ display: "block", width: "100%", maxWidth: Math.round(svgW * 1.22), margin: "0 auto", background: T.surface, borderRadius: 8, border: `1px solid ${T.border}` }}>
             <text x={svgW / 2} y={16} textAnchor="middle" fontSize={13} fill={T.muted} fontWeight={500}>SHAP Waterfall — {m.name}</text>
             {/* Base value line */}
-            <line x1={centerX} y1={25} x2={centerX} y2={svgH - 25} stroke={T.border} strokeDasharray="3,3" />
+            <line x1={centerX} y1={40} x2={centerX} y2={svgH - 25} stroke={T.border} strokeDasharray="3,3" />
             <text x={centerX} y={34} textAnchor="middle" fontSize={11.5} fill={T.muted}>Base = {m.base.toFixed(1)} eV</text>
             {/* Waterfall bars */}
             {(() => {
               let running = m.base;
-              const barScale = 80;
+              const barScale = 140;
               return m.features.map((f, i) => {
-                const startX = centerX + running * barScale / 2 - m.base * barScale / 2;
+                const startX = centerX + (running - m.base) * barScale;
                 const barW = Math.abs(f.shap) * barScale;
                 const isPos = f.shap > 0;
                 const y = 42 + i * 28;
@@ -3374,7 +3378,7 @@ function InterpretabilitySection() {
                 running += f.shap;
                 return (
                   <g key={i}>
-                    <rect x={centerX + (running - f.shap - m.base) * barScale / 2} y={y}
+                    <rect x={bx} y={y}
                       width={barW} height={18} rx={3}
                       fill={isPos ? "color-mix(in srgb, var(--ch-sage) 20%, transparent)" : "color-mix(in srgb, var(--ch-amber) 20%, transparent)"} stroke={isPos ? "var(--ch-sage)" : "var(--ch-amber)"} strokeWidth={1} />
                     <text x={25} y={y + 12} fontSize={11.5} fill={T.muted}>{f.name}</text>

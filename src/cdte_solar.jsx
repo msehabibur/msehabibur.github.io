@@ -217,7 +217,7 @@ function AtomSection() {
       </div>
 
       {/* Bohr model SVG */}
-      <svg viewBox="0 0 460 360" style={{ width: "100%", maxWidth: 540, display: "block", margin: "0 auto" }}>
+      <svg viewBox="10 20 400 320" style={{ width: "100%", maxWidth: 540, display: "block", margin: "0 auto" }}>
         <rect width={460} height={360} fill={T.bg} rx={12} />
         <g>
         {a.shells.map((_, i) => (
@@ -363,8 +363,8 @@ function CrystalSection() {
   // Atom positions depend on stage
   const spread = stage < 2 ? 1 : stage < 4 ? 0.6 : 0.45;
   const atomPos = [
-    [190 - 82 * spread, 130], [190 + 82 * spread, 130],
-    [190 - 82 * spread, 254], [190 + 82 * spread, 254],
+    [190 - 82 * spread, 116], [190 + 82 * spread, 116],
+    [190 - 82 * spread, 268], [190 + 82 * spread, 268],
   ];
   const bonds = [[0,1],[0,2],[1,3],[2,3],[0,3],[1,2]];
 
@@ -372,11 +372,11 @@ function CrystalSection() {
     <div>
     <div style={{ display: "flex", gap: 20, flexWrap: "wrap" }}>
       <div style={{ flex: "0 0 340px" }}>
-        <svg viewBox="0 0 380 350" style={{ display: "block", width: "100%", maxWidth: 460, margin: "0 auto" }}>
+        <svg viewBox="34 0 309 350" style={{ display: "block", width: "100%", maxWidth: 460, margin: "0 auto" }}>
           <rect width={380} height={350} fill={T.bg} rx={10} />
 
           {/* Bonds in stage 3+ */}
-          {stage >= 3 && bonds.slice(0, 4).map(([a, b], i) => (
+          {stage >= 3 && stage < 5 && bonds.slice(0, 4).map(([a, b], i) => (
             <line key={i} x1={atomPos[a][0]} y1={atomPos[a][1]}
               x2={atomPos[b][0]} y2={atomPos[b][1]}
               stroke={T.eo_valence} strokeWidth={2} strokeDasharray="4 3" opacity={0.5} />
@@ -396,7 +396,7 @@ function CrystalSection() {
           })}
 
           {/* Electron sea in stage 4+ */}
-          {stage >= 4 && Array.from({ length: 16 }, (_, i) => {
+          {stage === 4 && Array.from({ length: 16 }, (_, i) => {
             const t = (frame * 0.012 + i * 0.4) % 1;
             const path = [[atomPos[0][0], atomPos[0][1]], [atomPos[1][0], atomPos[1][1]],
               [atomPos[3][0], atomPos[3][1]], [atomPos[2][0], atomPos[2][1]], [atomPos[0][0], atomPos[0][1]]];
@@ -424,6 +424,7 @@ function CrystalSection() {
             const color = isCd ? T.eo_valence : T.eo_hole;
             return (
               <g key={i}>
+                <circle cx={ax} cy={ay} r={28} fill={T.bg} />
                 <circle cx={ax} cy={ay} r={28} fill={tint(color, "22")} stroke={color} strokeWidth={2} />
                 <text x={ax} y={ay - 3} textAnchor="middle" fill={color} fontSize={13.5} fontWeight="500">
                   {isCd ? "Cd" : "Te"}
@@ -897,7 +898,12 @@ function BandSection() {
         </div>
 
         {/* Animation SVG */}
-        <svg viewBox={`0 0 ${W} ${H}`} style={{ display: "block", background: T.bg, width: "100%", maxWidth: 720, margin: "0 auto" }}>
+        <svg viewBox={`-17 0 ${W - 6} ${H}`} style={{ display: "block", background: T.bg, width: "100%", maxWidth: 720, margin: "0 auto" }}>
+          <defs>
+            <marker id="arrowSmall" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+              <path d="M0,0 L10,5 L0,10 z" fill={T.eo_cond} />
+            </marker>
+          </defs>
           {renderAct()}
         </svg>
 
@@ -936,8 +942,8 @@ function BandSection() {
             <text x={BW - 36} y={(CBbot + VBtop) / 2 + 4} fill={T.eo_gap} fontSize={12} fontWeight="500">Gap</text>
             <line x1={BW - 44} y1={CBbot + 2} x2={BW - 44} y2={VBtop - 2} stroke={T.eo_gap} strokeWidth={1.2} />
             <text x={(20 + BW - 52) / 2} y={(CBbot + VBtop) / 2 - 8} textAnchor="middle" fill={T.eo_gap} fontSize={12.5} fontWeight="500">1.44 eV (direct at Γ)</text>
-            <path d={`M 114,${CBbot} Q 184,${CBbot - 26} 254,${CBbot}`} fill="none" stroke={T.eo_cond} strokeWidth={1.5} opacity={0.5} />
-            <path d={`M 114,${VBtop} Q 184,${VBtop + 26} 254,${VBtop}`} fill="none" stroke={T.eo_valence} strokeWidth={1.5} opacity={0.5} />
+            <path d={`M 114,${CBbot - 28} Q 184,${CBbot + 28} 254,${CBbot - 28}`} fill="none" stroke={T.eo_cond} strokeWidth={1.5} opacity={0.5} />
+            <path d={`M 114,${VBtop} Q 184,${VBtop - 26} 254,${VBtop}`} fill="none" stroke={T.eo_valence} strokeWidth={1.5} opacity={0.5} />
             <text x={184} y={CBbot + 16} textAnchor="middle" fill={T.muted} fontSize={12}>Γ</text>
             {Array.from({ length: totalExcited }, (_, i) => {
               const isLight = i >= thermalExcited;
@@ -946,14 +952,17 @@ function BandSection() {
               const bounce = Math.abs(Math.sin(frame * 0.04 + i));
               return (
                 <g key={i}>
-                  <line x1={ex} y1={eyStart - 5} x2={ex} y2={48 + i * 4} stroke={isLight ? T.eo_photon : T.eo_hole} strokeWidth={1} strokeDasharray="3 3" opacity={0.3} />
+                  <line x1={ex} y1={VBtop} x2={ex} y2={184} stroke={isLight ? T.eo_photon : T.eo_hole} strokeWidth={1} strokeDasharray="3 3" opacity={0.3} />
+                  <line x1={ex} y1={164} x2={ex} y2={86} stroke={isLight ? T.eo_photon : T.eo_hole} strokeWidth={1} strokeDasharray="3 3" opacity={0.3} />
                   <circle cx={ex} cy={eyStart} r={4} fill="none" stroke={T.eo_hole} strokeWidth={1.5} opacity={0.7} />
-                  <circle cx={ex} cy={48 + i * 4 + bounce * 12} r={4} fill={T.eo_e} opacity={0.9} />
+                  <circle cx={ex} cy={77 + bounce * 4} r={4} fill={T.eo_e} opacity={0.9} />
                 </g>
               );
             })}
-            {Array.from({ length: 8 }, (_, i) => (
-              <circle key={i} cx={40 + i * 40} cy={VBtop + 56} r={4} fill={T.eo_valence} opacity={0.6} />
+            {Array.from({ length: 10 }, (_, i) => 48 + i * 32)
+              .filter(x => !Array.from({ length: totalExcited }, (_, j) => 48 + j * 32).some(hx => Math.abs(hx - x) < 10))
+              .map(x => (
+              <circle key={x} cx={x} cy={VBtop + 56} r={4} fill={T.eo_valence} opacity={0.6} />
             ))}
           </svg>
           <div style={{ marginTop: 10, display: "flex", flexDirection: "column", gap: 6, maxWidth: 420, marginLeft: "auto", marginRight: "auto" }}>
@@ -1047,7 +1056,7 @@ function BondNatureSection() {
     <div>
     <div style={{ display: "flex", flexDirection: "column", gap: 16 }}>
       <div>
-        <svg viewBox="0 0 380 300" style={{ display: "block", background: T.bg, borderRadius: 8, width: "100%", maxWidth: 460, margin: "0 auto" }}>
+        <svg viewBox="37 52 306 196" style={{ display: "block", background: T.bg, borderRadius: 8, width: "100%", maxWidth: 460, margin: "0 auto" }}>
           {/* Cd atom (left) */}
           <circle cx={115} cy={150} r={32} fill={tint(T.eo_valence, "33")} stroke={T.eo_valence} strokeWidth={2} />
           <text x={115} y={155} textAnchor="middle" fill={T.eo_valence} fontSize={15} fontWeight="500">Cd</text>
@@ -1056,7 +1065,7 @@ function BondNatureSection() {
           {/* Te atom (right) — slightly larger due to gaining electrons */}
           <circle cx={265} cy={150} r={38} fill={tint(T.eo_hole, "33")} stroke={T.eo_hole} strokeWidth={2} />
           <text x={265} y={155} textAnchor="middle" fill={T.eo_hole} fontSize={15} fontWeight="500">Te</text>
-          <text x={265} y={102} textAnchor="middle" fill={T.muted} fontSize={12}>-0.8e</text>
+          <text x={265} y={95} textAnchor="middle" fill={T.muted} fontSize={12}>-0.8e</text>
 
           {/* Bond line */}
           <line x1={147} y1={150} x2={227} y2={150} stroke={T.eo_valence} strokeWidth={2} />
@@ -1086,8 +1095,8 @@ function BondNatureSection() {
           <text x={190} y={210} textAnchor="middle" fill={T.eo_gap} fontSize={13} fontWeight="500">{"δ+ → δ-"}</text>
 
           {/* Ionicity label */}
-          <text x={190} y={28} textAnchor="middle" fill={T.ink} fontSize={14} fontWeight="500">Charge Transfer in CdTe Bond</text>
-          <text x={190} y={282} textAnchor="middle" fill={T.muted} fontSize={12}>Electrons pulled toward Te (higher electronegativity)</text>
+          <text x={190} y={70} textAnchor="middle" fill={T.ink} fontSize={14} fontWeight="500">Charge Transfer in CdTe Bond</text>
+          <text x={190} y={240} textAnchor="middle" fill={T.muted} fontSize={12}>Electrons pulled toward Te (higher electronegativity)</text>
         </svg>
       </div>
       <div>
@@ -1206,7 +1215,7 @@ function DefectSection() {
     <div>
     <div style={{ display: "flex", gap: 20, flexWrap: "wrap" }}>
       <div style={{ flex: "0 0 340px" }}>
-        <svg viewBox="0 0 380 355" style={{ display: "block", width: "100%", maxWidth: 460, margin: "0 auto" }}>
+        <svg viewBox="7 11 352 344" style={{ display: "block", width: "100%", maxWidth: 460, margin: "0 auto" }}>
           <rect width={380} height={355} fill={T.bg} rx={10} />
           <rect x={20} y={24} width={250} height={44} rx={4} fill={tint(T.eo_cond, "11")} stroke={T.eo_cond} strokeWidth={1.5} />
           <text x={32} y={51} fill={T.eo_cond} fontSize={13.5} fontWeight="500">Conduction Band</text>
@@ -1372,7 +1381,7 @@ function DefectConfigSection() {
   ];
 
   const dt = defectTypes[selDefect];
-  const sp = 64, ox = 46, oy = 68;
+  const sp = 64, ox = 46, oy = 80;
   const gridAtoms = [];
   for (let r = 0; r < 4; r++) {
     for (let c = 0; c < 4; c++) {
@@ -1452,8 +1461,11 @@ function DefectConfigSection() {
 
           {/* Antisite label */}
           {(selDefect === 2 || selDefect === 3) && (
-            <text x={gridAtoms[antiIdx].x} y={gridAtoms[antiIdx].y - 27} textAnchor="middle"
-              fill={selDefect === 2 ? T.eo_photon : T.eo_e} fontSize={11.5} fontWeight="500">wrong site!</text>
+            <g>
+              <rect x={gridAtoms[antiIdx].x - 37} y={gridAtoms[antiIdx].y - 38} width={74} height={14} fill={T.bg} />
+              <text x={gridAtoms[antiIdx].x} y={gridAtoms[antiIdx].y - 27} textAnchor="middle"
+                fill={selDefect === 2 ? T.eo_photon : T.eo_e} fontSize={11.5} fontWeight="500">wrong site!</text>
+            </g>
           )}
 
           {/* Mini band diagram sidebar */}
@@ -1489,7 +1501,9 @@ function DefectConfigSection() {
             const ey = selDefect === 0
               ? (p < 0.5 ? lerp(262, 168, p / 0.5) : 168)
               : selDefect === 1
-              ? (p < 0.5 ? lerp(262, 50, p / 0.5) : 50)
+              ? (p < 0.5 ? lerp(262, 84, p / 0.5) : 84)
+              : selDefect === 3
+              ? (p < 0.5 ? lerp(262, 118, p / 0.5) : 118)
               : (p < 0.5 ? lerp(262, 162, p / 0.5) : 162);
             return <circle cx={344} cy={ey} r={4.5} fill={T.eo_e} opacity={0.9} />;
           })()}
@@ -1664,7 +1678,7 @@ function DefectElectronsSection() {
       <div style={{ display: "flex", gap: 18, flexWrap: "wrap", justifyContent: "center", alignItems: "flex-start" }}>
       {/* ═══ Left: 64-atom supercell grid ═══ */}
       <div style={{ flex: "0 1 440px", maxWidth: "100%" }}>
-        <svg viewBox="0 0 390 400" style={{ display: "block", borderRadius: 10, border: `1px solid ${T.border}`, width: "100%", maxWidth: 440, margin: "0 auto" }}>
+        <svg viewBox="20 10 348 390" style={{ display: "block", borderRadius: 10, border: `1px solid ${T.border}`, width: "100%", maxWidth: 440, margin: "0 auto" }}>
           <rect width={390} height={400} fill={T.bg} rx={10} />
 
           {/* Bond lines */}
@@ -1720,15 +1734,18 @@ function DefectElectronsSection() {
           {/* Interstitial extra atom */}
           {defect === 2 && (
             <g>
-              <circle cx={interX} cy={interY} r={18} fill={tint(T.eo_cond, "22")} stroke={T.eo_cond} strokeWidth={2} opacity={0.3 + 0.7 * pulse} />
-              <circle cx={interX} cy={interY} r={15} fill={tint(T.eo_cond, "44")} stroke={T.eo_cond} strokeWidth={1.5} />
+              <circle cx={interX} cy={interY} r={15} fill={tint(T.eo_cond, "22")} stroke={T.eo_cond} strokeWidth={2} opacity={0.3 + 0.7 * pulse} />
+              <circle cx={interX} cy={interY} r={12.5} fill={tint(T.eo_cond, "44")} stroke={T.eo_cond} strokeWidth={1.5} />
               <text x={interX} y={interY + 4} textAnchor="middle" fill={T.eo_cond} fontSize={11.5} fontWeight="500">Cd<tspan baselineShift="sub" fontSize="0.72em">i</tspan></text>
             </g>
           )}
 
           {/* Antisite label */}
           {defect === 3 && (
-            <text x={gridAtoms[antiIdx].x} y={gridAtoms[antiIdx].y - 21} textAnchor="middle" fill={T.eo_photon} fontSize={11.5} fontWeight="500">Cd on Te!</text>
+            <g>
+              <rect x={gridAtoms[antiIdx].x - 30} y={gridAtoms[antiIdx].y - 30} width={60} height={12} fill={T.bg} />
+              <text x={gridAtoms[antiIdx].x} y={gridAtoms[antiIdx].y - 21} textAnchor="middle" fill={T.eo_photon} fontSize={11.5} fontWeight="500">Cd on Te!</text>
+            </g>
           )}
 
           {/* Dangling bond arrows for vacancy */}
@@ -1784,18 +1801,18 @@ function DefectElectronsSection() {
       </div>
 
       {/* ═══ Middle: Band diagram ═══ */}
-      <div style={{ flex: "0 1 320px", maxWidth: "100%" }}>
+      <div style={{ flex: "0 1 410px", maxWidth: "100%" }}>
         <svg viewBox={`0 0 ${bW} ${bH}`} style={{ display: "block", borderRadius: 10, border: `1px solid ${T.border}`, width: "100%", maxWidth: 320, margin: "0 auto" }}>
           <rect width={bW} height={bH} fill={T.panel} rx={10} />
 
           {/* CB */}
           <rect x={20} y={cbY} width={bW - 58} height={cbH} rx={4} fill={tint(T.eo_cond, "15")} stroke={T.eo_cond} strokeWidth={1.5} />
-          <text x={(20 + bW - 38) / 2} y={cbY + 23} textAnchor="middle" fill={T.eo_cond} fontSize={12.5} fontWeight="500">CB (empty)</text>
+          <text x={bW - 48} y={cbY + 23} textAnchor="end" fill={T.eo_cond} fontSize={12.5} fontWeight="500">{totalFreeE > 0 ? "CB" : "CB (empty)"}</text>
 
           {/* VB */}
           <rect x={20} y={vbY} width={bW - 58} height={vbH} rx={4}
             fill={totalFreeH > 0 ? tint(T.eo_valence, "22") : tint(T.eo_valence, "33")} stroke={T.eo_valence} strokeWidth={1.5} />
-          <text x={(20 + bW - 38) / 2} y={vbY + 23} textAnchor="middle" fill={T.eo_valence} fontSize={12.5} fontWeight="500">
+          <text x={bW - 48} y={vbY + 23} textAnchor="end" fill={T.eo_valence} fontSize={12.5} fontWeight="500">
             VB ({Math.max(0, d.vbFill - extraH)}e⁻)
           </text>
 
@@ -2072,7 +2089,7 @@ function RecombinationSection() {
   return (
     <div>
     <div style={{ display: "flex", gap: 20, flexDirection: "column" }}>
-      <div style={{ flex: "0 0 340px" }}>
+      <div style={{ flex: "0 0 auto" }}>
         <svg viewBox="0 0 400 355" style={{ display: "block", width: "100%", maxWidth: 480, margin: "0 auto" }}>
           <rect width={400} height={355} fill={T.bg} rx={10} />
 
@@ -2087,7 +2104,10 @@ function RecombinationSection() {
           <text x={32} y={271} fill={T.eo_valence} fontSize={13.5} fontWeight="500">Valence Band</text>
 
           {/* Gap label */}
-          <text x={354} y={148} fill={T.muted} fontSize={13} textAnchor="middle">Eg</text>
+          <line x1={322} y1={70} x2={322} y2={242} stroke={T.muted} strokeWidth={1} />
+          <line x1={318} y1={70} x2={326} y2={70} stroke={T.muted} strokeWidth={1} />
+          <line x1={318} y1={242} x2={326} y2={242} stroke={T.muted} strokeWidth={1} />
+          <text x={354} y={148} fill={T.muted} fontSize={13} textAnchor="middle">E<tspan baselineShift="sub" fontSize="0.72em">g</tspan></text>
           <text x={354} y={168} fill={T.muted} fontSize={12} textAnchor="middle">1.44 eV</text>
 
           {/* Mode 0: Radiative — electron falls CB→VB, photon emitted */}
@@ -2186,13 +2206,13 @@ function RecombinationSection() {
                 {/* Defect trap */}
                 <line x1={40} y1={trapY} x2={286} y2={trapY}
                   stroke={T.eo_hole} strokeWidth={2.5} />
-                <text x={163} y={trapY - 10} textAnchor="middle" fill={T.eo_hole} fontSize={12.5} fontWeight="500">
+                <text x={163} y={trapY - 14} textAnchor="middle" fill={T.eo_hole} fontSize={12.5} fontWeight="500">
                   Defect Trap (E<tspan baselineShift="sub" fontSize="0.72em">t</tspan>)
                 </text>
 
                 {/* Left side: electron capture */}
                 <g>
-                  <text x={102} y={92} textAnchor="middle" fill={T.eo_e} fontSize={12} fontWeight="500">
+                  <text x={110} y={92} textAnchor="start" fill={T.eo_e} fontSize={12} fontWeight="500">
                     Step 1: e⁻ capture
                   </text>
                   <circle cx={102} cy={eCapY} r={5.5} fill={T.eo_e} />
@@ -2202,7 +2222,7 @@ function RecombinationSection() {
 
                 {/* Right side: hole capture (electron drops to VB) */}
                 <g>
-                  <text x={226} y={204} textAnchor="middle" fill={T.eo_hole} fontSize={12} fontWeight="500">
+                  <text x={216} y={204} textAnchor="end" fill={T.eo_hole} fontSize={12} fontWeight="500">
                     Step 2: h⁺ capture
                   </text>
                   {p1 > 0.5 && (
@@ -2311,8 +2331,8 @@ function DefectThermoSection() {
     <div>
     <div style={{ display: "flex", flexDirection: "column", gap: 16 }}>
       <div>
-        <svg viewBox="0 0 420 236" style={{ display: "block", background: T.bg, borderRadius: 8, width: "100%", maxWidth: 520, margin: "0 auto" }}>
-          <text x={210} y={24} textAnchor="middle" fill={T.ink} fontSize={14} fontWeight="500">Defect Formation — Thermal Activation</text>
+        <svg viewBox="11 22 386 214" style={{ display: "block", background: T.bg, borderRadius: 8, width: "100%", maxWidth: 520, margin: "0 auto" }}>
+          <text x={210} y={44} textAnchor="middle" fill={T.ink} fontSize={14} fontWeight="500">Defect Formation — Thermal Activation</text>
 
           {/* Energy landscape curve (wells at x=84,134,184,234,284,334; peaks at x=59,109,159,209,259,309,359) */}
           {(() => {
@@ -2463,7 +2483,7 @@ function IVCurveSection() {
   const W = 480, H = 320;
   const mL = 62, mR = 26, mT = 26, mB = 56;
   const pW = W - mL - mR, pH = H - mT - mB;
-  const Vmax = 1.1, Jmax = 35;
+  const Vmax = 1.0, Jmax = Jsc > 31 ? Math.ceil((Jsc + 10) / 10) * 10 : 35;
   const xV = (v) => mL + (v / Vmax) * pW;
   const yJ = (j) => mT + pH * (1 - j / Jmax);
 
@@ -2517,7 +2537,7 @@ function IVCurveSection() {
               <text x={xV(v)} y={H - mB + 20} textAnchor="middle" fontSize={12} fill={T.muted}>{v.toFixed(1)}</text>
             </g>
           ))}
-          {[10, 20, 30].map(j => (
+          {[10, 20, 30, 40, 50, 60].filter(j => j < Jmax).map(j => (
             <g key={j}>
               <line x1={mL - 5} y1={yJ(j)} x2={mL} y2={yJ(j)} stroke={T.muted} strokeWidth={1} />
               <text x={mL - 10} y={yJ(j) + 4} textAnchor="end" fontSize={12} fill={T.muted}>{j}</text>
@@ -2551,7 +2571,7 @@ function IVCurveSection() {
 
       {/* Right: metrics + explanation */}
       <div style={{ flex: 1, display: "flex", flexDirection: "column", gap: 12 }}>
-        <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(280px, 1fr))", gap: 10 }}>
+        <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(360px, 1fr))", gap: 10 }}>
           {[
             { label: "Voc",  value: `${Voc.toFixed(3)} V`,        desc: "Open-circuit voltage",       color: T.eo_hole,   tip: "When no current flows. Set by Fermi-level splitting under illumination. Reduced by recombination at defects (SRH)." },
             { label: "Jsc",  value: `${Jsc.toFixed(1)} mA/cm²`,   desc: "Short-circuit current",      color: T.eo_cond,   tip: "At zero voltage. One absorbed photon → one electron swept to contact. CdTe's direct gap gives Jsc ≈ 30 mA/cm² in just 2 µm." },
@@ -2585,7 +2605,7 @@ function IVCurveSection() {
           ))}
         </div>
 
-        <div style={{ padding: 14 }}>
+        <div style={{ background: T.panel, border: `1px solid ${T.border}`, borderRadius: 8, padding: 14 }}>
           <div style={{ fontSize: 14, fontWeight: 500, color: T.eo_photon, marginBottom: 6 }}>CdTe Record vs. Shockley–Queisser Limit</div>
           <div style={{ fontSize: 14, color: T.muted, lineHeight: 1.75 }}>
             SQ limit (1.44 eV): η ≈ 32%, Voc ≈ 1.17 V — if every recombination event radiated a photon back out.<br />
@@ -2635,7 +2655,7 @@ function MacroSection() {
           </div>
         </div>
 
-        <svg viewBox="0 0 380 235" style={{ display: "block", width: "100%", maxWidth: 460, margin: "0 auto" }}>
+        <svg viewBox="26 0 327 235" style={{ display: "block", width: "100%", maxWidth: 460, margin: "0 auto" }}>
           <rect width={380} height={235} fill={T.bg} rx={8} />
           {Array.from({ length: 64 }, (_, i) => {
             const row = Math.floor(i / 8);
@@ -2692,7 +2712,7 @@ function MacroSection() {
           {
             title: "Carrier Lifetime (τ)",
             icon: "⏱",
-            value: defects === 0 ? "~1 μs" : `~${(defectLifetime * 1e6).toFixed(1)} ns`,
+            value: defects === 0 ? "~1 μs" : `~${(defectLifetime * 1e9).toFixed(0)} ns`,
             detail: defects === 0
               ? "No traps. Maximum radiative lifetime (~1 μs for CdTe)."
               : `SRH recombination at ${defects} V_Cd traps cuts lifetime τ to ${(defectLifetime * 1e9).toFixed(0)} ns (reduced ${Math.round(intrinsicLifetime / defectLifetime)}×).`,
@@ -2720,7 +2740,7 @@ function MacroSection() {
             value: defects === 0 ? "Intrinsic" : `${defects * 2} holes`,
             detail: defects === 0
               ? "No acceptors. Intrinsic carrier density ~ 10⁶ cm⁻³."
-              : `Each V_Cd⁻² vacancy contributes 2 holes, so ${defects} vacancies provide ${defects * 2} holes and p-type conductivity.`,
+              : `Each V_Cd²⁻ vacancy contributes 2 holes, so ${defects} vacancies provide ${defects * 2} holes and p-type conductivity.`,
             color: T.eo_gap,
             change: defects === 0 ? "none" : "HUGE"
           },
@@ -2729,7 +2749,7 @@ function MacroSection() {
             value: defects === 0 ? "a = 6.480 Å" : `a ≈ ${(6.48 - defects * 0.002).toFixed(3)} Å`,
             detail: defects === 0
               ? "Perfect CdTe zincblende with lattice constant 6.48 Å."
-              : `Local relaxation near V_Cd: neighbors move inward ~0.05 Å. Average a change: ${(defects * 0.002).toFixed(3)} Å (tiny).`,
+              : `Local relaxation near V_Cd: neighbors move inward ~0.05 Å. Average change in a: ${(defects * 0.002).toFixed(3)} Å (tiny).`,
             color: T.muted,
             change: defects > 3 ? "BAD" : "none"
           },
@@ -2904,7 +2924,7 @@ function SolarCellDeviceSection() {
       <div style={{ display: "flex", gap: 20, flexDirection: "column" }}>
         {/* SVG Animation */}
         <div style={{ flex: "0 0 auto" }}>
-          <svg viewBox={`0 0 ${svgW} ${svgH}`} style={{ display: "block", background: T.bg, borderRadius: 10, border: `1px solid ${T.border}`, width: "100%", maxWidth: 800, margin: "0 auto" }}>
+          <svg viewBox={`0 0 ${svgW - 7} ${svgH - 48}`} style={{ display: "block", background: T.bg, borderRadius: 10, border: `1px solid ${T.border}`, width: "100%", maxWidth: 800, margin: "0 auto" }}>
             <defs>
               <linearGradient id="sunGlow" x1="0" y1="0" x2="0" y2="1">
                 <stop offset="0%" stopColor="var(--panel)" />
@@ -2914,6 +2934,12 @@ function SolarCellDeviceSection() {
                 <feGaussianBlur stdDeviation="2" result="blur" />
                 <feMerge><feMergeNode in="blur" /><feMergeNode in="SourceGraphic" /></feMerge>
               </filter>
+              <marker id="arrowBlue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+                <path d="M0,0 L10,5 L0,10 z" fill={T.eo_e} />
+              </marker>
+              <marker id="arrowBand" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+                <path d="M0,0 L10,5 L0,10 z" fill={T.eo_e} />
+              </marker>
             </defs>
 
             {/* Sun glow at top */}
@@ -3078,6 +3104,7 @@ function SolarCellDeviceSection() {
 
                   <path d={`M${bx + 130},${by + 0.58 * bh} L${bx + 236},${by + 0.70 * bh}`}
                     stroke={T.eo_hole} strokeWidth={1.8} fill="none" opacity={0.75} />
+                  <path d={`M${bx + 236},${by + 0.70 * bh} l-9.7,1.7 l1.96,-7.76 z`} fill={T.eo_hole} opacity={0.75} />
                   <text x={bx + 190} y={by + 0.74 * bh} fontSize={12} fill={T.eo_hole} textAnchor="middle" fontWeight={500}>h{"\u207A"}</text>
 
                   {/* Junction label */}
@@ -3187,7 +3214,7 @@ function SolarCellDeviceSection() {
                     <div style={{ fontSize: 13.5, fontWeight: 500, color: T.ink }}>{l.name}</div>
                     <div style={{ fontSize: 12.5, color: T.muted }}>{l.formula} | {l.thickness}</div>
                   </div>
-                  <div style={{ fontSize: 12, color: l.iconColor, fontWeight: 500, maxWidth: 185, textAlign: "right" }}>
+                  <div style={{ fontSize: 12, color: l.iconColor, fontWeight: 500, maxWidth: 440, textAlign: "right" }}>
                     {l.role.split("\u2014")[0]}
                   </div>
                 </div>
@@ -3407,12 +3434,12 @@ function CdTeManufacturingSection() {
         <div style={{ display: "flex", gap: 16, flexWrap: "wrap" }}>
           {/* Animated layer stack */}
           <div style={{ flex: "0 0 280px" }}>
-            <svg viewBox="0 0 380 315" style={{ background: T.bg, borderRadius: 10, border: `1px solid ${T.border}`, display: "block", width: "100%", maxWidth: 460, margin: "0 auto" }}>
+            <svg viewBox="0 0 337 315" style={{ background: T.bg, borderRadius: 10, border: `1px solid ${T.border}`, display: "block", width: "100%", maxWidth: 460, margin: "0 auto" }}>
               <text x={190} y={24} textAnchor="middle" fill={T.ink} fontSize={14} fontWeight={500}>CdTe Cell Cross-Section</text>
 
               {/* Sunlight arrows */}
               {mfgStep >= 3 && [56, 98, 140, 182, 224].map((x, i) => (
-                <line key={i} x1={x} y1={36} x2={x} y2={92 + (tick * 2 + i * 10) % 15} stroke={T.eo_photon} strokeWidth={1.6} opacity={0.45 + 0.3 * Math.sin(tick * 0.1 + i)} strokeDasharray="4 3" />
+                <line key={i} x1={x} y1={36} x2={x} y2={56 + (tick * 2 + i * 10) % 15} stroke={T.eo_photon} strokeWidth={1.6} opacity={0.45 + 0.3 * Math.sin(tick * 0.1 + i)} strokeDasharray="4 3" />
               ))}
               {mfgStep >= 3 && <text x={254} y={56} fill={T.eo_photon} fontSize={12} fontWeight={500}>light</text>}
 
@@ -3455,7 +3482,7 @@ function CdTeManufacturingSection() {
 
               {/* Encapsulation */}
               {mfgStep === 7 && <>
-                <rect x={18} y={88} width={234} height={186} rx={6} fill="none" stroke="var(--ch-plum)" strokeWidth={3} strokeDasharray="6 3" />
+                <rect x={24} y={88} width={222} height={186} rx={6} fill="none" stroke="var(--ch-plum)" strokeWidth={3} strokeDasharray="6 3" />
                 <text x={190} y={298} textAnchor="middle" fill="var(--ch-plum)" fontSize={12.5} fontWeight={500}>Encapsulated — 25+ year lifetime</text>
               </>}
 
@@ -3825,8 +3852,8 @@ function DopingModule({ initialTab }) {
     );
 
     // Band bending — Ec
-    const ecPath = `M ${pLeft + 12},${bandYtop} L ${pRight},${bandYtop} Q ${jMid},${bandYtop} ${jMid},${bandYtop + bending / 2} Q ${jMid},${bandYtop + bending} ${nLeft},${bandYtop + bending} L ${nRight - 12},${bandYtop + bending}`;
-    const evPath = `M ${pLeft + 12},${bandYbot} L ${pRight},${bandYbot} Q ${jMid},${bandYbot} ${jMid},${bandYbot + bending / 2} Q ${jMid},${bandYbot + bending} ${nLeft},${bandYbot + bending} L ${nRight - 12},${bandYbot + bending}`;
+    const ecPath = `M ${pLeft + 12},${bandYtop} L ${pRight},${bandYtop} C ${jMid},${bandYtop} ${jMid},${bandYtop + bending} ${nLeft},${bandYtop + bending} L ${nRight - 12},${bandYtop + bending}`;
+    const evPath = `M ${pLeft + 12},${bandYbot} L ${pRight},${bandYbot} C ${jMid},${bandYbot} ${jMid},${bandYbot + bending} ${nLeft},${bandYbot + bending} L ${nRight - 12},${bandYbot + bending}`;
 
     els.push(
       <path key="ec" d={ecPath} fill="none" stroke={CN.e} strokeWidth={2.5} />,
@@ -3896,7 +3923,7 @@ function DopingModule({ initialTab }) {
   const C = tab === "ntype" ? CN : CP;
 
   return (
-    <div style={{ padding: "20px 24px", fontFamily: "'Inter', sans-serif", color: T.ink, maxWidth: 980, margin: "0 auto" }}>
+    <div style={{ padding: 0, color: T.ink, maxWidth: 980, margin: "0 auto" }}>
       {/* Tab switcher */}
       <div style={{ display: "flex", gap: 0, marginBottom: 20, borderRadius: 10, overflow: "hidden", border: `1px solid ${T.border}` }}>
         {[
@@ -3923,7 +3950,7 @@ function DopingModule({ initialTab }) {
           </div>
           <div style={{ display: "flex", gap: 18, flexDirection: "column" }}>
             <div>
-              <svg viewBox={`0 0 ${svgW} ${svgH}`} style={{ display: "block", background: T.surface, borderRadius: 10, border: `1px solid ${T.border}`, width: "100%", maxWidth: 550, margin: "0 auto" }}>
+              <svg viewBox={`15 10 ${svgW - 40} ${svgH - 10}`} style={{ display: "block", background: T.surface, borderRadius: 10, border: `1px solid ${T.border}`, width: "100%", maxWidth: 550, margin: "0 auto" }}>
                 {renderNBand()}
               </svg>
             </div>
@@ -3999,7 +4026,7 @@ function DopingModule({ initialTab }) {
           </div>
           <div style={{ display: "flex", gap: 18, flexDirection: "column" }}>
             <div>
-              <svg viewBox={`0 0 ${svgW} ${svgH}`} style={{ display: "block", background: T.surface, borderRadius: 10, border: `1px solid ${T.border}`, width: "100%", maxWidth: 550, margin: "0 auto" }}>
+              <svg viewBox={`15 10 ${svgW - 40} ${svgH - 10}`} style={{ display: "block", background: T.surface, borderRadius: 10, border: `1px solid ${T.border}`, width: "100%", maxWidth: 550, margin: "0 auto" }}>
                 {renderPBand()}
               </svg>
             </div>

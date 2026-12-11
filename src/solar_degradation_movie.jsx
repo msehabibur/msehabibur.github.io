@@ -510,7 +510,7 @@ function DefectEvolutionSection() {
           {/* Axes */}
           <line x1={pad.l} y1={pad.t} x2={pad.l} y2={H - pad.b} stroke={T.border} strokeWidth={1.5} />
           <line x1={pad.l} y1={H - pad.b} x2={W - pad.r} y2={H - pad.b} stroke={T.border} strokeWidth={1.5} />
-          <text x={20} y={pad.t + ph / 2} textAnchor="middle" fontSize={12.5} fill={T.muted} transform={`rotate(-90, 20, ${pad.t + ph / 2})`}>ΔEf (eV)</text>
+          <text x={20} y={pad.t + ph / 2} textAnchor="middle" fontSize={12.5} fill={T.muted} transform={`rotate(-90, 20, ${pad.t + ph / 2})`}>ΔE<tspan baselineShift="sub" fontSize="0.72em">f</tspan> (eV)</text>
           <text x={pad.l + pw / 2} y={H - 10} textAnchor="middle" fontSize={12.5} fill={T.muted}>Fermi Level (eV)</text>
 
           {/* Y ticks */}
@@ -543,14 +543,14 @@ function DefectEvolutionSection() {
             return (
               <g key={i}>
                 <line x1={x1} y1={y1} x2={x2} y2={y2} stroke={d.color} strokeWidth={2} opacity={0.78} />
-                <text x={lx} y={ly} fontSize={11.5} fill={d.color} fontWeight={500}>{d.label}</text>
+                <text x={lx} y={ly} fontSize={11.5} fill={d.color} fontWeight={500}>{(() => { const m = d.label.match(/^(V|Te|Cu|Cl)(Cd|Te|i)(.*)$/); return m ? <>{m[1]}<tspan baselineShift="sub" fontSize="0.72em">{m[2]}</tspan>{m[3]}</> : d.label; })()}</text>
               </g>
             );
           })}
 
           {/* Fermi level marker */}
           <line x1={toX(Ef)} y1={pad.t} x2={toX(Ef)} y2={H - pad.b} stroke={C.accent} strokeWidth={1.5} strokeDasharray="4 3" />
-          <text x={Math.max(pad.l + 48, Math.min(W - pad.r - 48, toX(Ef)))} y={pad.t - 10} textAnchor="middle" fontSize={12} fill={C.accent} fontWeight={500}>EF = {Ef.toFixed(2)} eV</text>
+          <text x={Math.max(pad.l + 48, Math.min(W - pad.r - 48, toX(Ef)))} y={pad.t - 10} textAnchor="middle" fontSize={12} fill={C.accent} fontWeight={500}>E<tspan baselineShift="sub" fontSize="0.72em">F</tspan> = {Ef.toFixed(2)} eV</text>
         </svg>
       </Card>
 
@@ -676,12 +676,12 @@ function JVDegradationSection() {
           {/* Legend */}
           {showIdeal && (
             <g>
-              <line x1={W - 140} y1={38} x2={W - 116} y2={38} stroke={C.healthy} strokeWidth={2} strokeDasharray="4 3" />
-              <text x={W - 110} y={42} fontSize={12} fill={C.healthy}>Year 0</text>
+              <line x1={pad.l + 8} y1={210} x2={pad.l + 28} y2={210} stroke={C.healthy} strokeWidth={2} strokeDasharray="4 3" />
+              <text x={pad.l + 34} y={214} fontSize={12} fill={C.healthy}>Year 0</text>
             </g>
           )}
-          <line x1={W - 140} y1={58} x2={W - 116} y2={58} stroke={years > 0 ? C.degrad : C.healthy} strokeWidth={2} />
-          <text x={W - 110} y={62} fontSize={12} fill={years > 0 ? C.degrad : C.healthy}>Year {years}</text>
+          <line x1={pad.l + 8} y1={232} x2={pad.l + 28} y2={232} stroke={years > 0 ? C.degrad : C.healthy} strokeWidth={2} />
+          <text x={pad.l + 34} y={236} fontSize={12} fill={years > 0 ? C.degrad : C.healthy}>Year {years}</text>
         </svg>
       </Card>
 
@@ -746,7 +746,7 @@ function MechanicalSection() {
           <text x={50} y={58} fontSize={13} fill="var(--ch-accent-2)" fontWeight={500}>CdTe Absorber</text>
 
           {/* Grain boundaries */}
-          {[130, 220, 310, 400].map(x => (
+          {[150, 240, 330, 420].map(x => (
             <line key={x} x1={x} y1={38} x2={x + 6} y2={168} stroke={C.cdte} strokeWidth={1} strokeDasharray="3 4" opacity={0.5} />
           ))}
 
@@ -783,8 +783,8 @@ function MechanicalSection() {
             stroke={stress > 30 ? C.degrad : C.healthy} strokeWidth={1} />
           <text x={270} y={245} textAnchor="middle" fontSize={12}
             fill={stress > 30 ? C.degrad : C.healthy} fontWeight={500}>
-            KI = σ√(πa) = {(stress * Math.sqrt(Math.PI * crackLength * 1e-6) * 1e3).toFixed(2)} MPa√m
-            {stress > 30 ? " — approaching KIC (0.5)" : " — below KIC"}
+            K<tspan baselineShift="sub" fontSize="0.72em">I</tspan> = σ√(πa) = {(stress * Math.sqrt(Math.PI * crackLength * 1e-6) * 1e3).toFixed(2)} MPa√m
+            {stress > 30 ? " — approaching K" : " — below K"}<tspan baselineShift="sub" fontSize="0.72em">IC</tspan>{stress > 30 ? " (0.5)" : ""}
           </text>
         </svg>
       </Card>
@@ -911,7 +911,7 @@ export default function SolarCellDegradationMovie() {
 
   return (
     <div style={{
-      maxWidth: 700,
+      maxWidth: "none",
       margin: "0 auto",
       fontFamily: "var(--sans)",
       color: T.ink

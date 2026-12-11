@@ -714,7 +714,7 @@ function SecStruct({ mol, atoms, edges, triplets }) {
         <Card title="Atom positions (Å)" color={T.dn1}>
           {atoms.map(a => (
             <div key={a.id} style={{ display: "flex", gap: 8, marginBottom: 4, fontFamily: "monospace", fontSize: 12.5 }}>
-              <span style={{ color: ELEM_COLOR[a.Z], fontWeight: 500, width: 60 }}>{a.sym} (id={a.id})</span>
+              <span style={{ color: ELEM_COLOR[a.Z], fontWeight: 500, width: 90, flexShrink: 0, whiteSpace: "nowrap" }}>{a.sym} (id={a.id})</span>
               <span style={{ color: T.ink }}>[{a.pos.map(v => v.toFixed(3)).join(", ")}]</span>
             </div>
           ))}
@@ -897,6 +897,9 @@ function SecCutoff({ edges, atoms }) {
         <Card title="Cutoff curve" color={T.dn6}>
           <svg viewBox="0 0 400 132" style={{ width: "100%", maxWidth: 460 }}>
             <rect width={400} height={132} fill={T.bg} rx={6} />
+            <line x1={20} y1={104} x2={380} y2={104} stroke={T.border} strokeWidth={1} />
+            <text x={13} y={24} textAnchor="end" fill={T.muted} fontSize={12}>1</text>
+            <text x={13} y={108} textAnchor="end" fill={T.muted} fontSize={12}>0</text>
             <polyline fill="none" stroke={T.dn6} strokeWidth={2}
               points={Array.from({ length: 50 }, (_, i) => {
                 const d = i * 5 / 49;
@@ -909,7 +912,7 @@ function SecCutoff({ edges, atoms }) {
               <circle key={i} cx={20 + e.dist * 72} cy={104 - cutoffFn(e.dist) * 84} r={4} fill={T.dn1} />
             ))}
           </svg>
-          <div style={{ fontSize: 12.5, color: T.muted, marginTop: 4 }}>Blue dots = our edges on the curve</div>
+          <div style={{ fontSize: 12.5, color: T.muted, marginTop: 4 }}>Dots = our edges on the curve</div>
         </Card>
       </div>
 
@@ -1085,7 +1088,7 @@ function SecConv({ atoms, edges, triplets, gnn }) {
                 <div style={{ fontSize: 14.5, color: T.ink, lineHeight: 1.8, marginBottom: 8 }}>
                   The 6 outputs are split into two groups of 3:
                 </div>
-                <div style={{ display: "flex", gap: 8, marginBottom: 10 }}>
+                <div style={{ display: "flex", gap: 8, marginBottom: 10, alignItems: "stretch" }}>
                   <div style={{ flex: 1, padding: "6px 10px", background: `${tint(T.dn4, "11")}`, border: `1px solid ${tint(T.dn4, "33")}`, borderRadius: 6 }}>
                     <div style={{ fontSize: 13.5, color: T.dn4, fontWeight: 500, marginBottom: 2 }}>Row 0–2 → gate[0,1,2]</div>
                     <div style={{ fontSize: 13.5, lineHeight: 1.65, color: T.muted }}>These 3 values will go through sigmoid (0 to 1) in Step 3 to control how much signal passes</div>
@@ -1195,7 +1198,7 @@ function SecConv({ atoms, edges, triplets, gnn }) {
                     The raw 6 numbers from Step 2 can be anything (negative, zero, large positive). We need to <b>reshape</b> them
                     so they have the right meaning for the network. The choice of activation function depends on the <b>role</b> each value plays:
                   </div>
-                  <div style={{ display: "flex", gap: 8, marginBottom: 10 }}>
+                  <div style={{ display: "flex", gap: 8, marginBottom: 10, alignItems: "stretch" }}>
                     <div style={{ flex: 1, padding: "8px 10px", background: `${tint(T.dn4, "11")}`, border: `1px solid ${tint(T.dn4, "33")}`, borderRadius: 6 }}>
                       <div style={{ fontSize: 13.5, color: T.dn4, fontWeight: 500, marginBottom: 4 }}>Gate → sigmoid</div>
                       <div style={{ fontSize: 14, color: T.ink, lineHeight: 1.75 }}>
@@ -1297,7 +1300,7 @@ function SecConv({ atoms, edges, triplets, gnn }) {
                 <div style={{ fontSize: 14.5, color: T.ink, lineHeight: 1.8, marginBottom: 8 }}>
                   The 6 outputs are split into two groups of 3:
                 </div>
-                <div style={{ display: "flex", gap: 8, marginBottom: 10 }}>
+                <div style={{ display: "flex", gap: 8, marginBottom: 10, alignItems: "stretch" }}>
                   <div style={{ flex: 1, padding: "6px 10px", background: `${tint(T.dn4, "11")}`, border: `1px solid ${tint(T.dn4, "33")}`, borderRadius: 6 }}>
                     <div style={{ fontSize: 13.5, color: T.dn4, fontWeight: 500, marginBottom: 2 }}>Row 0–2 → gate[0,1,2]</div>
                     <div style={{ fontSize: 13.5, lineHeight: 1.65, color: T.muted }}>These 3 values will go through sigmoid (0 to 1) in Step 3 to control how much signal passes</div>
@@ -1405,7 +1408,7 @@ function SecConv({ atoms, edges, triplets, gnn }) {
                     The raw 6 numbers from Step 2 can be anything (negative, zero, large positive). We need to <b>reshape</b> them
                     so they have the right meaning for the network. The choice depends on the <b>role</b> each value plays:
                   </div>
-                  <div style={{ display: "flex", gap: 8, marginBottom: 10 }}>
+                  <div style={{ display: "flex", gap: 8, marginBottom: 10, alignItems: "stretch" }}>
                     <div style={{ flex: 1, padding: "8px 10px", background: `${tint(T.dn4, "11")}`, border: `1px solid ${tint(T.dn4, "33")}`, borderRadius: 6 }}>
                       <div style={{ fontSize: 13.5, color: T.dn4, fontWeight: 500, marginBottom: 4 }}>Gate → sigmoid</div>
                       <div style={{ fontSize: 14, color: T.ink, lineHeight: 1.75 }}>
@@ -1555,7 +1558,7 @@ function SecPredict({ atoms, gnn, mol }) {
 
                 {/* What do the weights mean? */}
                 <div style={{ fontSize: 13.5, color: T.dn3, fontWeight: 500, marginBottom: 6 }}>What do the 3 weights mean?</div>
-                <div style={{ display: "flex", gap: 6, marginBottom: 10 }}>
+                <div style={{ display: "flex", gap: 6, marginBottom: 10, alignItems: "stretch" }}>
                   <div style={{ flex: 1, padding: "6px 8px", background: `${tint(T.dn3, "11")}`, border: `1px solid ${tint(T.dn3, "22")}`, borderRadius: 6, fontSize: 14, lineHeight: 1.75 }}>
                     <div style={{ color: T.dn3, fontWeight: 500 }}>W[0] = {We[0][0]}</div>
                     <div style={{ color: T.ink }}>Dimension 0 of h'' contributes <b>positively</b> to energy (weight is positive → higher h₀ = higher energy)</div>
@@ -2415,7 +2418,7 @@ function SecAnimate({ atoms, edges, triplets, gnn, mol }) {
       <div style={{ display: "flex", gap: 16, flexWrap: "wrap" }}>
         {/* SVG molecule animation */}
         <div style={{ flex: "1 1 440px" }}>
-          <svg viewBox="0 0 440 360" style={{ display: "block", borderRadius: 10, border: `1px solid ${T.border}`, width: "100%", maxWidth: 506 }}>
+          <svg viewBox="0 65 375 295" style={{ display: "block", borderRadius: 10, border: `1px solid ${T.border}`, width: "100%", maxWidth: 506 }}>
             <rect width={440} height={360} fill={T.bg} rx={10} />
 
             {/* Edges */}
@@ -2475,7 +2478,7 @@ function SecAnimate({ atoms, edges, triplets, gnn, mol }) {
 
             {/* Stress box indicator */}
             {showStress && (
-              <rect x={10} y={10} width={420} height={340} rx={10}
+              <rect x={4} y={69} width={367} height={287} rx={10}
                 fill="none" stroke={T.dn5} strokeWidth={2} strokeDasharray="8,4" opacity={0.5}>
                 <animate attributeName="stroke-dashoffset" from="24" to="0" dur="2s" repeatCount="indefinite" />
               </rect>
@@ -2492,7 +2495,7 @@ function SecAnimate({ atoms, edges, triplets, gnn, mol }) {
                     style={{ transition: "r 0.3s ease" }} />
                   <text x={cx} y={cy + 5} textAnchor="middle" fill={col} fontSize={14} fontWeight="500">{a.sym}</text>
                   {showEmbed && (
-                    <text x={cx} y={cy + r + 14} textAnchor="middle" fill={T.dn5} fontSize={12} fontWeight="500">
+                    <text x={Math.min(cx, 318)} y={cy + r + 14} textAnchor="middle" fill={T.dn5} fontSize={12} fontWeight="500">
                       h=[{EMBED[a.Z].map(v => v.toFixed(1)).join(",")}]
                     </text>
                   )}
@@ -2517,8 +2520,8 @@ function SecAnimate({ atoms, edges, triplets, gnn, mol }) {
             })}
 
             {/* Step label overlay */}
-            <rect x={10} y={318} width={224} height={32} rx={6} fill={`${tint(cur.color, "dd")}`} />
-            <text x={20} y={339} fill="var(--ch-on-accent)" fontSize={12.5} fontWeight="500">{cur.icon} {cur.label}</text>
+            <rect x={75} y={318} width={224} height={32} rx={6} fill={`${tint(cur.color, "dd")}`} />
+            <text x={187} y={339} textAnchor="middle" fill="var(--ch-on-accent)" fontSize={12.5} fontWeight="500">{cur.label}</text>
           </svg>
         </div>
 
@@ -2573,7 +2576,7 @@ function SecAnimate({ atoms, edges, triplets, gnn, mol }) {
           )}
 
           {/* Pipeline flow summary */}
-          <div style={{ background: T.surface, borderRadius: 8, padding: "10px 12px", border: `1px solid ${T.border}` }}>
+          <div style={{ background: T.surface, borderRadius: 10, padding: "16px 18px", border: `1px solid ${T.border}` }}>
             <div style={{ fontSize: 13, color: T.muted, fontWeight: 500, letterSpacing: 0.4, textTransform: "none", marginBottom: 6 }}>Pipeline flow</div>
             <div style={{ display: "flex", flexWrap: "wrap", gap: 3, alignItems: "center" }}>
               {STEPS.map((s, i) => (
@@ -2702,10 +2705,10 @@ function SecParams() {
           </div>
         </div>
         <div style={{ background: T.surface, borderRadius: 8, padding: 12, border: `1px solid ${T.border}`, margin: "10px 0", fontFamily: "monospace", fontSize: 13, lineHeight: 1.8, color: T.ink, textAlign: "left" }}>
-          <div>208 × 128 = 26,624  weight numbers</div>
-          <div style={{ marginLeft: 50 }}>128 =    128  bias numbers</div>
+          <div style={{ whiteSpace: "pre" }}>208 × 128 = 26,624  weight numbers</div>
+          <div style={{ marginLeft: "6ch", whiteSpace: "pre" }}>128 =    128  bias numbers</div>
           <div>+ BatchNorm numbers:  512</div>
-          <div style={{ borderTop: `1px solid ${T.border}`, marginTop: 4, padding: "5px 6px", color: T.dn4, fontWeight: 500 }}>
+          <div style={{ borderTop: `1px solid ${T.border}`, marginTop: 4, padding: "5px 0", color: T.dn4, fontWeight: 500 }}>
             Per block:  27,136
           </div>
         </div>
@@ -2727,10 +2730,10 @@ function SecParams() {
           </div>
         </div>
         <div style={{ background: T.surface, borderRadius: 8, padding: 12, border: `1px solid ${T.border}`, margin: "10px 0", fontFamily: "monospace", fontSize: 13, lineHeight: 1.8, color: T.ink, textAlign: "left" }}>
-          <div>240 × 128 = 30,720  weight numbers</div>
-          <div style={{ marginLeft: 50 }}>128 =    128  bias numbers</div>
+          <div style={{ whiteSpace: "pre" }}>240 × 128 = 30,720  weight numbers</div>
+          <div style={{ marginLeft: "6ch", whiteSpace: "pre" }}>128 =    128  bias numbers</div>
           <div>+ BatchNorm:          512</div>
-          <div style={{ borderTop: `1px solid ${T.border}`, marginTop: 4, padding: "5px 6px", color: T.dn4, fontWeight: 500 }}>
+          <div style={{ borderTop: `1px solid ${T.border}`, marginTop: 4, padding: "5px 0", color: T.dn4, fontWeight: 500 }}>
             Per block:  31,232
           </div>
         </div>
@@ -2793,20 +2796,20 @@ function SecParams() {
         </table>
 
         {/* Linear layer rule */}
-        <div style={{ padding: 12, marginBottom: 14 }}>
+        <div style={{ padding: "12px 0", marginBottom: 14 }}>
           <div style={{ fontSize: 13.5, color: T.dn2, fontWeight: 500, marginBottom: 6 }}>Why exactly those numbers?</div>
           <div style={dimText}>
             Every linear layer follows one simple rule:
           </div>
           <div style={{ fontFamily: "monospace", fontSize: 13, color: T.ink, margin: "8px 0", lineHeight: 1.8, textAlign: "left" }}>
             <div>parameters = (<span style={{ color: T.dn5 }}>input size</span> × <span style={{ color: T.dn3 }}>output size</span>) + <span style={{ color: T.dn1 }}>output size</span></div>
-            <div style={{ color: T.muted, marginLeft: 90 }}>└── weights ──┘            └── biases ┘</div>
+            <div style={{ color: T.muted, marginLeft: "13ch", whiteSpace: "pre" }}>└──────── weights ───────┘   └─ biases ┘</div>
           </div>
-          <div style={{ fontFamily: "monospace", fontSize: 13, color: T.muted, lineHeight: 1.8, marginTop: 8, textAlign: "left" }}>
+          <div style={{ fontFamily: "monospace", fontSize: 13, color: T.muted, lineHeight: 1.8, marginTop: 8, textAlign: "left", whiteSpace: "pre" }}>
             <div>Example: Linear(208, 128)</div>
             <div>weights = 208 × 128 = 26,624</div>
             <div>biases  =       128 =    128</div>
-            <div>total   =            <span style={{ color: T.dn4, fontWeight: 500 }}>26,752</span></div>
+            <div>total   =             <span style={{ color: T.dn4, fontWeight: 500 }}>26,752</span></div>
           </div>
           <div style={{ ...dimText, marginTop: 8 }}>
             That is it. No magic. Just multiply input size by output size and add the output size for biases.
@@ -2830,7 +2833,7 @@ function SecParams() {
                   borderRadius: 4, transition: "width 0.3s"
                 }} />
               </div>
-              <div style={{ width: 228, flexShrink: 0, fontFamily: "monospace", fontSize: 12.5, color: T.muted, textAlign: "right" }}>
+              <div style={{ width: 290, flexShrink: 0, whiteSpace: "nowrap", fontFamily: "monospace", fontSize: 12.5, color: T.muted, textAlign: "right" }}>
                 {c.params} ({c.short})
               </div>
             </div>
@@ -2942,8 +2945,8 @@ function SecEquivariance() {
               { prop: "Force on Ti", before: "F = (0.12, -0.08, 0.0) eV/Å", after: "F = (0.08, 0.12, 0.0) eV/Å", type: "Equivariant", color: T.dn3 },
               { prop: "Stress σ_xx", before: "σ_xx = 2.1 kBar", after: "σ_yy = 2.1 kBar", type: "Equivariant", color: T.dn4 },
             ].map(row => (
-              <div key={row.prop} style={{ marginBottom: 6, padding: "6px 10px",
-                fontFamily: "monospace", fontSize: 12 }}>
+              <div key={row.prop} style={{ marginBottom: 6, padding: "6px 10px", background: T.surface, borderRadius: 6,
+                fontFamily: "monospace", fontSize: 12, whiteSpace: "pre-wrap" }}>
                 <div style={{ fontWeight: 500, color: row.color }}>{fx(row.prop)} ({row.type})</div>
                 <div>Before: {fx(row.before)}</div>
                 <div>After:  {fx(row.after)}</div>
@@ -3157,7 +3160,8 @@ function SecLongRange() {
               { feature: "6 message passing layers", detail: <>Information propagates <span>6 × 7 Å = 42 Å</span> effective range through multi-hop passing</> },
               { feature: "Training on charged defects", detail: "Model learns charge-dependent energy corrections from DFT data directly" },
             ].map(f => (
-              <div key={f.feature} style={{ marginBottom: 6, padding: "6px 10px",
+              <div key={f.feature} style={{ marginBottom: 6, padding: "8px 10px", borderRadius: 6,
+                background: tint(T.dn2, "08"), border: `1px solid ${tint(T.dn2, "18")}`,
                 fontSize: 14.5 }}>
                 <strong style={{ color: T.dn2 }}>{f.feature}</strong>
                 <div style={{ fontSize: 16.5, lineHeight: 1.78, color: T.muted }}>{f.detail}</div>
@@ -3350,7 +3354,7 @@ function SecDefectNet() {
               ))}
             </div>
             {layer === "overview" && (
-              <div style={{ fontFamily: "monospace", fontSize: 12.5, lineHeight: 1.8, background: T.surface, borderRadius: 6, padding: "10px 14px", border: `1px solid ${T.border}`, textAlign: "left" }}>
+              <div style={{ fontFamily: "monospace", fontSize: 12.5, lineHeight: 1.8, background: T.surface, borderRadius: 6, padding: "10px 14px", border: `1px solid ${T.border}`, textAlign: "left", whiteSpace: "pre-wrap" }}>
                 Input: crystal structure + charge + functional<br/>
                 ↓<br/>
                 Atom Embedding (128-dim) + Global Conditioning<br/>
@@ -3545,10 +3549,10 @@ function Plot({ data, xMin, xMax, yMin, yMax, color, markerX, width=400, height=
     .filter(([x,y]) => x >= xMin && x <= xMax && y >= yMin && y <= yMax)
     .map(([x,y]) => `${toSX(x).toFixed(1)},${toSY(y).toFixed(1)}`).join(" ");
 
-  const markerSX = markerX != null ? toSX(markerX) : null;
+  const markerSX = markerX != null ? toSX(clamp(markerX, xMin, xMax)) : null;
 
   const xTicks = 5;
-  const yTicks = 4;
+  const yTicks = H < 60 ? 2 : 4;
 
   return (
     <svg viewBox={`0 0 ${width} ${height}`} style={{ display:"block", width:"100%", maxWidth: Math.min(540, Math.round(width * 1.18)), height:"auto", background: T.surface, borderRadius: 8, border:`1px solid ${T.border}` }}>
@@ -3564,7 +3568,7 @@ function Plot({ data, xMin, xMax, yMin, yMax, color, markerX, width=400, height=
         return (
           <g key={i}>
             <line x1={sx} y1={pad.t+H} x2={sx} y2={pad.t+H+4} stroke={T.dim} strokeWidth={1}/>
-            <text x={sx} y={pad.t+H+17} textAnchor="middle" fill={T.muted} fontSize={12}>{v.toFixed(1)}</text>
+            <text x={sx} y={pad.t+H+17} textAnchor="middle" fill={T.muted} fontSize={12}>{Math.abs(xMax - xMin) >= 50 ? v.toFixed(0) : v.toFixed(1)}</text>
           </g>
         );
       })}
@@ -3574,11 +3578,11 @@ function Plot({ data, xMin, xMax, yMin, yMax, color, markerX, width=400, height=
         return (
           <g key={i}>
             <line x1={pad.l-4} y1={sy} x2={pad.l} y2={sy} stroke={T.dim} strokeWidth={1}/>
-            <text x={pad.l-6} y={sy+4} textAnchor="end" fill={T.muted} fontSize={12}>{v.toFixed(1)}</text>
+            <text x={pad.l-6} y={sy+4} textAnchor="end" fill={T.muted} fontSize={12}>{(Math.abs(v) < 1e-9 ? 0 : v).toFixed((yMax-yMin)/yTicks >= 1 ? 1 : Math.min(4, Math.ceil(-Math.log10((yMax-yMin)/yTicks)) + 1))}</text>
           </g>
         );
       })}
-      <text x={pad.l+W/2} y={height-6} textAnchor="middle" fill={T.muted} fontSize={12.5}>{svgFx(xLabel)}</text>
+      <text x={pad.l+W/2} y={height-10} textAnchor="middle" fill={T.muted} fontSize={12.5}>{svgFx(xLabel)}</text>
       <text x={14} y={pad.t+H/2} textAnchor="middle" fill={T.muted} fontSize={12.5}
         transform={`rotate(-90, 14, ${pad.t+H/2})`}>{svgFx(yLabel)}</text>
       {extra.map(({pts:ep, color:ec, dash}, i) => (
@@ -3638,8 +3642,7 @@ function CalcRow({ eq, result, color }) {
   return (
     <div style={{ display:"flex", alignItems:"center", gap:8, marginBottom:4, fontSize:13 }}>
       <span style={{ color:T.muted, fontFamily:"monospace", flex:1 }}>{fx(eq)}</span>
-      <span style={{ color: T.muted }}>=</span>
-      <span style={{ color:color||T.ink, fontWeight:500, fontFamily:"monospace", minWidth:70, textAlign:"right" }}>{fx(result)}</span>
+      {result !== "" && <span style={{ color:color||T.ink, fontWeight:500, fontFamily:"monospace", minWidth:70, textAlign:"right" }}><span style={{ color: T.muted, fontWeight:400 }}>= </span>{fx(result)}</span>}
     </div>
   );
 }
@@ -3734,7 +3737,7 @@ function AngleSection() {
   });
 
   // SVG angle picture
-  const cx=70, cy=100, r1=55;
+  const cx=70, cy=75, r1=55;
   const ang1 = -140 * Math.PI/180;
   const ang2 = ang1 + toRad(theta);
   const ax1 = cx + r1*Math.cos(ang1), ay1 = cy + r1*Math.sin(ang1);
@@ -3774,7 +3777,7 @@ function AngleSection() {
             <circle cx={ax2} cy={ay2} r={14} fill={tint(T.ff_vdw, "33")} stroke={T.ff_vdw} strokeWidth={2}/>
             <text x={ax2} y={ay2+4} textAnchor="middle" fill={T.ff_vdw} fontSize={12} fontWeight="500">Te</text>
             <text x={196} y={32} fill={T.gold} fontSize={13.5} fontWeight="500">θ={theta.toFixed(1)}°</text>
-            <text x={196} y={52} fill={T.muted} fontSize={12}>dashed = θ₀={theta0.toFixed(0)}°</text>
+            <text x={196} y={52} fill={T.muted} fontSize={12}>dashed = θ₀={theta0.toFixed(1)}°</text>
           </svg>
         </div>
         <div style={{ flex:1, minWidth:200 }}>
@@ -3843,16 +3846,16 @@ function VdwSection() {
 
   const yMax = eps*3, yMin = -eps*1.5;
 
-  const repPts = rep.filter(([,y])=>y<yMax).map(([x,y])=>{
-    const W2=340, pad={l:44,r:12,t:12,b:30};
+  const repPts = rep.filter(([x,y])=>y<yMax && x<=sig*2.35).map(([x,y])=>{
+    const W2=340, pad={l:64,r:24,t:16,b:44};
     const WW=W2-pad.l-pad.r, HH=170-pad.t-pad.b;
-    const xMin=sig*0.85, xMax=sig*3.35;
+    const xMin=sig*0.85, xMax=sig*2.35;
     return `${pad.l+((x-xMin)/(xMax-xMin))*WW},${pad.t+HH-((y-yMin)/(yMax-yMin))*HH}`;
   }).join(" ");
-  const attPts = att.map(([x,y])=>{
-    const W2=340, pad={l:44,r:12,t:12,b:30};
+  const attPts = att.filter(([x])=>x<=sig*2.35).map(([x,y])=>{
+    const W2=340, pad={l:64,r:24,t:16,b:44};
     const WW=W2-pad.l-pad.r, HH=170-pad.t-pad.b;
-    const xMin=sig*0.85, xMax=sig*3.35;
+    const xMin=sig*0.85, xMax=sig*2.35;
     return `${pad.l+((x-xMin)/(xMax-xMin))*WW},${pad.t+HH-((y-yMin)/(yMax-yMin))*HH}`;
   }).join(" ");
 
@@ -3861,25 +3864,25 @@ function VdwSection() {
       <div style={{ background: "var(--paper-2)", border: "1.5px solid color-mix(in srgb, var(--ch-accent) 20%, transparent)", borderRadius: 10, padding: "12px 16px", marginBottom: 14 }}>
         <div style={{ fontSize: 14.5, fontWeight: 500, color: "var(--ch-accent)", marginBottom: 4 }}>Simple Analogy</div>
         <div style={{ fontSize: 14.5, lineHeight: 1.8, color: T.ink }}>
-          Imagine two people on a dance floor. From far away they gently attract each other (want to socialize). As they get close there is a comfortable personal-space distance where both are happiest — that is the <strong>energy minimum</strong> (σ). But if you shove them even closer, they push back hard because nobody likes their personal bubble invaded. The <strong>Lennard-Jones potential</strong> captures exactly this: gentle long-range attraction (London dispersion, the r⁶ term) and violent short-range repulsion when electron clouds overlap (the r¹² wall).
+          Imagine two people on a dance floor. From far away they gently attract each other (want to socialize). As they get close there is a comfortable personal-space distance where both are happiest — that is the <strong>energy minimum</strong> (r<sub>min</sub> ≈ 1.12σ). But if you shove them even closer, they push back hard because nobody likes their personal bubble invaded. The <strong>Lennard-Jones potential</strong> captures exactly this: gentle long-range attraction (London dispersion, the r⁶ term) and violent short-range repulsion when electron clouds overlap (the r¹² wall).
         </div>
       </div>
       <div style={{ display:"flex", gap:18, flexWrap:"wrap" }}>
         <div style={{ flex:"0 0 350px" }}>
-          <Plot data={curve} xMin={sig*0.85} xMax={sig*3.35} yMin={yMin} yMax={yMax}
+          <Plot data={curve} xMin={sig*0.85} xMax={sig*2.35} yMin={yMin} yMax={yMax}
             color={T.ff_vdw} markerX={r} width={340} height={170} xLabel="r (Å)" yLabel="U (eV)"
             extra={[
               {pts:repPts, color:T.ff_bond, dash:"4 3"},
               {pts:attPts, color:T.ff_coul, dash:"4 3"},
             ]}/>
-          <div style={{ marginTop:6, fontSize:12.5, color:T.muted, display:"flex", gap:16, padding:"0 8px" }}>
+          <div style={{ marginTop:6, fontSize:12.5, color:T.muted, display:"flex", gap:16, padding:"0 8px", justifyContent:"center" }}>
             <span>── <span style={{color:T.ff_vdw}}>Total U</span></span>
             <span>- - <span style={{color:T.ff_bond}}>Repulsive r¹²</span></span>
             <span>- - <span style={{color:T.ff_coul}}>Attractive r⁶</span></span>
           </div>
         </div>
         <div style={{ flex:1, minWidth:200 }}>
-          <SliderRow label="r — distance" value={r} min={sig*0.85} max={sig*3.3} step={0.01}
+          <SliderRow label="r — distance" value={r} min={sig*0.85} max={sig*2.3} step={0.01}
             onChange={setR} color={T.ff_vdw} unit=" Å"/>
           <SliderRow label="ε — well depth (attraction)" value={eps} min={0.001} max={0.05} step={0.001}
             onChange={setEps} color={T.ff_vdw} unit=" eV" format={v=>v.toFixed(4)}/>
@@ -3947,7 +3950,7 @@ function CoulombSection() {
       </div>
       <div style={{ display:"flex", gap:18, flexWrap:"wrap" }}>
         <div style={{ flex:"0 0 350px" }}>
-          <Plot data={curve} xMin={0.5} xMax={10} yMin={clamp(yMin,-20,0)-0.5} yMax={clamp(yMax,0,20)+0.5}
+          <Plot data={curve} xMin={0.5} xMax={10} yMin={clamp(yMax,0,20) > 5 ? -clamp(yMax,0,20)/3 : clamp(yMin,-20,0)} yMax={clamp(yMin,-20,0) < -5 ? -clamp(yMin,-20,0)/3 : clamp(yMax,0,20)}
             color={T.ff_coul} markerX={r} width={340} height={180} xLabel="r (Å)" yLabel="U (eV)"/>
         </div>
         <div style={{ flex:1, minWidth:200 }}>
@@ -3966,7 +3969,7 @@ function CoulombSection() {
             </div>
           </div>
           <div style={{ marginBottom:12 }}>
-            <div style={{ fontSize:13, color:T.muted, marginBottom:6 }}>qⱼ — charge on atom j</div>
+            <div style={{ fontSize:13, color:T.muted, marginBottom:6 }}>{fx("q_j — charge on atom j")}</div>
             <div style={{ display:"flex", gap:6 }}>
               {[-2,-1,0,+1,+2].map(v=>(
                 <button key={v} onClick={()=>setQj(v)} style={{
@@ -4001,7 +4004,7 @@ function CoulombSection() {
       <div style={{ marginTop:10, fontSize:14.5, color:T.muted, lineHeight:1.8,
         background:T.surface, padding:10, borderRadius:8, border:`1px solid ${T.border}` }}>
         <strong style={{color:T.ink}}>Long-range force between charged atoms.</strong>
-        Falls off as 1/r — much slower than vdW (1/r⁶). Still significant at 100 Å!
+        {" "}Falls off as 1/r — much slower than vdW (1/r⁶). Still significant at 100 Å!
         <br/><strong style={{color:T.ff_coul}}>Sign rule:</strong> same charges (+×+ or −×−) → U positive → repel.
         Opposite (+×−) → U negative → attract.
       </div>
@@ -4028,7 +4031,7 @@ function DihedralSection() {
   });
 
   // 4-atom torsion SVG
-  const cx=170, cy=75;
+  const cx=160, cy=75;
   const phiR = toRad(phi);
   // atoms along z-axis, dihedral is view from the end
   const r=45;
@@ -4056,9 +4059,9 @@ function DihedralSection() {
             color={T.ff_dih} markerX={phi} width={340} height={170} xLabel="ϕ (degrees)" yLabel="U (eV)"/>
 
           {/* 4-atom side + end view */}
-          <svg viewBox="0 0 360 156" style={{ marginTop:6, background:T.surface, borderRadius:8, border:`1px solid ${T.border}`, display:"block", width:"100%", maxWidth:414 }}>
+          <svg viewBox="49 14 340 142" style={{ marginTop:6, background:T.surface, borderRadius:8, border:`1px solid ${T.border}`, display:"block", width:"100%", maxWidth:414 }}>
             {/* side view */}
-            <text x={85} y={18} textAnchor="middle" fill={T.muted} fontSize={12}>Side view</text>
+            <text x={cx} y={32} textAnchor="middle" fill={T.muted} fontSize={12}>Side view</text>
             {[[atom1, atom2, 2], [atom2, atom3, 2.5], [atom3, atom4, 2]].map(([a, b, sw], idx) => {
               const dx = b[0] - a[0], dy = b[1] - a[1], len = Math.hypot(dx, dy) || 1;
               const padR = 15;
@@ -4081,7 +4084,7 @@ function DihedralSection() {
             ))}
 
             {/* end view — looking down C2-C3 */}
-            <text x={272} y={18} textAnchor="middle" fill={T.muted} fontSize={12}>End view</text>
+            <text x={272} y={32} textAnchor="middle" fill={T.muted} fontSize={12}>End view</text>
             <circle cx={272} cy={82} r={32} fill="none" stroke={T.dim} strokeWidth={1} strokeDasharray="3 3"/>
             {/* C4 fixed at bottom (back bond, r=48) terminated cleanly outside C2 and C4 */}
             <line x1={272} y1={82+9} x2={272} y2={82+48-13}
@@ -4112,7 +4115,7 @@ function DihedralSection() {
           <SliderRow label="n — hills per 360°" value={n} min={1} max={6} step={1}
             onChange={setN} color={T.ff_dih} unit="" format={v=>v.toFixed(0)}/>
           <SliderRow label="kₙ — barrier height" value={kn} min={0.01} max={1.0} step={0.01}
-            onChange={setKn} color={T.ff_dih} unit=" eV/mol"/>
+            onChange={setKn} color={T.ff_dih} unit=" eV"/>
           <SliderRow label="δₙ — phase shift" value={delta} min={0} max={180} step={5}
             onChange={setDelta} color={T.ff_dih} unit="°" format={v=>v.toFixed(0)}/>
 
@@ -4179,7 +4182,7 @@ function MorseSection() {
   const yMax = De*1.3, yMin = -0.2;
 
   const harmPts = harmCurve.filter(([,y])=>y<yMax).map(([x,y])=>{
-    const W2=340,pad={l:44,r:12,t:12,b:30};
+    const W2=340,pad={l:64,r:24,t:16,b:44};
     const WW=W2-pad.l-pad.r,HH=180-pad.t-pad.b;
     const xMin=r0*0.5,xMax=r0*3.0;
     return `${pad.l+((x-xMin)/(xMax-xMin))*WW},${pad.t+HH-((y-yMin)/(yMax-yMin))*HH}`;
@@ -4198,7 +4201,7 @@ function MorseSection() {
           <Plot data={morseCurve} xMin={r0*0.5} xMax={r0*3.0} yMin={yMin} yMax={yMax}
             color={T.ff_morse} markerX={r} width={340} height={180} xLabel="r (Å)" yLabel="U (eV)"
             extra={[{pts:harmPts, color:T.ff_bond, dash:"5 3"}]}/>
-          <div style={{ marginTop:6, fontSize:12.5, color:T.muted, display:"flex", gap:16, padding:"0 8px" }}>
+          <div style={{ marginTop:6, fontSize:12.5, color:T.muted, display:"flex", gap:16, padding:"0 8px", justifyContent:"center" }}>
             <span>── <span style={{color:T.ff_morse}}>Morse (real)</span></span>
             <span>- - <span style={{color:T.ff_bond}}>Harmonic (wrong at large r)</span></span>
           </div>
@@ -4328,7 +4331,7 @@ function FittingSection() {
               </g>
             ))}
             {/* Y ticks */}
-            {[-0.02, 0, 0.02, 0.05, 0.10, 0.15].map(v => (
+            {[-0.02, 0, 0.05, 0.10, 0.15].map(v => (
               <g key={v}>
                 <line x1={pad.l - 4} y1={toSY(v)} x2={pad.l} y2={toSY(v)} stroke={T.dim} strokeWidth={1} />
                 <text x={pad.l - 6} y={toSY(v) + 4} textAnchor="end" fill={T.muted} fontSize={12}>{v.toFixed(2)}</text>
@@ -4355,7 +4358,7 @@ function FittingSection() {
               );
             })}
           </svg>
-          <div style={{ marginTop: 6, fontSize: 12.5, color: T.muted, display: "flex", gap: 16, padding: "0 8px" }}>
+          <div style={{ marginTop: 6, fontSize: 12.5, color: T.muted, display: "flex", gap: 16, padding: "0 8px", justifyContent: "center" }}>
             <span>── <span style={{ color: T.ff_fit }}>LJ curve (your ε, σ)</span></span>
             <span><span style={{ color: T.eo_cond }}>●</span> DFT reference data</span>
             <span style={{ color: T.ff_bond }}>| residuals</span>
@@ -4812,8 +4815,8 @@ function ReaxFFSection() {
 
   // ReaxFF bond order: BO = exp(a1*(r/r0)^a2)
   const r0_sig = 1.54; // C-C single bond
-  const a1 = -34.0;
-  const a2 = 6.0;
+  const a1 = -0.08;
+  const a2 = 8.0;
 
   const boFromR = (rr) => Math.exp(a1 * Math.pow(rr / r0_sig, a2));
   const N = 120;
@@ -4914,10 +4917,10 @@ function ReaxFFSection() {
       <div style={{ display:"flex", gap:18, flexWrap:"wrap" }}>
         <div style={{ flex:"0 0 350px" }}>
           <div style={{ fontSize:13.5, fontWeight:500, color:T.eo_e, marginBottom:4 }}>Bond Order vs Distance (C−C)</div>
-          <Plot data={boCurve} xMin={0.8} xMax={3.3} yMin={0} yMax={1.5}
+          <Plot data={boCurve} xMin={0.8} xMax={3.3} yMin={0} yMax={1.2}
             color={T.eo_e} width={340} height={150} xLabel="r (Å)" yLabel="Bond Order"/>
           <div style={{ fontSize:14, color:T.muted, marginTop:4, lineHeight:1.75 }}>
-            At <span>r = 1.54 Å</span> (single bond), BO ≈ 1.0. At <span>r = 1.34 Å</span>, BO ≈ 2.0 (double). Beyond 2.5 Å, <span>BO → 0</span> (bond broken).
+            The curve shows the σ part only: at <span>r = 1.54 Å</span> (single bond) it is ≈ 0.9. At <span>r = 1.34 Å</span> the π term adds about one more, so the full BO ≈ 2 (double). Beyond 2.5 Å, <span>BO → 0</span> (bond broken).
           </div>
           <div style={{ marginTop:8, fontSize:13.5, fontWeight:500, color:T.eo_core, marginBottom:4 }}>Bond Energy vs Bond Order</div>
           <Plot data={bondCurve} xMin={0} xMax={2.5} yMin={-5} yMax={0.5}
@@ -5094,7 +5097,7 @@ function ReaxFFTrainingSection() {
           {[
             { name:"Single-Parameter\nParabolic", color:T.eo_e, how:"Original van Duin method. Vary ONE parameter at a time while fixing all others. Fit a parabola to 3 points → find minimum. Cycle through all parameters repeatedly.", pros:"Simple, intuitive, easy to debug", cons:"Very slow convergence. Gets stuck in local minima. Cannot find correlated parameters.", best:"Initial rough fitting, fine-tuning" },
             { name:"CMA-ES\n(Covariance Matrix)", color:T.eo_core, how:"Evolutionary strategy. Maintains a population of parameter sets. Learns correlations between parameters via covariance matrix. Samples new populations from multivariate Gaussian.", pros:"Handles correlations. Good global search. Robust to noise.", cons:"Slow for >100 parameters. Requires many function evaluations.", best:"Medium-sized parameter sets (50-200)" },
-            { name:"Genetic Algorithm\n/ Differential Evol.", color:T.eo_valence, how:"Maintain population of candidate solutions. Apply mutation, crossover, selection. Fittest survive. Can run in parallel. OGOLEM and GARFfield are popular tools.", pros:"Embarrassingly parallel. Good exploration. Works with discrete params.", cons:"Many hyperparameters. Can be wasteful. Slow fine-tuning.", best:"Large parameter sets (200-1000+)" },
+            { name:"Genetic / Diff. Evolution", color:T.eo_valence, how:"Maintain population of candidate solutions. Apply mutation, crossover, selection. Fittest survive. Can run in parallel. OGOLEM and GARFfield are popular tools.", pros:"Embarrassingly parallel. Good exploration. Works with discrete params.", cons:"Many hyperparameters. Can be wasteful. Slow fine-tuning.", best:"Large parameter sets (200-1000+)" },
           ].map((item, i) => (
             <div key={i} style={{ background:T.panel, border:`1px solid ${tint(item.color, "33")}`,  borderRadius:6, padding:"8px 10px" }}>
               <div style={{ fontSize:13.5, fontWeight:500, color:item.color, marginBottom:4 }}>{item.name.split("\n").join(" ")}</div>
@@ -5137,7 +5140,19 @@ function ReaxFFTrainingSection() {
           <svg viewBox="0 0 380 220" style={{ display:"block", background:T.surface, borderRadius:8, border:`1px solid ${T.border}`, width:"100%", maxWidth:437 }}>
             <line x1={50} y1={14} x2={50} y2={180} stroke={T.dim} strokeWidth={1}/>
             <line x1={50} y1={180} x2={360} y2={180} stroke={T.dim} strokeWidth={1}/>
-            <text x={205} y={206} textAnchor="middle" fill={T.muted} fontSize={12.5}>r (Å)</text>
+            <text x={205} y={214} textAnchor="middle" fill={T.muted} fontSize={12.5}>r (Å)</text>
+            {[1.0, 1.5, 2.0, 2.5, 3.0].map(v => (
+              <g key={`xt-${v}`}>
+                <line x1={50 + ((v - 1.0) / 2.0) * 310} y1={180} x2={50 + ((v - 1.0) / 2.0) * 310} y2={184} stroke={T.dim} strokeWidth={1}/>
+                <text x={50 + ((v - 1.0) / 2.0) * 310} y={196} textAnchor="middle" fill={T.muted} fontSize={12}>{v.toFixed(1)}</text>
+              </g>
+            ))}
+            {[-5, -4, -3, -2, -1, 0].map(v => (
+              <g key={`yt-${v}`}>
+                <line x1={46} y1={14 + 166 - ((v + 5) / 5.5) * 166} x2={50} y2={14 + 166 - ((v + 5) / 5.5) * 166} stroke={T.dim} strokeWidth={1}/>
+                <text x={44} y={14 + 166 - ((v + 5) / 5.5) * 166 + 4} textAnchor="end" fill={T.muted} fontSize={12}>{v}</text>
+              </g>
+            ))}
             <text x={16} y={97} textAnchor="middle" fill={T.muted} fontSize={12.5} transform="rotate(-90, 16, 97)">E (eV)</text>
             {dftPts.map(([x, y], i) => {
               const sx = 50 + ((x - 1.0) / 2.0) * 310;
@@ -5184,8 +5199,8 @@ function ReaxFFTrainingSection() {
                 </g>
               ))}
               <defs><marker id="arrowFF" viewBox="0 0 10 10" refX={8} refY={5} markerWidth={6} markerHeight={6} orient="auto"><path d="M 0 0 L 10 5 L 0 10 z" fill={T.dim}/></marker></defs>
-              <path d="M 404 79 L 404 96 L 56 96 L 56 79" fill="none" stroke={T.dim} strokeWidth={1.2} strokeDasharray="4 3"/>
-              <text x={230} y={114} textAnchor="middle" fill={T.muted} fontSize={12}>iterate until converged</text>
+              <path d="M 404 79 L 404 96 L 172 96 L 172 82" fill="none" stroke={T.dim} strokeWidth={1.2} strokeDasharray="4 3" markerEnd="url(#arrowFF)"/>
+              <text x={288} y={114} textAnchor="middle" fill={T.muted} fontSize={12}>iterate until converged</text>
             </svg>
           </div>
         </div>
@@ -5233,7 +5248,7 @@ function ReaxFFTrainingSection() {
         <strong style={{color:T.eo_cond}}>Available Training Tools:</strong>
         <br/><span style={{color:T.ink}}>Paratec/trainReaxFF:</span> Original van Duin single-parameter parabolic search (Fortran). The oldest and most widely used.
         <br/><span style={{color:T.ink}}>GARFfield:</span> Genetic algorithm-based fitting by Mueller et al. Good for large parameter spaces. Parallelizable.
-        <br/><span style={{color:T.ink}}>Ogolem:</span> Global optimization framework (genetic algorithm + local optimization). Used for complex multi-element systems.
+        <br/><span style={{color:T.ink}}>OGOLEM:</span> Global optimization framework (genetic algorithm + local optimization). Used for complex multi-element systems.
         <br/><span style={{color:T.ink}}>AMS/ReaxFF:</span> Commercial tool (SCM Amsterdam) with GUI-based training, CMA-ES optimizer, and automated training set generation.
         <br/><span style={{color:T.ink}}>ReaxFF-LAMMPS:</span> Free implementation in LAMMPS. Training done externally, simulation in LAMMPS with <code>pair_style reaxff</code>.
       </div>
@@ -5346,7 +5361,7 @@ function SNAPMTPACESection() {
     const toY = v => H - pad - ((v - mn) / (mx - mn)) * (H - 2 * pad);
     return (
       <div style={{ textAlign: "center" }}>
-        <svg viewBox={`0 0 ${W} ${H}`} style={{ width: "100%", maxWidth: 241, background: T.surface, borderRadius: 6, border: `1px solid ${T.border}` }}>
+        <svg viewBox={`0 23 ${W - 24} ${H - 23}`} style={{ width: "100%", maxWidth: 241, background: T.surface, borderRadius: 6, border: `1px solid ${T.border}` }}>
           <line x1={pad} y1={H - pad} x2={W - pad} y2={pad} stroke={T.dim} strokeWidth={1} strokeDasharray="4 3" />
           {dftConfigs.map((c, i) => (
             <g key={i}>
@@ -5401,9 +5416,9 @@ function SNAPMTPACESection() {
 
       <div style={{ display: "flex", gap: 18, flexWrap: "wrap" }}>
         {/* Left: animated local environment */}
-        <div style={{ flex: "0 0 220px" }}>
+        <div style={{ flex: "0 0 270px" }}>
           <div style={{ fontSize: 13, color: T.muted, marginBottom: 4, letterSpacing: 0.4 }}>Local atomic environment</div>
-          <svg viewBox="0 0 220 225" style={{ display: "block", background: T.surface, borderRadius: 8, border: `1px solid ${T.border}`, width: "100%", maxWidth: 253 }}>
+          <svg viewBox="26 12 168 213" style={{ display: "block", background: T.surface, borderRadius: 8, border: `1px solid ${T.border}`, width: "100%", maxWidth: 253 }}>
             <circle cx={cx0} cy={cy0} r={72} fill="none" stroke={activeInfo.color} strokeWidth={1} strokeDasharray="4 3" opacity={0.4} />
             <text x={cx0 + 50} y={cy0 - 68} fill={T.muted} fontSize={12}>{svgFx("r_cut")}</text>
             {Array.from({ length: nNeighbors }, (_, k) => {
@@ -5532,7 +5547,7 @@ function SNAPMTPACESection() {
                 <thead>
                   <tr style={{ borderBottom: `2px solid ${T.border}` }}>
                     {["Config", "B₀", "B₁", "B₂", "E_DFT", "E_pred", "Error"].map(h => (
-                      <th key={h} style={{ padding: "4px 5px", textAlign: "right", color: T.muted, fontWeight: 500 }}>{fx(h)}</th>
+                      <th key={h} style={{ padding: "4px 5px", textAlign: h === "Config" ? "left" : "right", color: T.muted, fontWeight: 500 }}>{fx(h)}</th>
                     ))}
                   </tr>
                 </thead>
@@ -5587,7 +5602,7 @@ function SNAPMTPACESection() {
                 <thead>
                   <tr style={{ borderBottom: `2px solid ${T.border}` }}>
                     {["Config", "B₀", "B₁", "B₂", "B₃", "E_DFT", "E_pred", "Error"].map(h => (
-                      <th key={h} style={{ padding: "4px 4px", textAlign: "right", color: T.muted, fontWeight: 500 }}>{fx(h)}</th>
+                      <th key={h} style={{ padding: "4px 4px", textAlign: h === "Config" ? "left" : "right", color: T.muted, fontWeight: 500 }}>{fx(h)}</th>
                     ))}
                   </tr>
                 </thead>
@@ -5646,7 +5661,7 @@ function SNAPMTPACESection() {
                 <thead>
                   <tr style={{ borderBottom: `2px solid ${T.border}` }}>
                     {["Config", "A₀", "A₁", "A₂", "A₃", "A₄", "E_DFT", "E_pred", "Error"].map(h => (
-                      <th key={h} style={{ padding: "4px 3px", textAlign: "right", color: T.muted, fontWeight: 500 }}>{fx(h)}</th>
+                      <th key={h} style={{ padding: "4px 3px", textAlign: h === "Config" ? "left" : "right", color: T.muted, fontWeight: 500 }}>{fx(h)}</th>
                     ))}
                   </tr>
                 </thead>
@@ -5808,7 +5823,7 @@ function CompareSection() {
               {termRows.map((row,i)=>(
                 <tr key={i} style={{ borderBottom:`1px solid ${T.border}`, background: i%2===0?T.surface:T.panel }}>
                   <td style={{ padding:"8px 10px", color:row.color, fontWeight:500 }}>{row.name}</td>
-                  <td style={{ padding:"8px 10px", fontFamily: "'IBM Plex Mono', ui-monospace, monospace", color:T.ink, fontSize:12 }}>{row.formula}</td>
+                  <td style={{ padding:"8px 10px", fontFamily: "'IBM Plex Mono', ui-monospace, monospace", color:T.ink, fontSize:12 }}>{fx(row.formula)}</td>
                   <td style={{ padding:"8px 10px", color:T.muted }}>{row.atoms}</td>
                   <td style={{ padding:"8px 10px", color:T.ink }}>{row.captures}</td>
                   <td style={{ padding:"8px 10px", color:T.muted, fontStyle:"italic" }}>{row.fails}</td>
@@ -5977,8 +5992,8 @@ const mathBlock = {
 
 const Frac = ({ n, d, color, size }) => (
   <span style={{ display: "inline-flex", flexDirection: "column", alignItems: "center", verticalAlign: "middle", margin: "0 3px", color: color || "inherit", fontSize: size || "inherit" }}>
-    <span style={{ borderBottom: `1.5px solid ${color || T.ink}`, padding: "0 5px 2px", lineHeight: 1.2, fontSize: "0.82em" }}>{n}</span>
-    <span style={{ padding: "2px 5px 0", lineHeight: 1.2, fontSize: "0.82em" }}>{d}</span>
+    <span style={{ borderBottom: `1.5px solid ${color || T.ink}`, padding: "0 5px 2px", lineHeight: 1.2, fontSize: "max(0.9em, 13.5px)" }}>{n}</span>
+    <span style={{ padding: "2px 5px 0", lineHeight: 1.2, fontSize: "max(0.9em, 13.5px)" }}>{d}</span>
   </span>
 );
 
@@ -6059,6 +6074,12 @@ function DFTFAQSection() {
 
       {/* 1. Why doesn't electron fall */}
       <FAQAccordion title={"Q1. Why doesn’t the electron fall into the nucleus?"} color={D.main} isOpen={openQ === "Q1"} onClick={() => toggle("Q1")}>
+          <div style={{ display: "flex", flexDirection: "column", gap: 8, marginBottom: 12 }}>
+          <div style={{ background: "var(--paper-2)", border: "1.5px solid color-mix(in srgb, var(--ch-accent) 19%, transparent)", borderRadius: 10, padding: "12px 16px", marginBottom: 10 }}>
+            <div style={{ fontSize: 13.5, fontWeight: 500, color: "var(--ch-accent-2)", marginBottom: 4 }}>Simple English</div>
+            <div style={{ fontSize: 14.5, lineHeight: 1.8, color: T.ink }}>Think of it like a ball on a hill: the electron wants to roll toward the nucleus (attraction), but quantum mechanics says the closer it gets, the more it bounces around (kinetic energy). It finds a sweet spot where these balance — that's the atom's size.</div>
+          </div>
+          </div>
         <div style={{ fontSize: 14.5, lineHeight: 1.8, color: T.ink }}>
           Classical physics says opposite charges should collapse together. But quantum mechanics says electrons are waves. Confining a wave to a tiny space requires enormous kinetic energy (Heisenberg uncertainty principle). The electron settles where attraction balances the kinetic cost of confinement.
         </div>
@@ -6079,37 +6100,33 @@ function DFTFAQSection() {
           {/* Zero line */}
           <line x1={56} y1={76} x2={396} y2={76} stroke="var(--muted)" strokeWidth={0.5} strokeDasharray="4,4" />
           <text x={402} y={80} fontSize={12} fill="var(--muted)">0</text>
-          {/* Kinetic (1/r²) */}
+          {/* Kinetic (1/r²), hydrogen units ρ = r / a₀, E in eV */}
           <polyline fill="none" stroke={D.main} strokeWidth={2} opacity={0.8}
-            points={Array.from({length: 50}, (_, i) => {
-              const r = 0.3 + i * 0.09;
+            points={Array.from({length: 240}, (_, i) => {
+              const r = 0.15 + i * 0.02;
               const x = 56 + (r / 5) * 340;
-              const ek = 13.6 / (r * r) * 0.4;
-              const y = Math.max(38, 76 - ek * 2.5);
-              return `${x},${y}`;
-            }).join(" ")} />
+              const ek = 13.6 / Math.pow(r / 0.529, 2);
+              return [x, 76 - ek * 2.5];
+            }).filter(([, y]) => y >= 38).map(([x, y]) => `${x},${y}`).join(" ")} />
           {/* Coulomb (-1/r) */}
           <polyline fill="none" stroke={D.warn} strokeWidth={2} opacity={0.8}
-            points={Array.from({length: 50}, (_, i) => {
-              const r = 0.3 + i * 0.09;
+            points={Array.from({length: 240}, (_, i) => {
+              const r = 0.15 + i * 0.02;
               const x = 56 + (r / 5) * 340;
-              const ev = -13.6 / r * 0.4;
-              const y = Math.min(146, 76 - ev * 2.5);
-              return `${x},${y}`;
-            }).join(" ")} />
-          {/* Total E */}
+              const ev = -27.2 / (r / 0.529);
+              return [x, 76 - ev * 2.5];
+            }).filter(([, y]) => y <= 146).map(([x, y]) => `${x},${y}`).join(" ")} />
+          {/* Total E: minimum of -13.6 eV at r = a₀ */}
           <polyline fill="none" stroke={D.xc} strokeWidth={2.5}
-            points={Array.from({length: 50}, (_, i) => {
-              const r = 0.3 + i * 0.09;
+            points={Array.from({length: 240}, (_, i) => {
+              const r = 0.15 + i * 0.02;
               const x = 56 + (r / 5) * 340;
-              const et = 13.6 / (r * r) * 0.4 - 13.6 / r * 0.4;
-              const y = 76 - et * 2.5;
-              return `${Math.min(x, 396)},${Math.max(38, Math.min(146, y))}`;
-            }).join(" ")} />
-          {/* Minimum marker (label placed cleanly below both curves) */}
-          <circle cx={56 + (0.529 / 5) * 340} cy={101} r={5} fill={D.accent} />
-          <line x1={56 + (0.529 / 5) * 340} y1={107} x2={56 + (0.529 / 5) * 340} y2={132} stroke={D.accent} strokeWidth={1} strokeDasharray="2,2" />
-          <text x={56 + (0.529 / 5) * 340 + 10} y={136} fontSize={12} fill={D.accent} fontWeight="500">a₀ = 0.53 Å</text>
+              const et = 13.6 / Math.pow(r / 0.529, 2) - 27.2 / (r / 0.529);
+              return [x, 76 - et * 2.5];
+            }).filter(([, y]) => y >= 38 && y <= 146).map(([x, y]) => `${x},${y}`).join(" ")} />
+          {/* Minimum marker on the Total curve, label just above-right of it */}
+          <circle cx={56 + (0.529 / 5) * 340} cy={110} r={5} fill={D.accent} />
+          <text x={56 + (0.529 / 5) * 340 + 8} y={89} fontSize={12} fill={D.accent} fontWeight="500">a₀ = 0.53 Å</text>
           {/* Legend */}
           <line x1={230} y1={40} x2={250} y2={40} stroke={D.main} strokeWidth={2} />
           <text x={255} y={44} fontSize={12} fill={D.main}>Kinetic</text>
@@ -6127,17 +6144,13 @@ function DFTFAQSection() {
             <div style={{ fontSize: 13.5, fontWeight: 500, color: "var(--ch-accent-2)", marginBottom: 4 }}>Simple English</div>
             <div style={{ fontSize: 14.5, lineHeight: 1.8, color: T.ink }}>An orbital is just a map showing where an electron is most likely to be found. It's not a path or orbit. Think of spraying perfume — the orbital shows where the scent is strongest. Different orbitals (s, p, d) have different shapes. An orbital is like a rain probability map: it doesn't tell you where the next raindrop will fall, but shows where rain is most likely. Denser shading = higher probability of finding the electron.</div>
           </div>
-          <div style={{ background: "var(--paper-2)", border: "1.5px solid color-mix(in srgb, var(--ch-accent) 19%, transparent)", borderRadius: 10, padding: "12px 16px", marginBottom: 10 }}>
-            <div style={{ fontSize: 13.5, fontWeight: 500, color: "var(--ch-accent-2)", marginBottom: 4 }}>Simple English</div>
-            <div style={{ fontSize: 14.5, lineHeight: 1.8, color: T.ink }}>Think of it like a ball on a hill: the electron wants to roll toward the nucleus (attraction), but quantum mechanics says the closer it gets, the more it bounces around (kinetic energy). It finds a sweet spot where these balance — that's the atom's size.</div>
-          </div>
           </div>
         <div style={{ fontSize: 14.5, lineHeight: 1.8, color: T.ink }}>
           An orbital is a probability map — it tells you the likelihood of finding the electron at each point. The 1s orbital is a fuzzy sphere, densest at the nucleus. Higher orbitals have nodes (zero-probability surfaces).
         </div>
         <div style={mathBlock}>
-          <span style={{ color: D.eqn, fontWeight: 500 }}>ψ_₁ₛ(r) = (1/√π) (1/a₀)³˲ e⁻ʳ˰ᵃ₀</span><br /><br />
-          <span style={{ color: T.muted }}>Probability density: P(r) = |ψ(r)|² = (1/πa₀³) e⁻²ʳ˰ᵃ₀</span><br />
+          <span style={{ color: D.eqn, fontWeight: 500 }}>ψ<sub>1s</sub>(r) = (1/√π) (1/a₀)<sup>3/2</sup> e<sup>−r/a₀</sup></span><br /><br />
+          <span style={{ color: T.muted }}>Probability density: P(r) = |ψ(r)|² = (1/πa₀³) e<sup>−2r/a₀</sup></span><br />
           <span style={{ color: D.accent }}>Radial probability: 4πr²|ψ|² peaks at r = a₀</span>
         </div>
         <FAQGraph width={440} height={190}>
@@ -6152,7 +6165,7 @@ function DFTFAQSection() {
               const r = i * 0.12;
               const x = 56 + r * 48;
               const p = 4 * r * r * Math.exp(-2 * r);
-              const y = 144 - p * 230;
+              const y = 144 - p * 180;
               return `${Math.min(x, 406)},${Math.max(32, y)}`;
             }).join(" ")} />
           {/* 2s orbital */}
@@ -6164,8 +6177,8 @@ function DFTFAQSection() {
               const y = 144 - p2s * 230;
               return `${Math.min(x, 406)},${Math.max(32, Math.min(144, y))}`;
             }).join(" ")} />
-          <circle cx={56 + 1 * 48} cy={144 - 4 * 1 * Math.exp(-2) * 230} r={4} fill={D.eqn} />
-          <text x={56 + 1 * 48 + 10} y={144 - 4 * 1 * Math.exp(-2) * 230 - 4} fontSize={12} fill={D.eqn} fontWeight="500">1s peak at a₀</text>
+          <circle cx={56 + 1 * 48} cy={144 - 4 * 1 * Math.exp(-2) * 180} r={4} fill={D.eqn} />
+          <text x={56 + 1 * 48 + 10} y={144 - 4 * 1 * Math.exp(-2) * 180 - 4} fontSize={12} fill={D.eqn} fontWeight="500">1s peak at a₀</text>
           <line x1={275} y1={40} x2={295} y2={40} stroke={D.eqn} strokeWidth={2.5} />
           <text x={300} y={44} fontSize={12} fill={D.eqn}>1s</text>
           <line x1={335} y1={40} x2={355} y2={40} stroke={D.accent} strokeWidth={2} strokeDasharray="6,3" />
@@ -6175,6 +6188,12 @@ function DFTFAQSection() {
 
       {/* 3. Why can't we solve exactly */}
       <FAQAccordion title={"Q3. Why can’t we just solve the Schrödinger equation exactly?"} color={D.warn} isOpen={openQ === "Q3"} onClick={() => toggle("Q3")}>
+          <div style={{ display: "flex", flexDirection: "column", gap: 8, marginBottom: 12 }}>
+          <div style={{ background: "var(--paper-2)", border: "1.5px solid color-mix(in srgb, var(--ch-accent) 19%, transparent)", borderRadius: 10, padding: "12px 16px", marginBottom: 10 }}>
+            <div style={{ fontSize: 13.5, fontWeight: 500, color: "var(--ch-accent-2)", marginBottom: 4 }}>Simple English</div>
+            <div style={{ fontSize: 14.5, lineHeight: 1.8, color: T.ink }}>With 1 electron, the math is simple. With 2, it gets hard. With 100, it's impossible — you'd need more numbers than atoms in the universe. Every electron pushes on every other electron, and they all move at once. That's why we need tricks like DFT.</div>
+          </div>
+          </div>
         <div style={{ fontSize: 14.5, lineHeight: 1.8, color: T.ink }}>
           For hydrogen (1 electron) we can solve exactly. For helium (2 electrons) it’s already approximate. The problem: electron-electron repulsion couples all electrons. For N electrons, the wavefunction needs 3N dimensions.
         </div>
@@ -6197,7 +6216,7 @@ function DFTFAQSection() {
             points={Array.from({length: 8}, (_, i) => {
               const n = i + 1;
               const x = 64 + i * 46;
-              const y = 130 - Math.min(98, Math.pow(1.8, n) * 2);
+              const y = 130 - Math.pow(1.75, n) * 1.1;
               return `${x},${Math.max(32, y)}`;
             }).join(" ")} />
           {/* DFT (N³) */}
@@ -6205,16 +6224,16 @@ function DFTFAQSection() {
             points={Array.from({length: 8}, (_, i) => {
               const n = i + 1;
               const x = 64 + i * 46;
-              const y = 130 - Math.pow(n, 3) * 0.18;
+              const y = 130 - Math.pow(n, 3) * 0.12;
               return `${x},${Math.max(32, y)}`;
             }).join(" ")} />
           {[1,2,3,4,5,6,7,8].map((n, i) => (
             <text key={i} x={64 + i * 46} y={154} textAnchor="middle" fontSize={12} fill="var(--muted)">{n}</text>
           ))}
-          <line x1={230} y1={42} x2={250} y2={42} stroke={D.warn} strokeWidth={2.5} />
-          <text x={256} y={46} fontSize={12} fill={D.warn}>Exact (exponential)</text>
-          <line x1={230} y1={60} x2={250} y2={60} stroke={D.basis} strokeWidth={2.5} />
-          <text x={256} y={64} fontSize={12} fill={D.basis}>DFT (polynomial)</text>
+          <line x1={80} y1={42} x2={100} y2={42} stroke={D.warn} strokeWidth={2.5} />
+          <text x={106} y={46} fontSize={12} fill={D.warn}>Exact (exponential)</text>
+          <line x1={80} y1={60} x2={100} y2={60} stroke={D.basis} strokeWidth={2.5} />
+          <text x={106} y={64} fontSize={12} fill={D.basis}>DFT (polynomial)</text>
         </FAQGraph>
       </FAQAccordion>
 
@@ -6224,10 +6243,6 @@ function DFTFAQSection() {
           <div style={{ background: "var(--paper-2)", border: "1.5px solid color-mix(in srgb, var(--ch-accent) 19%, transparent)", borderRadius: 10, padding: "12px 16px", marginBottom: 10 }}>
             <div style={{ fontSize: 13.5, fontWeight: 500, color: "var(--ch-accent-2)", marginBottom: 4 }}>Simple English</div>
             <div style={{ fontSize: 14.5, lineHeight: 1.8, color: T.ink }}>It's a mathematical description of a quantum particle. The key idea: square it (|Ψ|²) and you get the probability of finding the particle at that spot. DFT's big insight is that you don't even need the full wavefunction — just the total electron density (how much charge is at each point) is enough. Like a musical note: the wavefunction is the sound wave (can be positive or negative), while |Ψ|² is the loudness (always positive). You hear loudness, but the wave carries the full information.</div>
-          </div>
-          <div style={{ background: "var(--paper-2)", border: "1.5px solid color-mix(in srgb, var(--ch-accent) 19%, transparent)", borderRadius: 10, padding: "12px 16px", marginBottom: 10 }}>
-            <div style={{ fontSize: 13.5, fontWeight: 500, color: "var(--ch-accent-2)", marginBottom: 4 }}>Simple English</div>
-            <div style={{ fontSize: 14.5, lineHeight: 1.8, color: T.ink }}>With 1 electron, the math is simple. With 2, it gets hard. With 100, it's impossible — you'd need more numbers than atoms in the universe. Every electron pushes on every other electron, and they all move at once. That's why we need tricks like DFT.</div>
           </div>
           </div>
         <div style={{ fontSize: 14.5, lineHeight: 1.8, color: T.ink }}>
@@ -6254,8 +6269,8 @@ function DFTFAQSection() {
             points={Array.from({length: 80}, (_, i) => {
               const x = 68 + i * 4;
               const t = i / 79;
-              const psi = Math.sin(Math.PI * t) * 65;
-              return `${x},${134 - psi}`;
+              const psi = Math.sin(Math.PI * t) * 80;
+              return `${x},${154 - psi}`;
             }).join(" ")} />
           {/* |Psi|^2 */}
           <polyline fill="none" stroke={D.accent} strokeWidth={2.5} strokeDasharray="6,3"
@@ -6268,8 +6283,8 @@ function DFTFAQSection() {
           {/* Walls */}
           <line x1={68} y1={68} x2={68} y2={168} stroke="var(--ch-stone)" strokeWidth={3} />
           <line x1={384} y1={68} x2={384} y2={168} stroke="var(--ch-stone)" strokeWidth={3} />
-          <text x={60} y={76} textAnchor="end" fontSize={12} fill="var(--ch-stone)" fontWeight="500">wall</text>
-          <text x={392} y={76} fontSize={12} fill="var(--ch-stone)" fontWeight="500">wall</text>
+          <text x={68} y={64} textAnchor="middle" fontSize={12} fill="var(--ch-stone)" fontWeight="500">wall</text>
+          <text x={384} y={64} textAnchor="middle" fontSize={12} fill="var(--ch-stone)" fontWeight="500">wall</text>
           {/* Axis labels */}
           <text x={226} y={192} textAnchor="middle" fontSize={12.5} fill="var(--muted)">position x</text>
           <text x={18} y={120} textAnchor="middle" fontSize={12} fill="var(--muted)" transform="rotate(-90,18,120)">amplitude</text>
@@ -6298,8 +6313,8 @@ function DFTFAQSection() {
           <span style={{ color: D.basis }}>Same-spin electrons can never be at the same place.</span><br /><br />
           <span style={{ color: D.accent }}>Each orbital holds max 2 electrons: one ↑, one ↓</span>
         </div>
-        <FAQGraph width={460} height={156}>
-          <text x={230} y={20} textAnchor="middle" fontSize={14} fill={D.basis} fontWeight="500">Orbital Filling (Carbon, Z=6)</text>
+        <FAQGraph width={480} height={138}>
+          <text x={240} y={20} textAnchor="middle" fontSize={16} fill={D.basis} fontWeight="500">Orbital Filling (Carbon, Z=6)</text>
           {/* Energy levels */}
           {[
             { label: "1s", y: 122, occ: ["↑", "↓"] },
@@ -6308,15 +6323,15 @@ function DFTFAQSection() {
           ].map((lv, li) => (
             <g key={li}>
               <line x1={105} y1={lv.y} x2={260} y2={lv.y} stroke={tint(D.basis, "40")} strokeWidth={2} />
-              <text x={92} y={lv.y + 4} textAnchor="end" fontSize={12.5} fill={D.basis} fontWeight="500">{lv.label}</text>
+              <text x={92} y={lv.y + 4} textAnchor="end" fontSize={15} fill={D.basis} fontWeight="500">{lv.label}</text>
               {lv.occ.map((s, si) => (
                 <text key={si} x={150 + si * 32 + (lv.extra ? si * 20 : 0)} y={lv.y - 5} textAnchor="middle" fontSize={16} fill={s === "↑" ? D.main : D.warn} fontWeight="500">{s}</text>
               ))}
               {lv.extra && <line x1={196} y1={lv.y} x2={260} y2={lv.y} stroke={tint(D.basis, "20")} strokeWidth={2} strokeDasharray="4,3" />}
             </g>
           ))}
-          <text x={278} y={56} fontSize={12} fill={D.accent} fontWeight="500">2p: Hund{"'"}s rule</text>
-          <text x={278} y={74} fontSize={12} fill={T.muted}>fill parallel spins first</text>
+          <text x={278} y={56} fontSize={14.5} fill={D.accent} fontWeight="500">2p: Hund{"'"}s rule</text>
+          <text x={278} y={76} fontSize={14} fill={T.muted}>fill parallel spins first</text>
         </FAQGraph>
       </FAQAccordion>
 
@@ -6408,10 +6423,10 @@ function DFTFAQSection() {
           <span style={{ color: T.muted }}>A = electron affinity (energy gained by adding an electron)</span><br />
           <span style={{ color: T.muted }}>Both involve changing the particle number — not a ground-state property!</span><br /><br />
           <span style={{ color: D.eqn, fontWeight: 500 }}>Decomposition:</span><br />
-          <span style={{ color: D.eqn }}>E<sub>gap</sub> = ε<sub>gap</sub>^KS + Δ<sub>xc</sub></span><br /><br />
-          <span style={{ color: D.basis }}>ε<sub>gap</sub>^KS = ε<sub>CBM</sub> − ε<sub>VBM</sub> (what DFT directly gives you)</span><br />
+          <span style={{ color: D.eqn }}>E<sub>gap</sub> = ε<sub>gap</sub><sup>KS</sup> + Δ<sub>xc</sub></span><br /><br />
+          <span style={{ color: D.basis }}>ε<sub>gap</sub><sup>KS</sup> = ε<sub>CBM</sub> − ε<sub>VBM</sub> (what DFT directly gives you)</span><br />
           <span style={{ color: D.warn }}>Δ<sub>xc</sub> = derivative discontinuity (what LDA/GGA miss)</span><br /><br />
-          <span style={{ color: T.muted }}>For Si: ε<sub>gap</sub>^KS(PBE) = 0.61 eV, Δ<sub>xc</sub> ≈ 0.56 eV, true gap = 1.17 eV</span><br />
+          <span style={{ color: T.muted }}>For Si: ε<sub>gap</sub><sup>KS</sup>(PBE) = 0.61 eV, Δ<sub>xc</sub> ≈ 0.56 eV, true gap = 1.17 eV</span><br />
           <span style={{ color: T.muted }}>PBE sees only 52% of the true gap!</span>
         </div>
         <FAQGraph width={480} height={246}>
@@ -6618,13 +6633,13 @@ function DFTFAQSection() {
           <span style={{ color: T.muted }}>I = E(N−1) − E(N) = cost to remove an electron</span><br />
           <span style={{ color: T.muted }}>A = E(N) − E(N+1) = energy gained by adding an electron</span><br /><br />
           <span style={{ color: D.warn, fontWeight: 500 }}>Decomposition:</span><br />
-          <span style={{ color: D.eqn }}>E<sub>gap</sub> = ε<sub>gap</sub>^KS + Δ<sub>xc</sub></span><br /><br />
-          <span style={{ color: D.eqn }}>ε<sub>gap</sub>^KS = ε_(N+1) − ε<sub>N</sub> = KS eigenvalue gap</span><br />
+          <span style={{ color: D.eqn }}>E<sub>gap</sub> = ε<sub>gap</sub><sup>KS</sup> + Δ<sub>xc</sub></span><br /><br />
+          <span style={{ color: D.eqn }}>ε<sub>gap</sub><sup>KS</sup> = ε<sub>N+1</sub> − ε<sub>N</sub> = KS eigenvalue gap</span><br />
           <span style={{ color: D.warn }}>Δ<sub>xc</sub> = discontinuous jump in v<sub>xc</sub> when electron count crosses N</span><br /><br />
           <span style={{ color: T.muted }}>Physical meaning: when you add the (N+1)th electron, the XC potential</span><br />
           <span style={{ color: T.muted }}>jumps discontinuously by Δ<sub>xc</sub> for all orbitals. This rigid upward</span><br />
           <span style={{ color: T.muted }}>shift of unoccupied states is missing in LDA/GGA (Δ<sub>xc</sub> = 0).</span><br /><br />
-          <span style={{ color: D.basis }}>LDA/GGA: Δ<sub>xc</sub> = 0 → gap = ε<sub>gap</sub>^KS only (too small)</span><br />
+          <span style={{ color: D.basis }}>LDA/GGA: Δ<sub>xc</sub> = 0 → gap = ε<sub>gap</sub><sup>KS</sup> only (too small)</span><br />
           <span style={{ color: D.xc }}>HSE06: partially captures Δ<sub>xc</sub> via exact exchange</span><br />
           <span style={{ color: D.accent }}>GW: Σ naturally includes the full discontinuity</span>
         </div>
@@ -6754,10 +6769,10 @@ function DFTFAQSection() {
           {[50, 100, 150, 200, 250, 300, 350].map((n, i) => (
             <text key={i} x={60 + i * 54} y={150} textAnchor="middle" fontSize={12} fill="var(--muted)">{n}</text>
           ))}
-          <line x1={270} y1={42} x2={290} y2={42} stroke={D.basis} strokeWidth={2.5} />
-          <text x={296} y={46} fontSize={12} fill={D.basis}>PBE</text>
-          <line x1={270} y1={60} x2={290} y2={60} stroke={D.warm} strokeWidth={2} strokeDasharray="6,3" />
-          <text x={296} y={64} fontSize={12} fill={D.warm}>HSE06</text>
+          <line x1={80} y1={42} x2={100} y2={42} stroke={D.basis} strokeWidth={2.5} />
+          <text x={106} y={46} fontSize={12} fill={D.basis}>PBE</text>
+          <line x1={80} y1={60} x2={100} y2={60} stroke={D.warm} strokeWidth={2} strokeDasharray="6,3" />
+          <text x={106} y={64} fontSize={12} fill={D.warm}>HSE06</text>
         </FAQGraph>
       </FAQAccordion>
 
@@ -6881,11 +6896,17 @@ function DFTFAQSection() {
 
       {/* 13. Predicting new materials */}
       <FAQAccordion title={"Q18. Can DFT predict new materials that don’t exist yet?"} color={D.accent} isOpen={openQ === "Q18"} onClick={() => toggle("Q18")}>
+          <div style={{ display: "flex", flexDirection: "column", gap: 8, marginBottom: 12 }}>
+          <div style={{ background: "var(--paper-2)", border: "1.5px solid color-mix(in srgb, var(--ch-accent) 19%, transparent)", borderRadius: 10, padding: "12px 16px", marginBottom: 10 }}>
+            <div style={{ fontSize: 13.5, fontWeight: 500, color: "var(--ch-accent-2)", marginBottom: 4 }}>Simple English</div>
+            <div style={{ fontSize: 14.5, lineHeight: 1.8, color: T.ink }}>Yes! You can build any crystal structure on a computer, run DFT, and predict its properties before making it in a lab. The Materials Project database has computed data for over 150,000 materials, many predicted before they were ever synthesized.</div>
+          </div>
+          </div>
         <div style={{ fontSize: 14.5, lineHeight: 1.8, color: T.ink }}>
           Yes! Build any structure on a computer, run DFT, predict stability, band gap, hardness — all before synthesis. The Materials Project has DFT data for {">"}150,000 materials.
         </div>
         <div style={mathBlock}>
-          <span style={{ color: D.accent, fontWeight: 500 }}>ΔH<sub>f</sub> = E<sub>compou</sub>nd − Σ E<sub>elemen</sub>ts</span><br /><br />
+          <span style={{ color: D.accent, fontWeight: 500 }}>ΔH<sub>f</sub> = E<sub>compound</sub> − Σ E<sub>elements</sub></span><br /><br />
           <span style={{ color: T.muted }}>ΔH<sub>f</sub> {"<"} 0 → thermodynamically stable</span><br />
           <span style={{ color: T.muted }}>ΔH<sub>f</sub> {">"} 0 → may decompose</span><br /><br />
           <span style={{ color: D.accent }}>Convex hull: points below = stable phases</span><br />
@@ -6900,10 +6921,6 @@ function DFTFAQSection() {
             <div style={{ fontSize: 13.5, fontWeight: 500, color: "var(--ch-accent-2)", marginBottom: 4 }}>Simple English</div>
             <div style={{ fontSize: 14.5, lineHeight: 1.8, color: T.ink }}>A phonon is atoms vibrating in a crystal — like a wave passing through a chain of connected balls. Phonons carry heat, determine if a structure is stable, and affect superconductivity. If DFT finds imaginary phonon frequencies, the structure will collapse. Like vibrations in a bell: atoms in a crystal jiggle at specific frequencies (phonons). The vibration pattern tells you if the structure is stable (real frequencies) or unstable (imaginary = will collapse).</div>
           </div>
-          <div style={{ background: "var(--paper-2)", border: "1.5px solid color-mix(in srgb, var(--ch-accent) 19%, transparent)", borderRadius: 10, padding: "12px 16px", marginBottom: 10 }}>
-            <div style={{ fontSize: 13.5, fontWeight: 500, color: "var(--ch-accent-2)", marginBottom: 4 }}>Simple English</div>
-            <div style={{ fontSize: 14.5, lineHeight: 1.8, color: T.ink }}>Yes! You can build any crystal structure on a computer, run DFT, and predict its properties before making it in a lab. The Materials Project database has computed data for over 150,000 materials, many predicted before they were ever synthesized.</div>
-          </div>
           </div>
         <div style={{ fontSize: 14.5, lineHeight: 1.8, color: T.ink }}>
           A phonon is a quantum of lattice vibration. Phonons determine thermal conductivity, heat capacity, and structural stability. Imaginary frequencies = unstable structure.
@@ -6915,7 +6932,7 @@ function DFTFAQSection() {
           <span style={{ color: D.xc }}>ω² {">"} 0 everywhere → structure is stable</span><br />
           <span style={{ color: D.warn }}>ω² {"<"} 0 (imaginary) → structure is unstable!</span>
         </div>
-        <FAQGraph width={450} height={176}>
+        <FAQGraph width={450} height={158}>
           <text x={225} y={20} textAnchor="middle" fontSize={14} fill={D.main} fontWeight="500">Phonon Dispersion (Stable vs Unstable)</text>
           <line x1={36} y1={76} x2={384} y2={76} stroke="var(--muted)" strokeWidth={0.5} strokeDasharray="4,4" />
           <line x1={36} y1={126} x2={384} y2={126} stroke="var(--muted)" strokeWidth={1} />
@@ -6944,7 +6961,7 @@ function DFTFAQSection() {
               return `${x},${y}`;
             }).join(" ")} />
           <text x={72} y={114} fontSize={12} fill={D.warn} fontWeight="500">imaginary → unstable!</text>
-          <text x={290} y={44} fontSize={12} fill={D.xc} fontWeight="500">real → stable</text>
+          <text x={360} y={42} fontSize={12} fill={D.xc} fontWeight="500">real → stable</text>
           <text x={36} y={148} textAnchor="middle" fontSize={12.5} fill="var(--muted)">Γ</text>
           <text x={210} y={148} textAnchor="middle" fontSize={12.5} fill="var(--muted)">K</text>
           <text x={384} y={148} textAnchor="middle" fontSize={12.5} fill="var(--muted)">Γ</text>
@@ -6979,7 +6996,7 @@ function DFTFAQSection() {
             points={Array.from({length: 70}, (_, i) => {
               const r = i / 69;
               const x = 40 + r * 360;
-              const ae = r < 0.3 ? Math.sin(r * 25) * 26 * Math.exp(-r * 5) : Math.sin(r * 4) * 16 * Math.exp(-(r - 0.3) * 2);
+              const ae = r < 0.3 ? Math.sin(r * 25) * 39.7 * Math.exp(-r * 5) : Math.sin(r * 3.5) * 15 * Math.exp(-r * 1.5);
               return `${x},${86 - ae}`;
             }).join(" ")} />
           {/* Pseudo wavefunction */}
@@ -7002,6 +7019,12 @@ function DFTFAQSection() {
 
       {/* A1. Koopmans' theorem */}
       <FAQAccordion title={"Q21. What is Koopmans’ theorem and does it hold in DFT?"} color={D.eqn} isOpen={openQ === "Q21"} onClick={() => toggle("Q21")}>
+          <div style={{ display: "flex", flexDirection: "column", gap: 8, marginBottom: 12 }}>
+          <div style={{ background: "var(--paper-2)", border: "1.5px solid color-mix(in srgb, var(--ch-accent) 19%, transparent)", borderRadius: 10, padding: "12px 16px", marginBottom: 10 }}>
+            <div style={{ fontSize: 13.5, fontWeight: 500, color: "var(--ch-accent-2)", marginBottom: 4 }}>Simple English</div>
+            <div style={{ fontSize: 14.5, lineHeight: 1.8, color: T.ink }}>In Hartree-Fock theory, the orbital energy exactly equals the cost to remove that electron. In DFT, this is not exactly true — KS eigenvalues are mathematical tools, not true removal energies. Only the HOMO energy of the exact functional equals the ionization energy.</div>
+          </div>
+          </div>
         <div style={{ fontSize: 14.5, lineHeight: 1.8, color: T.ink }}>
           In Hartree-Fock, Koopmans{"'"} theorem says the orbital energy ε<sub>i</sub> equals the
           negative ionization energy from that orbital (for frozen orbitals). In DFT, this is
@@ -7011,10 +7034,10 @@ function DFTFAQSection() {
         </div>
         <div style={mathBlock}>
           <span style={{ color: D.eqn, fontWeight: 500 }}>HF: ε<sub>i</sub> = −IP<sub>i</sub> (Koopmans, frozen orbitals)</span><br /><br />
-          <span style={{ color: D.xc }}>Exact DFT: ε<sub>Homo</sub> = −IP (only for highest occupied!)</span><br />
-          <span style={{ color: D.warn }}>LDA/GGA: ε<sub>Homo</sub> ≠ −IP (SIE breaks this)</span><br /><br />
+          <span style={{ color: D.xc }}>Exact DFT: ε<sub>HOMO</sub> = −IP (only for highest occupied!)</span><br />
+          <span style={{ color: D.warn }}>LDA/GGA: ε<sub>HOMO</sub> ≠ −IP (SIE breaks this)</span><br /><br />
           <span style={{ color: T.muted }}>Example: CO molecule IP<sub>expt</sub> = 14.0 eV</span><br />
-          <span style={{ color: T.muted }}>PBE: −ε<sub>Homo</sub> = 9.1 eV (way off!) | HF: 15.1 eV | Expt: 14.0 eV</span>
+          <span style={{ color: T.muted }}>PBE: −ε<sub>HOMO</sub> = 9.1 eV (way off!) | HF: 15.1 eV | Expt: 14.0 eV</span>
         </div>
       </FAQAccordion>
 
@@ -7024,10 +7047,6 @@ function DFTFAQSection() {
           <div style={{ background: "var(--paper-2)", border: "1.5px solid color-mix(in srgb, var(--ch-accent) 19%, transparent)", borderRadius: 10, padding: "12px 16px", marginBottom: 10 }}>
             <div style={{ fontSize: 13.5, fontWeight: 500, color: "var(--ch-accent-2)", marginBottom: 4 }}>Simple English</div>
             <div style={{ fontSize: 14.5, lineHeight: 1.8, color: T.ink }}>A technical question about whether every possible electron density can actually come from some real physical system. Levy's constrained search sidesteps this by minimising over all wavefunctions that produce a given density, without asking if a matching potential exists. Like asking: can every possible height map (density) correspond to a real landscape (potential)? Some theoretical density profiles might not come from any physical potential — a subtle mathematical trap.</div>
-          </div>
-          <div style={{ background: "var(--paper-2)", border: "1.5px solid color-mix(in srgb, var(--ch-accent) 19%, transparent)", borderRadius: 10, padding: "12px 16px", marginBottom: 10 }}>
-            <div style={{ fontSize: 13.5, fontWeight: 500, color: "var(--ch-accent-2)", marginBottom: 4 }}>Simple English</div>
-            <div style={{ fontSize: 14.5, lineHeight: 1.8, color: T.ink }}>In Hartree-Fock theory, the orbital energy exactly equals the cost to remove that electron. In DFT, this is not exactly true — KS eigenvalues are mathematical tools, not true removal energies. Only the homo energy of the exact functional equals the ionization energy.</div>
           </div>
           </div>
         <div style={{ fontSize: 14.5, lineHeight: 1.8, color: T.ink }}>
@@ -7051,7 +7070,7 @@ function DFTFAQSection() {
           <div style={{ display: "flex", flexDirection: "column", gap: 8, marginBottom: 12 }}>
           <div style={{ background: "var(--paper-2)", border: "1.5px solid color-mix(in srgb, var(--ch-accent) 19%, transparent)", borderRadius: 10, padding: "12px 16px", marginBottom: 10 }}>
             <div style={{ fontSize: 13.5, fontWeight: 500, color: "var(--ch-accent-2)", marginBottom: 4 }}>Simple English</div>
-            <div style={{ fontSize: 14.5, lineHeight: 1.8, color: T.ink }}>DFT is great for most materials. But for some problems you need more expensive wavefunction methods: ccsd(T) for chemical accuracy (~1 kcal/mol), casscf for bond-breaking and diradicals, dmrg for strongly correlated systems. DFT is a Swiss Army knife — great for most jobs. But for precision surgery (chemical accuracy), you need a scalpel (ccsd(T)). For tangled systems (strong correlation), you need specialized tools (casscf/dmrg).</div>
+            <div style={{ fontSize: 14.5, lineHeight: 1.8, color: T.ink }}>DFT is great for most materials. But for some problems you need more expensive wavefunction methods: CCSD(T) for chemical accuracy (~1 kcal/mol), CASSCF for bond-breaking and diradicals, DMRG for strongly correlated systems. DFT is a Swiss Army knife — great for most jobs. But for precision surgery (chemical accuracy), you need a scalpel (CCSD(T)). For tangled systems (strong correlation), you need specialized tools (CASSCF/DMRG).</div>
           </div>
           </div>
         <div style={{ fontSize: 14.5, lineHeight: 1.8, color: T.ink }}>
@@ -7094,12 +7113,18 @@ function DFTFAQSection() {
           <span style={{ color: T.muted }}>EA<sub>A</sub> = electron affinity of acceptor</span><br />
           <span style={{ color: T.muted }}>−1/R = Coulomb attraction of separated charges</span><br /><br />
           <span style={{ color: D.warn }}>LDA/GGA TDDFT: misses the −1/R term → CT energy too low by eVs</span><br />
-          <span style={{ color: D.xc }}>Range-separated hybrids (cam-B3LYP, ωB97X-D): include long-range exact exchange → fix CT</span>
+          <span style={{ color: D.xc }}>Range-separated hybrids (CAM-B3LYP, ωB97X-D): include long-range exact exchange → fix CT</span>
         </div>
       </FAQAccordion>
 
       {/* A5. Dispersion / vdW */}
       <FAQAccordion title={"Q25. Why can’t standard DFT describe van der Waals interactions?"} color={D.accent} isOpen={openQ === "Q25"} onClick={() => toggle("Q25")}>
+          <div style={{ display: "flex", flexDirection: "column", gap: 8, marginBottom: 12 }}>
+          <div style={{ background: "var(--paper-2)", border: "1.5px solid color-mix(in srgb, var(--ch-accent) 19%, transparent)", borderRadius: 10, padding: "12px 16px", marginBottom: 10 }}>
+            <div style={{ fontSize: 13.5, fontWeight: 500, color: "var(--ch-accent-2)", marginBottom: 4 }}>Simple English</div>
+            <div style={{ fontSize: 14.5, lineHeight: 1.8, color: T.ink }}>Van der Waals forces are weak attractions between molecules caused by synchronized electron fluctuations. Standard DFT is 'nearsighted' — it only looks at the local density and misses these long-range attractions. Add-on corrections (DFT-D3) fix this.</div>
+          </div>
+          </div>
         <div style={{ fontSize: 14.5, lineHeight: 1.8, color: T.ink }}>
           Van der Waals (dispersion) forces arise from correlated fluctuations of electron density
           between distant fragments. LDA/GGA are <strong>local or semi-local</strong> — they only see
@@ -7113,7 +7138,7 @@ function DFTFAQSection() {
           <span style={{ color: D.accent, fontWeight: 500 }}>Fixes:</span><br />
           <span style={{ color: D.accent }}>DFT-D3/D4: add empirical C₆/R⁶ correction (Grimme)</span><br />
           <span style={{ color: D.basis }}>vdW-DF: non-local correlation functional (Dion et al.)</span><br />
-          <span style={{ color: D.xc }}>Mbd: many-body dispersion (Tkatchenko)</span>
+          <span style={{ color: D.xc }}>MBD: many-body dispersion (Tkatchenko)</span>
         </div>
       </FAQAccordion>
 
@@ -7122,11 +7147,7 @@ function DFTFAQSection() {
           <div style={{ display: "flex", flexDirection: "column", gap: 8, marginBottom: 12 }}>
           <div style={{ background: "var(--paper-2)", border: "1.5px solid color-mix(in srgb, var(--ch-accent) 19%, transparent)", borderRadius: 10, padding: "12px 16px", marginBottom: 10 }}>
             <div style={{ fontSize: 13.5, fontWeight: 500, color: "var(--ch-accent-2)", marginBottom: 4 }}>Simple English</div>
-            <div style={{ fontSize: 14.5, lineHeight: 1.8, color: T.ink }}>In some materials (like iron oxide), electrons are so strongly interacting that they can't be treated as independent particles anymore. DFT's trick of replacing interacting electrons with non-interacting ones breaks down. You need methods like DFT+U or dmft. Like a traffic jam: when cars (electrons) are sparse, they move independently (DFT works). In a jam (strong correlation), every car's movement depends on all others simultaneously — the independent-particle picture collapses.</div>
-          </div>
-          <div style={{ background: "var(--paper-2)", border: "1.5px solid color-mix(in srgb, var(--ch-accent) 19%, transparent)", borderRadius: 10, padding: "12px 16px", marginBottom: 10 }}>
-            <div style={{ fontSize: 13.5, fontWeight: 500, color: "var(--ch-accent-2)", marginBottom: 4 }}>Simple English</div>
-            <div style={{ fontSize: 14.5, lineHeight: 1.8, color: T.ink }}>Van der Waals forces are weak attractions between molecules caused by synchronized electron fluctuations. Standard DFT is 'nearsighted' — it only looks at the local density and misses these long-range attractions. Add-on corrections (DFT-D3) fix this.</div>
+            <div style={{ fontSize: 14.5, lineHeight: 1.8, color: T.ink }}>In some materials (like iron oxide), electrons are so strongly interacting that they can't be treated as independent particles anymore. DFT's trick of replacing interacting electrons with non-interacting ones breaks down. You need methods like DFT+U or DMFT. Like a traffic jam: when cars (electrons) are sparse, they move independently (DFT works). In a jam (strong correlation), every car's movement depends on all others simultaneously — the independent-particle picture collapses.</div>
           </div>
           </div>
         <div style={{ fontSize: 14.5, lineHeight: 1.8, color: T.ink }}>
@@ -7143,12 +7164,18 @@ function DFTFAQSection() {
           <span style={{ color: D.warn }}>Examples of failure:</span><br />
           <span style={{ color: T.muted }}>NiO: DFT says metal, reality is insulator (gap ~4 eV)</span><br />
           <span style={{ color: T.muted }}>La₂CuO₄: DFT says metal, reality is AF insulator</span><br /><br />
-          <span style={{ color: D.xc }}>Fixes: DFT+U, dmft, DFT+dmft, slave-boson methods</span>
+          <span style={{ color: D.xc }}>Fixes: DFT+U, DMFT, DFT+DMFT, slave-boson methods</span>
         </div>
       </FAQAccordion>
 
       {/* A7. Janak's theorem */}
       <FAQAccordion title={"Q27. What is Janak’s theorem and what does it tell us?"} color={D.eqn} isOpen={openQ === "Q27"} onClick={() => toggle("Q27")}>
+          <div style={{ display: "flex", flexDirection: "column", gap: 8, marginBottom: 12 }}>
+          <div style={{ background: "var(--paper-2)", border: "1.5px solid color-mix(in srgb, var(--ch-accent) 19%, transparent)", borderRadius: 10, padding: "12px 16px", marginBottom: 10 }}>
+            <div style={{ fontSize: 13.5, fontWeight: 500, color: "var(--ch-accent-2)", marginBottom: 4 }}>Simple English</div>
+            <div style={{ fontSize: 14.5, lineHeight: 1.8, color: T.ink }}>Janak's theorem says the orbital energy equals the rate of energy change when you partially fill or empty that orbital. It connects KS eigenvalues to ionization energies. If the energy varies linearly with filling (it should), then ε<sub>HOMO</sub> = −IP exactly.</div>
+          </div>
+          </div>
         <div style={{ fontSize: 14.5, lineHeight: 1.8, color: T.ink }}>
           Janak’s theorem relates the KS eigenvalue to the derivative of total energy with
           respect to orbital occupation. It’s the DFT analogue of Koopmans{"'"} theorem and provides
@@ -7158,9 +7185,9 @@ function DFTFAQSection() {
           <span style={{ color: D.eqn, fontWeight: 500 }}>ε<sub>i</sub> = ∂E / ∂f<sub>i</sub></span><br /><br />
           <span style={{ color: T.muted }}>f<sub>i</sub> = occupation number (0 to 1)</span><br />
           <span style={{ color: T.muted }}>For exact functional: integrate from f=1 to f=0 → IP</span><br /><br />
-          <span style={{ color: D.eqn }}>IP = −∫₀¹ ε<sub>Homo</sub>(f) df</span><br /><br />
-          <span style={{ color: T.muted }}>If ε<sub>Homo</sub> is constant (straight-line condition): IP = −ε<sub>Homo</sub></span><br />
-          <span style={{ color: D.warn }}>LDA/GGA: ε curves, so −ε<sub>Homo</sub> ≠ IP (SIE again!)</span>
+          <span style={{ color: D.eqn }}>IP = −∫₀¹ ε<sub>HOMO</sub>(f) df</span><br /><br />
+          <span style={{ color: T.muted }}>If ε<sub>HOMO</sub> is constant (straight-line condition): IP = −ε<sub>HOMO</sub></span><br />
+          <span style={{ color: D.warn }}>LDA/GGA: ε curves, so −ε<sub>HOMO</sub> ≠ IP (SIE again!)</span>
         </div>
       </FAQAccordion>
 
@@ -7170,10 +7197,6 @@ function DFTFAQSection() {
           <div style={{ background: "var(--paper-2)", border: "1.5px solid color-mix(in srgb, var(--ch-accent) 19%, transparent)", borderRadius: 10, padding: "12px 16px", marginBottom: 10 }}>
             <div style={{ fontSize: 13.5, fontWeight: 500, color: "var(--ch-accent-2)", marginBottom: 4 }}>Simple English</div>
             <div style={{ fontSize: 14.5, lineHeight: 1.8, color: T.ink }}>Forces on atoms in DFT come from a simple classical formula: the electron density pulls/pushes nuclei electrostatically. Forces = 0 means equilibrium structure. Forces drive structure relaxation, molecular dynamics, and phonon calculations. Like a charged ball in an electric field: you don't need to know the ball's internal structure — just the external field and the charge distribution. Similarly, nuclear forces depend only on electron density and nuclear positions.</div>
-          </div>
-          <div style={{ background: "var(--paper-2)", border: "1.5px solid color-mix(in srgb, var(--ch-accent) 19%, transparent)", borderRadius: 10, padding: "12px 16px", marginBottom: 10 }}>
-            <div style={{ fontSize: 13.5, fontWeight: 500, color: "var(--ch-accent-2)", marginBottom: 4 }}>Simple English</div>
-            <div style={{ fontSize: 14.5, lineHeight: 1.8, color: T.ink }}>Janak's theorem says the orbital energy equals the rate of energy change when you partially fill or empty that orbital. It connects KS eigenvalues to ionization energies. If the energy varies linearly with filling (it should), then ε<sub>HOMO</sub> = −IP exactly.</div>
           </div>
           </div>
         <div style={{ fontSize: 14.5, lineHeight: 1.8, color: T.ink }}>
@@ -7232,7 +7255,7 @@ function DFTFAQSection() {
         <div style={mathBlock}>
           <span style={{ color: D.xc, fontWeight: 500 }}>Runge-Gross theorem (1984): n(r,t) uniquely determines v<sub>ext</sub>(r,t)</span><br /><br />
           <span style={{ color: T.muted }}>Time-dependent KS: iħ ∂φ<sub>i</sub>/∂t = [−½∇² + v<sub>KS</sub>(r,t)] φ<sub>i</sub></span><br /><br />
-          <span style={{ color: D.xc }}>Linear response TDDFT: ω<sub>excita</sub>tion from Casida equations</span><br /><br />
+          <span style={{ color: D.xc }}>Linear response TDDFT: ω<sub>excitation</sub> from Casida equations</span><br /><br />
           <span style={{ color: D.accent, fontWeight: 500 }}>Use TDDFT for:</span><br />
           <span style={{ color: T.muted }}>UV-Vis absorption spectra, optical gaps, exciton binding</span><br />
           <span style={{ color: T.muted }}>Photochemistry, plasmonics, laser-matter interaction</span><br /><br />
@@ -7245,7 +7268,7 @@ function DFTFAQSection() {
           <div style={{ display: "flex", flexDirection: "column", gap: 8, marginBottom: 12 }}>
           <div style={{ background: "var(--paper-2)", border: "1.5px solid color-mix(in srgb, var(--ch-accent) 19%, transparent)", borderRadius: 10, padding: "12px 16px", marginBottom: 10 }}>
             <div style={{ fontSize: 13.5, fontWeight: 500, color: "var(--ch-accent-2)", marginBottom: 4 }}>Simple English</div>
-            <div style={{ fontSize: 14.5, lineHeight: 1.8, color: T.ink }}>Every DFT calculation has numerical knobs (energy cutoff, k-mesh, SCF tolerance) that must be tightened until results stop changing. Reporting unconverged results is like publishing a blurry photo as evidence — scientifically unacceptable. Like calibrating a microscope: you must adjust focus (E<sub>cut</sub>), zoom (k-mesh), and exposure (SCF tolerance) until the image stops changing. Publishing uncoverged results is like publishing a blurry photo as 'evidence'.</div>
+            <div style={{ fontSize: 14.5, lineHeight: 1.8, color: T.ink }}>Every DFT calculation has numerical knobs (energy cutoff, k-mesh, SCF tolerance) that must be tightened until results stop changing. Reporting unconverged results is like publishing a blurry photo as evidence — scientifically unacceptable. Like calibrating a microscope: you must adjust focus (E<sub>cut</sub>), zoom (k-mesh), and exposure (SCF tolerance) until the image stops changing. Publishing unconverged results is like publishing a blurry photo as 'evidence'.</div>
           </div>
           </div>
         <div style={{ fontSize: 14.5, lineHeight: 1.8, color: T.ink }}>
@@ -7310,7 +7333,7 @@ function DFTFAQSection() {
           <div style={{ display: "flex", flexDirection: "column", gap: 8, marginBottom: 12 }}>
           <div style={{ background: "var(--paper-2)", border: "1.5px solid color-mix(in srgb, var(--ch-accent) 19%, transparent)", borderRadius: 10, padding: "12px 16px", marginBottom: 10 }}>
             <div style={{ fontSize: 13.5, fontWeight: 500, color: "var(--ch-accent-2)", marginBottom: 4 }}>Simple English</div>
-            <div style={{ fontSize: 14.5, lineHeight: 1.8, color: T.ink }}>DFT has clear limits: gaps too small (fix: HSE/GW), no van der Waals (fix: DFT-D3), self-interaction error (fix: hybrid/DFT+U), can't do strong correlation (fix: dmft), T=0 only (fix: DFT-MD). Knowing these limits is as important as knowing what DFT can do. Every map has limits: DFT is an incredibly detailed city map but it can't show you the weather (excited states), air quality (strong correlation), or the view from a satellite (long-range dispersion). You need different tools for different questions.</div>
+            <div style={{ fontSize: 14.5, lineHeight: 1.8, color: T.ink }}>DFT has clear limits: gaps too small (fix: HSE/GW), no van der Waals (fix: DFT-D3), self-interaction error (fix: hybrid/DFT+U), can't do strong correlation (fix: DMFT), T=0 only (fix: DFT-MD). Knowing these limits is as important as knowing what DFT can do. Every map has limits: DFT is an incredibly detailed city map but it can't show you the weather (excited states), air quality (strong correlation), or the view from a satellite (long-range dispersion). You need different tools for different questions.</div>
           </div>
           </div>
         <div style={{ fontSize: 14.5, lineHeight: 1.8, color: T.ink, marginBottom: 10 }}>
@@ -7414,22 +7437,22 @@ function DFTFAQSection() {
           <span style={{ color: T.muted }}>L = film thickness (typically scan 0.1 − 10 μm)</span><br />
           <span style={{ color: T.muted }}>Factor of 2 accounts for back-surface reflection</span><br /><br />
           <span style={{ color: D.accent, fontWeight: 500 }}>Step 2: Short-circuit current J<sub>sc</sub></span><br /><br />
-          <span style={{ color: D.accent }}>J<sub>sc</sub> = e ∫₀^∞ a(E) × I<sub>sun</sub>(E) dE</span><br /><br />
+          <span style={{ color: D.accent }}>J<sub>sc</sub> = e ∫<sub>0</sub><sup>∞</sup> a(E) × I<sub>sun</sub>(E) dE</span><br /><br />
           <span style={{ color: T.muted }}>e = electron charge</span><br />
           <span style={{ color: T.muted }}>I<sub>sun</sub>(E) = AM1.5G solar photon flux (standard solar spectrum)</span><br />
           <span style={{ color: T.muted }}>Each absorbed photon generates one electron-hole pair</span><br /><br />
           <span style={{ color: D.accent, fontWeight: 500 }}>Step 3: Reverse saturation current J<sub>0</sub></span><br /><br />
-          <span style={{ color: D.accent }}>J<sub>0</sub> = e π ∫₀^∞ a(E) × (2E²)/(h³c²) × exp(−E/k<sub>BT</sub>) dE</span><br /><br />
+          <span style={{ color: D.accent }}>J<sub>0</sub> = e π ∫<sub>0</sub><sup>∞</sup> a(E) × (2E²)/(h³c²) × exp(−E/k<sub>B</sub>T) dE</span><br /><br />
           <span style={{ color: T.muted }}>This is the recombination current (blackbody radiation from the cell)</span><br />
           <span style={{ color: T.muted }}>Smaller J<sub>0</sub> = less recombination = better efficiency</span><br /><br />
           <span style={{ color: D.accent, fontWeight: 500 }}>Step 4: For indirect gaps, add non-radiative recombination</span><br /><br />
-          <span style={{ color: D.accent }}>J<sub>0</sub>^nr = J<sub>0</sub> × exp(Δ/k<sub>BT</sub>)</span><br /><br />
-          <span style={{ color: T.muted }}>Δ = E<sub>g</sub>^direct − E<sub>g</sub>^indirect (if indirect gap material)</span><br />
+          <span style={{ color: D.accent }}>J<sub>0</sub><sup>nr</sup> = J<sub>0</sub> × exp(Δ/k<sub>B</sub>T)</span><br /><br />
+          <span style={{ color: T.muted }}>Δ = E<sub>g</sub><sup>direct</sup> − E<sub>g</sub><sup>indirect</sup> (if indirect gap material)</span><br />
           <span style={{ color: T.muted }}>Indirect gaps have extra non-radiative loss channels</span><br />
           <span style={{ color: T.muted }}>If direct gap: Δ = 0, no extra loss</span><br /><br />
           <span style={{ color: D.accent, fontWeight: 500 }}>Step 5: Maximum efficiency (SLME)</span><br /><br />
           <span style={{ color: D.accent }}>η = max<sub>V</sub> [ J(V) × V ] / P<sub>sun</sub></span><br /><br />
-          <span style={{ color: T.muted }}>J(V) = J<sub>sc</sub> − J<sub>0</sub>^total × (exp(eV/k<sub>BT</sub>) − 1)   (diode equation)</span><br />
+          <span style={{ color: T.muted }}>J(V) = J<sub>sc</sub> − J<sub>0</sub><sup>total</sup> × (exp(eV/k<sub>B</sub>T) − 1)   (diode equation)</span><br />
           <span style={{ color: T.muted }}>P<sub>sun</sub> = 100 mW/cm² (AM1.5G standard illumination)</span><br />
           <span style={{ color: T.muted }}>Maximise the power J×V over all voltages V</span>
         </div>
@@ -7545,7 +7568,7 @@ function DFTFAQSection() {
             <span style={{ color: T.ink }}>E<sub>self</sub> = −α/√π per ion = −1.0/√π = −0.5642</span><br /><br />
 
             <span style={{ color: D.warm, fontWeight: 500, fontSize: 13 }}>Final result:</span><br />
-            <span style={{ color: D.warm }}>E<sub>Madelu</sub>ng = E<sub>real</sub> + E<sub>recipr</sub>ocal + E<sub>self</sub> = −0.6931 (exact to 4 digits!)</span><br />
+            <span style={{ color: D.warm }}>E<sub>Madelung</sub> = E<sub>real</sub> + E<sub>reciprocal</sub> + E<sub>self</sub> = −0.6931 (exact to 4 digits!)</span><br />
             <span style={{ color: D.eqn }}>Total terms needed: ~6 vs ~1000 for direct sum → 150× faster!</span>
           </div>
           <div style={{ display: "flex", flexDirection: "column", gap: 8, marginTop: 12 }}>
@@ -7675,12 +7698,12 @@ function DFTFAQSection() {
           </div>
           <div style={mathBlock}>
             <span style={{ color: D.accent, fontWeight: 500 }}>Summary of what's in v<sub>KS</sub> for each method:</span><br /><br />
-            <span style={{ color: D.basis }}>PBE:   v<sub>KS</sub> = v<sub>ext</sub> + v<sub>H</sub> + v<sub>xc</sub>^PBE(r)         [local]</span><br />
-            <span style={{ color: D.xc }}>HSE06: v<sub>KS</sub> = v<sub>ext</sub> + v<sub>H</sub> + v<sub>x</sub>^mix(r,r') + v<sub>c</sub>^PBE(r)  [non-local!]</span><br />
-            <span style={{ color: D.eqn }}>HF:    v<sub>KS</sub> = v<sub>ext</sub> + v<sub>H</sub> + v<sub>x</sub>^HF(r,r')          [fully non-local]</span><br /><br />
+            <span style={{ color: D.basis }}>PBE:   v<sub>KS</sub> = v<sub>ext</sub> + v<sub>H</sub> + v<sub>xc</sub><sup>PBE</sup>(r)         [local]</span><br />
+            <span style={{ color: D.xc }}>HSE06: v<sub>KS</sub> = v<sub>ext</sub> + v<sub>H</sub> + v<sub>x</sub><sup>mix</sup>(r,r') + v<sub>c</sub><sup>PBE</sup>(r)  [non-local!]</span><br />
+            <span style={{ color: D.eqn }}>HF:    v<sub>KS</sub> = v<sub>ext</sub> + v<sub>H</sub> + v<sub>x</sub><sup>HF</sup>(r,r')          [fully non-local]</span><br /><br />
             <span style={{ color: T.muted }}>v<sub>ext</sub> and v<sub>H</sub> are identical in all three.</span><br />
             <span style={{ color: T.muted }}>Only the exchange-correlation treatment differs.</span><br />
-            <span style={{ color: D.xc }}>HSE06's v<sub>x</sub>^mix is non-local (depends on r and r') — that's why it's expensive.</span>
+            <span style={{ color: D.xc }}>HSE06's v<sub>x</sub><sup>mix</sup> is non-local (depends on r and r') — that's why it's expensive.</span>
           </div>
         </Card>
       </FAQAccordion>
@@ -7837,7 +7860,7 @@ function DFTManyBodySection() {
               { label: "E", text: "Total energy", color: "var(--ch-accent)", icon: "eigenvalue" },
             ].map(item => (
               <div key={item.label} style={{ padding: "5px 12px", textAlign: "center" }}>
-                <div style={{ fontSize: 13, fontWeight: 500, color: item.color, fontFamily: "serif" }}>{item.label}</div>
+                <div style={{ fontSize: 17, fontWeight: 500, color: item.color }}>{item.label}</div>
                 <div style={{ fontSize: 12, color: item.color, fontWeight: 500 }}>{item.text}</div>
               </div>
             ))}
@@ -8055,7 +8078,7 @@ function DFTHohenbergKohnSection() {
               { sym: <><span>E</span><Sub>xc</Sub><span>[n]</span></>, desc: "exchange-correlation (UNKNOWN — must approximate!)", color: D.xc },
             ].map((item, i) => (
               <div key={i} style={{ display: "flex", alignItems: "center", gap: 10 }}>
-                <span style={{ color: item.color, fontWeight: 500, fontFamily: "serif", fontSize: 16, minWidth: 70 }}>{item.sym}</span>
+                <span style={{ color: item.color, fontWeight: 500, fontSize: 16, minWidth: 70 }}>{item.sym}</span>
                 <span style={{ fontSize: 13, color: T.ink }}>= {item.desc}</span>
               </div>
             ))}
@@ -8156,15 +8179,15 @@ function DFTKohnShamSection() {
           </EqRow>
           <div style={{ display: "flex", flexDirection: "column", gap: 6, marginTop: 10 }}>
             <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
-              <span style={{ color: D.basis, fontWeight: 500, fontFamily: "serif", fontSize: 15, minWidth: 60 }}>V<Sub>ext</Sub>(r)</span>
+              <span style={{ color: D.basis, fontWeight: 500, fontSize: 16, minWidth: 64 }}>V<Sub>ext</Sub>(r)</span>
               <span style={{ fontSize: 13, color: T.ink }}>= ion potential (nuclear charges)</span>
             </div>
             <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
-              <span style={{ color: D.warm, fontWeight: 500, fontFamily: "serif", fontSize: 15, minWidth: 60 }}>V<Sub>H</Sub>(r)</span>
+              <span style={{ color: D.warm, fontWeight: 500, fontSize: 16, minWidth: 64 }}>V<Sub>H</Sub>(r)</span>
               <span style={{ fontSize: 13, color: T.ink, display: "inline-flex", alignItems: "center" }}>= ∫ <Frac n={<>n(r′)</>} d={<>|r − r′|</>} color={D.warm} size={13} /> dr′{"  (Hartree potential)"}</span>
             </div>
             <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
-              <span style={{ color: D.xc, fontWeight: 500, fontFamily: "serif", fontSize: 15, minWidth: 60 }}>V<Sub>xc</Sub>(r)</span>
+              <span style={{ color: D.xc, fontWeight: 500, fontSize: 16, minWidth: 64 }}>V<Sub>xc</Sub>(r)</span>
               <span style={{ fontSize: 13, color: T.ink, display: "inline-flex", alignItems: "center" }}>= <Frac n={<>δE<Sub>xc</Sub>[n]</>} d={<>δn(r)</>} color={D.xc} size={13} />{"  (XC potential)"}</span>
             </div>
           </div>
@@ -9107,7 +9130,7 @@ function DFTBasisIntroSection() {
           {"  STO-3G: 7³ ≈ 343 operations (instant)"}<br />
           {"  cc-pVDZ: 24³ ≈ 13,824 (milliseconds)"}<br />
           {"  cc-pVTZ: 58³ ≈ 195,112 (seconds)"}<br /><br />
-          <span style={{ color: T.muted }}>For DFT: cc-pVTZ is usually sufficient. For ccsd(T): even DZ is expensive.</span>
+          <span style={{ color: T.muted }}>For DFT: cc-pVTZ is usually sufficient. For CCSD(T): even DZ is expensive.</span>
         </div>
       </Card>
     </div>
@@ -9448,7 +9471,7 @@ function DFTPlaneWavesSection() {
           <span style={{ fontWeight: 500, color: D.main }}>Step 4:</span> Matrix to diagonalize: 2700 × 2700<br />
           {"  With 4 occupied bands (8 valence electrons / 2):"}<br />
           {"  Only need lowest 4 eigenvalues → iterative solvers (Davidson)"}<br /><br />
-          <span style={{ color: T.muted }}>At ENCUT = 520 eV: ~4,200 PW. At 300 eV: ~1,800 PW. Scales as E<sub>cut</sub>^(3/2).</span>
+          <span style={{ color: T.muted }}>At ENCUT = 520 eV: ~4,200 PW. At 300 eV: ~1,800 PW. Scales as E<sub>cut</sub><sup>3/2</sup>.</span>
         </div>
 
         <div style={{ fontSize: 14.5, fontWeight: 500, color: D.eqn, marginBottom: 10, marginTop: 14 }}>Example 2: ENCUT convergence test for CdTe</div>
@@ -9547,7 +9570,7 @@ function DFTHHeExampleSection() {
 
       {/* HYDROGEN ATOM */}
       <Card collapsible defaultOpen title="Hydrogen Atom (Z=1, 1 electron) — Exact DFT" color="var(--ch-indigo)">
-        <DFT_ANALOGY_BOX text={fx("Hydrogen (1 electron): the Schrödinger equation is exactly solvable — E₁ = -13.6 eV, orbital = (1/√π)a₀^(-3/2) e^(-r/a₀). DFT must reproduce this exactly if E_xc is perfect. Helium (2 electrons): no exact solution exists, but very accurate benchmarks from variational methods give E = -2.9037 hartree. Comparing DFT approximations against these two atoms reveals exactly how much error each functional introduces — LDA overbinds He by ~40 mHa, PBE by ~20 mHa, exact exchange gets it right.")} />
+        <DFT_ANALOGY_BOX text={fx("Hydrogen (1 electron): the Schrödinger equation is exactly solvable — E₁ = -13.6 eV, orbital = (1/√π)a₀^(−3/2) e^(−r/a₀). DFT must reproduce this exactly if E_xc is perfect. Helium (2 electrons): no exact solution exists, but very accurate benchmarks from variational methods give E = -2.9037 hartree. Comparing DFT approximations against these two atoms reveals exactly how much error each functional introduces — LDA overbinds He by ~40 mHa, PBE by ~20 mHa, exact exchange gets it right.")} />
         <div style={{
           background: tint("var(--ch-indigo)", "0a"), border: `1.5px solid color-mix(in srgb, var(--ch-indigo) 19%, transparent)`,
           borderRadius: 10, padding: "14px 18px", marginBottom: 14,
@@ -9588,7 +9611,7 @@ function DFTHHeExampleSection() {
             <span style={{ margin: "0 6px" }}>=</span>
             <Frac n="1" d={<>√π</>} color="var(--ch-indigo)" />
             <span style={{ display: "inline-flex", alignItems: "center", color: "var(--ch-accent-2)" }}>
-              <Frac n="1" d={<>a<Sub>0</Sub></>} color="var(--ch-indigo)" />
+              <span style={{ fontSize: "1.6em", fontWeight: 300 }}>(</span><Frac n="1" d={<>a<Sub>0</Sub></>} color="var(--ch-indigo)" /><span style={{ fontSize: "1.6em", fontWeight: 300 }}>)</span>
               <Sup>3/2</Sup>
             </span>
             <span style={{ color: "var(--ch-accent-2)", marginLeft: 4 }}>e</span>
@@ -9641,17 +9664,17 @@ function DFTHHeExampleSection() {
           <div style={{ fontWeight: 500, color: "var(--ch-accent-2)", marginBottom: 8, marginTop: 14, fontSize: 14 }}>V<Sub>eff</Sub> breakdown:</div>
           <div style={{ display: "flex", flexDirection: "column", gap: 8, paddingLeft: 8 }}>
             <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
-              <span style={{ color: D.warm, fontWeight: 500, fontFamily: "serif", fontSize: 15, minWidth: 65 }}>V<Sub>ext</Sub>(r)</span>
+              <span style={{ color: D.warm, fontWeight: 500, fontSize: 16, minWidth: 65 }}>V<Sub>ext</Sub>(r)</span>
               <span style={{ fontSize: 14, display: "inline-flex", alignItems: "center" }}>= −<Frac n="1" d="r" color={D.warm} /></span>
               <span style={{ fontSize: 12.5, color: T.muted, marginLeft: 8 }}>(nucleus attraction)</span>
             </div>
             <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
-              <span style={{ color: D.basis, fontWeight: 500, fontFamily: "serif", fontSize: 15, minWidth: 65 }}>V<Sub>H</Sub>(r)</span>
+              <span style={{ color: D.basis, fontWeight: 500, fontSize: 16, minWidth: 65 }}>V<Sub>H</Sub>(r)</span>
               <span style={{ fontSize: 14, display: "inline-flex", alignItems: "center" }}>= ∫ <Frac n={<>n(r′)</>} d={<>|r − r′|</>} color={D.basis} /> dr′</span>
               <span style={{ fontSize: 12.5, color: T.muted, marginLeft: 8 }}>(self-repulsion)</span>
             </div>
             <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
-              <span style={{ color: D.xc, fontWeight: 500, fontFamily: "serif", fontSize: 15, minWidth: 65 }}>V<Sub>xc</Sub>(r)</span>
+              <span style={{ color: D.xc, fontWeight: 500, fontSize: 16, minWidth: 65 }}>V<Sub>xc</Sub>(r)</span>
               <span style={{ fontSize: 14, color: D.xc }}>= −V<Sub>H</Sub>(r)</span>
               <span style={{ fontSize: 12.5, color: T.muted, marginLeft: 8 }}>(exactly cancels V<Sub>H</Sub>!)</span>
             </div>
@@ -9669,8 +9692,8 @@ function DFTHHeExampleSection() {
             { term: "T[n]", val: "+0.5000 Ha", desc: "Kinetic energy = ⟨ψ|−½∇²|ψ⟩", color: "var(--ch-accent-2)" },
             { term: "V_ext[n]", val: "−1.0000 Ha", desc: "Electron-nucleus: ∫ n(r)(−1/r) dr", color: D.warm },
             { term: "V_H[n]", val: "+0.3125 Ha", desc: "Hartree: ½ ∫∫ n(r)n(r′)/|r−r′| drdr′ = 5/16 Ha", color: D.basis },
-            { term: "E_xc[n]", val: "−0.3125 Ha", desc: "Exact xc: must cancel V_H for 1 electron", color: D.xc },
-            { term: "E_total", val: "−0.5000 Ha = −13.606 eV", desc: "Exact ground state energy!", color: "var(--ch-accent)" },
+            { term: "E_xc[n]", val: "−0.3125 Ha", desc: "Exact XC: must cancel V_H for 1 electron", color: D.xc },
+            { term: "E_total", val: "−0.5000 Ha", desc: "= −13.606 eV, the exact ground state energy!", color: "var(--ch-accent)" },
           ].map(item => (
             <div key={item.term} style={{
               display: "flex", alignItems: "center", gap: 10,
@@ -9810,17 +9833,17 @@ function DFTHHeExampleSection() {
           <div style={{ fontWeight: 500, color: "var(--ch-accent-2)", marginBottom: 8, marginTop: 14, fontSize: 14 }}>V<Sub>eff</Sub> components:</div>
           <div style={{ display: "flex", flexDirection: "column", gap: 8, paddingLeft: 8 }}>
             <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
-              <span style={{ color: D.warm, fontWeight: 500, fontFamily: "serif", fontSize: 15, minWidth: 65 }}>V<Sub>ext</Sub>(r)</span>
+              <span style={{ color: D.warm, fontWeight: 500, fontSize: 16, minWidth: 65 }}>V<Sub>ext</Sub>(r)</span>
               <span style={{ fontSize: 14, display: "inline-flex", alignItems: "center" }}>= −<Frac n="2" d="r" color={D.warm} /></span>
               <span style={{ fontSize: 12.5, color: T.muted, marginLeft: 8 }}>(Z=2 nucleus)</span>
             </div>
             <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
-              <span style={{ color: D.basis, fontWeight: 500, fontFamily: "serif", fontSize: 15, minWidth: 65 }}>V<Sub>H</Sub>(r)</span>
+              <span style={{ color: D.basis, fontWeight: 500, fontSize: 16, minWidth: 65 }}>V<Sub>H</Sub>(r)</span>
               <span style={{ fontSize: 14, display: "inline-flex", alignItems: "center" }}>= ∫ <Frac n={<>n(r′)</>} d={<>|r − r′|</>} color={D.basis} /> dr′</span>
               <span style={{ fontSize: 12.5, color: T.muted, marginLeft: 8 }}>(both electrons repel)</span>
             </div>
             <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
-              <span style={{ color: D.xc, fontWeight: 500, fontFamily: "serif", fontSize: 15, minWidth: 65 }}>V<Sub>xc</Sub>(r)</span>
+              <span style={{ color: D.xc, fontWeight: 500, fontSize: 16, minWidth: 65 }}>V<Sub>xc</Sub>(r)</span>
               <span style={{ fontSize: 14, display: "inline-flex", alignItems: "center" }}>= <Frac n={<>δE<Sub>xc</Sub>[n]</>} d={<>δn(r)</>} color={D.xc} /></span>
               <span style={{ fontSize: 12.5, color: T.muted, marginLeft: 8 }}>(exchange + correlation)</span>
             </div>
@@ -9951,17 +9974,17 @@ function DFTNaExampleSection() {
           From electron cloud to self-consistent ground state.
         </div>
 
-        <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 12 }}>
+        <div style={{ display: "grid", gridTemplateColumns: "minmax(0, 1fr) minmax(0, 1fr)", gap: 12, alignItems: "center" }}>
           {/* Atom visualization */}
           <div style={{
             background: T.surface, borderRadius: 14, padding: "20px",
             border: `1px solid ${T.border}`, textAlign: "center",
             position: "relative", overflow: "hidden", minHeight: 220
           }}>
-            <div style={{ fontSize: 13.5, color: T.muted, marginBottom: 14, letterSpacing: 0.4, textTransform: "none" }}>Na Atom: Electron Shells</div>
+            <div style={{ fontSize: 13.5, color: T.muted, marginBottom: 24, letterSpacing: 0.4, textTransform: "none" }}>Na Atom: Electron Shells</div>
 
-            <div style={{
-              position: "relative", width: 220, height: 220, margin: "0 auto"
+            <div className="na-atom" style={{
+              position: "relative", width: 220, height: 220, margin: "0 auto", zoom: 1.4
             }}>
               {/* 3s valence shell */}
               <div style={{
@@ -9970,7 +9993,7 @@ function DFTNaExampleSection() {
                 border: `2px dashed ${tint(D.xc, "60")}`,
                 background: `radial-gradient(circle, transparent 60%, ${tint(D.xc, "08")} 100%)`
               }} />
-              <div style={{ position: "absolute", top: -10, left: "50%", transform: "translateX(-50%)", fontSize: 14.5, color: D.xc, fontWeight: 500, whiteSpace: "nowrap" }}>3s¹ (valence)</div>
+              <div style={{ position: "absolute", top: -10, left: "50%", transform: "translateX(-50%)", fontSize: 14.5, color: D.xc, fontWeight: 500, whiteSpace: "nowrap", background: T.surface, padding: "0 4px", borderRadius: 4, lineHeight: 1.2 }}>3s¹ (valence)</div>
 
               {/* 2s2p shell */}
               <div style={{
@@ -9979,7 +10002,7 @@ function DFTNaExampleSection() {
                 border: `2px solid ${tint(D.basis, "50")}`,
                 background: `radial-gradient(circle, transparent 50%, ${tint(D.basis, "10")} 100%)`
               }} />
-              <div style={{ position: "absolute", top: 28, left: "50%", transform: "translateX(-50%)", fontSize: 14.5, color: D.basis, fontWeight: 500, whiteSpace: "nowrap" }}>2s²2p⁶</div>
+              <div style={{ position: "absolute", top: 28, left: "50%", transform: "translateX(-50%)", fontSize: 14.5, color: D.basis, fontWeight: 500, whiteSpace: "nowrap", background: T.surface, padding: "0 4px", borderRadius: 4, lineHeight: 1.2 }}>2s²2p⁶</div>
 
               {/* 1s core */}
               <div style={{
@@ -9988,7 +10011,7 @@ function DFTNaExampleSection() {
                 border: `2px solid ${D.warm}`,
                 background: `radial-gradient(circle, ${tint(D.warm, "30")} 0%, ${tint(D.warm, "10")} 100%)`
               }} />
-              <div style={{ position: "absolute", top: 66, left: "50%", transform: "translateX(-50%)", fontSize: 14.5, color: D.warm, fontWeight: 500, whiteSpace: "nowrap" }}>1s²</div>
+              <div style={{ position: "absolute", top: 66, left: "50%", transform: "translateX(-50%)", fontSize: 14.5, color: D.warm, fontWeight: 500, whiteSpace: "nowrap", background: T.surface, padding: "0 4px", borderRadius: 4, lineHeight: 1.2 }}>1s²</div>
 
               {/* Nucleus dot */}
               <div style={{
@@ -10042,7 +10065,7 @@ function DFTNaExampleSection() {
               }}>
                 <div style={{ fontFamily: "monospace", fontSize: 14, fontWeight: 500, color: s.color, minWidth: 36 }}>{s.shell}</div>
                 <div style={{ flex: 1 }}>
-                  <div style={{ fontSize: 13, color: T.ink }}>{s.e} electrons ({s.type})</div>
+                  <div style={{ fontSize: 13, color: T.ink }}>{s.e} electron{s.e === 1 ? "" : "s"} ({s.type})</div>
                   <div style={{ fontSize: 12.5, color: T.muted }}>ε = {s.energy}</div>
                 </div>
                 <div style={{ display: "flex", gap: 3 }}>
@@ -10127,9 +10150,9 @@ function DFTNaExampleSection() {
                 background: tint(v.color, "08"), borderRadius: 10, padding: "10px 14px",
                 border: `1px solid ${tint(v.color, "20")}`
               }}>
-                <div style={{ fontFamily: "serif", fontSize: 15, fontWeight: 500, color: v.color, minWidth: 70 }}>{v.name}</div>
+                <div style={{ fontSize: 16, fontWeight: 500, color: v.color, minWidth: 70 }}>{v.name}</div>
                 <div style={{ flex: 1 }}>
-                  <div style={{ fontSize: 13, fontFamily: "serif", color: T.ink, display: "flex", alignItems: "center" }}>{v.desc}</div>
+                  <div style={{ fontSize: 13, color: T.ink, display: "flex", alignItems: "center" }}>{v.desc}</div>
                   <div style={{ fontSize: 12.5, color: T.muted }}>{v.detail}</div>
                 </div>
               </div>
@@ -11064,7 +11087,7 @@ const DFT_SECTIONS = [
   { id: "hk",       block: "foundations", label: "Hohenberg-Kohn",   color: T.dft_eqn,  Component: DFTHohenbergKohnSection, nextReason: "Density uniquely determines properties — but the theorem gives no prescription for finding it. Kohn-Sham maps the interacting electron system onto a fictitious non-interacting system with the same density, yielding solvable single-particle equations." },
   { id: "ks",       block: "foundations", label: "Kohn-Sham Equations", color: T.dft_eqn, Component: DFTKohnShamSection, nextReason: "KS equations are exact in principle, but the exchange-correlation (XC) functional is unknown. The choice of XC approximation is the central challenge of practical DFT — next we survey the approximations and when each is appropriate." },
 
-  { id: "xc",       block: "functionals", label: "XC Functionals",   color: T.dft_xc,   Component: DFTXCFunctionalsSection, nextReason: "XC approximations form a hierarchy. LDA is the simplest: it treats each point as a uniform electron gas. Despite its simplicity, LDA captures surprising amount of physics and remains useful for quick screening and metallic systems." },
+  { id: "xc",       block: "functionals", label: "XC Functionals",   color: T.dft_xc,   Component: DFTXCFunctionalsSection, nextReason: "XC approximations form a hierarchy. LDA is the simplest: it treats each point as a uniform electron gas. Despite its simplicity, LDA captures a surprising amount of physics and remains useful for quick screening and metallic systems." },
   { id: "lda",      block: "functionals", label: "LDA",              color: T.dft_warm,  Component: DFTLDASection, nextReason: "LDA is limited by its local-only view. GGA-PBE adds density gradient information, giving better lattice constants, atomization energies, and surface properties at the same computational cost." },
   { id: "gga",      block: "functionals", label: "GGA (PBE)",        color: T.dft_main,  Component: DFTGGASection, nextReason: "PBE works well for many systems but systematically underestimates bandgaps. The root cause is self-interaction error — where an electron spuriously repels its own charge density. Understanding SIE explains why standard DFT fails for localized states and band gaps." },
   { id: "sic",      block: "functionals", label: "Self-Interaction Error", color: T.dft_warn, Component: DFTSelfInteractionSection, nextReason: "Self-interaction error motivates corrections. HSE06 mixes 25% exact (Hartree-Fock) exchange at short range, partially cancelling SIE and correcting band gaps while remaining computationally tractable for solids." },
@@ -11126,7 +11149,7 @@ const MD = {
 };
 
 const mdMathBlock = {
-  fontFamily: "monospace", fontSize: 13, lineHeight: 1.9,
+  fontFamily: "monospace", fontSize: 13, lineHeight: 1.9, whiteSpace: "pre-wrap",
   background: T.surface, borderRadius: 10, padding: "14px 18px",
   border: `1px solid ${tint(T.border, "40")}`, marginBottom: 10
 };
@@ -11178,7 +11201,7 @@ function MDIntroSection() {
               const phase = introTick * 0.12 + i * 1.7;
               return <circle key={i} cx={cx + amp * Math.sin(phase)} cy={cy + amp * Math.cos(phase * 0.8 + i)} r={5.5} fill={tint(MD.newton, "90")} stroke={MD.newton} strokeWidth={1} />;
             })}
-            <text x={210} y={210} textAnchor="middle" fill={T.muted} fontSize={12}>T = {introT} K | N = {introN} atoms | {introT > 800 ? "High vibration amplitude" : introT > 300 ? "Moderate vibration" : "Low vibration"}</text>
+            <text x={210} y={210} textAnchor="middle" fill={T.muted} fontSize={12}>T = {introT} K | N = {introN} atoms ({Math.min(introN, 24)} drawn) | {introT > 800 ? "High vibration" : introT > 300 ? "Moderate vibration" : "Low vibration"}</text>
           </svg>
         </FAQAccordion>
 
@@ -11219,7 +11242,7 @@ function MDIntroSection() {
               <div key={col.label} style={{ padding: "12px 14px" }}>
                 <div style={{ fontSize: 13, fontWeight: 500, color: col.color, marginBottom: 8 }}>{col.label}</div>
                 {col.items.map(item => (
-                  <div key={item} style={{ fontSize: 14.5, color: T.ink, lineHeight: 1.75, paddingLeft: 10,  marginBottom: 4 }}>{item}</div>
+                  <div key={item} style={{ fontSize: 14.5, color: T.ink, lineHeight: 1.6, paddingLeft: 10,  marginBottom: 4 }}>{item}</div>
                 ))}
               </div>
             ))}
@@ -11238,7 +11261,7 @@ function MDIntroSection() {
             ].map(item => (
               <div key={item.prop} style={{ padding: "3px 0", textAlign: "center" }}>
                 <div style={{ fontSize: 14.5, fontWeight: 500, color: item.color, marginBottom: 3 }}>{item.prop}</div>
-                <div style={{ fontSize: 12.5, color: T.muted, lineHeight: 1.4 }}>{item.desc}</div>
+                <div style={{ fontSize: 12.5, color: T.muted, lineHeight: 1.4, textAlign: "center" }}>{item.desc}</div>
               </div>
             ))}
           </div>
@@ -11320,41 +11343,41 @@ function MDNewtonSection() {
           <div style={{ display: "flex", gap: 10, padding: "2px 0", marginBottom: 12 }}><span style={{ fontSize: 14.5, lineHeight: 1.75, color: T.ink }}>Every atom feels forces from its neighbors — attractions from bonds, repulsions when too close. F = ma tells you the acceleration. If a Cu atom feels 2 eV/Å of force and weighs 63.5 amu, you can calculate exactly how fast it accelerates. Multiply by a tiny time step, and you know where it moves next. Do this for every atom simultaneously, and you have MD.</span></div>
           <div style={mdMathBlock}>
             <div style={{ textAlign: "center", marginBottom: 12 }}>
-              <span style={{ color: MD.newton, fontWeight: 500, fontSize: 18, letterSpacing: 1 }}>F</span>
-              <sub style={{ color: MD.newton, fontSize: 13 }}>i</sub>
-              <span style={{ color: T.ink, fontSize: 16 }}> = </span>
-              <span style={{ color: MD.main, fontWeight: 500, fontSize: 16 }}>m</span>
-              <sub style={{ color: MD.main, fontSize: 13 }}>i</sub>
-              <span style={{ color: T.ink, fontSize: 16 }}> · </span>
-              <span style={{ color: MD.prop, fontWeight: 500, fontSize: 16 }}>a</span>
-              <sub style={{ color: MD.prop, fontSize: 13 }}>i</sub>
-              <span style={{ color: T.ink, fontSize: 16 }}> = </span>
-              <span style={{ color: MD.main, fontWeight: 500, fontSize: 16 }}>m</span>
-              <sub style={{ color: MD.main, fontSize: 13 }}>i</sub>
-              <span style={{ color: T.ink, fontSize: 16 }}> · </span>
-              <span style={{ fontSize: 16, color: MD.prop }}>d²</span>
-              <span style={{ fontWeight: 500, fontSize: 16, color: MD.newton }}>r</span>
-              <sub style={{ color: MD.newton, fontSize: 13 }}>i</sub>
-              <span style={{ color: T.ink, fontSize: 16 }}> / d</span>
-              <span style={{ color: T.ink, fontSize: 16 }}>t²</span>
+              <span style={{ color: MD.newton, fontWeight: 500, fontSize: 20, letterSpacing: 1 }}>F</span>
+              <sub style={{ color: MD.newton, fontSize: 14 }}>i</sub>
+              <span style={{ color: T.ink, fontSize: 18 }}> = </span>
+              <span style={{ color: MD.main, fontWeight: 500, fontSize: 18 }}>m</span>
+              <sub style={{ color: MD.main, fontSize: 14 }}>i</sub>
+              <span style={{ color: T.ink, fontSize: 18 }}> · </span>
+              <span style={{ color: MD.prop, fontWeight: 500, fontSize: 18 }}>a</span>
+              <sub style={{ color: MD.prop, fontSize: 14 }}>i</sub>
+              <span style={{ color: T.ink, fontSize: 18 }}> = </span>
+              <span style={{ color: MD.main, fontWeight: 500, fontSize: 18 }}>m</span>
+              <sub style={{ color: MD.main, fontSize: 14 }}>i</sub>
+              <span style={{ color: T.ink, fontSize: 18 }}> · </span>
+              <span style={{ fontSize: 18, color: MD.prop }}>d²</span>
+              <span style={{ fontWeight: 500, fontSize: 18, color: MD.newton }}>r</span>
+              <sub style={{ color: MD.newton, fontSize: 14 }}>i</sub>
+              <span style={{ color: T.ink, fontSize: 18 }}> / d</span>
+              <span style={{ color: T.ink, fontSize: 18 }}>t²</span>
             </div>
             <div style={{ textAlign: "center", marginBottom: 14, padding: "10px 0", background: tint(MD.main, "08"), borderRadius: 8 }}>
-              <span style={{ color: MD.main, fontWeight: 500, fontSize: 16 }}>F</span>
-              <sub style={{ color: MD.main, fontSize: 13 }}>i</sub>
-              <span style={{ color: T.ink, fontSize: 16 }}> = </span>
-              <span style={{ color: MD.warn, fontSize: 18 }}>−</span>
-              <span style={{ color: MD.main, fontSize: 16 }}>∇</span>
-              <sub style={{ color: MD.main, fontSize: 13 }}>i</sub>
-              <span style={{ color: T.ink, fontSize: 16 }}> E(</span>
-              <span style={{ color: MD.newton, fontWeight: 500, fontSize: 16 }}>r</span>
-              <sub style={{ fontSize: 12.5 }}>₁</sub>
-              <span style={{ color: T.ink, fontSize: 16 }}>, </span>
-              <span style={{ color: MD.newton, fontWeight: 500, fontSize: 16 }}>r</span>
-              <sub style={{ fontSize: 12.5 }}>₂</sub>
-              <span style={{ color: T.ink, fontSize: 16 }}>, ... </span>
-              <span style={{ color: MD.newton, fontWeight: 500, fontSize: 16 }}>r</span>
-              <sub style={{ fontSize: 12.5 }}>N</sub>
-              <span style={{ color: T.ink, fontSize: 16 }}>)</span>
+              <span style={{ color: MD.main, fontWeight: 500, fontSize: 18 }}>F</span>
+              <sub style={{ color: MD.main, fontSize: 14 }}>i</sub>
+              <span style={{ color: T.ink, fontSize: 18 }}> = </span>
+              <span style={{ color: MD.warn, fontSize: 20 }}>−</span>
+              <span style={{ color: MD.main, fontSize: 18 }}>∇</span>
+              <sub style={{ color: MD.main, fontSize: 14 }}>i</sub>
+              <span style={{ color: T.ink, fontSize: 18 }}> E(</span>
+              <span style={{ color: MD.newton, fontWeight: 500, fontSize: 18 }}>r</span>
+              <sub style={{ fontSize: 14 }}>1</sub>
+              <span style={{ color: T.ink, fontSize: 18 }}>, </span>
+              <span style={{ color: MD.newton, fontWeight: 500, fontSize: 18 }}>r</span>
+              <sub style={{ fontSize: 14 }}>2</sub>
+              <span style={{ color: T.ink, fontSize: 18 }}>, ... </span>
+              <span style={{ color: MD.newton, fontWeight: 500, fontSize: 18 }}>r</span>
+              <sub style={{ fontSize: 14 }}>N</sub>
+              <span style={{ color: T.ink, fontSize: 18 }}>)</span>
             </div>
             <div style={{ fontSize: 14.5, color: T.muted, lineHeight: 1.8, textAlign: "center" }}>
               Forces come from the <span style={{ color: MD.main, fontWeight: 500 }}>gradient</span> of the potential energy surface.<br />
@@ -11378,7 +11401,7 @@ function MDNewtonSection() {
             <div style={{ flex: 1, minWidth: 220 }}>
               <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 8 }}>
                 <ResultBox label="Acceleration" value={accel.toExponential(2)} color={MD.prop} sub="m/s²" />
-                <ResultBox label="Displacement" value={dispAng.toFixed(4)} color={MD.newton} sub="Å per step" />
+                <ResultBox label="Displacement" value={dispAng.toFixed(5)} color={MD.newton} sub="Å per step" />
                 <ResultBox label="Velocity" value={(velMs).toFixed(1)} color={MD.main} sub="m/s after 1 step" />
                 <ResultBox label="Steps for 1 Å" value={dispAng > 0 ? Math.ceil(1.0 / dispAng).toLocaleString() : "∞"} color={MD.warn} sub="steps needed" />
               </div>
@@ -11433,7 +11456,7 @@ function MDVerletSection() {
   const v1 = 0.5 * (a0 + a1) * dtS * 1e10;
   const KE0 = 0;
   const PE0 = 0.5 * k_spring * dr0 * dr0;
-  const KE1 = 0.5 * m_ver * 1.6605e-27 * (v1 / 1e10 * 1e15) * (v1 / 1e10 * 1e15) / 1.602e-19;
+  const KE1 = 0.5 * m_ver * 1.6605e-27 * (v1 / 1e10) * (v1 / 1e10) / 1.602e-19;
   const PE1 = 0.5 * k_spring * dr1 * dr1;
 
   return (
@@ -11451,8 +11474,8 @@ function MDVerletSection() {
               { step: "3", text: "a(t+Δt) = F(t+Δt) / m", desc: "New accelerations", color: MD.prop },
               { step: "4", text: "v(t+Δt) = v(t) + ½ [a(t) + a(t+Δt)] Δt", desc: "Update velocities", color: MD.thermo },
             ].map(item => (
-              <div key={item.step} style={{ display: "flex", alignItems: "center", gap: 10 }}>
-                <div style={{ minWidth: 26, height: 26, borderRadius: "50%",
+              <div key={item.step} style={{ display: "flex", alignItems: "flex-start", gap: 10 }}>
+                <div style={{ minWidth: 26, height: 26, marginTop: 5, borderRadius: "50%",
                   display: "flex", alignItems: "center", justifyContent: "center",
                   fontSize: 12, fontWeight: 500, color: item.color }}>{item.step}</div>
                 <div style={{ flex: 1 }}>
@@ -11485,7 +11508,7 @@ function MDVerletSection() {
                 <div style={{ fontSize: 14.5, fontWeight: 500, color: MD.main, marginBottom: 6 }}>t = {dt_ver.toFixed(1)} fs (after 1 step)</div>
                 <CalcRow eq={`r(Δt) = r + v·Δt + ½a·Δt²`} result={`${r1.toFixed(5)} Å`} color={MD.newton} />
                 <CalcRow eq={`F(new)`} result={`${F1.toFixed(4)} eV/Å`} color={MD.aimd} />
-                <CalcRow eq={`v(Δt) = ½[a₀+a₁]·Δt`} result={`${(v1 * 1000).toFixed(3)} Å/ps`} color={MD.main} />
+                <CalcRow eq={`v(Δt) = ½[a₀+a₁]·Δt`} result={`${(v1 * 1e-12).toFixed(4)} Å/ps`} color={MD.main} />
                 <CalcRow eq="PE(new) = ½k·Δr²" result={`${PE1.toFixed(5)} eV`} color={MD.thermo} />
               </div>
             </div>
@@ -11512,21 +11535,18 @@ function MDVerletSection() {
             border: `1px solid ${tint(MD.aimd, "20")}`
           }}>
             <div style={{ fontSize: 14, color: T.muted, marginBottom: 8, letterSpacing: 0.4, textTransform: "none" }}>4-Atom Chain with Harmonic Springs</div>
-            <div style={{ fontFamily: "monospace", fontSize: 16, letterSpacing: 2, color: T.ink }}>
-              <span style={{ color: MD.newton, fontWeight: 500 }}>●</span>
-              <span style={{ color: MD.aimd }}>{"~~~"}</span>
-              <span style={{ color: MD.main, fontWeight: 500 }}>●</span>
-              <span style={{ color: MD.aimd }}>{"~~~"}</span>
-              <span style={{ color: MD.prop, fontWeight: 500 }}>●</span>
-              <span style={{ color: MD.aimd }}>{"~~~"}</span>
-              <span style={{ color: MD.thermo, fontWeight: 500 }}>●</span>
-            </div>
-            <div style={{ fontFamily: "monospace", fontSize: 12, color: T.muted, marginTop: 4 }}>
-              {"  "}
-              <span style={{ color: MD.newton }}>Atom 1</span>{"    "}
-              <span style={{ color: MD.main }}>Atom 2</span>{"    "}
-              <span style={{ color: MD.prop }}>Atom 3</span>{"    "}
-              <span style={{ color: MD.thermo }}>Atom 4</span>
+            <div style={{ display: "inline-grid", gridTemplateColumns: "repeat(7, auto)", alignItems: "center", justifyItems: "center", columnGap: 6, rowGap: 4, fontFamily: "monospace", color: T.ink }}>
+              <span style={{ color: MD.newton, fontWeight: 500, fontSize: 26 }}>●</span>
+              <span style={{ color: MD.aimd, fontSize: 20 }}>{"~~~~~~"}</span>
+              <span style={{ color: MD.main, fontWeight: 500, fontSize: 26 }}>●</span>
+              <span style={{ color: MD.aimd, fontSize: 20 }}>{"~~~~~~"}</span>
+              <span style={{ color: MD.prop, fontWeight: 500, fontSize: 26 }}>●</span>
+              <span style={{ color: MD.aimd, fontSize: 20 }}>{"~~~~~~"}</span>
+              <span style={{ color: MD.thermo, fontWeight: 500, fontSize: 26 }}>●</span>
+              <span style={{ color: MD.newton, fontSize: 15 }}>Atom 1</span><span />
+              <span style={{ color: MD.main, fontSize: 15 }}>Atom 2</span><span />
+              <span style={{ color: MD.prop, fontSize: 15 }}>Atom 3</span><span />
+              <span style={{ color: MD.thermo, fontSize: 15 }}>Atom 4</span>
             </div>
           </div>
 
@@ -11536,7 +11556,7 @@ function MDVerletSection() {
             {"  k = 2.0 eV/Å²,  r"}<sub>0</sub>{" = 2.50 Å,  m = 28 amu (Si),  Δt = 1 fs"}<br /><br />
 
             <span style={{ color: MD.aimd, fontWeight: 500, fontSize: 14 }}>Initial Positions (equilibrium + perturbation on atom 1)</span><br />
-            {"  x"}<sub>1</sub>{" = 0.00 Å  (shifted +0.10 Å from eq.)    v"}<sub>1</sub>{" = 0"}<br />
+            {"  x"}<sub>1</sub>{" = 0.10 Å  (shifted +0.10 Å from eq.)    v"}<sub>1</sub>{" = 0"}<br />
             {"  x"}<sub>2</sub>{" = 2.50 Å  (at equilibrium)              v"}<sub>2</sub>{" = 0"}<br />
             {"  x"}<sub>3</sub>{" = 5.00 Å  (at equilibrium)              v"}<sub>3</sub>{" = 0"}<br />
             {"  x"}<sub>4</sub>{" = 7.50 Å  (at equilibrium)              v"}<sub>4</sub>{" = 0"}<br /><br />
@@ -11561,8 +11581,8 @@ function MDVerletSection() {
             {"  "}<span style={{ color: MD.thermo, fontWeight: 500 }}>Atom 4:</span>{" bond at equilibrium → F"}<sub>4</sub>{" = 0"}<br /><br />
 
             <span style={{ color: MD.newton, fontWeight: 500, fontSize: 14 }}>Step 2: Accelerations at t = 0</span><br />
-            {"  a = F / m,  m = 28 × 1.661×10⁻²⁷ kg = 4.651×10⁻²‶ kg"}<br /><br />
-            {"  a"}<sub>1</sub>{" = +0.20 eV/Å / m = +0.20 × 1.602×10⁻¹⁹ / (10⁻¹⁰ × 4.651×10⁻²‶)"}<br />
+            {"  a = F / m,  m = 28 × 1.661×10⁻²⁷ kg = 4.651×10⁻²⁶ kg"}<br /><br />
+            {"  a"}<sub>1</sub>{" = +0.20 eV/Å / m = +0.20 × 1.602×10⁻¹⁹ / (10⁻¹⁰ × 4.651×10⁻²⁶)"}<br />
             {"     = "}<span style={{ color: MD.newton, fontWeight: 500 }}>{"+6.89 × 10²⁵ m/s²"}</span><br />
             {"  a"}<sub>2</sub>{" = "}<span style={{ color: MD.main, fontWeight: 500 }}>{"−6.89 × 10²⁵ m/s²"}</span><br />
             {"  a"}<sub>3</sub>{" = a"}<sub>4</sub>{" = 0"}<br /><br />
@@ -11892,7 +11912,7 @@ function MDAimdSection() {
               <div style={{ marginTop: 10, fontSize: 14.5, lineHeight: 1.75, background: tint(MD.aimd, "08"), borderRadius: 8, padding: "8px 12px" }}>
                 {cpuHrs > 50000 && <span style={{ color: MD.warn, fontWeight: 500 }}>Very expensive! Consider MLFF-MD or smaller cell.</span>}
                 {cpuHrs > 10000 && cpuHrs <= 50000 && <span style={{ color: MD.warn }}>Large job — typical for AIMD research. Budget {(cpuHrs / 1000).toFixed(0)}k CPU-hrs.</span>}
-                {cpuHrs <= 10000 && cpuHrs > 1000 && <span style={{ color: MD.main }}>Moderate cost. Feasible on a HPC cluster allocation.</span>}
+                {cpuHrs <= 10000 && cpuHrs > 1000 && <span style={{ color: MD.main }}>Moderate cost. Feasible on an HPC cluster allocation.</span>}
                 {cpuHrs <= 1000 && <span style={{ color: MD.main, fontWeight: 500 }}>Affordable! Can run on a small cluster or workstation.</span>}
               </div>
             </div>
@@ -12027,17 +12047,17 @@ function MDClassicalSection() {
           </div>
           <div style={mdMathBlock}>
             <div style={{ textAlign: "center", marginBottom: 12, padding: "12px 0", background: tint(MD.cls, "08"), borderRadius: 8 }}>
-              <span style={{ fontSize: 17, fontWeight: 500, color: MD.cls }}>E</span>
-              <span style={{ fontSize: 16, color: T.ink }}> = </span>
-              <span style={{ fontSize: 14, fontWeight: 500, color: MD.newton }}>E<sub style={{ fontSize: 12.5 }}>bond</sub></span>
-              <span style={{ fontSize: 16, color: T.ink }}> + </span>
-              <span style={{ fontSize: 14, fontWeight: 500, color: MD.main }}>E<sub style={{ fontSize: 12.5 }}>angle</sub></span>
-              <span style={{ fontSize: 16, color: T.ink }}> + </span>
-              <span style={{ fontSize: 14, fontWeight: 500, color: MD.prop }}>E<sub style={{ fontSize: 12.5 }}>dihedral</sub></span>
-              <span style={{ fontSize: 16, color: T.ink }}> + </span>
-              <span style={{ fontSize: 14, fontWeight: 500, color: MD.thermo }}>E<sub style={{ fontSize: 12.5 }}>vdW</sub></span>
-              <span style={{ fontSize: 16, color: T.ink }}> + </span>
-              <span style={{ fontSize: 14, fontWeight: 500, color: MD.aimd }}>E<sub style={{ fontSize: 12.5 }}>Coulomb</sub></span>
+              <span style={{ fontSize: 20, fontWeight: 500, color: MD.cls }}>E</span>
+              <span style={{ fontSize: 18, color: T.ink }}> = </span>
+              <span style={{ fontSize: 18, fontWeight: 500, color: MD.newton }}>E<sub style={{ fontSize: 14 }}>bond</sub></span>
+              <span style={{ fontSize: 18, color: T.ink }}> + </span>
+              <span style={{ fontSize: 18, fontWeight: 500, color: MD.main }}>E<sub style={{ fontSize: 14 }}>angle</sub></span>
+              <span style={{ fontSize: 18, color: T.ink }}> + </span>
+              <span style={{ fontSize: 18, fontWeight: 500, color: MD.prop }}>E<sub style={{ fontSize: 14 }}>dihedral</sub></span>
+              <span style={{ fontSize: 18, color: T.ink }}> + </span>
+              <span style={{ fontSize: 18, fontWeight: 500, color: MD.thermo }}>E<sub style={{ fontSize: 14 }}>vdW</sub></span>
+              <span style={{ fontSize: 18, color: T.ink }}> + </span>
+              <span style={{ fontSize: 18, fontWeight: 500, color: MD.aimd }}>E<sub style={{ fontSize: 14 }}>Coulomb</sub></span>
             </div>
             <div style={{ fontSize: 14.5, color: T.muted, lineHeight: 1.8, textAlign: "center", marginBottom: 10 }}>
               Each term is a simple analytical function<br />
@@ -12120,7 +12140,7 @@ function MDClassicalSection() {
             ].map(item => (
               <div key={item.name} style={{ padding: "3px 0", textAlign: "center" }}>
                 <div style={{ fontSize: 13, fontWeight: 500, color: item.color, marginBottom: 4 }}>{item.name}</div>
-                <div style={{ fontSize: 12.5, color: T.muted, lineHeight: 1.4 }}>{item.desc}</div>
+                <div style={{ fontSize: 12.5, color: T.muted, lineHeight: 1.4, textAlign: "center" }}>{item.desc}</div>
               </div>
             ))}
           </div>
@@ -12204,21 +12224,19 @@ function MDPropertiesSection() {
           <div style={{ display: "flex", gap: 10, padding: "2px 0", marginBottom: 12 }}><span style={{ fontSize: 14.5, lineHeight: 1.75, color: T.ink }}>MD generates atomic trajectories — positions and velocities at every time step. From these trajectories you extract real physical properties: how atoms are arranged (RDF), how fast they diffuse (MSD), what temperature the system is at (kinetic energy), and vibrational frequencies (velocity autocorrelation). The trajectory is raw data; properties are the physics.</span></div>
           <div style={mdMathBlock}>
             <div style={{ textAlign: "center", marginBottom: 14, padding: "12px 0", background: tint(MD.main, "08"), borderRadius: 8 }}>
-              <span style={{ fontSize: 18, fontWeight: 500, color: MD.main }}>g</span>
-              <span style={{ fontSize: 16, color: T.ink }}>(</span>
-              <span style={{ fontSize: 16, fontWeight: 500, color: MD.main }}>r</span>
-              <span style={{ fontSize: 16, color: T.ink }}>) = </span>
-              <span style={{ fontSize: 14, color: T.ink }}>
-                <sup style={{ fontSize: 13 }}>V</sup>⁄<sub style={{ fontSize: 13 }}>N²</sub>
-              </span>
-              <span style={{ fontSize: 16, color: T.ink }}> ⟨</span>
-              <span style={{ fontSize: 16, color: MD.newton }}>Σ</span>
-              <sub style={{ fontSize: 12.5 }}>i</sub>
-              <span style={{ fontSize: 16, color: MD.newton }}> Σ</span>
-              <sub style={{ fontSize: 12.5 }}>j≠i</sub>
-              <span style={{ fontSize: 16, color: T.ink }}> δ(r − r</span>
-              <sub style={{ fontSize: 12.5 }}>ij</sub>
-              <span style={{ fontSize: 16, color: T.ink }}>)⟩ / (4πr² dr)</span>
+              <span style={{ fontSize: 20, fontWeight: 500, color: MD.main }}>g</span>
+              <span style={{ fontSize: 18, color: T.ink }}>(</span>
+              <span style={{ fontSize: 18, fontWeight: 500, color: MD.main }}>r</span>
+              <span style={{ fontSize: 18, color: T.ink }}>) = </span>
+              <span style={{ fontSize: 18, color: T.ink }}>(V/N²)</span>
+              <span style={{ fontSize: 18, color: T.ink }}> ⟨</span>
+              <span style={{ fontSize: 18, color: MD.newton }}>Σ</span>
+              <sub style={{ fontSize: 14 }}>i</sub>
+              <span style={{ fontSize: 18, color: MD.newton }}> Σ</span>
+              <sub style={{ fontSize: 14 }}>j≠i</sub>
+              <span style={{ fontSize: 18, color: T.ink }}> δ(r − r</span>
+              <sub style={{ fontSize: 14 }}>ij</sub>
+              <span style={{ fontSize: 18, color: T.ink }}>)⟩ / (4πr² dr)</span>
             </div>
             <div style={{ fontSize: 14.5, color: T.muted, lineHeight: 1.8, textAlign: "center" }}>
               Histogram of atom-atom distances, averaged over trajectory.<br />
@@ -12236,10 +12254,10 @@ function MDPropertiesSection() {
               <SliderRow label="t₂ — second time point" value={msd_t2} min={51} max={500} step={1} onChange={setMsdT2} color={MD.prop} unit=" ps" format={v => v.toFixed(0)} />
               <SliderRow label="MSD(t₂)" value={msd_v2} min={0.1} max={50.0} step={0.1} onChange={setMsdV2} color={MD.prop} unit=" Å²" />
             </div>
-            <div style={{ flex: 1, minWidth: 240 }}>
+            <div style={{ flex: 1.5, minWidth: 240 }}>
               <div style={{ background: T.surface, borderRadius: 8, padding: 12, border: `1px solid ${T.border}`, marginBottom: 10 }}>
-                <CalcRow eq={`Slope = ΔMSD/Δt = (${msd_v2.toFixed(2)}−${msd_v1.toFixed(2)})/(${msd_t2}−${msd_t1})`} result={`${slope.toFixed(5)} Å²/ps`} color={MD.prop} />
-                <CalcRow eq="D = slope / (2×d) = slope / 6" result={`${(slope/6).toFixed(5)} Å²/ps`} color={MD.main} />
+                <CalcRow eq={`ΔMSD/Δt = (${msd_v2.toFixed(2)}−${msd_v1.toFixed(2)})/(${msd_t2}−${msd_t1})`} result={`${slope.toFixed(5)} Å²/ps`} color={MD.prop} />
+                <CalcRow eq="D = slope/(2d) = slope/6" result={`${(slope/6).toFixed(5)} Å²/ps`} color={MD.main} />
                 <CalcRow eq="D in cm²/s" result={`${D_cm2s.toExponential(2)} cm²/s`} color={MD.main} />
               </div>
               <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 8 }}>
@@ -12392,7 +12410,7 @@ function MDPracticeSection() {
             <span style={{ fontWeight: 500, color: MD.newton }}>Step 4:</span> Vacancy diffusivity (accounts for dilution):<br />
             {fx("  D_vacancy = D × N_atoms / N_vacancies = 1.275×10⁻⁵ × 255/1")}<br />
             {fx("  D_vacancy = ")}<span style={{ color: MD.main, fontWeight: 500 }}>{"3.25 × 10⁻³ cm²/s"}</span><br /><br />
-            <span style={{ color: T.muted }}>Experimental D<sub>vacanc</sub>y(Cu, 900K) ≈ 10⁻³ cm²/s — good agreement!</span>
+            <span style={{ color: T.muted }}>Experimental D<sub>vacancy</sub>(Cu, 900K) ≈ 10⁻³ cm²/s — good agreement!</span>
           </div>
 
           <div style={{ fontSize: 14.5, fontWeight: 500, color: MD.main, marginBottom: 10, marginTop: 14 }}>Example 2: Convergence testing — timestep validation</div>
@@ -12445,7 +12463,7 @@ function MDExample16Section() {
         <div style={{ background: "var(--paper-2)", border: "1.5px solid color-mix(in srgb, var(--ch-accent) 20%, transparent)", borderRadius: 10, padding: "12px 16px", marginBottom: 14 }}>
           <div style={{ fontSize: 14.5, fontWeight: 500, color: "var(--ch-accent)", marginBottom: 4 }}> Simple Analogy</div>
           <div style={{ fontSize: 14.5, lineHeight: 1.8, color: T.ink }}>
-            Here we walk through a complete MD simulation of 16 copper atoms in an FCC box: set up initial positions on the lattice, assign random velocities matching 300 K, compute forces from the EAM potential, integrate with Velocity Verlet, equilibrate for 1000 steps, then analyze the radial distribution function. Every number is real.
+            Here we walk through a complete MD simulation of 16 copper atoms in an FCC box: set up initial positions on the lattice, assign random velocities matching 300 K, compute forces from the Morse potential, integrate with Velocity Verlet, equilibrate for 1000 steps, then analyze the radial distribution function. Every number is real.
           </div>
         </div>
 
@@ -12463,26 +12481,25 @@ function MDExample16Section() {
             background: tint(MD.aimd, "08"), borderRadius: 10, border: `1px solid ${tint(MD.aimd, "20")}`
           }}>
             <div style={{ fontSize: 14, color: T.muted, marginBottom: 8, letterSpacing: 0.4, textTransform: "none" }}>2×2×1 FCC Cu Supercell (16 atoms)</div>
-            <div style={{ fontFamily: "monospace", fontSize: 13, color: T.ink, lineHeight: 1.8, textAlign: "left" }}>
-              {"Layer z=0.0:          Layer z=0.5:"}<br />
-              <span style={{ color: MD.newton }}>●</span>{"  "}
-              <span style={{ color: MD.newton }}>●</span>{"  "}
-              <span style={{ color: MD.newton }}>●</span>{"          "}
-              <span style={{ color: MD.prop }}>○</span>{"  "}
-              <span style={{ color: MD.prop }}>○</span>{"  "}
+            <div style={{ display: "inline-block", whiteSpace: "pre", fontFamily: "monospace", fontSize: 20, color: T.ink, lineHeight: 1.8, textAlign: "left" }}>
+              {"Layer z=0.0:     Layer z=0.5:"}<br />
+              <span style={{ color: MD.newton }}>●</span>{"     "}
+              <span style={{ color: MD.newton }}>●</span>{"             "}
+              <span style={{ color: MD.prop }}>○</span>{"     "}
               <span style={{ color: MD.prop }}>○</span><br />
-              {"  "}
-              <span style={{ color: MD.newton }}>●</span>{"  "}
-              <span style={{ color: MD.newton }}>●</span>{"  "}
-              <span style={{ color: MD.newton }}>●</span>{"        "}
-              <span style={{ color: MD.prop }}>○</span>{"  "}
-              <span style={{ color: MD.prop }}>○</span>{"  "}
+              {"   "}
+              <span style={{ color: MD.newton }}>●</span>{"     "}
+              <span style={{ color: MD.newton }}>●</span>{"       "}
+              <span style={{ color: MD.prop }}>○</span>{"     "}
               <span style={{ color: MD.prop }}>○</span><br />
-              <span style={{ color: MD.newton }}>●</span>{"  "}
-              <span style={{ color: MD.newton }}>●</span>{"  "}
-              <span style={{ color: MD.newton }}>●</span>{"          "}
-              <span style={{ color: MD.prop }}>○</span>{"  "}
-              <span style={{ color: MD.prop }}>○</span>{"  "}
+              <span style={{ color: MD.newton }}>●</span>{"     "}
+              <span style={{ color: MD.newton }}>●</span>{"             "}
+              <span style={{ color: MD.prop }}>○</span>{"     "}
+              <span style={{ color: MD.prop }}>○</span><br />
+              {"   "}
+              <span style={{ color: MD.newton }}>●</span>{"     "}
+              <span style={{ color: MD.newton }}>●</span>{"       "}
+              <span style={{ color: MD.prop }}>○</span>{"     "}
               <span style={{ color: MD.prop }}>○</span>
             </div>
             <div style={{ fontSize: 12.5, color: T.muted, marginTop: 6 }}>
@@ -12538,20 +12555,20 @@ function MDExample16Section() {
 
             <span style={{ color: MD.newton, fontWeight: 500, fontSize: 14 }}>Conversion formula</span><br />
             <div style={{ textAlign: "center", padding: "8px 0", background: tint(MD.newton, "08"), borderRadius: 8, margin: "6px 0" }}>
-              <span style={{ fontSize: 15, fontWeight: 500, color: MD.newton }}>r</span>
-              <sub style={{ fontSize: 12.5, color: MD.newton }}>cart</sub>
-              <span style={{ fontSize: 15, color: T.ink }}> = f</span>
-              <sub style={{ fontSize: 12.5 }}>x</sub>
-              <span style={{ fontSize: 15, fontWeight: 500, color: MD.main }}> a</span>
-              <sub style={{ fontSize: 12.5, color: MD.main }}>1</sub>
-              <span style={{ fontSize: 15, color: T.ink }}> + f</span>
-              <sub style={{ fontSize: 12.5 }}>y</sub>
-              <span style={{ fontSize: 15, fontWeight: 500, color: MD.main }}> a</span>
-              <sub style={{ fontSize: 12.5, color: MD.main }}>2</sub>
-              <span style={{ fontSize: 15, color: T.ink }}> + f</span>
-              <sub style={{ fontSize: 12.5 }}>z</sub>
-              <span style={{ fontSize: 15, fontWeight: 500, color: MD.main }}> a</span>
-              <sub style={{ fontSize: 12.5, color: MD.main }}>3</sub>
+              <span style={{ fontSize: 17.5, fontWeight: 500, color: MD.newton }}>r</span>
+              <sub style={{ fontSize: 14, color: MD.newton }}>cart</sub>
+              <span style={{ fontSize: 17.5, color: T.ink }}> = f</span>
+              <sub style={{ fontSize: 14 }}>x</sub>
+              <span style={{ fontSize: 17.5, fontWeight: 500, color: MD.main }}> a</span>
+              <sub style={{ fontSize: 14, color: MD.main }}>1</sub>
+              <span style={{ fontSize: 17.5, color: T.ink }}> + f</span>
+              <sub style={{ fontSize: 14 }}>y</sub>
+              <span style={{ fontSize: 17.5, fontWeight: 500, color: MD.main }}> a</span>
+              <sub style={{ fontSize: 14, color: MD.main }}>2</sub>
+              <span style={{ fontSize: 17.5, color: T.ink }}> + f</span>
+              <sub style={{ fontSize: 14 }}>z</sub>
+              <span style={{ fontSize: 17.5, fontWeight: 500, color: MD.main }}> a</span>
+              <sub style={{ fontSize: 14, color: MD.main }}>3</sub>
             </div>
             {"  Example atom 2: f = (0.5, 0.5, 0.0)"}<br />
             {"  r = 0.5×7.23 x̂ + 0.5×7.23 ŷ + 0×3.615 ẑ = (1.808, 1.808, 0.000) Å"}
@@ -12566,21 +12583,21 @@ function MDExample16Section() {
           </div>
           <div style={mdMathBlock}>
             <div style={{ textAlign: "center", padding: "10px 0", background: tint(MD.thermo, "08"), borderRadius: 8, marginBottom: 10 }}>
-              <span style={{ fontSize: 15, color: T.ink }}>P(v</span>
-              <sub style={{ fontSize: 12.5 }}>x</sub>
-              <span style={{ fontSize: 15, color: T.ink }}>) = </span>
-              <span style={{ fontSize: 15, color: MD.thermo, fontWeight: 500 }}>(m / 2πk</span>
-              <sub style={{ fontSize: 12.5, color: MD.thermo }}>B</sub>
-              <span style={{ fontSize: 15, color: MD.thermo, fontWeight: 500 }}>T)</span>
-              <sup style={{ fontSize: 12.5 }}>1/2</sup>
-              <span style={{ fontSize: 15, color: T.ink }}> exp(</span>
-              <span style={{ fontSize: 15, color: MD.warn }}>−</span>
-              <span style={{ fontSize: 15, color: T.ink }}>mv</span>
-              <sub style={{ fontSize: 12.5 }}>x</sub>
-              <sup style={{ fontSize: 12.5 }}>2</sup>
-              <span style={{ fontSize: 15, color: T.ink }}> / 2k</span>
-              <sub style={{ fontSize: 12.5 }}>B</sub>
-              <span style={{ fontSize: 15, color: T.ink }}>T)</span>
+              <span style={{ fontSize: 17.5, color: T.ink }}>P(v</span>
+              <sub style={{ fontSize: 14 }}>x</sub>
+              <span style={{ fontSize: 17.5, color: T.ink }}>) = </span>
+              <span style={{ fontSize: 17.5, color: MD.thermo, fontWeight: 500 }}>(m / 2πk</span>
+              <sub style={{ fontSize: 14, color: MD.thermo }}>B</sub>
+              <span style={{ fontSize: 17.5, color: MD.thermo, fontWeight: 500 }}>T)</span>
+              <sup style={{ fontSize: 14 }}>1/2</sup>
+              <span style={{ fontSize: 17.5, color: T.ink }}> exp(</span>
+              <span style={{ fontSize: 17.5, color: MD.warn }}>−</span>
+              <span style={{ fontSize: 17.5, color: T.ink }}>mv</span>
+              <sub style={{ fontSize: 14 }}>x</sub>
+              <sup style={{ fontSize: 14 }}>2</sup>
+              <span style={{ fontSize: 17.5, color: T.ink }}> / 2k</span>
+              <sub style={{ fontSize: 14 }}>B</sub>
+              <span style={{ fontSize: 17.5, color: T.ink }}>T)</span>
             </div>
 
             <span style={{ color: MD.thermo, fontWeight: 500, fontSize: 14 }}>Standard deviation of velocity</span><br />
@@ -12611,20 +12628,20 @@ function MDExample16Section() {
         <Card title="Step 3: Compute Forces (Morse Potential)" color={MD.aimd}>
           <div style={mdMathBlock}>
             <div style={{ textAlign: "center", padding: "10px 0", background: tint(MD.aimd, "08"), borderRadius: 8, marginBottom: 10 }}>
-              <span style={{ fontSize: 15, fontWeight: 500, color: MD.aimd }}>V</span>
-              <span style={{ fontSize: 15, color: T.ink }}>(r) = D[exp(−2α(r−r</span>
-              <sub style={{ fontSize: 12.5 }}>0</sub>
-              <span style={{ fontSize: 15, color: T.ink }}>)) − 2 exp(−α(r−r</span>
-              <sub style={{ fontSize: 12.5 }}>0</sub>
-              <span style={{ fontSize: 15, color: T.ink }}>))]</span>
+              <span style={{ fontSize: 17.5, fontWeight: 500, color: MD.aimd }}>V</span>
+              <span style={{ fontSize: 17.5, color: T.ink }}>(r) = D[exp(−2α(r−r</span>
+              <sub style={{ fontSize: 14 }}>0</sub>
+              <span style={{ fontSize: 17.5, color: T.ink }}>)) − 2 exp(−α(r−r</span>
+              <sub style={{ fontSize: 14 }}>0</sub>
+              <span style={{ fontSize: 17.5, color: T.ink }}>))]</span>
             </div>
             <div style={{ textAlign: "center", padding: "10px 0", background: tint(MD.newton, "08"), borderRadius: 8, marginBottom: 10 }}>
-              <span style={{ fontSize: 15, fontWeight: 500, color: MD.newton }}>F</span>
-              <span style={{ fontSize: 15, color: T.ink }}>(r) = −dV/dr = 2Dα[exp(−2α(r−r</span>
-              <sub style={{ fontSize: 12.5 }}>0</sub>
-              <span style={{ fontSize: 15, color: T.ink }}>)) − exp(−α(r−r</span>
-              <sub style={{ fontSize: 12.5 }}>0</sub>
-              <span style={{ fontSize: 15, color: T.ink }}>))]</span>
+              <span style={{ fontSize: 17.5, fontWeight: 500, color: MD.newton }}>F</span>
+              <span style={{ fontSize: 17.5, color: T.ink }}>(r) = −dV/dr = 2Dα[exp(−2α(r−r</span>
+              <sub style={{ fontSize: 14 }}>0</sub>
+              <span style={{ fontSize: 17.5, color: T.ink }}>)) − exp(−α(r−r</span>
+              <sub style={{ fontSize: 14 }}>0</sub>
+              <span style={{ fontSize: 17.5, color: T.ink }}>))]</span>
             </div>
 
             <span style={{ color: MD.aimd, fontWeight: 500, fontSize: 14 }}>Example: Force between atom 1 and atom 2</span><br />
@@ -12656,12 +12673,12 @@ function MDExample16Section() {
         <Card title={"Step 4: Velocity Verlet — First MD Step"} color={MD.newton}>
           <div style={mdMathBlock}>
             <div style={{ textAlign: "center", padding: "10px 0", background: tint(MD.newton, "08"), borderRadius: 8, marginBottom: 10 }}>
-              <span style={{ fontSize: 13, fontWeight: 500, color: MD.newton }}>1. </span>
-              <span style={{ fontSize: 14, color: T.ink }}>r(t+Δt) = r(t) + v(t)Δt + ½a(t)Δt²</span><br />
-              <span style={{ fontSize: 13, fontWeight: 500, color: MD.main }}>2. </span>
-              <span style={{ fontSize: 14, color: T.ink }}>Compute F(t+Δt) from new positions</span><br />
-              <span style={{ fontSize: 13, fontWeight: 500, color: MD.prop }}>3. </span>
-              <span style={{ fontSize: 14, color: T.ink }}>v(t+Δt) = v(t) + ½[a(t) + a(t+Δt)]Δt</span>
+              <span style={{ fontSize: 14, fontWeight: 500, color: MD.newton }}>1. </span>
+              <span style={{ fontSize: 17, color: T.ink }}>r(t+Δt) = r(t) + v(t)Δt + ½a(t)Δt²</span><br />
+              <span style={{ fontSize: 14, fontWeight: 500, color: MD.main }}>2. </span>
+              <span style={{ fontSize: 17, color: T.ink }}>Compute F(t+Δt) from new positions</span><br />
+              <span style={{ fontSize: 14, fontWeight: 500, color: MD.prop }}>3. </span>
+              <span style={{ fontSize: 17, color: T.ink }}>v(t+Δt) = v(t) + ½[a(t) + a(t+Δt)]Δt</span>
             </div>
 
             <span style={{ color: MD.newton, fontWeight: 500, fontSize: 14 }}>Atom 1 at t = 0 (detailed calculation)</span><br /><br />
@@ -12736,7 +12753,7 @@ function MDExample16Section() {
 
         {/* NVE */}
         <Card title="NVE Ensemble (Microcanonical)" color={MD.newton}>
-          <div style={{ display: "grid", gridTemplateColumns: "auto 1fr", gap: "6px 14px", fontSize: 13, lineHeight: 1.8, color: T.ink }}>
+          <div style={{ display: "grid", gridTemplateColumns: "auto 1fr", gap: "6px 14px", fontSize: 13, lineHeight: 1.8, color: T.ink, marginBottom: 10 }}>
             <span style={{ fontWeight: 500, color: MD.newton }}>Fixed:</span><span>N = 16, V = 189.1 Å³, E = −55.664 eV</span>
             <span style={{ fontWeight: 500, color: MD.newton }}>Varies:</span><span>T fluctuates, P fluctuates</span>
             <span style={{ fontWeight: 500, color: MD.newton }}>Thermostat:</span><span>None — pure Newtonian dynamics</span>
@@ -13050,7 +13067,7 @@ function MDFAQSection() {
 
       {/* MQ4 */}
       <FAQAccordion title={"MQ4. How small must the time step be, and what happens if it’s too large?"} color={MD.warn} isOpen={openQ === "MQ4"} onClick={() => toggle("MQ4")}>
-        <div style={{ display: "flex", gap: 10, padding: "2px 0", marginBottom: 12 }}><span style={{ fontSize: 16, flexShrink: 0 }}>⏱</span><span style={{ fontSize: 14.5, lineHeight: 1.75, color: T.ink }}>Like sampling a fast song — if you sample too slowly, you miss the beat and get garbage noise (aliasing). The time step must resolve the fastest vibration in your system.</span></div>
+        <div style={{ display: "flex", gap: 10, padding: "2px 0", marginBottom: 12 }}><span style={{ flex: 1, minWidth: 0, fontSize: 14.5, lineHeight: 1.75, color: T.ink }}>⏱ Like sampling a fast song — if you sample too slowly, you miss the beat and get garbage noise (aliasing). The time step must resolve the fastest vibration in your system.</span></div>
         <div style={{ fontSize: 14.5, lineHeight: 1.8, color: T.ink }}>
           The Nyquist criterion requires Δt {"<"} τ<sub>min</sub> / (2π), where τ<sub>min</sub> is the period of the fastest vibration. In practice, Δt {"<"} τ<sub>min</sub> / 10 for accuracy. If Δt is too large: atoms overlap → forces explode → energy diverges → simulation crashes. This is called "numerical instability."
         </div>
@@ -13187,7 +13204,7 @@ function MDFAQSection() {
           {"  3. Check T: should be within ~1% of target"}<br /><br />
           <span style={{ color: MD.warn, fontWeight: 500 }}>Why the random seed matters:</span><br />
           {"  Different seeds → different initial velocities → different trajectories"}<br />
-          {"  Run 3-5 independent trajectories (different seeds) to check convergence"}<br />
+          {"  Run 3-5 independent trajectories (different seeds) to check convergence"}<br /><br />
           <span style={{ color: T.muted }}>If property X differs by {">"} 10% between seeds, you need longer runs.</span>
         </div>
       </FAQAccordion>
@@ -13260,8 +13277,8 @@ function MDFAQSection() {
           {"  r(t+Δt) = Verlet(r, v, F) ← integration, instant"}<br /><br />
           <span style={{ color: MD.aimd, fontWeight: 500 }}>AIMD (Born-Oppenheimer) loop:</span><br />
           {fx("  1. Solve KS-DFT: (−½∇² + v_eff)ψᵢ = εᵢψᵢ  ← 5-20 SCF cycles")}<br />
-          {fx("  2. F = −∂E_DFT/∂Rᵢ (Hellmann-Feynman)       ← from converged density")}<br />
-          {"  3. r(t+Δt) = Verlet(r, v, F)                 ← same integrator"}<br /><br />
+          {fx("  2. F = −∂E_DFT/∂Rᵢ (Hellmann-Feynman)                     ← from converged density")}<br />
+          {"  3. r(t+Δt) = Verlet(r, v, F)                              ← same integrator"}<br /><br />
           <span style={{ color: MD.warn, fontWeight: 500 }}>Cost comparison for 64 atoms:</span><br />
           {"  Classical: ~10⁻³ s/step → 10⁷ steps/day → 100 ns/day"}<br />
           {"  AIMD:      ~60 s/step   → 1400 steps/day → 2.8 ps/day"}<br /><br />
@@ -13328,7 +13345,7 @@ function MDFAQSection() {
       <FAQAccordion title={"MQ19. What is ergodicity and why does MD assume it?"} color={MD.thermo} isOpen={openQ === "MQ19"} onClick={() => toggle("MQ19")}>
         <div style={mdMathBlock}>
           <span style={{ color: MD.thermo, fontWeight: 500 }}>Ergodic hypothesis:</span><br />
-          {"  ⟨A⟩_time = lim(τ→∞) (1/τ) ∫₀ᵗ A(t) dt = ⟨A⟩_ensemble"}<br /><br />
+          {fx("  ⟨A⟩_time = lim(τ→∞) (1/τ) ∫₀ᵗ A(t) dt = ⟨A⟩_ensemble")}<br /><br />
           {"  Time average (what MD computes) = ensemble average (what theory predicts)"}<br /><br />
           <span style={{ color: MD.warn, fontWeight: 500 }}>When ergodicity breaks down:</span><br />
           {"  • System stuck in one local minimum (T too low)"}<br />
@@ -13455,7 +13472,7 @@ function MDFAQSection() {
           {"  • Equilibration (stochastic kicks help escape local minima)"}<br />
           {"  • Free energy calculations (enhanced sampling)"}<br />
           {"  • Systems that don’t equilibrate well with Nosé-Hoover"}<br /><br />
-          <span style={{ color: MD.warn, fontWeight: 500 }}>Don’T use Langevin for:</span><br />
+          <span style={{ color: MD.warn, fontWeight: 500 }}>Don’t use Langevin for:</span><br />
           {"  • Diffusion coefficients (friction modifies dynamics)"}<br />
           {"  • VACF / vibrational spectra (random forces add noise)"}<br />
           {"  • Any dynamical property that depends on real-time correlations"}
@@ -13468,7 +13485,7 @@ function MDFAQSection() {
           <span style={{ color: MD.prop, fontWeight: 500 }}>Method 1: Green-Kubo (equilibrium MD)</span><br />
           {fx("  κ = (V/3kBT²) ∫₀^∞ ⟨J(0)·J(t)⟩ dt")}<br />
           {"  J = heat current = Σᵢ eᵢvᵢ + ½ Σᵢⱼ (Fᵢⱼ·vᵢ)rᵢⱼ"}<br /><br />
-          <span style={{ color: MD.main, fontWeight: 500 }}>Method 2: nemd (non-equilibrium MD)</span><br />
+          <span style={{ color: MD.main, fontWeight: 500 }}>Method 2: NEMD (non-equilibrium MD)</span><br />
           {fx("  Apply T gradient: T_hot on one side, T_cold on other")}<br />
           {fx("  Measure heat flux J_q in steady state")}<br />
           {fx("  κ = −J_q / (dT/dx)  (Fourier’s law)")}<br /><br />
@@ -13510,7 +13527,7 @@ function MDFAQSection() {
           {"  1/r = erfc(αr)/r + erf(αr)/r"}<br />
           {"  erfc part: short-range, sum in real space (few terms)"}<br />
           {"  erf part: smooth, sum in reciprocal space (few G-vectors)"}<br /><br />
-          <span style={{ color: MD.prop, fontWeight: 500 }}>Cost: O(N^{3/2}) for standard Ewald</span><br />
+          <span style={{ color: MD.prop, fontWeight: 500 }}>Cost: {fx("O(N^{3/2})")} for standard Ewald</span><br />
           {"  PME/PPPM: O(N log N) using FFT — used in LAMMPS/GROMACS"}<br />
           {"  VASP: plane-wave basis handles this naturally via G-space"}
         </div>
@@ -13580,7 +13597,7 @@ function MDFAQSection() {
           {"  1. AIMD: always correct (DFT handles electrons explicitly)"}<br />
           {"     Cost: ~100 atoms, ~10 ps. Too short for most reactions."}<br /><br />
           {"  2. ReaxFF: bond-order formalism (bonds form/break smoothly)"}<br />
-          {"     b.o. = exp[p(r/r₀)^q] — bond order goes to 0 as r → ∞"}<br />
+          {fx("     b.o. = exp[p(r/r₀)^q] — bond order goes to 0 as r → ∞")}<br />
           {"     Cost: ~10,000 atoms, ~1 ns. Good for combustion, interfaces."}<br /><br />
           {"  3. MLFF trained on reactive trajectories:"}<br />
           {"     Must include bond-breaking configurations in training set"}<br />
@@ -13593,7 +13610,7 @@ function MDFAQSection() {
 
       {/* MQ34 */}
       <FAQAccordion title={"MQ34. What is the correlation time and why does it affect statistical error?"} color={MD.prop} isOpen={openQ === "MQ34"} onClick={() => toggle("MQ34")}>
-        <div style={{ display: "flex", gap: 10, padding: "2px 0", marginBottom: 12 }}><span style={{ fontSize: 16, flexShrink: 0 }}>⏰</span><span style={{ fontSize: 14.5, lineHeight: 1.75, color: T.ink }}>Consecutive MD frames are not independent samples — atom 1{"’"}s position at t=100 fs is nearly the same as at t=101 fs. The correlation time τ<sub>c</sub> tells you how long you must wait between INDEPENDENT samples. Your effective sample size is N<sub>eff</sub> = t<sub>total</sub> / τ<sub>c</sub>, not t<sub>total</sub> / Δt.</span></div>
+        <div style={{ display: "flex", gap: 10, padding: "2px 0", marginBottom: 12 }}><span style={{ flex: 1, minWidth: 0, fontSize: 14.5, lineHeight: 1.75, color: T.ink }}>⏰ Consecutive MD frames are not independent samples — atom 1{"’"}s position at t=100 fs is nearly the same as at t=101 fs. The correlation time τ<sub>c</sub> tells you how long you must wait between INDEPENDENT samples. Your effective sample size is N<sub>eff</sub> = t<sub>total</sub> / τ<sub>c</sub>, not t<sub>total</sub> / Δt.</span></div>
         <div style={mdMathBlock}>
           <span style={{ color: MD.prop, fontWeight: 500 }}>Autocorrelation function of observable A:</span><br />
           {fx("  C_A(t) = ⟨δA(0)·δA(t)⟩ / ⟨δA²⟩")}<br />
@@ -13703,18 +13720,33 @@ function MDFAQSection() {
       <FAQAccordion title={"MQ40. What determines whether you should use AIMD, MLFF-MD, or classical MD?"} color={MD.main} isOpen={openQ === "MQ40"} onClick={() => toggle("MQ40")}>
         <div style={{ display: "flex", gap: 10, padding: "2px 0", marginBottom: 12 }}><span style={{ fontSize: 14.5, lineHeight: 1.75, color: T.ink }}>The decision tree is: Do you need quantum accuracy? (yes → AIMD or MLFF). Can you afford AIMD? (if N{"<"}100 and t{"<"}10ps → yes). Do you have good training data? (yes → MLFF). Is there a validated classical FF? (yes → classical). Otherwise → you have a research problem.</span></div>
         <div style={mdMathBlock}>
-          <span style={{ color: MD.main, fontWeight: 500 }}>Decision matrix:</span><br /><br />
-          {"  ┌─────────────────┬──────────┬───────────┬──────────┐"}<br />
-          {"  │                 │  AIMD    │  MLFF-MD  │ Classical│"}<br />
-          {"  ├─────────────────┼──────────┼───────────┼──────────┤"}<br />
-          {"  │ Max atoms       │  ~200    │  ~10,000  │  ~10⁶   │"}<br />
-          {"  │ Max time        │  ~50 ps  │  ~10 ns   │  ~μs    │"}<br />
-          {"  │ Bond breaking   │  ✓       │  if trained│  ✗*     │"}<br />
-          {"  │ Charge transfer │  ✓       │  if trained│  ✗      │"}<br />
-          {"  │ Setup effort    │  Low     │  High     │  Medium  │"}<br />
-          {"  │ Accuracy        │  DFT     │  ≈DFT     │  ~OK     │"}<br />
-          {"  │ Cost (CPU-hrs)  │  10,000  │  100      │  1       │"}<br />
-          {"  └─────────────────┴──────────┴───────────┴──────────┘"}<br /><br />
+          <span style={{ color: MD.main, fontWeight: 500 }}>Decision matrix:</span>
+          <table style={{ borderCollapse: "collapse", margin: "6px 0 12px 16px", fontFamily: "inherit", fontSize: "inherit" }}>
+            <thead>
+              <tr>
+                {["", "AIMD", "MLFF-MD", "Classical"].map((h, i) => (
+                  <th key={i} style={{ padding: "3px 18px 3px 0", textAlign: "left", fontWeight: 500, color: MD.main, borderBottom: `1px solid ${T.border}` }}>{h}</th>
+                ))}
+              </tr>
+            </thead>
+            <tbody>
+              {[
+                ["Max atoms", "~200", "~10,000", "~10⁶"],
+                ["Max time", "~50 ps", "~10 ns", "~μs"],
+                ["Bond breaking", "✓", "if trained", "✗*"],
+                ["Charge transfer", "✓", "if trained", "✗"],
+                ["Setup effort", "Low", "High", "Medium"],
+                ["Accuracy", "DFT", "≈DFT", "~OK"],
+                ["Cost (CPU-hrs)", "10,000", "100", "1"],
+              ].map((r, i) => (
+                <tr key={i}>
+                  {r.map((c, j) => (
+                    <td key={j} style={{ padding: "2px 18px 2px 0", textAlign: "left" }}>{c}</td>
+                  ))}
+                </tr>
+              ))}
+            </tbody>
+          </table>
           <span style={{ color: T.muted }}>* ReaxFF can handle bond breaking but with lower accuracy.</span><br /><br />
           <span style={{ color: MD.warn, fontWeight: 500 }}>Rule of thumb:</span><br />
           {"  Start with AIMD (small cell, short time) to understand physics."}<br />
@@ -13735,8 +13767,7 @@ function MDFAQSection() {
           {"  Atom i interacts with atom j and its image j’"}<br />
           {"  Forces are double-counted → energy is wrong"}<br />
           {"  For long-range potentials (Coulomb): Always use Ewald, never truncate"}<br /><br />
-          <span style={{ color: T.muted }}>{fx("Safe check: in your MD output, verify r_cut < L_min/2 where L_min is the")}</span><br />
-          <span style={{ color: T.muted }}>shortest box dimension.</span>
+          <span style={{ color: T.muted }}>{fx("Safe check: in your MD output, verify r_cut < L_min/2 where L_min is the shortest box dimension.")}</span>
         </div>
       </FAQAccordion>
 
@@ -13810,7 +13841,7 @@ const MD_SECTIONS = [
   { id: "practice", block: "analysis", label: "MD in Practice", color: T.md_main, Component: MDPracticeSection, nextReason: "Abstract protocols become concrete in the 16-atom CdTe example: initialization, energy minimization, NVT equilibration, production run, and extraction of the radial distribution function — all shown step by step with real numbers." },
   { id: "example16", block: "examples", label: "16-Atom Example", color: T.md_class, Component: MDExample16Section, nextReason: "Theory and practice covered. The MD movie ties everything together — animated scenes of atoms moving, forces computing, integrators stepping, and properties emerging from atomic trajectories." },
   { id: "md_movie", block: "examples", label: "MD Movie", color: T.md_main, Component: MDMovieSection, nextReason: "MD mastered. Chapter 5 (Monte Carlo) offers an alternative sampling strategy: instead of time evolution, stochastic trial moves sample configuration space — especially powerful for equilibrium thermodynamics and rare-event problems inaccessible to MD." },
-  { id: "md_faq", block: "examples", label: "Big Questions", color: T.md_thermo, Component: MDFAQSection, nextReason: "The deep conceptual questions are answered. Now see the 16-atom Cu example where every concept materializes in real numbers — initialization, forces, integration, ensembles, and property extraction." },
+  { id: "md_faq", block: "examples", label: "Big Questions", color: T.md_thermo, Component: MDFAQSection, nextReason: "The deep conceptual questions are answered. This ends the MD chapter; the 16-Atom Example section earlier shows every concept in real numbers — initialization, forces, integration, ensembles, and property extraction." },
 ];
 
 function MolecularDynamicsModule() {
@@ -13899,7 +13930,7 @@ const chHighlightNum = (val, color) => (
   <span style={{ fontWeight: 500, color: color || CH.main, fontFamily: "monospace" }}>{val}</span>
 );
 const chBadge = (text, color) => (
-  <span style={{ display: "inline-block", padding: "4px 11px",
+  <span style={{ display: "inline-block", padding: "4px 0",
     color, fontSize: 12.5, fontWeight: 500, letterSpacing: 0.5 }}>{text}</span>
 );
 
@@ -13916,7 +13947,7 @@ const CHHullPlot = ({ showAbove = false, highlightPoint = null }) => {
   }));
 
   return (
-    <svg viewBox={`0 0 ${W} ${H}`} style={{ width: "100%", maxWidth: 644, display: "block", margin: "0 auto" }}>
+    <svg viewBox={`0 28 ${W - 24} ${H - 28}`} style={{ width: "100%", maxWidth: 644, display: "block", margin: "0 auto" }}>
       <defs>
         <linearGradient id="hullGrad" x1="0" y1="0" x2="0" y2="1">
           <stop offset="0%" stopColor={CH.hull} stopOpacity="0.06" />
@@ -13984,7 +14015,7 @@ const CHHullPlot = ({ showAbove = false, highlightPoint = null }) => {
         const ty = toY(p.e) + o.dy;
         return (
           <g key={`lbl-${p.name}`}>
-            <rect x={tx - (anchor === "end" ? 44 : 2)} y={ty - 12} width={48} height={16}
+            <rect x={anchor === "end" ? tx - p.name.length * 7 - 3 : tx - 3} y={ty - 13} width={p.name.length * 7 + 6} height={17}
               rx="3" fill="#fff" fillOpacity="0.85" />
             <text x={tx} y={ty}
               textAnchor={anchor} fill={col}
@@ -14012,6 +14043,7 @@ const CHHullPlot = ({ showAbove = false, highlightPoint = null }) => {
           fill={T.muted} fontSize="12" fontFamily="monospace">{e.toFixed(1)}</text>
       ))}
 
+      <rect x={W - pad.r - 164} y={H - pad.b - 48} width={164} height={44} rx="4" fill="#fff" fillOpacity="0.85" />
       <circle cx={W - pad.r - 154} cy={H - pad.b - 36} r="5" fill={CH.stable} />
       <text x={W - pad.r - 144} y={H - pad.b - 32} fill={CH.stable} fontSize="12">On Hull (Stable)</text>
       <circle cx={W - pad.r - 154} cy={H - pad.b - 16} r="5" fill={CH.unstab} />
@@ -14041,7 +14073,7 @@ function CHOverviewSection() {
             under different conditions, which compounds will actually form?</em>
           </p>
           <div style={{ padding: "14px 18px", margin: "0 0 14px",
-            fontSize: 14, fontWeight: 500, color: CH.main, textAlign: "center" }}>
+            fontSize: 16.5, fontWeight: 500, color: CH.main, textAlign: "center" }}>
             DFT Energies → Formation Energies → Convex Hull → Chemical Potential Diagram → Synthesis Recipe
           </div>
         </div>
@@ -14363,7 +14395,7 @@ function CHHullSection() {
             straight lines. Any compound above these lines is thermodynamically unstable.
           </div>
           <CHHullPlot showAbove={false} />
-          <div style={{ padding: "14px 18px", marginTop: 14, fontSize: 13, lineHeight: 1.8 }}>
+          <div style={{ marginTop: 14, fontSize: 13, lineHeight: 1.8 }}>
             <strong style={{ color: CH.hull }}>Hull connects:</strong> <span>Cu → Cu₂S → S</span><br />
             Cu₂S at {chHighlightNum("-0.663 eV/atom", CH.stable)} is so far below CuS and CuS₂ that the
             hull skips directly from Cu₂S to S.
@@ -14574,7 +14606,7 @@ function CHThermoSection() {
               phases that minimize the Gibbs free energy at T = 0 K and P = 0.
             </p>
             <div style={{ padding: "14px 18px", margin: "0 0 14px",
-              fontSize: 15, fontWeight: 500, color: CH.accent, textAlign: "center" }}>
+              fontSize: 16.5, fontWeight: 500, color: CH.accent, textAlign: "center" }}>
               G = H − TS → at T = 0 K, G = H ≈ E<sub>DFT</sub>
             </div>
             <p style={{ margin: 0 }}>
@@ -14703,7 +14735,7 @@ function CHChemPotSection() {
         <div style={{ background: "var(--paper-2)", border: "1.5px solid color-mix(in srgb, var(--ch-accent) 20%, transparent)", borderRadius: 10, padding: "12px 16px" }}>
           <div style={{ fontSize: 14.5, fontWeight: 500, color: "var(--ch-accent)", marginBottom: 4 }}>Simple Analogy</div>
           <div style={{ fontSize: 14.5, lineHeight: 1.8, color: T.ink }}>
-            Chemical potential is like the price of individual ingredients at the grocery store. If copper is cheap (Cu-rich conditions, high {'μ'}_Cu), you get compounds with lots of copper. If sulfur is cheap (S-rich), sulfur-heavy phases win. By adjusting these {"'"}prices{"'"} (partial pressures in the lab), experimentalists control which phase actually grows — it{"'"}s the bridge between the theoretical hull and the real experiment.
+            Chemical potential is like the price of individual ingredients at the grocery store. If copper is cheap (Cu-rich conditions, high {'μ'}<sub>Cu</sub>), you get compounds with lots of copper. If sulfur is cheap (S-rich), sulfur-heavy phases win. By adjusting these {"'"}prices{"'"} (partial pressures in the lab), experimentalists control which phase actually grows — it{"'"}s the bridge between the theoretical hull and the real experiment.
           </div>
         </div>
         <Card collapsible defaultOpen title="What is a Chemical Potential?" color={CH.warm}>
@@ -14714,7 +14746,7 @@ function CHChemPotSection() {
               real experimental conditions.
             </p>
             <div style={{ padding: "14px 18px", margin: "0 0 14px",
-              fontSize: 15, fontWeight: 500, color: CH.warm, textAlign: "center" }}>
+              fontSize: 16.5, fontWeight: 500, color: CH.warm, textAlign: "center" }}>
               ΔG<sub>f</sub> = E<sub>DFT</sub> − Σ n<sub>i</sub> × μ<sub>i</sub>
             </div>
             <p style={{ margin: 0 }}>
@@ -14880,7 +14912,7 @@ function CHChemDiagramSection() {
             does my target phase form without decomposing?</em>
           </p>
           <div style={{ padding: "14px 18px", margin: "0 0 14px",
-            fontSize: 15, fontWeight: 500, color: CH.warm, textAlign: "center" }}>
+            fontSize: 16.5, fontWeight: 500, color: CH.warm, textAlign: "center" }}>
             ΔG<sub>f</sub>(phase) = E<sub>DFT</sub>(phase) − Σ n<sub>i</sub> × μ<sub>i</sub> ≤ 0 for stability
           </div>
           <p style={{ margin: 0 }}>
@@ -15516,7 +15548,7 @@ function CHChemConstructSection() {
             <thead>
               <tr style={{ borderBottom: `2px solid ${CH.main}` }}>
                 {["Phase", "Formula", "n_Cu", "n_S", "ΔH_f (eV/f.u.)", "ΔH_f (eV/atom)"].map(h => (
-                  <th key={h} style={{ padding: "6px 8px", textAlign: "left", color: CH.main, fontWeight: 500 }}>{fx(h)}</th>
+                  <th key={h} style={{ padding: "6px 8px", textAlign: h.startsWith("n_") ? "center" : "left", color: CH.main, fontWeight: 500 }}>{fx(h)}</th>
                 ))}
               </tr>
             </thead>
@@ -15888,7 +15920,7 @@ function CHKineticsSection() {
   const phases = {
     czts:  { label: "Cu₂ZnSnS₄", ea: 0.95, dG: -3.47, color: "var(--ch-accent-2)", desc: "Kesterite (target)", prefactor: 1e3 },
     cu2s:  { label: "Cu₂S",          ea: 0.55, dG: -0.90, color: "var(--ch-sage)", desc: "Forms fast (low barrier)", prefactor: 1.0 },
-    zns:   { label: "ZnS",             ea: 0.65, dG: -1.75, color: "var(--ch-accent-2)", desc: "Moderate barrier", prefactor: 1.0 },
+    zns:   { label: "ZnS",             ea: 0.65, dG: -1.75, color: "var(--ch-indigo)", desc: "Moderate barrier", prefactor: 1.0 },
     sns:   { label: "SnS",             ea: 0.45, dG: -1.04, color: "var(--ch-plum)", desc: "Nucleates easily, volatile", prefactor: 0.5 }
   };
   const ph = phases[selectedBarrier];
@@ -15999,7 +16031,7 @@ function CHKineticsSection() {
               <line x1={lp.l + 0.35 * lWW} y1={ly0}
                 x2={lp.l + 0.35 * lWW} y2={ly0 - ph.ea * lScaleY}
                 stroke={ph.color} strokeWidth={1.5} strokeDasharray="3 2" />
-              <text x={lp.l + 0.35 * lWW} y={Math.max(lp.t - 4, ly0 - ph.ea * lScaleY - 8)}
+              <text x={lp.l + 0.35 * lWW} y={ly0 - Math.max(...Object.values(phases).map(q => q.ea)) * lScaleY - 8}
                 textAnchor="middle" fill={ph.color} fontSize={12} fontWeight={500}>{svgFx("E_a")} = {ph.ea} eV</text>
               {/* Product level annotation (upper-right open space above all curves) */}
               <text x={lp.l + lWW - 4} y={lp.t + 14}
@@ -16011,7 +16043,7 @@ function CHKineticsSection() {
               <text x={lp.l + 10} y={ly0 + 32}
                 fill={T.gold} fontSize={12} fontWeight={500}>kT = {(kT * 1000).toFixed(0)} meV</text>
             </svg>
-            <div style={{ marginTop: 6, display: "flex", gap: 8, flexWrap: "wrap" }}>
+            <div style={{ marginTop: 6, display: "flex", gap: 8, flexWrap: "wrap", justifyContent: "center" }}>
               {Object.entries(phases).map(([id, p]) => (
                 <button key={id} onClick={() => setSelectedBarrier(id)} style={{
                   padding: "3px 8px", borderRadius: 6, fontSize: 12, fontWeight: 500,
@@ -16380,7 +16412,7 @@ function CHBigQuestionsSection() {
         <div style={mb}>
           <span style={{ color: T.ch_main, fontWeight: 500 }}>At equilibrium:</span><br />
           <span style={{ color: T.ch_hull }}>dG = 0 (free energy is at a minimum)</span><br />
-          <span style={{ color: T.ch_accent }}>μᵢᵅ = μᵢᵝ (chemical potential equal in all phases)</span><br /><br />
+          <span style={{ color: T.ch_accent }}>μ<sub>i</sub><sup>α</sup> = μ<sub>i</sub><sup>β</sup> (chemical potential equal in all phases)</span><br /><br />
           <span style={{ color: T.muted }}>If μ<sub>Cu</sub> in phase α {">"} μ<sub>Cu</sub> in phase β → Cu atoms migrate α→β until equal</span>
         </div>
       </FAQAccordion>
@@ -16432,12 +16464,12 @@ function CHBigQuestionsSection() {
         </div>
         <div style={mb}>
           <span style={{ color: T.ch_accent, fontWeight: 500 }}>Lever Rule:</span><br />
-          <span style={{ color: T.ch_hull }}>f_α = (x_β − x₀) / (x_β − x_α)</span><br />
-          <span style={{ color: T.ch_hull }}>f_β = (x₀ − x_α) / (x_β − x_α)</span><br /><br />
+          <span style={{ color: T.ch_hull }}>f<sub>α</sub> = (x<sub>β</sub> − x₀) / (x<sub>β</sub> − x<sub>α</sub>)</span><br />
+          <span style={{ color: T.ch_hull }}>f<sub>β</sub> = (x₀ − x<sub>α</sub>) / (x<sub>β</sub> − x<sub>α</sub>)</span><br /><br />
           <span style={{ color: T.ch_main, fontWeight: 500 }}>Example:</span><br />
           <span style={{ color: T.ch_stable }}>Overall: x₀ = 0.40 (40% S)</span><br />
-          <span style={{ color: T.ch_stable }}>Phase α: x_α = 0.33 (Cu₂S), Phase β: x_β = 0.50 (CuS)</span><br /><br />
-          <span style={{ color: T.ch_accent }}>f<sub>Cu</sub>₂S = (0.50−0.40)/(0.50−0.33) = 0.10/0.17 = 59%</span><br />
+          <span style={{ color: T.ch_stable }}>Phase α: x<sub>α</sub> = 0.33 (Cu₂S), Phase β: x<sub>β</sub> = 0.50 (CuS)</span><br /><br />
+          <span style={{ color: T.ch_accent }}>f<sub>Cu₂S</sub> = (0.50−0.40)/(0.50−0.33) = 0.10/0.17 = 59%</span><br />
           <span style={{ color: T.ch_warm }}>f<sub>CuS</sub> = (0.40−0.33)/(0.50−0.33) = 0.07/0.17 = 41%</span>
         </div>
       </FAQAccordion>
@@ -16487,7 +16519,7 @@ function CHBigQuestionsSection() {
           The second law of thermodynamics (at constant T, P) says the total Gibbs free energy of the universe must decrease. If products have lower G than reactants (ΔG {"<"} 0), the reaction releases free energy and proceeds spontaneously. ΔG {">"} 0 means it costs energy — non-spontaneous.
         </div>
         <div style={mb}>
-          <span style={{ color: T.ch_stable, fontWeight: 500 }}>ΔG = G<sub>produc</sub>ts − G<sub>reacta</sub>nts</span><br /><br />
+          <span style={{ color: T.ch_stable, fontWeight: 500 }}>ΔG = G<sub>products</sub> − G<sub>reactants</sub></span><br /><br />
           <span style={{ color: T.ch_stable }}>ΔG {"<"} 0 → Spontaneous (products more stable)</span><br />
           <span style={{ color: T.ch_unstab }}>ΔG {">"} 0 → Non-spontaneous (needs energy input)</span><br />
           <span style={{ color: T.ch_hull }}>ΔG = 0 → Equilibrium (no net change)</span><br /><br />
@@ -16579,8 +16611,8 @@ function CHBigQuestionsSection() {
           <span style={{ color: T.ch_main, fontWeight: 500 }}>DFT workflow for ΔH<sub>f</sub>:</span><br /><br />
           <span style={{ color: T.ch_stable }}>Step 1: Relax Cu (FCC) → E<sub>Cu</sub> = −3.72 eV/atom</span><br />
           <span style={{ color: T.ch_stable }}>Step 2: Relax S (orthorhombic) → E<sub>S</sub> = −4.00 eV/atom</span><br />
-          <span style={{ color: T.ch_hull }}>Step 3: Relax Cu₂S → E<sub>Cu</sub>₂S = −4.19 eV/atom</span><br />
-          <span style={{ color: T.ch_accent }}>Step 4: ΔH<sub>f</sub> = E<sub>Cu</sub>₂S − (2/3)E<sub>Cu</sub> − (1/3)E<sub>S</sub></span><br /><br />
+          <span style={{ color: T.ch_hull }}>Step 3: Relax Cu₂S → E<sub>Cu₂S</sub> = −4.19 eV/atom</span><br />
+          <span style={{ color: T.ch_accent }}>Step 4: ΔH<sub>f</sub> = E<sub>Cu₂S</sub> − (2/3)E<sub>Cu</sub> − (1/3)E<sub>S</sub></span><br /><br />
           <span style={{ color: T.ch_warm }}>Each "relax" means: optimize atom positions + cell shape + cell volume until forces {"<"} 0.01 eV/Å</span>
         </div>
       </FAQAccordion>
@@ -16684,7 +16716,7 @@ function CHBigQuestionsSection() {
         <div style={mb}>
           <span style={{ color: T.ch_hull, fontWeight: 500 }}>Tie lines in Cu-S:</span><br /><br />
           <span style={{ color: T.ch_stable }}>Cu ——— Cu₂S ——— CuS ——— S</span><br />
-          <span style={{ color: T.ch_stable }}>  (tie 1)   (tie 2)   (tie 3)</span><br /><br />
+          <span style={{ color: T.ch_stable, whiteSpace: "pre" }}> (tie 1)  (tie 2) (tie 3)</span><br /><br />
           <span style={{ color: T.ch_accent }}>Composition x<sub>S</sub> = 0.40 falls on tie line 2:</span><br />
           <span style={{ color: T.ch_accent }}>→ Equilibrium = Cu₂S + CuS mixture (lever rule gives fractions)</span><br /><br />
           <span style={{ color: T.muted }}>In ternary systems, tie lines become tie triangles</span><br />
@@ -16834,8 +16866,8 @@ function CHBigQuestionsSection() {
         </div>
         <div style={mb}>
           <span style={{ color: T.ch_warm, fontWeight: 500 }}>Computing vibrational free energy:</span><br /><br />
-          <span style={{ color: T.ch_hull }}>F<sub>vib</sub>(T) = k<sub>BT</sub> ∫ ln[2sinh(ħω/2k<sub>B</sub>T)] g(ω) dω</span><br /><br />
-          <span style={{ color: T.ch_main }}>g(ω) = phonon density of states (from dfpt or finite differences)</span><br /><br />
+          <span style={{ color: T.ch_hull }}>F<sub>vib</sub>(T) = k<sub>B</sub>T ∫ ln[2sinh(ħω/2k<sub>B</sub>T)] g(ω) dω</span><br /><br />
+          <span style={{ color: T.ch_main }}>g(ω) = phonon density of states (from DFPT or finite differences)</span><br /><br />
           <span style={{ color: T.ch_accent, fontWeight: 500 }}>Typical magnitudes at T=1000K:</span><br />
           <span style={{ color: T.ink }}>TΔS<sub>vib</sub> between polymorphs: 10–50 meV/atom</span><br />
           <span style={{ color: T.ink }}>TΔS<sub>vib</sub> solid vs. liquid: 50–100 meV/atom</span>
@@ -16863,7 +16895,7 @@ function CHBigQuestionsSection() {
 
       <FAQAccordion title={"PQ29. How does melting appear on a phase diagram?"} color={T.ch_warm} isOpen={openQ === "PQ29"} onClick={() => toggle("PQ29")}>
         <div style={{ padding: "2px 0", marginBottom: 10 }}>
-          <span style={{ fontSize: 12.5, color: T.ch_warm }}>→ <b>Analogy:</b> Ice melting — at T<sub>m</sub>, the liquid's higher entropy overwhelms the solid's lower enthalpy. On a phase diagram, the solidus and liquidus lines define the melting range.</span>
+          <span style={{ fontSize: 12.5, color: T.ch_warm }}> <b>Analogy:</b> Ice melting — at T<sub>m</sub>, the liquid's higher entropy overwhelms the solid's lower enthalpy. On a phase diagram, the solidus and liquidus lines define the melting range.</span>
         </div>
         <div style={{ fontSize: 14.5, lineHeight: 1.8, color: T.ink }}>
           Melting occurs when G<sub>liquid</sub> = G<sub>solid</sub>. For a pure substance, this is a single temperature T<sub>m</sub>. For alloys, melting occurs over a range between solidus (first liquid appears) and liquidus (last solid disappears). Eutectic points are where liquidus lines meet — the lowest melting composition.
@@ -16936,7 +16968,7 @@ function CHBigQuestionsSection() {
 
       <FAQAccordion title={"PQ33. How does μ connect to real experiments?"} color={T.ch_hull} isOpen={openQ === "PQ33"} onClick={() => toggle("PQ33")}>
         <div style={{ padding: "2px 0", marginBottom: 10 }}>
-          <span style={{ fontSize: 12.5, color: T.ch_hull }}> <b>Analogy:</b> The chemical potential diagram is a map, and experimental knobs (temperature, gas pressure, precursor ratios) are gps coordinates. The map tells you which phase you'll make at each setting.</span>
+          <span style={{ fontSize: 12.5, color: T.ch_hull }}> <b>Analogy:</b> The chemical potential diagram is a map, and experimental knobs (temperature, gas pressure, precursor ratios) are GPS coordinates. The map tells you which phase you'll make at each setting.</span>
         </div>
         <div style={{ fontSize: 14.5, lineHeight: 1.8, color: T.ink }}>
           Experimentalists control chemical potentials through gas partial pressures, solution concentrations, temperature, and precursor ratios. For gaseous species, μ(T,P) = μ°(T) + k<sub>B</sub>T·ln(P/P°). This directly converts Δμ to a temperature-pressure pair.
@@ -16944,7 +16976,7 @@ function CHBigQuestionsSection() {
         <div style={mb}>
           <span style={{ color: T.ch_hull, fontWeight: 500 }}>Connecting Δμ to lab conditions:</span><br /><br />
           <span style={{ color: T.ch_accent }}>For sulfur (gas phase):</span><br />
-          <span style={{ color: T.ink }}>Δμ<sub>S</sub>(T,P) = Δμ<sub>S</sub>°(T) + k<sub>BT</sub>·ln(P<sub>S</sub>₂/P°)</span><br /><br />
+          <span style={{ color: T.ink }}>Δμ<sub>S</sub>(T,P) = Δμ<sub>S</sub>°(T) + k<sub>B</sub>T·ln(P<sub>S₂</sub>/P°)</span><br /><br />
           <span style={{ color: T.ch_main, fontWeight: 500 }}>Example — targeting CZTS at 550°C:</span><br />
           <span style={{ color: T.ink }}>Need Δμ<sub>S</sub> = −0.5 eV</span><br />
           <span style={{ color: T.ink }}>At T=823K: Δμ<sub>S</sub>°(823K) = −0.8 eV</span><br />
@@ -16962,12 +16994,12 @@ function CHBigQuestionsSection() {
         </div>
         <div style={mb}>
           <span style={{ color: T.ch_accent, fontWeight: 500 }}>Temperature dependence:</span><br />
-          <span style={{ color: T.ch_hull }}>(∂μ/∂T)_P = −S (entropy is always positive → μ decreases with T)</span><br /><br />
+          <span style={{ color: T.ch_hull }}>(∂μ/∂T)<sub>P</sub> = −S (entropy is always positive → μ decreases with T)</span><br /><br />
           <span style={{ color: T.ch_warm, fontWeight: 500 }}>Pressure dependence:</span><br />
-          <span style={{ color: T.ch_hull }}>(∂μ/∂P)_T = V (volume is positive → μ increases with P)</span><br /><br />
+          <span style={{ color: T.ch_hull }}>(∂μ/∂P)<sub>T</sub> = V (volume is positive → μ increases with P)</span><br /><br />
           <span style={{ color: T.ch_main, fontWeight: 500 }}>For ideal gas:</span><br />
-          <span style={{ color: T.ink }}>μ(T,P) = μ°(T) + k<sub>BT</sub>·ln(P/P°)</span><br />
-          <span style={{ color: T.ink }}>Doubling P raises μ by k<sub>BT</sub>·ln(2) = 0.060 eV at 1000K</span><br /><br />
+          <span style={{ color: T.ink }}>μ(T,P) = μ°(T) + k<sub>B</sub>T·ln(P/P°)</span><br />
+          <span style={{ color: T.ink }}>Doubling P raises μ by k<sub>B</sub>T·ln(2) = 0.060 eV at 1000K</span><br /><br />
           <span style={{ color: T.ch_stable }}>For solids: ΔμP ≈ VΔP ≈ 10⁻⁵ eV/atm (negligible!)</span>
         </div>
       </FAQAccordion>
@@ -16981,10 +17013,10 @@ function CHBigQuestionsSection() {
         </div>
         <div style={mb}>
           <span style={{ color: T.ch_warm, fontWeight: 500 }}>Gas-phase μ formula:</span><br /><br />
-          <span style={{ color: T.ch_hull }}>μ<sub>O</sub>₂(T,P) = E<sub>DFT</sub>(O₂) + ΔG°(T) + k<sub>BT</sub>·ln(P/P°)</span><br /><br />
+          <span style={{ color: T.ch_hull }}>μ<sub>O₂</sub>(T,P) = E<sub>DFT</sub>(O₂) + ΔG°(T) + k<sub>B</sub>T·ln(P/P°)</span><br /><br />
           <span style={{ color: T.ch_main }}>E<sub>DFT</sub>(O₂) = DFT total energy of O₂ molecule</span><br />
-          <span style={{ color: T.ch_accent }}>ΔG°(T) = from janaf tables (includes H(T)−H(0)−TS)</span><br />
-          <span style={{ color: T.ch_warm }}>k<sub>BT</sub>·ln(P/P°) = pressure correction</span><br /><br />
+          <span style={{ color: T.ch_accent }}>ΔG°(T) = from JANAF tables (includes H(T)−H(0)−TS)</span><br />
+          <span style={{ color: T.ch_warm }}>k<sub>B</sub>T·ln(P/P°) = pressure correction</span><br /><br />
           <span style={{ color: T.ch_unstab, fontWeight: 500 }}>Common corrections for O₂:</span><br />
           <span style={{ color: T.ink }}>Materials Project adds +1.36 eV/O₂ to fix DFT overbinding</span><br />
           <span style={{ color: T.ink }}>This shifts all oxide formation energies systematically</span>
@@ -17012,17 +17044,17 @@ function CHBigQuestionsSection() {
 
       <FAQAccordion title={"PQ37. What is metastability and why do metastable phases exist?"} color={T.ch_unstab} isOpen={openQ === "PQ37"} onClick={() => toggle("PQ37")}>
         <div style={{ padding: "2px 0", marginBottom: 10 }}>
-          <span style={{ fontSize: 12.5, color: T.ch_unstab }}>⏳ <b>Analogy:</b> A ball in a local valley (not the deepest one) on a hilly landscape. It's stable against small pushes but would roll to a deeper valley if given enough energy. Diamond is the most famous metastable material — it's "stuck" in a local minimum for billions of years.</span>
+          <span style={{ fontSize: 12.5, color: T.ch_unstab }}> <b>Analogy:</b> A ball in a local valley (not the deepest one) on a hilly landscape. It's stable against small pushes but would roll to a deeper valley if given enough energy. Diamond is the most famous metastable material — it's "stuck" in a local minimum for billions of years.</span>
         </div>
         <div style={{ fontSize: 14.5, lineHeight: 1.8, color: T.ink }}>
           A metastable phase has higher free energy than the equilibrium state but is kinetically trapped — the activation barrier to decompose is too high for atoms to overcome at the given temperature. Many technologically important materials are metastable (diamond, many amorphous materials, martensite in steel).
         </div>
         <div style={mb}>
           <span style={{ color: T.ch_unstab, fontWeight: 500 }}>Why metastable phases persist:</span><br /><br />
-          <span style={{ color: T.ch_hull }}>Rate ∝ exp(−E<sub>barrie</sub>r / k<sub>BT</sub>)</span><br /><br />
-          <span style={{ color: T.ch_accent }}>E<sub>barrie</sub>r = 0.5 eV → decomposes in seconds at 300K</span><br />
-          <span style={{ color: T.ch_warm }}>E<sub>barrie</sub>r = 1.0 eV → decomposes in years</span><br />
-          <span style={{ color: T.ch_stable }}>E<sub>barrie</sub>r = 2.0 eV → persists for geological timescales</span><br /><br />
+          <span style={{ color: T.ch_hull }}>Rate ∝ exp(−E<sub>barrier</sub> / k<sub>B</sub>T)</span><br /><br />
+          <span style={{ color: T.ch_accent }}>E<sub>barrier</sub> = 0.5 eV → decomposes in seconds at 300K</span><br />
+          <span style={{ color: T.ch_warm }}>E<sub>barrier</sub> = 1.0 eV → decomposes in years</span><br />
+          <span style={{ color: T.ch_stable }}>E<sub>barrier</sub> = 2.0 eV → persists for geological timescales</span><br /><br />
           <span style={{ color: T.ch_main, fontWeight: 500 }}>Famous metastable materials:</span><br />
           <span style={{ color: T.ink }}>Diamond (ΔG = +2.9 kJ/mol vs graphite)</span><br />
           <span style={{ color: T.ink }}>Metallic glass (amorphous metals)</span><br />
@@ -17517,9 +17549,9 @@ function FNVCorrectionModule() {
     fontSize: 13, lineHeight: 2.0,
     background: tint(F.main, "08"), border: `1px solid ${tint(F.main, "20")}`,
     borderRadius: 10, padding: "14px 18px", marginBottom: 12,
-    overflowX: "auto", color: T.ink
+    overflowX: "auto", color: T.ink, whiteSpace: "pre-wrap"
   };
-  const hl = (val, color) => <span style={{ fontWeight: 500, color: color || F.main, fontFamily: "monospace" }}>{val}</span>;
+  const hl = (val, color) => <span style={{ fontWeight: 500, color: color || F.main, fontFamily: "monospace" }}>{fx(val)}</span>;
   const badge = (text, color) => (
     <span style={{ display: "inline-block", padding: "4px 11px",
       color, fontSize: 12.5, fontWeight: 500, letterSpacing: 0.5 }}>{text}</span>
@@ -17542,7 +17574,7 @@ function FNVCorrectionModule() {
     }
 
     const toX = r => pad.l + r * pw;
-    const toY = v => pad.t + (0.6 - v) / 0.7 * ph;
+    const toY = v => pad.t + (0.6 - v) / 0.78 * ph;
 
     const pathD = pts.map((p, i) => `${i === 0 ? "M" : "L"}${toX(p.r).toFixed(1)},${toY(p.v).toFixed(1)}`).join(" ");
 
@@ -17602,7 +17634,7 @@ function FNVCorrectionModule() {
   const SupercellDiagram = () => {
     const W = 480, H = 152;
     const cells = [0, 1, 2, 3, 4];
-    const cw = 84, gap = 8, startX = (W - (cells.length * cw + (cells.length - 1) * gap)) / 2;
+    const cw = 76, gap = 22, startX = (W - (cells.length * cw + (cells.length - 1) * gap)) / 2;
     return (
       <svg viewBox={`0 0 ${W} ${H}`} style={{ width: "100%", maxWidth: 552, display: "block", margin: "0 auto" }}>
         {cells.map(i => {
@@ -17653,12 +17685,9 @@ function FNVCorrectionModule() {
 
         <Card title="Two Serious Problems" color={F.main}>
           <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 12 }}>
-            <div style={{ padding: "14px 16px" }}>
-              <div style={{ width: 28, height: 28, borderRadius: "50%", marginBottom: 8,
-                display: "flex", alignItems: "center", justifyContent: "center",
-                fontSize: 14, fontWeight: 500, color: F.warn }}>1</div>
+            <div style={{ padding: "8px 0" }}>
               <div style={{ fontSize: 13, fontWeight: 500, color: F.warn, marginBottom: 6 }}>
-                Image Charge Interaction
+                1. Image Charge Interaction
               </div>
               <div style={{ fontSize: 14.5, color: T.muted, lineHeight: 1.8 }}>
                 Your charged defect “talks” to its own periodic copies. In reality, an isolated
@@ -17666,12 +17695,9 @@ function FNVCorrectionModule() {
                 This artificially shifts your energy.
               </div>
             </div>
-            <div style={{ padding: "14px 16px" }}>
-              <div style={{ width: 28, height: 28, borderRadius: "50%", marginBottom: 8,
-                display: "flex", alignItems: "center", justifyContent: "center",
-                fontSize: 14, fontWeight: 500, color: F.elec }}>2</div>
+            <div style={{ padding: "8px 0" }}>
               <div style={{ fontSize: 13, fontWeight: 500, color: F.elec, marginBottom: 6 }}>
-                Jellium Background Charge
+                2. Jellium Background Charge
               </div>
               <div style={{ fontSize: 14.5, color: T.muted, lineHeight: 1.8 }}>
                 DFT codes add a uniform opposite charge (jellium) across the whole cell to keep
@@ -17709,7 +17735,7 @@ function FNVCorrectionModule() {
             The total correction has two parts:
           </div>
           <div style={{ fontFamily: "monospace", fontSize: 14, lineHeight: 2, background: T.surface, borderRadius: 10, padding: "16px 20px", border: `1px solid ${tint(T.border, "40")}` }}>
-            <div>E<sub>FNV</sub> = (E<sub>iso</sub> − E<sub>period</sub>ic) + q × ΔV</div>
+            <div>E<sub>FNV</sub> = (E<sub>iso</sub> − E<sub>periodic</sub>) + q × ΔV</div>
             <div style={{ display: "flex", gap: 16, marginTop: 4 }}>
               <div style={{ textAlign: "center" }}>
                 <div style={{ borderTop: `2px solid ${F.elec}`, width: 175, marginLeft: 48 }} />
@@ -17761,7 +17787,7 @@ function FNVCorrectionModule() {
         ];
 
         const rMax = 5.0;
-        const rhoMax = 0.72; // max density for σ=0.5
+        const rhoMax = 0.82; // max density for σ=0.5 is 0.80
         const toX = r => pad.l + ((r + rMax) / (2 * rMax)) * pw;
         const toY = rho => pad.t + (rhoMax - rho) / rhoMax * ph;
 
@@ -17831,7 +17857,7 @@ function FNVCorrectionModule() {
               <g key={`leg${s}`}>
                 <line x1={W - pad.r - 112} y1={pad.t + 14 + i * 20} x2={W - pad.r - 92} y2={pad.t + 14 + i * 20}
                   stroke={color} strokeWidth="2.5" />
-                <text x={W - pad.r - 86} y={pad.t + 18 + i * 20} fill={color} fontSize="12" fontWeight="500">{label}</text>
+                <text x={W - pad.r - 86} y={pad.t + 18 + i * 20} fill={color} fontSize="12" fontWeight="500" stroke={T.bg} strokeWidth="4" paintOrder="stroke">{label}</text>
               </g>
             ))}
 
@@ -17897,7 +17923,7 @@ function FNVCorrectionModule() {
             const L = 6.0;
             const rMin = -9, rMax = 9;
             const toX = r => pad.l + (r - rMin) / (rMax - rMin) * pw;
-            const rhoMax = 0.45;
+            const rhoMax = 0.52;
             const toY = rho => pad.t + (rhoMax - rho) / (rhoMax + 0.02) * ph;
 
             // Sum of Gaussians from periodic images at -2L, -L, 0, L, 2L
@@ -17946,7 +17972,7 @@ function FNVCorrectionModule() {
                 <rect x={pad.l} y={pad.t} width={pw} height={ph} fill="url(#perGrad)" rx="4" />
 
                 {/* Cell boundaries */}
-                {images.map(n => (
+                {images.filter(n => n > -2).map(n => (
                   <g key={`cell${n}`}>
                     <line x1={toX(n * L - L / 2)} y1={pad.t} x2={toX(n * L - L / 2)} y2={H - pad.b}
                       stroke={T.border} strokeWidth="1" strokeDasharray="4,3" />
@@ -17973,14 +17999,14 @@ function FNVCorrectionModule() {
                 <path d={toPath(ptsSum)} fill="none" stroke={F.warn} strokeWidth="2.5" />
 
                 {/* Legend */}
-                <line x1={W - pad.r - 196} y1={pad.t + 36} x2={W - pad.r - 176} y2={pad.t + 36}
+                <line x1={pad.l + 4} y1={16} x2={pad.l + 24} y2={16}
                   stroke={F.warn} strokeWidth="2.5" />
-                <text x={W - pad.r - 170} y={pad.t + 40} fill={F.warn} fontSize="12" fontWeight="500">
+                <text x={pad.l + 30} y={20} fill={F.warn} fontSize="12" fontWeight="500">
                   Periodic sum (DFT sees this)
                 </text>
-                <line x1={W - pad.r - 196} y1={pad.t + 56} x2={W - pad.r - 176} y2={pad.t + 56}
+                <line x1={pad.l + 230} y1={16} x2={pad.l + 250} y2={16}
                   stroke={F.elec} strokeWidth="1.5" strokeDasharray="5,3" />
-                <text x={W - pad.r - 170} y={pad.t + 60} fill={F.elec} fontSize="12" fontWeight="500">
+                <text x={pad.l + 256} y={20} fill={F.elec} fontSize="12" fontWeight="500">
                   Single isolated (reality)
                 </text>
 
@@ -18000,8 +18026,8 @@ function FNVCorrectionModule() {
                 ))}
 
                 {/* Overlap annotation */}
-                <text x={toX(3)} y={toY(gaussSum(3)) - 10} textAnchor="middle"
-                  fill={F.warn} fontSize="12" fontWeight="500">overlap!</text>
+                <text x={toX(3)} y={toY(0.19)} textAnchor="middle"
+                  fill={F.warn} fontSize="12" fontWeight="500" stroke={T.bg} strokeWidth="4" paintOrder="stroke">overlap!</text>
               </svg>
             );
           })()}
@@ -18020,8 +18046,8 @@ function FNVCorrectionModule() {
           <div style={mathBlock}>
             <span style={{ color: F.main, fontWeight: 500 }}>At r = 0 (defect center):</span><br />
             ρ(0) = q × (1/σ√2π)³ × exp(0)<br />
-            {"     = (−1) × (1 / (1.0 × 2.507))"}{"  ³"}<br />
-            {"     = (−1) × (0.3989)"}{"  ³"}<br />
+            {"     = (−1) × (1 / (1.0 × 2.507))³"}<br />
+            {"     = (−1) × (0.3989)³"}<br />
             {"     = (−1) × 0.0634"}<br />
             {"     = "}<span style={{ color: F.main, fontWeight: 500 }}>{"−0.0634 e/Å³"}</span><br /><br />
             <span style={{ color: F.elec, fontWeight: 500 }}>At r = 1.5 Å:</span><br />
@@ -18058,12 +18084,12 @@ function FNVCorrectionModule() {
           </div>
           <div style={mathBlock}>
             <span style={{ color: F.main, fontWeight: 500 }}>Given:</span><br />
-            {"  q       = −1 e        (Cu vacancy, singly charged)"}<br />
-            {"  σ       = 1.0 Å       (Gaussian width)"}<br />
-            {"  ε       = 13.6        (dielectric constant from DFPT)"}<br />
-            {"  L       = 11.5 Å     (supercell lattice parameter)"}<br />
+            {"  q       = −1 e              (Cu vacancy, singly charged)"}<br />
+            {"  σ       = 1.0 Å             (Gaussian width)"}<br />
+            {"  ε       = 13.6              (dielectric constant from DFPT)"}<br />
+            {"  L       = 11.5 Å            (supercell lattice parameter)"}<br />
             {"  Ω       = L³ = 1520.875 Å³  (cell volume)"}<br />
-            {"  η       = σ/√2 = 0.707 Å  (Ewald screening parameter)"}
+            {"  η       = σ/√2 = 0.707 Å    (Ewald screening parameter)"}
           </div>
 
           <div style={{ fontSize: 14.5, fontWeight: 500, color: F.warn, marginBottom: 6, marginTop: 14 }}>
@@ -18072,7 +18098,7 @@ function FNVCorrectionModule() {
           <div style={mathBlock}>
             <span style={{ color: F.warn }}>E<sub>recip</sub> = (q² / 2εΩ) Σ<sub>G</sub>≠0  (4π/G²) exp(−G²σ²/2)</span><br /><br />
             <span style={{ color: T.muted }}>Smallest G vector: G<sub>min</sub> = 2π/L = 0.546 Å⁻¹</span><br />
-            <span style={{ color: T.muted }}>G²_min = 0.298 Å⁻²</span><br /><br />
+            <span style={{ color: T.muted }}>G<sub>min</sub>² = 0.298 Å⁻²</span><br /><br />
             {fx("For G = G_min (6 equivalent vectors along ±x, ±y, ±z):")}<br />
             {"  term = 6 × (4π/0.298) × exp(−0.298 × 1.0²/2)"}<br />
             {"       = 6 × 42.19 × 0.862"}<br />
@@ -18110,11 +18136,11 @@ function FNVCorrectionModule() {
             Step 4 - Combine all terms
           </div>
           <div style={mathBlock}>
-            <span style={{ color: F.accent, fontWeight: 500, fontSize: 14 }}>E<sub>period</sub>ic = E<sub>recip</sub> + E<sub>real</sub> + E<sub>self</sub></span><br /><br />
+            <span style={{ color: F.accent, fontWeight: 500, fontSize: 14 }}>E<sub>periodic</sub> = E<sub>recip</sub> + E<sub>real</sub> + E<sub>self</sub></span><br /><br />
             {"  = 0.381 + 0.000 + (−0.798)"}<br />
             {"  = "}<span style={{ color: F.accent, fontWeight: 500, fontSize: 15 }}>{"−0.417 eV"}</span><br /><br />
             <span style={{ color: T.muted }}>This negative value means the periodic images stabilize the system.</span><br />
-            <span style={{ color: T.muted }}>Larger supercell → smaller |E<sub>period</sub>ic| → approaches E<sub>iso</sub> as L → ∞</span>
+            <span style={{ color: T.muted }}>Larger supercell → smaller |E<sub>periodic</sub>| → approaches E<sub>iso</sub> as L → ∞</span>
           </div>
         </Card>
 
@@ -18139,7 +18165,7 @@ function FNVCorrectionModule() {
                 <span style={{ minWidth: 26, height: 26, borderRadius: "50%",
                   display: "flex", alignItems: "center", justifyContent: "center",
                   fontSize: 12.5, fontWeight: 500, color: item.color, flexShrink: 0 }}>{item.step}</span>
-                <div>
+                <div style={{ flex: 1, minWidth: 0 }}>
                   <div style={{ fontSize: 14.5, fontWeight: 500, color: item.color, marginBottom: 3 }}>{fx(item.title)}</div>
                   <div style={{ fontSize: 14.5, color: T.muted, lineHeight: 1.75 }}>{fx(item.desc)}</div>
                 </div>
@@ -18193,7 +18219,7 @@ function FNVCorrectionModule() {
       </FAQAccordion>
 
       <FAQAccordion title="Electrostatic Correction" color={F.elec} isOpen={openItem === "elec"} onClick={() => toggle("elec")}>
-        <Card title={fx("E_periodic (Lattice Sum)")} color={F.warn}>
+        <Card title={fx("Step 2 - E_periodic (Lattice Sum)")} color={F.warn}>
           <div style={{ fontSize: 13, lineHeight: 1.8, color: T.ink, marginBottom: 10 }}>
             For the Gaussian charge repeated periodically (like your supercell), calculate the
             electrostatic energy using an <strong style={{ color: F.warn }}>Ewald summation</strong>:
@@ -18224,7 +18250,7 @@ function FNVCorrectionModule() {
 
         <Card title="Step 4 - The Electrostatic Correction" color={F.main}>
           <div style={mathBlock}>
-            <span style={{ color: F.main, fontWeight: 500 }}>ΔE<sub>elec</sub> = E<sub>iso</sub> − E<sub>period</sub>ic</span><br /><br />
+            <span style={{ color: F.main, fontWeight: 500 }}>ΔE<sub>elec</sub> = E<sub>iso</sub> − E<sub>periodic</sub></span><br /><br />
             <span style={{ color: T.muted }}>This removes the artificial image charge interaction from your DFT energy.</span>
           </div>
           <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 10 }}>
@@ -18251,14 +18277,14 @@ function FNVCorrectionModule() {
             whole supercell by some unknown amount. This means your defect formation energy has an
             extra error of: {hl("Error = q × (shift)", F.warn)}
           </div>
-          <div style={{ padding: "14px 18px", marginBottom: 14, lineHeight: 1.8 }}>
-            <strong style={{ color: F.align }}>How FNV finds the shift:</strong><br />
-            <span style={{ fontSize: 13, color: T.ink }}>
+          <div style={{ padding: "4px 0", marginBottom: 14, lineHeight: 1.8 }}>
+            <strong style={{ color: F.align }}>How FNV finds the shift:</strong>
+            <div style={{ fontSize: 14.5, color: T.ink }}>
               Compare two potentials: {hl("V_DFT(r)", F.elec)} from your calculation and{" "}
               {hl("V_model(r)", F.main)} from the Gaussian model charge.
               Far from the defect, V<sub>model</sub> → 0 but V<sub>DFT</sub> settles at some constant C.
               That constant = {hl("ΔV", F.align)}.
-            </span>
+            </div>
           </div>
         </Card>
 
@@ -18351,7 +18377,7 @@ function FNVCorrectionModule() {
             {"  ΔV(8.1)   = 0.12 - 0.00 = "}<span style={{ color: F.align, fontWeight: 500 }}>+0.12 eV</span>
           </div>
 
-          <div style={{ padding: "14px 18px", marginTop: 12 }}>
+          <div style={{ padding: "4px 0", marginTop: 12 }}>
             <div style={{ fontSize: 13, fontWeight: 500, color: F.align, marginBottom: 6 }}>
               Plateau is flat at +0.12 eV
             </div>
@@ -18380,7 +18406,7 @@ function FNVCorrectionModule() {
             <span style={{ color: F.elec, fontWeight: 500 }}>FNV correction components:</span><br />
             {fx("  E_iso      = +0.38 eV")}<br />
             {fx("  E_periodic = +0.95 eV")}<br /><br />
-            <span style={{ color: F.elec, fontWeight: 500 }}>ΔE<sub>elec</sub> = E<sub>iso</sub> − E<sub>period</sub>ic</span><br />
+            <span style={{ color: F.elec, fontWeight: 500 }}>ΔE<sub>elec</sub> = E<sub>iso</sub> − E<sub>periodic</sub></span><br />
             {"         = 0.38 − 0.95"}<br />
             {"         = "}{hl("-0.57 eV", F.elec)}{"  ← image charges over-stabilized the defect"}<br /><br />
             <span style={{ color: F.align, fontWeight: 500 }}>ΔV (from plateau) = +0.12 V</span><br />
@@ -18448,7 +18474,7 @@ function FNVCorrectionModule() {
                 <div style={{ minWidth: 26, height: 26, borderRadius: "50%",
                   display: "flex", alignItems: "center", justifyContent: "center",
                   fontSize: 12.5, fontWeight: 500, color: check.color }}>{i + 1}</div>
-                <div>
+                <div style={{ flex: 1, minWidth: 0 }}>
                   <div style={{ fontSize: 13, fontWeight: 500, color: check.color, marginBottom: 4 }}>{check.title}</div>
                   <div style={{ fontSize: 14.5, color: T.muted, lineHeight: 1.8 }}>{check.desc}</div>
                 </div>
@@ -18489,7 +18515,7 @@ print(f"  q * dV:   {result.alignment_correction:.4f} eV")`}</pre>
         </Card>
 
         <Card title="Why This Matters for DefectDB" color={F.align}>
-          <div style={{ padding: "14px 18px", fontSize: 13, lineHeight: 1.9, color: T.ink }}>
+          <div style={{ padding: "4px 0", fontSize: 13, lineHeight: 1.9, color: T.ink }}>
             Every defect formation energy entry needs to have been FNV corrected (or use
             Kumagai-Oba for anisotropic systems). When an LLM pipeline extracts defect formation
             energies from papers, one key metadata field is <strong style={{ color: F.align }}>which
@@ -18587,10 +18613,10 @@ function GibbsBalanceSection() {
       </div>
 
       {/* Animated crystal lattice showing perfect vs defective */}
-      <div style={{ display:"flex", gap:14, flexWrap:"wrap", marginBottom:16 }}>
+      <div style={{ display:"flex", gap:14, flexWrap:"wrap", justifyContent:"center", marginBottom:16 }}>
         <div style={{ flex:"0 0 auto" }}>
           <div style={{ fontSize:12, fontWeight:500, color:T.eo_valence, marginBottom:4, fontFamily:"'IBM Plex Mono',monospace", textAlign:"center" }}>Perfect Crystal (T = 0 K)</div>
-          <svg viewBox={`0 0 ${gridW} ${gridH}`} width={gridW} height={gridH} style={{ maxWidth:"100%", height:"auto", display:"block", background:T.bg, borderRadius:8, border:`1px solid ${T.border}` }}>
+          <svg viewBox={`14 11 ${gridW - 28} ${gridH - 11}`} width={gridW} height={gridH} style={{ maxWidth:"100%", height:"auto", display:"block", background:T.bg, borderRadius:8, border:`1px solid ${T.border}` }}>
             {Array.from({length:gridN*gridN},(_,idx)=>{
               const row = Math.floor(idx/gridN), col = idx%gridN;
               const cx = ox + col*spacing + spacing/2, cy = oy + row*spacing + spacing/2;
@@ -18608,7 +18634,7 @@ function GibbsBalanceSection() {
         </div>
         <div style={{ flex:"0 0 auto" }}>
           <div style={{ fontSize:12, fontWeight:500, color:T.eo_gap, marginBottom:4, fontFamily:"'IBM Plex Mono',monospace", textAlign:"center" }}>With Vacancies (T {">"} 0 K)</div>
-          <svg viewBox={`0 0 ${gridW} ${gridH}`} width={gridW} height={gridH} style={{ maxWidth:"100%", height:"auto", display:"block", background:T.bg, borderRadius:8, border:`1px solid ${T.border}` }}>
+          <svg viewBox={`15 6 ${gridW - 30} ${gridH - 6}`} width={gridW} height={gridH} style={{ maxWidth:"100%", height:"auto", display:"block", background:T.bg, borderRadius:8, border:`1px solid ${T.border}` }}>
             {Array.from({length:gridN*gridN},(_,idx)=>{
               const row = Math.floor(idx/gridN), col = idx%gridN;
               const isVac = vacSet.has(idx);
@@ -18634,7 +18660,7 @@ function GibbsBalanceSection() {
                 </g>
               );
             })}
-            <text x={gridW/2} y={gridH-12} textAnchor="middle" fill={T.eo_gap} fontSize={12} fontFamily="monospace">{nVac} vacancies — T = {Tval} K</text>
+            <text x={gridW/2} y={gridH-12} textAnchor="middle" fill={T.eo_gap} fontSize={12} fontFamily="monospace">{nVac} {nVac === 1 ? "vacancy" : "vacancies"} — T = {Tval} K</text>
           </svg>
         </div>
       </div>
@@ -18663,7 +18689,7 @@ function GibbsBalanceSection() {
       <div style={{ display:"flex", gap:18, flexWrap:"wrap" }}>
         <div style={{ flex:"0 0 350px" }}>
           <div style={{ fontSize:12.5, fontWeight:500, color:T.eo_core, marginBottom:4, fontFamily:"'IBM Plex Mono',monospace" }}>Free Energy vs Defect Concentration</div>
-          <Plot data={gdCurve} xMin={0} xMax={15} yMin={Math.min(...gdCurve.map(d=>d[1]))-0.5} yMax={Math.max(5, gdCurve[0][1]+1)}
+          <Plot data={gdCurve} xMin={0} xMax={15} yMin={Math.min(...gdCurve.map(d=>d[1]))-0.5} yMax={Math.max(5, ...gdCurve.map(d=>d[1]))}
             color={T.eo_core} markerX={ceqPercent} width={340} height={200} xLabel="Defect fraction (%)" yLabel="ΔG (eV)"/>
           <div style={{ fontSize:14, color:T.muted, marginTop:4, lineHeight:1.7, fontFamily:'var(--sans)' }}>
             The curve has a minimum at c<sub>eq</sub> — the equilibrium defect concentration.
@@ -18706,7 +18732,7 @@ function GibbsBalanceSection() {
               <div style={{ fontSize:12, fontWeight:500, color:T.eo_e, fontFamily:"'IBM Plex Mono',monospace" }}>{fx(m.mat)}</div>
               <div style={{ fontSize:12, color:T.muted, fontFamily:"'IBM Plex Mono',monospace" }}>g<sub>f</sub>={m.gf}</div>
               <div style={{ fontSize:12, color:T.muted, fontFamily:"'IBM Plex Mono',monospace" }}>T<sub>m</sub>={m.tm}</div>
-              <div style={{ fontSize:12, color:T.eo_core, fontWeight:500, fontFamily:"'IBM Plex Mono',monospace" }}>c≈{m.ceq}</div>
+              <div style={{ fontSize:12, color:T.eo_core, fontWeight:500, fontFamily:"'IBM Plex Mono',monospace" }}>c ≈ {m.ceq.slice(1)}</div>
             </div>
           ))}
         </div>
@@ -18735,7 +18761,7 @@ function EqConcentrationSection() {
 
   const gfValues = [0.5, 1.0, 1.5, 2.0, 3.0];
   const curves = gfValues.map(g => {
-    return Array.from({length:80},(_,i)=>{
+    return Array.from({length:73},(_,i)=>{
       const t = 200 + i * 25;
       const c = Math.exp(-g / (kB_eV * t));
       return [t, Math.log10(Math.max(c, 1e-30))];
@@ -18789,7 +18815,7 @@ function EqConcentrationSection() {
               return <g key={v}><line x1={51} y1={sy} x2={56} y2={sy} stroke={T.dim}/><text x={48} y={sy+4} textAnchor="end" fill={T.muted} fontSize={12}>{v}</text></g>;
             })}
             {curves.map((curve, ci) => {
-              const colors = [T.eo_gap, T.eo_core, T.eo_e, T.eo_valence, T.muted];
+              const colors = [T.eo_gap, T.eo_core, T.eo_e, T.eo_valence, T.eo_hole];
               const pts = curve.filter(([,y])=>y>=-25).map(([x,y])=>{
                 const sx = 56 + ((x-200)/1800)*300;
                 const sy = 14 + ((0-y)/25)*184;
@@ -18798,7 +18824,7 @@ function EqConcentrationSection() {
               return <polyline key={ci} points={pts} fill="none" stroke={colors[ci]} strokeWidth={1.8}/>;
             })}
             {gfValues.map((g, i) => {
-              const colors = [T.eo_gap, T.eo_core, T.eo_e, T.eo_valence, T.muted];
+              const colors = [T.eo_gap, T.eo_core, T.eo_e, T.eo_valence, T.eo_hole];
               const ly = 114 + i * 17;
               return (
                 <g key={i}>
@@ -18895,7 +18921,7 @@ function ConfigEntropySection() {
         <div style={{ fontSize:12, fontWeight:500, color:T.eo_valence, marginBottom:8, fontFamily:"'IBM Plex Mono',monospace" }}>
           Example: 3 vacancies in a {gridVis}×{gridVis} grid — W = C({gridVis*gridVis}, 3) = {Math.round(gridVis*gridVis*(gridVis*gridVis-1)*(gridVis*gridVis-2)/6)} distinct arrangements
         </div>
-        <div style={{ display:"flex", gap:8, flexWrap:"wrap" }}>
+        <div style={{ display:"flex", gap:8, flexWrap:"wrap", justifyContent:"center" }}>
           {visDefects.map((defSet, ai) => (
             <div key={ai} onClick={()=>setArrangement(ai)} style={{ cursor:"pointer", border:`2px solid ${arrangement===ai?T.eo_valence:T.border}`, borderRadius:6, padding:4, background:arrangement===ai?tint(T.eo_valence, "0a"):T.bg }}>
               <svg width={gridVis*12+4} height={gridVis*12+4}>
@@ -18912,7 +18938,7 @@ function ConfigEntropySection() {
           <div style={{ display:"flex", alignItems:"center", padding:"0 8px" }}>
             <div style={{ fontSize:14, color:T.muted, fontFamily:'var(--sans)', lineHeight:1.6 }}>
               ...and <strong style={{color:T.eo_valence}}>{Math.round(gridVis*gridVis*(gridVis*gridVis-1)*(gridVis*gridVis-2)/6) - 6}</strong> more!<br/>
-              <span style={{color:T.eo_e}}>■</span> = atom &nbsp; <span style={{color:T.eo_gap}}>■</span> = vacancy
+              <span style={{color:tint(T.eo_e, "33")}}>■</span> = atom &nbsp; <span style={{color:T.eo_gap}}>■</span> = vacancy
             </div>
           </div>
         </div>
@@ -18937,7 +18963,7 @@ function ConfigEntropySection() {
             <CalcRow eq={`ln(N!) ≈ N·ln(N) − N = ${lnFact(Nsites).toFixed(1)}`} result="" color={T.eo_valence}/>
             <CalcRow eq={`ln(n_d!) ≈ ${lnFact(nd).toFixed(1)}`} result="" color={T.eo_core}/>
             <CalcRow eq={`ln((N−n_d)!) ≈ ${lnFact(Nsites-nd).toFixed(1)}`} result="" color={T.eo_core}/>
-            <CalcRow eq={`ln(W) = ${lnW.toFixed(2)}`} result={`W ≈ 10^${(lnW/Math.log(10)).toFixed(1)}`} color={T.eo_valence}/>
+            <CalcRow eq={`ln(W) = ${lnW.toFixed(2)}`} result={`W ≈ 10^{${(lnW/Math.log(10)).toFixed(1)}}`} color={T.eo_valence}/>
             <CalcRow eq={`S^conf = k_B × ${lnW.toFixed(2)}`} result={`${(Sconf*1000).toFixed(3)} meV/K`} color={T.eo_valence}/>
           </div>
         </div>
@@ -18962,7 +18988,7 @@ function ConfigEntropySection() {
 
 // ── Section 4: Defect Formation Energy ──
 function DefectFormationSection() {
-  const [Ud, setUd] = useState(-450.0);
+  const [Ud, setUd] = useState(-474.0);
   const [Ub, setUb] = useState(-480.0);
   const [nRemoved, setNRemoved] = useState(1);
   const [ui, setUi] = useState(-3.5);
@@ -18972,7 +18998,7 @@ function DefectFormationSection() {
   const [Ecorr, setEcorr] = useState(0.15);
   const [defType, setDefType] = useState("vacancy");
 
-  const chemPotTerm = -nRemoved * ui;
+  const chemPotTerm = nRemoved * ui;
   const chargeTerm = q * (EF + Evbm);
   const uf = Ud - Ub + chemPotTerm + chargeTerm + Ecorr;
 
@@ -18995,7 +19021,7 @@ function DefectFormationSection() {
       </div>
 
       {/* Defect type selector with visual supercell */}
-      <div style={{ display:"flex", gap:14, flexWrap:"wrap", marginBottom:16 }}>
+      <div style={{ display:"grid", gridTemplateColumns:"repeat(2, minmax(0, 248px))", justifyContent:"center", gap:14, marginBottom:16 }}>
         {[
           { id:"vacancy", label:"Vacancy (V)", desc:"Remove one atom", color:T.eo_gap },
           { id:"interstitial", label:"Interstitial (i)", desc:"Add one atom", color:T.eo_valence },
@@ -19010,10 +19036,10 @@ function DefectFormationSection() {
                 const isCenter = row===2 && col===2;
                 const isA = (row+col)%2===0;
                 if (dt.id==="vacancy" && isCenter) return <g key={idx}><circle cx={cx} cy={cy} r={14.5} fill="none" stroke={T.eo_gap} strokeWidth={1.5} strokeDasharray="3,3"/><text x={cx} y={cy+5} textAnchor="middle" fill={T.eo_gap} fontSize={14} fontWeight="600">×</text></g>;
-                if (dt.id==="interstitial" && isCenter) return <g key={idx}><circle cx={cx} cy={cy} r={14.5} fill={tint(T.eo_e, "22")} stroke={T.eo_e} strokeWidth={1.5}/><text x={cx} y={cy+4} textAnchor="middle" fill={T.eo_e} fontSize={12} fontWeight="500">{isA?"Cd":"Te"}</text><circle cx={cx+22} cy={cy-22} r={11} fill={tint(T.eo_valence, "44")} stroke={T.eo_valence} strokeWidth={1.5}/><text x={cx+22} y={cy-18} textAnchor="middle" fill={T.eo_valence} fontSize={12} fontWeight="600">i</text></g>;
-                if (dt.id==="antisite" && isCenter) return <g key={idx}><circle cx={cx} cy={cy} r={14.5} fill={tint(T.eo_photon, "22")} stroke={T.eo_photon} strokeWidth={1.5}/><text x={cx} y={cy+4} textAnchor="middle" fill={T.eo_photon} fontSize={12} fontWeight="500">{isA?"Te":"Cd"}</text></g>;
-                if (dt.id==="substitution" && isCenter) return <g key={idx}><circle cx={cx} cy={cy} r={14.5} fill={tint(T.eo_cond, "22")} stroke={T.eo_cond} strokeWidth={1.5}/><text x={cx} y={cy+4} textAnchor="middle" fill={T.eo_cond} fontSize={12} fontWeight="500">Cl</text></g>;
-                return <g key={idx}><circle cx={cx} cy={cy} r={14.5} fill={isA?tint(T.eo_e, "22"):tint(T.eo_core, "22")} stroke={isA?T.eo_e:T.eo_core} strokeWidth={1}/><text x={cx} y={cy+4} textAnchor="middle" fill={isA?T.eo_e:T.eo_core} fontSize={12} fontWeight="500">{isA?"Cd":"Te"}</text></g>;
+                if (dt.id==="interstitial" && isCenter) return <g key={idx}><circle cx={cx} cy={cy} r={14.5} fill={tint(T.eo_e, "22")} stroke={T.eo_e} strokeWidth={1.5}/><text x={cx} y={cy+4} textAnchor="middle" fill={T.eo_e} fontSize={13} fontWeight="500">{isA?"Cd":"Te"}</text><circle cx={cx+22} cy={cy-22} r={11} fill={tint(T.eo_valence, "44")} stroke={T.eo_valence} strokeWidth={1.5}/><text x={cx+22} y={cy-18} textAnchor="middle" fill={T.eo_valence} fontSize={13} fontWeight="600">i</text></g>;
+                if (dt.id==="antisite" && isCenter) return <g key={idx}><circle cx={cx} cy={cy} r={14.5} fill={tint(T.eo_photon, "22")} stroke={T.eo_photon} strokeWidth={1.5}/><text x={cx} y={cy+4} textAnchor="middle" fill={T.eo_photon} fontSize={13} fontWeight="500">{isA?"Te":"Cd"}</text></g>;
+                if (dt.id==="substitution" && isCenter) return <g key={idx}><circle cx={cx} cy={cy} r={14.5} fill={tint(T.eo_cond, "22")} stroke={T.eo_cond} strokeWidth={1.5}/><text x={cx} y={cy+4} textAnchor="middle" fill={T.eo_cond} fontSize={13} fontWeight="500">Cl</text></g>;
+                return <g key={idx}><circle cx={cx} cy={cy} r={14.5} fill={isA?tint(T.eo_e, "22"):tint(T.eo_core, "22")} stroke={isA?T.eo_e:T.eo_core} strokeWidth={1}/><text x={cx} y={cy+4} textAnchor="middle" fill={isA?T.eo_e:T.eo_core} fontSize={13} fontWeight="500">{isA?"Cd":"Te"}</text></g>;
               })}
             </svg>
             <div style={{ textAlign:"center", marginTop:4 }}>
@@ -19051,7 +19077,7 @@ function DefectFormationSection() {
         <SliderRow label="E_corr — finite-size correction" value={Ecorr} min={0} max={1.0} step={0.01} onChange={setEcorr} color={T.eo_cond} unit=" eV"/>
 
         <div style={{ marginTop:12, background:T.surface, borderRadius:8, padding:12, border:`1px solid ${T.border}` }}>
-          <div style={{ fontSize:12.5, color:T.muted, marginBottom:8, letterSpacing:0.4, fontFamily:"'IBM Plex Mono',monospace" }}>Step-BY-step calculation</div>
+          <div style={{ fontSize:12.5, color:T.muted, marginBottom:8, letterSpacing:0.4, fontFamily:"'IBM Plex Mono',monospace" }}>Step-by-step calculation</div>
           <CalcRow eq={`Step 1: U_d − U_b = ${Ud.toFixed(1)} − (${Ub.toFixed(1)})`} result={`${(Ud-Ub).toFixed(2)} eV`} color={T.eo_core}/>
           <CalcRow eq={`Step 2: −Σn_i·μ_i = −(${-nRemoved}) × (${ui.toFixed(1)})`} result={`${chemPotTerm.toFixed(2)} eV`} color={T.eo_valence}/>
           <CalcRow eq={`Step 3: q(E_F+E_VBM) = ${q} × (${EF.toFixed(2)}+${Evbm.toFixed(1)})`} result={`${chargeTerm.toFixed(2)} eV`} color={T.eo_gap}/>
@@ -19226,7 +19252,7 @@ function SpinEntropySection() {
         {(() => {
           const spinW = Math.max(360, 46 + spinStates.length * 74 + 145);
           return (
-            <svg viewBox={`0 0 ${spinW} 114`} width={spinW} height={114} style={{ display:"block", maxWidth:"100%", height:"auto", background:T.bg, borderRadius:8, border:`1px solid ${T.border}` }}>
+            <svg viewBox={`0 0 ${spinW} 114`} width="100%" style={{ display:"block", margin:"0 auto", maxWidth:"100%", height:"auto", background:T.bg, borderRadius:8, border:`1px solid ${T.border}` }}>
               {spinStates.map((ms, i) => {
                 const cx = 46 + i * 74, cy = 46;
                 const isActive = i === activeState;
@@ -19353,10 +19379,10 @@ function VibrationalEntropySection() {
       </div>
 
       {/* Animated vibrating atoms side by side: bulk vs near vacancy */}
-      <div style={{ display:"flex", gap:14, flexWrap:"wrap", marginBottom:16 }}>
+      <div style={{ display:"flex", gap:14, flexWrap:"wrap", justifyContent:"center", marginBottom:16 }}>
         <div style={{ flex:"0 0 auto" }}>
           <div style={{ fontSize:12, fontWeight:500, color:T.eo_e, marginBottom:4, fontFamily:"'IBM Plex Mono',monospace", textAlign:"center" }}>Bulk: Tight Vibrations (ω<sub>bulk</sub>)</div>
-          <svg viewBox={`0 0 ${vibW} ${vibH}`} width={vibW} height={vibH} style={{ maxWidth:"100%", height:"auto", display:"block", background:T.bg, borderRadius:8, border:`1px solid ${T.border}` }}>
+          <svg viewBox={`24 14 ${vibW - 48} ${vibH - 14}`} width={vibW} height={vibH} style={{ maxWidth:"100%", height:"auto", display:"block", background:T.bg, borderRadius:8, border:`1px solid ${T.border}` }}>
             {Array.from({length:gN*gN},(_,idx)=>{
               const row = Math.floor(idx/gN), col = idx%gN;
               const bulkAmp = 1.5;
@@ -19395,7 +19421,7 @@ function VibrationalEntropySection() {
                 return (
                   <g key={idx}>
                     <circle cx={cx} cy={cy} r={11} fill="none" stroke={T.eo_gap} strokeWidth={1.5} strokeDasharray="3,3"/>
-                    <text x={cx} y={cy+4} textAnchor="middle" fill={T.eo_gap} fontSize={12} fontFamily="monospace" fontWeight="600">V</text>
+                    <text x={cx} y={cy+4} textAnchor="middle" fill={T.eo_gap} fontSize={13} fontFamily="monospace" fontWeight="600">V</text>
                   </g>
                 );
               }
@@ -19410,7 +19436,7 @@ function VibrationalEntropySection() {
                 </g>
               );
             })}
-            <text x={vibW/2} y={vibH-14} textAnchor="middle" fill={T.eo_gap} fontSize={12} fontFamily="monospace">Neighbors vibrate more — soft bonds</text>
+            <text x={vibW/2} y={vibH-14} textAnchor="middle" fill={T.eo_gap} fontSize={12.5} fontFamily="monospace">Neighbors vibrate more — soft bonds</text>
           </svg>
         </div>
       </div>
@@ -19441,7 +19467,7 @@ function VibrationalEntropySection() {
       <div style={{ display:"flex", gap:18, flexWrap:"wrap" }}>
         <div style={{ flex:"0 0 350px" }}>
           <div style={{ fontSize:12.5, fontWeight:500, color:T.eo_valence, marginBottom:4, fontFamily:"'IBM Plex Mono',monospace" }}>ΔS<sub>vib</sub> vs Frequency Ratio</div>
-          <Plot data={curve} xMin={0.5} xMax={1.5} yMin={-5} yMax={Math.max(8, dSvib_kB+2)}
+          <Plot data={curve} xMin={0.5} xMax={1.5} yMin={Math.min(-5, curve[curve.length-1][1]-1)} yMax={Math.max(8, dSvib_kB+2, curve[0][1]+1)}
             color={T.eo_valence} markerX={freqRatio} width={340} height={200} xLabel="ω_defect / ω_bulk" yLabel="ΔS_vib (k_B)"/>
           <div style={{ fontSize:14, color:T.muted, marginTop:4, lineHeight:1.7, fontFamily:'var(--sans)' }}>
             Ratio {"<"} 1: phonon softening (vacancy-like). Ratio {">"} 1: phonon hardening (interstitial-like).
@@ -19549,7 +19575,7 @@ function OrientationalEntropySection() {
       <div style={{ display:"flex", gap:18, flexWrap:"wrap" }}>
         <div style={{ flex:1, minWidth:200 }}>
           {/* Symmetry cases grid */}
-          <div style={{ display:"grid", gridTemplateColumns:"repeat(auto-fit, minmax(155px, 1fr))", gap:6, marginBottom:12 }}>
+          <div style={{ display:"grid", gridTemplateColumns:"repeat(auto-fit, minmax(190px, 1fr))", gap:6, marginBottom:12 }}>
             {[
               { sym:"T_d → T_d", n:1, example:"V_Cd²⁻ (no distortion)" },
               { sym:"T_d → C_3v", n:4, example:"V_Cd⁻ (trigonal)" },
@@ -19586,7 +19612,7 @@ function OrientationalEntropySection() {
 
           <div style={{ marginTop:10, fontSize:14, color:T.muted, lineHeight:1.8, background:"var(--paper-2)", padding:10, borderRadius:8, border:`1px solid ${T.eo_photon}`, fontFamily:'var(--sans)' }}>
             <strong style={{color:T.eo_photon}}>Key point:</strong> Orientational entropy is often overlooked but can
-            contribute 1-3 k<sub>B</sub>. For the V<sub>Cd</sub>⁰ in CdTe, the distortion from T<sub>d</sub> to C<sub>2v</sub>
+            contribute 1-3 k<sub>B</sub>. For the V<sub>Cd</sub>⁰ in CdTe, the distortion from T<sub>d</sub> to C<sub>2v</sub>{" "}
             gives 6 orientations → ln(6) = 1.79 k<sub>B</sub>, boosting the vacancy concentration by 6×.
             This is a purely geometric effect — no phonon calculation needed, just symmetry analysis.
           </div>
@@ -19606,7 +19632,7 @@ function ChargeTransitionSection() {
 
   const charges = [
     { q:2,  color:T.eo_gap,     uf: ef => uf0 + 2*ef - 2*0.3 },
-    { q:1,  color: "var(--ch-accent-2)",    uf: ef => uf0 + ef - 0.3 },
+    { q:1,  color:T.eo_cond,    uf: ef => uf0 + ef - 0.3 },
     { q:0,  color:T.eo_core,    uf: () => uf0 },
     { q:-1, color:T.eo_e,       uf: ef => uf0 - ef + eps_01 },
     { q:-2, color:T.eo_valence, uf: ef => uf0 - 2*ef + eps_01 + eps_12 },
@@ -19668,12 +19694,12 @@ function ChargeTransitionSection() {
                 const y = cs.uf(ef);
                 const sx = 54 + (ef / bandgap) * 288;
                 const sy = 226 - ((y - (-1)) / 6) * 210;
-                return `${sx},${Math.max(16,Math.min(226,sy))}`;
-              }).join(" ");
+                return sy >= 16 && sy <= 226 ? `${sx},${sy}` : null;
+              }).filter(Boolean).join(" ");
               return <polyline key={ci} points={pts} fill="none" stroke={cs.color} strokeWidth={2}/>;
             })}
             {/* Fermi level marker */}
-            <line x1={54 + (EF/bandgap)*288} y1={16} x2={54 + (EF/bandgap)*288} y2={226} stroke={T.gold} strokeWidth={1.5} strokeDasharray="4 3"/>
+            <line x1={54 + (Math.min(EF, bandgap)/bandgap)*288} y1={16} x2={54 + (Math.min(EF, bandgap)/bandgap)*288} y2={226} stroke={T.gold} strokeWidth={1.5} strokeDasharray="4 3"/>
             {/* Legend */}
             {charges.map((cs, i) => (
               <g key={i}>
@@ -19743,22 +19769,22 @@ function EntropySummarySection() {
           ].map((e,i)=>(
             <div key={i} style={{ display:"flex", alignItems:"center", gap:8 }}>
               <div style={{ width:158, flexShrink:0, fontSize:12.5, fontWeight:500, color:e.color, fontFamily:"'IBM Plex Mono',monospace", textAlign:"right" }}>{e.name}</div>
-              <div style={{ flex:1, minWidth:120, height:28, background:T.surface, borderRadius:4, border:`1px solid ${T.border}`, position:"relative", overflow:"hidden" }}>
+              <div style={{ flex:1, minWidth:120, height:34, background:T.surface, borderRadius:4, border:`1px solid ${T.border}`, position:"relative", overflow:"hidden" }}>
                 <div style={{ width:`${(e.val/totalS)*100}%`, height:"100%", background:tint(e.color, "33"), borderRight:`2px solid ${e.color}` }}/>
-                <div style={{ position:"absolute", left:6, top:4, fontSize:12.5, color:e.color, fontWeight:500, fontFamily:"'IBM Plex Mono',monospace" }}>{e.val.toFixed(2)} k<sub>B</sub></div>
+                <div style={{ position:"absolute", left:`calc(${(e.val/totalS)*100}% + 6px)`, top:5, fontSize:12.5, color:e.color, fontWeight:500, fontFamily:"'IBM Plex Mono',monospace" }}>{e.val.toFixed(2)} k<sub>B</sub></div>
               </div>
               <div style={{ flex:"0 1 300px", minWidth:210, fontSize:12.5, color:T.muted, fontFamily:"'IBM Plex Mono',monospace", lineHeight:1.4 }}>{fx(e.note)}</div>
             </div>
           ))}
           <div style={{ display:"flex", alignItems:"center", gap:8, borderTop:`2px solid ${T.border}`, paddingTop:8 }}>
             <div style={{ width:158, flexShrink:0, fontSize:12.5, fontWeight:500, color:T.ink, fontFamily:"'IBM Plex Mono',monospace", textAlign:"right" }}>Total</div>
-            <div style={{ flex:1, minWidth:120, height:28, background:"color-mix(in srgb, var(--ink) 7%, transparent)", borderRadius:4, border:`1px solid ${tint(T.ink, "44")}`, position:"relative" }}>
-              <div style={{ position:"absolute", left:6, top:4, fontSize:12.5, color:T.ink, fontWeight:500, fontFamily:"'IBM Plex Mono',monospace" }}>{totalS.toFixed(2)} k<sub>B</sub> → boost = {totalBoost.toFixed(0)}×</div>
+            <div style={{ flex:1, minWidth:120, height:34, background:"color-mix(in srgb, var(--ink) 7%, transparent)", borderRadius:4, border:`1px solid ${tint(T.ink, "44")}`, position:"relative" }}>
+              <div style={{ position:"absolute", left:6, top:5, fontSize:12.5, color:T.ink, fontWeight:500, fontFamily:"'IBM Plex Mono',monospace" }}>{totalS.toFixed(2)} k<sub>B</sub> → boost = {totalBoost.toFixed(0)}×</div>
             </div>
-            <div style={{ flex:"0 1 300px", minWidth:210, fontSize:12.5, color:T.eo_gap, fontWeight:500, fontFamily:"'IBM Plex Mono',monospace", lineHeight:1.4 }}>−TS at {Tval}K = {TSmeV.toFixed(0)} meV</div>
+            <div style={{ flex:"0 1 300px", minWidth:210, fontSize:12.5, color:T.eo_gap, fontWeight:500, fontFamily:"'IBM Plex Mono',monospace", lineHeight:1.4 }}>−TS at {Tval}K = −{TSmeV.toFixed(0)} meV</div>
           </div>
         </div>
-        <SliderRow label="T — temperature" value={Tval} min={200} max={2000} step={10} onChange={setTval} color={T.eo_core} unit=" K" format={v=>v.toFixed(0)}/>
+        <div style={{ marginTop:12 }}><SliderRow label="T — temperature" value={Tval} min={200} max={2000} step={10} onChange={setTval} color={T.eo_core} unit=" K" format={v=>v.toFixed(0)}/></div>
       </div>
 
       <div style={{ overflowX:"auto" }}>
@@ -19835,13 +19861,13 @@ function DefectWorkflowSection() {
           { x:718, label:"Equilibrium\nConc.",   c:T.eo_core, step:"7" },
         ].map((b, i) => (
           <g key={i}>
-            <rect x={b.x-48} y={18} width={96} height={84} rx={8} fill={tint(b.c, "22")} stroke={b.c} strokeWidth={1.5}/>
-            <circle cx={b.x-34} cy={32} r={11} fill={b.c} stroke="none"/>
-            <text x={b.x-34} y={36} textAnchor="middle" fill="var(--ch-on-accent)" fontSize={12} fontWeight={600}>{b.step}</text>
+            <rect x={b.x-52} y={18} width={104} height={84} rx={8} fill={tint(b.c, "22")} stroke={b.c} strokeWidth={1.5}/>
+            <circle cx={b.x-38} cy={32} r={11} fill={b.c} stroke="none"/>
+            <text x={b.x-38} y={36} textAnchor="middle" fill="var(--ch-on-accent)" fontSize={12} fontWeight={600}>{b.step}</text>
             {b.label.split("\n").map((line, j) => (
-              <text key={j} x={b.x} y={62+j*17} textAnchor="middle" fill={b.c} fontSize={12} fontWeight={500}>{line}</text>
+              <text key={j} x={b.x} y={64+j*18} textAnchor="middle" fill={b.c} fontSize={14} fontWeight={500}>{line}</text>
             ))}
-            {i < 6 && <line x1={b.x+48} y1={60} x2={b.x+62} y2={60} stroke={T.dim} strokeWidth={1.8}/>}
+            {i < 6 && <line x1={b.x+52} y1={60} x2={b.x+58} y2={60} stroke={T.dim} strokeWidth={1.8}/>}
           </g>
         ))}
       </svg>
@@ -19909,7 +19935,7 @@ function DefectDiagramSection() {
     for (let ef = 0; ef <= Eg; ef += 0.005) {
       const energies = d.q.map(q => ({ q, e: d.E0 + q * ef }));
       const min = energies.reduce((a, b) => a.e < b.e ? a : b);
-      pts.push([ef, min.e, min.q]);
+      if (min.e >= 0 && min.e <= maxE) pts.push([ef, min.e, min.q]);
     }
     return { pts, color: d.color, label: d.label };
   });
@@ -19947,7 +19973,7 @@ function DefectDiagramSection() {
         ))}
       </div>
 
-      <SliderRow label="Band Gap Eg" value={Eg} min={0.5} max={3.0} step={0.1} onChange={setEg} color={T.fnv_accent} unit=" eV" />
+      <SliderRow label="Band Gap Eg" value={Eg} min={0.5} max={3.0} step={0.1} onChange={v => { setEg(v); if (Ef > v) setEf(v); }} color={T.fnv_accent} unit=" eV" />
       <SliderRow label="Fermi Level E_F" value={Ef} min={0} max={Eg} step={0.01} onChange={setEf} color={T.fnv_main} unit=" eV" />
 
       <svg viewBox={`0 0 ${W} ${H}`} style={{ width:"100%", maxWidth:598, background:T.bg, borderRadius:8, border:`1px solid ${T.border}`, display:"block", margin:"0 auto 12px" }}>
@@ -19992,6 +20018,8 @@ function DefectDiagramSection() {
         <text x={17} y={pad.t + ph/2} textAnchor="middle" fill={T.muted} fontSize={12.5} transform={`rotate(-90,17,${pad.t+ph/2})`}>{svgFx("ΔE_f (eV)")}</text>
 
         {/* Legend */}
+        {envelopes.length === 0 && <g><rect x={pad.l+6} y={pad.t+3} width={176} height={24} rx={4} fill={T.surface} opacity={0.92} /><text x={pad.l+14} y={pad.t+20} fill={T.muted} fontSize={14}>Select a defect above</text></g>}
+        {envelopes.length > 0 && <rect x={pad.l+6} y={pad.t+3} width={160} height={envelopes.length*19+7} rx={4} fill={T.surface} opacity={0.92} />}
         {envelopes.map((env, i) => (
           <g key={`leg-${i}`}>
             <line x1={pad.l+12} y1={pad.t+14+i*19} x2={pad.l+28} y2={pad.t+14+i*19} stroke={env.color} strokeWidth={2.2} />
@@ -20040,7 +20068,7 @@ function ChargTransitionLevelSection() {
   // Acceptor lines
   const accLines = [
     { q:0, E0: E0_acceptor, color: T.fnv_warn },
-    { q:-1, E0: E0_acceptor + acceptorShift, color: T.fnv_warn },
+    { q:-1, E0: E0_acceptor + ctlAcceptor, color: T.fnv_warn },
   ];
 
   // Defect level diagram bar
@@ -20150,7 +20178,7 @@ function ChargTransitionLevelSection() {
         <ResultBox label="Acceptor CTL ε(0/−1)" value={`${ctlAcceptor.toFixed(3)} eV`} color={T.fnv_warn} sub="above VBM" />
       </div>
 
-      <CalcRow eq="ε(q/q') = (E_{D,q} − E_{D,q'}) / (q' − q)" result="Kink point in diagram" color={T.fnv_elec} />
+      <div style={{ marginTop:10 }}><CalcRow eq="ε(q/q') = (E_{D,q} − E_{D,q'}) / (q' − q)" result="Kink point in diagram" color={T.fnv_elec} /></div>
     </Card>
   );
 }
@@ -20207,7 +20235,7 @@ function ShallowDeepSection() {
       <SliderRow label="Band Gap Eg" value={Eg} min={0.5} max={3.0} step={0.1} onChange={setEg} color={T.fnv_accent} unit=" eV" />
       <SliderRow label="CTL Position (from VBM)" value={ctlPos} min={0.01} max={Eg-0.01} step={0.01} onChange={setCtlPos} color={ctlColor} unit=" eV" />
 
-      <svg viewBox={`0 0 ${W} ${H}`} style={{ width:"100%", maxWidth:575, background:T.bg, borderRadius:8, border:`1px solid ${T.border}`, display:"block", margin:"0 auto 12px" }}>
+      <svg viewBox={`28 0 ${W - 36} ${H}`} style={{ width:"100%", maxWidth:575, background:T.bg, borderRadius:8, border:`1px solid ${T.border}`, display:"block", margin:"0 auto 12px" }}>
         {/* VBM band */}
         <rect x={pad.l} y={vbmY} width={pw} height={26} fill={tint(T.fnv_elec, "33")} stroke={T.fnv_elec} strokeWidth={1.5} rx={3} />
         <text x={pad.l+pw/2} y={vbmY+18} textAnchor="middle" fill={T.fnv_elec} fontSize={12.5} fontWeight="500">VBM</text>
@@ -20284,7 +20312,7 @@ function ChemPotEffectSection() {
       <div style={{ background:T.surface, borderRadius:8, padding:14, border:`1px solid ${T.border}`, marginBottom:16 }}>
         <div style={{ fontSize:13.5, fontWeight:500, color:T.ink, marginBottom:8 }}>How Do Growth Conditions Affect Defects?</div>
         <div style={{ fontSize:14, color:T.ink, lineHeight:1.9 }}>
-          Chemical potentials μ<sub>i</sub> represent the <strong>reservoir conditions</strong> during growth. Changing μ<sub>i</sub>
+          Chemical potentials μ<sub>i</sub> represent the <strong>reservoir conditions</strong> during growth. Changing μ<sub>i</sub>{" "}
           shifts defect lines <strong>vertically</strong> (up or down) without changing their <strong>slopes</strong> (charge states stay the same).
           This means growth conditions control <em>which defects dominate</em> but not their charge behavior.
         </div>
@@ -20325,7 +20353,7 @@ function ChemPotEffectSection() {
             const pts = [];
             for (let ef = 0; ef <= Eg; ef += 0.01) {
               const e = d.E0_base + muCorr + q * ef;
-              if (e >= -0.5 && e <= maxE + 0.5) pts.push(`${toX(ef)},${toY(Math.max(0,Math.min(maxE,e)))}`);
+              if (e >= 0 && e <= maxE) pts.push(`${toX(ef)},${toY(e)}`);
             }
             return <polyline key={`${di}-${qi}`} points={pts.join(" ")} fill="none" stroke={d.color} strokeWidth={qi===0?2.5:1.5} strokeDasharray={qi>0?"4,3":"none"} />;
           });
@@ -20501,7 +20529,7 @@ function DopabilitySection() {
       <div style={{ display:"grid", gridTemplateColumns:"1fr 1fr 1fr", gap:8 }}>
         <ResultBox label="p-type Window" value={`${pWindow.toFixed(2)} eV`} color={T.fnv_warn} sub="Near VBM" />
         <ResultBox label="n-type Window" value={`${nWindow.toFixed(2)} eV`} color={T.fnv_elec} sub="Near CBM" />
-        <ResultBox label="Verdict" value={scenario==="custom"?(pWindow>0.3&&nWindow>0.3?"Ambipolar":pWindow>nWindow?"p-type":"n-type"):scenario} color={T.fnv_accent} />
+        <ResultBox label="Verdict" value={scenario==="custom"?(pWindow>0.3&&nWindow>0.3?"Ambipolar":pWindow>nWindow?"p-type":"n-type"):({ ptype:"p-type", ntype:"n-type", ambi:"Ambipolar", undope:"Undopable" })[scenario]} color={T.fnv_accent} />
       </div>
     </Card>
   );
@@ -20748,9 +20776,8 @@ function DLTSSection() {
 
         {/* Analogy for current step */}
         <div style={{ display: "flex", gap: 10, padding: "2px 0", marginBottom: 12 }}>
-          <span style={{ fontSize: 16, flexShrink: 0 }}>{dltsSteps[dltsStep].icon}</span>
-          <div>
-            <div style={{ fontSize: 14.5, fontWeight: 500, color: dltsSteps[dltsStep].color, marginBottom: 4 }}>{dltsSteps[dltsStep].title}</div>
+          <div style={{ flex: 1, minWidth: 0 }}>
+            <div style={{ fontSize: 14.5, fontWeight: 500, color: dltsSteps[dltsStep].color, marginBottom: 4 }}>{dltsSteps[dltsStep].icon ? `${dltsSteps[dltsStep].icon} ` : ""}{dltsSteps[dltsStep].title}</div>
             <div style={{ fontSize: 14.5, lineHeight: 1.75, color: T.ink }}>{fx(dltsSteps[dltsStep].analogy)}</div>
           </div>
         </div>
@@ -20781,12 +20808,12 @@ function DLTSSection() {
             {Array.from({ length: 8 }, (_, i) => {
               const ex = 68 + i * 44;
               const ey = 54 + (tick * 3 + i * 20) % 100;
-              return <circle key={i} cx={ex} cy={Math.min(ey, trapY - 2)} r={4} fill={tint(T.fnv_elec, "cc")} />;
+              return <circle key={i} cx={ex} cy={Math.min(ey, ex > 300 ? trapY - 16 : trapY - 2)} r={4} fill={tint(T.fnv_elec, "cc")} />;
             })}
             <circle cx={215} cy={trapY} r={8} fill={T.fnv_elec} stroke={T.fnv_warm} strokeWidth={2}>
               <animate attributeName="r" values="6;9;6" dur="0.5s" repeatCount="indefinite" />
             </circle>
-            <text x={215} y={trapY - 16} textAnchor="middle" fill={T.fnv_accent} fontSize={12} fontWeight={500}>Captured!</text>
+            <text x={215} y={trapY <= 180 ? trapY + 26 : trapY - 16} textAnchor="middle" fill={T.fnv_accent} fontSize={12} fontWeight={500}>Captured!</text>
             <text x={240} y={246} textAnchor="middle" fill={T.fnv_accent} fontSize={12}>Electrons flooding in during fill pulse</text>
           </>}
 
@@ -20836,14 +20863,14 @@ function DLTSSection() {
           <div style={{ flex: 1, minWidth: 220 }}>
             <SliderRow label={<>E<sub>t</sub> — trap depth</>} value={Et} min={0.05} max={1.2} step={0.01} onChange={setEt} color={T.fnv_warm} unit=" eV" />
             <SliderRow label={<>E<sub>g</sub> — band gap</>} value={Eg} min={0.5} max={3.0} step={0.1} onChange={setEg} color={T.fnv_elec} unit=" eV" />
-            <SliderRow label={<>σ<sub>n</sub> — capture cross-section</>} value={Math.log10(sigma)} min={-18} max={-12} step={0.5} onChange={(v) => setSigma(Math.pow(10, v))} color={T.fnv_accent} unit="" format={v => `10^${v.toFixed(1)} cm²`} />
+            <SliderRow label={<>σ<sub>n</sub> — capture cross-section</>} value={Math.log10(sigma)} min={-18} max={-12} step={0.5} onChange={(v) => setSigma(Math.pow(10, v))} color={T.fnv_accent} unit="" format={v => <>10<sup>{v.toFixed(1)}</sup> cm²</>} />
             <div style={{ marginTop: 10, fontSize: 14.5, color: T.muted, lineHeight: 1.75, background: tint(T.fnv_warm, "08"), borderRadius: 8, padding: "8px 12px" }}>
               {Et / Eg < 0.15 && <span style={{ color: T.fnv_accent, fontWeight: 500 }}>Shallow trap — fast emission, low T peak. Acts as a dopant.</span>}
               {Et / Eg >= 0.15 && Et / Eg < 0.4 && <span style={{ color: T.fnv_warm }}>Moderate depth — mid-T DLTS peak. Common for point defects.</span>}
               {Et / Eg >= 0.4 && <span style={{ color: T.fnv_warn, fontWeight: 500 }}>Deep trap — slow emission, high T peak. Recombination center!</span>}
             </div>
           </div>
-          <div style={{ flex: 1, minWidth: 260 }}>
+          <div style={{ flex: "1 1 100%", minWidth: 260 }}>
             <svg viewBox={`0 0 ${W} ${H}`} style={{ width: "100%", maxWidth: 598, background: T.bg, borderRadius: 8, border: `1px solid ${T.border}`, display: "block", margin: "0 auto 10px" }}>
               <rect x={pad.l} y={pad.t} width={pw} height={ph} fill={T.surface} />
               {/* Y-axis ticks */}
@@ -20878,7 +20905,7 @@ function DLTSSection() {
           <ResultBox label="Peak temperature" value={`${dltsPeakT} K`} color={T.fnv_warm} sub="DLTS peak" />
           <ResultBox label={<>e<sub>n</sub> at peak</>} value={enAtPeak.toExponential(2)} color={T.fnv_elec} sub="s⁻¹" />
           <ResultBox label="τ at peak" value={tauAtPeak < 0.001 ? (tauAtPeak * 1e6).toFixed(1) + " μs" : tauAtPeak < 1 ? (tauAtPeak * 1e3).toFixed(2) + " ms" : tauAtPeak.toFixed(3) + " s"} color={T.fnv_accent} sub="emission time" />
-          <ResultBox label={<>E<sub>t</sub> / E<sub>g</sub></>} value={(Et / Eg * 100).toFixed(1) + "%"} color={T.fnv_main} sub={Et / Eg < 0.2 ? "Shallow" : "Deep"} />
+          <ResultBox label={<>E<sub>t</sub> / E<sub>g</sub></>} value={(Et / Eg * 100).toFixed(1) + "%"} color={T.fnv_main} sub={Et / Eg < 0.15 ? "Shallow" : Et / Eg < 0.4 ? "Moderate" : "Deep"} />
         </div>
       </FAQAccordion>
 
@@ -20943,7 +20970,7 @@ function DLTSSection() {
           <div style={{ fontSize: 14.5, color: T.muted, marginBottom: 8, lineHeight: 1.75 }}>
             Run DLTS at 4 different rate windows. Each gives a different peak temperature for E2. From each (T<sub>peak</sub>, rate window) pair, compute the emission rate eₙ at peak: eₙ = ln(t₂/t₁)/(t₂ − t₁).
           </div>
-          <div style={mdMathBlock}>
+          <div style={{ ...mdMathBlock, whiteSpace: "pre-wrap" }}>
             <span style={{ color: T.fnv_accent, fontWeight: 500, fontSize: 13 }}>Measured data for peak E2 (4 rate windows):</span><br/><br/>
             {fx("  Rate window (ms)  │  T_peak (K)  │  eₙ at peak (s⁻¹)  │  1000/T  │  ln(eₙ/T²)")}<br/>
             {"  ─────────────────────────────────────────────────────────────────────────────"}<br/>
@@ -21122,9 +21149,9 @@ function PLSection() {
     <div style={{ display: "flex", flexDirection: "column", gap: 6 }}>
       <FAQAccordion title="What is Photoluminescence (PL) Spectroscopy?" color={T.fnv_accent} isOpen={openItem === "pl_what"} onClick={() => toggle("pl_what")}>
         <div style={{ display: "flex", gap: 10, padding: "2px 0", marginBottom: 12 }}><span style={{ fontSize: 14.5, lineHeight: 1.75, color: T.ink }}>Shine a laser on a semiconductor — electrons get excited to the conduction band. When they fall back down, they emit light. If they fall to a defect level first, the light has less energy than the band gap. By measuring the emitted light spectrum, you identify which defects are present and how deep they are.</span></div>
-        <div style={mdMathBlock}>
+        <div style={{ ...mdMathBlock, whiteSpace: "pre-wrap" }}>
           <span style={{ color: T.fnv_accent, fontWeight: 500 }}>PL transitions:</span><br /><br />
-          {fx("  Band-to-band (BB):        hν = E_g              (brightest peak)")}<br />
+          {fx("  Band-to-band (BB):        hν = E_g             (brightest peak)")}<br />
           {fx("  Free-to-bound (FB):       hν = E_g − E_t        (defect fingerprint)")}<br />
           {fx("  Donor-acceptor pair (DAP): hν = E_g − E_D − E_A + e²/4πεr")}<br />
           {fx("  Bound exciton (BX):       hν = E_g − E_x        (sharp, low T only)")}<br /><br />
@@ -21157,8 +21184,8 @@ function PLSection() {
         </div>
 
         {/* Animated diagram — different for each step */}
-        <svg viewBox="0 0 480 300" style={{ width: "100%", maxWidth: 540, background: T.surface, borderRadius: 10, border: `1px solid ${T.border}`, display: "block", margin: "0 auto" }}>
-          <rect x={15} y={15} width={450} height={260} rx={6} fill={T.bg} />
+        <svg viewBox="0 0 480 280" style={{ width: "100%", maxWidth: 540, background: T.surface, borderRadius: 10, border: `1px solid ${T.border}`, display: "block", margin: "0 auto" }}>
+          <rect x={15} y={15} width={450} height={250} rx={6} fill={T.bg} />
           <line x1={50} y1={50} x2={430} y2={50} stroke={T.fnv_elec} strokeWidth={2.5} />
           <text x={44} y={47} textAnchor="end" fill={T.fnv_elec} fontSize={12.5} fontWeight={500}>CB</text>
           <line x1={50} y1={220} x2={430} y2={220} stroke={T.fnv_warn} strokeWidth={2.5} />
@@ -21181,7 +21208,7 @@ function PLSection() {
             <circle cx={180} cy={50 - 20 + (plTick * 2 % 20)} r={5} fill={T.fnv_elec} />
             {[0, 1, 2, 3].map(i => <text key={i} x={200 + i * 18} y={38 + i * 4} fill={T.fnv_accent} fontSize={12} opacity={0.3 + i * 0.2}>~</text>)}
             <text x={290} y={38} fill={T.fnv_accent} fontSize={12} fontWeight={500}>phonons (heat)</text>
-            <text x={240} y={84} textAnchor="middle" fill={T.fnv_elec} fontSize={12} fontWeight={500}>electron settles at CB bottom</text>
+            <text x={56} y={defectY > 74 || defectY < 56 ? 70 : defectY + 26} textAnchor="start" fill={T.fnv_elec} fontSize={12} fontWeight={500}>electron settles at CB bottom</text>
             <text x={240} y={252} textAnchor="middle" fill={T.muted} fontSize={12}>Excess energy lost as heat in ~100 fs</text>
           </>}
 
@@ -21221,14 +21248,14 @@ function PLSection() {
             <SliderRow label={<>E<sub>g</sub> — band gap</>} value={Eg_pl} min={0.5} max={3.0} step={0.05} onChange={setEgPl} color={T.fnv_elec} unit=" eV" />
             <SliderRow label={<>E<sub>t</sub> — defect depth</>} value={Et_pl} min={0.05} max={1.5} step={0.01} onChange={setEtPl} color={T.fnv_warm} unit=" eV" />
             <SliderRow label="T — temperature" value={T_pl} min={4} max={300} step={1} onChange={setTPl} color={T.fnv_accent} unit=" K" format={v => v.toFixed(0)} />
-            <SliderRow label="FWHM — linewidth" value={fwhm} min={0.005} max={0.2} step={0.005} onChange={setFwhm} color={T.fnv_main} unit=" eV" format={v => (v * 1000).toFixed(0) + " meV"} />
+            <SliderRow label="FWHM — linewidth" value={fwhm} min={0.005} max={0.2} step={0.005} onChange={setFwhm} color={T.fnv_main} unit="" format={v => (v * 1000).toFixed(0) + " meV"} />
             <div style={{ marginTop: 10, fontSize: 14.5, color: T.muted, lineHeight: 1.75, background: tint(T.fnv_accent, "08"), borderRadius: 8, padding: "8px 12px" }}>
               {T_pl <= 20 && <span style={{ color: T.fnv_accent, fontWeight: 500 }}>Low T — sharp peaks, excitons visible. Best for defect ID.</span>}
               {T_pl > 20 && T_pl <= 100 && <span>Moderate T — peaks broadening. Some thermal quenching.</span>}
               {T_pl > 100 && <span style={{ color: T.fnv_warn }}>High T — broad peaks, weak defect signals. Try measuring at 10 K!</span>}
             </div>
           </div>
-          <div style={{ flex: 1, minWidth: 260 }}>
+          <div style={{ flex: "1 1 100%", minWidth: 260 }}>
             <svg viewBox={`0 0 ${W} ${H}`} style={{ width: "100%", maxWidth: 598, background: T.bg, borderRadius: 8, border: `1px solid ${T.border}`, display: "block", margin: "0 auto 10px" }}>
               <rect x={pad.l} y={pad.t} width={pw} height={ph} fill={T.surface} />
               {/* Axes */}
@@ -21239,8 +21266,8 @@ function PLSection() {
               ))}
               <polyline points={Array.from({ length: 200 }, (_, i) => { const E = Emin + (i / 200) * (Emax - Emin); const I = gaussian(E, Ebbe, thermalBroad) * (T_pl < 50 ? 0.3 : 0.7); return `${toX(E)},${toY(I)}`; }).join(" ")} fill="none" stroke={T.fnv_elec} strokeWidth={2} />
               <polyline points={Array.from({ length: 200 }, (_, i) => { const E = Emin + (i / 200) * (Emax - Emin); const quench = 1 / (1 + 50 * Math.exp(-0.1 / (kB * Math.max(T_pl, 4)))); const I = gaussian(E, Edefect, thermalBroad * 0.8) * quench; return `${toX(E)},${toY(I)}`; }).join(" ")} fill="none" stroke={T.fnv_warm} strokeWidth={2} />
-              {Ebbe >= Emin && Ebbe <= Emax && <text x={toX(Ebbe) + 6} y={toY(T_pl < 50 ? 0.25 : 0.65)} fill={T.fnv_elec} fontSize={12} fontWeight={500}>BB ({Ebbe.toFixed(2)} eV)</text>}
-              {Edefect >= Emin && Edefect <= Emax && <text x={toX(Edefect) - 6} y={toY(0.8) + 15} fill={T.fnv_warm} fontSize={12} fontWeight={500} textAnchor="end">Defect ({Edefect.toFixed(2)} eV)</text>}
+              {Ebbe >= Emin && Ebbe <= Emax && <text x={Math.max(pad.l + 42, Math.min(pad.l + pw - 42, toX(Ebbe)))} y={toY(T_pl < 50 ? 0.3 : 0.7) - 8} textAnchor="middle" fill={T.fnv_elec} fontSize={12} fontWeight={500}>BB ({Ebbe.toFixed(2)} eV)</text>}
+              {Edefect >= Emin && Edefect <= Emax && <text x={Math.max(pad.l + 112, toX(Edefect - thermalBroad) - 6)} y={toY(0.8) + 15} fill={T.fnv_warm} fontSize={12} fontWeight={500} textAnchor="end">Defect ({Edefect.toFixed(2)} eV)</text>}
               <text x={pad.l + pw / 2} y={H - 6} textAnchor="middle" fill={T.ink} fontSize={13} fontWeight={500}>Photon Energy (eV)</text>
               <text x={16} y={pad.t + ph / 2} textAnchor="middle" fill={T.ink} fontSize={13} fontWeight={500} transform={`rotate(-90,16,${pad.t + ph / 2})`}>PL Intensity (a.u.)</text>
             </svg>

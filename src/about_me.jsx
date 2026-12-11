@@ -1956,10 +1956,10 @@ function SolarCellDesignSchematic() {
       <g>
         <path d="M 768 186 H 694" fill="none" stroke="var(--ink)" strokeWidth="2" markerEnd="url(#sbb-arr-ink)" />
         <text x="729" y="160" textAnchor="middle" fontFamily="var(--sans)" fontSize="12.8" fontWeight="600" fill="var(--accent-ink)">
-          Potentials &amp;
+          Potentials
         </text>
         <text x="729" y="176" textAnchor="middle" fontFamily="var(--sans)" fontSize="12.8" fontWeight="600" fill="var(--accent-ink)">
-          dynamics
+          &amp; dynamics
         </text>
       </g>
 

@@ -176,7 +176,7 @@ export default function DFTMovieModule() {
 
           {/* Nucleus */}
           <circle cx={W/2} cy={atomCy} r={12} fill={P.red} opacity={tOp * 0.9} />
-          <text x={W/2} y={atomCy+4.5} textAnchor="middle" fill="#fff" fontSize="12" fontWeight="500"
+          <text x={W/2} y={atomCy+4.5} textAnchor="middle" fill="#fff" fontSize="13" fontWeight="500"
             fontFamily="'Inter',sans-serif" opacity={tOp}>+</text>
 
           {/* Orbiting electron */}
@@ -205,13 +205,13 @@ export default function DFTMovieModule() {
           <text x={W/2} y={384} textAnchor="middle" fill={P.green} fontSize="17" fontWeight="500"
             fontFamily="'Fira Code','Consolas',monospace" opacity={eqOp}>{svgFx("[-½∇² + v_ext(r) + v_H(r) + v_xc(r)] φᵢ(r) = εᵢ φᵢ(r)")}</text>
           <line x1={W/2-290} y1={404} x2={W/2+290} y2={404} stroke={P.border} strokeWidth="0.8" opacity={eqOp * 0.5} />
-          <text x={W/2-210} y={432} textAnchor="middle" fill={P.amber} fontSize="12.5" fontWeight="500"
+          <text x={W/2-210} y={432} textAnchor="middle" fill={P.amber} fontSize="13.5" fontWeight="500"
             fontFamily="'Inter',sans-serif" opacity={eqOp * 0.9}>{svgFx("v_ext = nuclear pull")}</text>
-          <text x={W/2} y={432} textAnchor="middle" fill={P.blue} fontSize="12.5" fontWeight="500"
+          <text x={W/2} y={432} textAnchor="middle" fill={P.blue} fontSize="13.5" fontWeight="500"
             fontFamily="'Inter',sans-serif" opacity={eqOp * 0.9}>{svgFx("v_H = e⁻ repulsion")}</text>
-          <text x={W/2+210} y={432} textAnchor="middle" fill={P.pink} fontSize="12.5" fontWeight="500"
+          <text x={W/2+210} y={432} textAnchor="middle" fill={P.pink} fontSize="13.5" fontWeight="500"
             fontFamily="'Inter',sans-serif" opacity={eqOp * 0.9}>{svgFx("v_xc = quantum fix")}</text>
-          <text x={W/2} y={468} textAnchor="middle" fill={P.muted} fontSize="12.5"
+          <text x={W/2} y={468} textAnchor="middle" fill={P.muted} fontSize="13.5"
             fontFamily="'Inter',sans-serif" opacity={eqOp * 0.85}>Solve for each orbital φᵢ → get density → repeat until self-consistent</text>
           </g>
         </svg>
@@ -273,7 +273,7 @@ export default function DFTMovieModule() {
             const op = ease(clamp01((t - ln.delay) * 5));
             if (!ln.text) return null;
             return (
-              <text key={i} x={LX+14} y={70 + i*23} fill={ln.color} fontSize="12"
+              <text key={i} x={LX+14} y={70 + i*23} fill={ln.color} fontSize="13"
                 fontFamily="'Fira Code','Consolas',monospace" opacity={op}>{ln.text}</text>
             );
           })}
@@ -318,7 +318,7 @@ export default function DFTMovieModule() {
               <g key={i} opacity={op}>
                 <circle cx={boxX+e.x} cy={boxY+e.y} r={13} fill={P.blue+"28"} stroke={P.blue} strokeWidth="1.5" />
                 <text x={boxX+e.x} y={boxY+e.y+4} textAnchor="middle" fill={P.blue}
-                  fontSize="11.5" fontWeight="500" fontFamily="'Inter',sans-serif">e⁻</text>
+                  fontSize="13" fontWeight="500" fontFamily="'Inter',sans-serif">e⁻</text>
               </g>
             );
           })}
@@ -330,9 +330,9 @@ export default function DFTMovieModule() {
               <g key={i} opacity={op}>
                 <circle cx={boxX+n.x} cy={boxY+n.y} r={22} fill={P.red+"28"} stroke={P.red} strokeWidth="2" />
                 <text x={boxX+n.x} y={boxY+n.y-3} textAnchor="middle" fill={P.red}
-                  fontSize="11.5" fontFamily="'Inter',sans-serif">Z={n.Z}</text>
+                  fontSize="13" fontFamily="'Inter',sans-serif">Z={n.Z}</text>
                 <text x={boxX+n.x} y={boxY+n.y+13} textAnchor="middle" fill={P.red}
-                  fontSize="12.5" fontWeight="500" fontFamily="'Inter',sans-serif">+</text>
+                  fontSize="13.5" fontWeight="500" fontFamily="'Inter',sans-serif">+</text>
               </g>
             );
           })}
@@ -342,13 +342,13 @@ export default function DFTMovieModule() {
             <rect x={RX+16} y={302} width={RW-32} height={116} rx="6"
               fill={P.panel} stroke={P.border} strokeWidth="1" />
             <circle cx={RX+36} cy={322} r={7} fill={P.blue+"28"} stroke={P.blue} strokeWidth="1.5"/>
-            <text x={RX+54} y={326} fill={P.blue} fontSize="12" fontFamily="'Inter',sans-serif">electrons (blue)</text>
+            <text x={RX+54} y={326} fill={P.blue} fontSize="13" fontFamily="'Inter',sans-serif">electrons (blue)</text>
             <circle cx={RX+36} cy={347} r={9} fill={P.red+"28"} stroke={P.red} strokeWidth="2"/>
-            <text x={RX+54} y={351} fill={P.red} fontSize="12" fontFamily="'Inter',sans-serif">nuclei (red, +)</text>
+            <text x={RX+54} y={351} fill={P.red} fontSize="13" fontFamily="'Inter',sans-serif">nuclei (red, +)</text>
             <line x1={RX+24} y1={372} x2={RX+48} y2={372} stroke={P.warn} strokeWidth="1.5" strokeDasharray="3,2"/>
-            <text x={RX+54} y={376} fill={P.warn} fontSize="12" fontFamily="'Inter',sans-serif">e⁻-e⁻ repulsion</text>
+            <text x={RX+54} y={376} fill={P.warn} fontSize="13" fontFamily="'Inter',sans-serif">e⁻-e⁻ repulsion</text>
             <line x1={RX+24} y1={397} x2={RX+48} y2={397} stroke={P.green} strokeWidth="1.5" strokeDasharray="2,3"/>
-            <text x={RX+54} y={401} fill={P.green} fontSize="12" fontFamily="'Inter',sans-serif">e⁻-nucleus attraction</text>
+            <text x={RX+54} y={401} fill={P.green} fontSize="13" fontFamily="'Inter',sans-serif">e⁻-nucleus attraction</text>
           </g>
 
           {/* Complexity badge */}
@@ -357,9 +357,9 @@ export default function DFTMovieModule() {
               fill={P.red+"12"} stroke={P.red+"55"} strokeWidth="1.5" />
             <text x={RX+RW/2} y={452} textAnchor="middle" fill={P.red} fontSize="14" fontWeight="500"
               fontFamily="'Inter',sans-serif">Exponential Wall!</text>
-            <text x={RX+RW/2} y={476} textAnchor="middle" fill={P.muted} fontSize="12"
+            <text x={RX+RW/2} y={476} textAnchor="middle" fill={P.muted} fontSize="13"
               fontFamily="'Inter',sans-serif">Ψ lives in 3N-dimensional space</text>
-            <text x={RX+RW/2} y={499} textAnchor="middle" fill={P.warn} fontSize="12" fontWeight="500"
+            <text x={RX+RW/2} y={499} textAnchor="middle" fill={P.warn} fontSize="13" fontWeight="500"
               fontFamily="'Inter',sans-serif">N=10 → ~10³⁰ numbers → intractable</text>
           </g>
           </g>
@@ -424,7 +424,7 @@ export default function DFTMovieModule() {
             const op = ease(clamp01((t - ln.delay) * 5));
             if (!ln.text) return null;
             return (
-              <text key={i} x={LX+14} y={70+i*23} fill={ln.color} fontSize="12"
+              <text key={i} x={LX+14} y={70+i*23} fill={ln.color} fontSize="13"
                 fontFamily="'Fira Code','Consolas',monospace" opacity={op}>{ln.text}</text>
             );
           })}
@@ -470,7 +470,7 @@ export default function DFTMovieModule() {
                 <circle cx={RX+n.x} cy={n.y} r={15} fill={P.red+"25"} stroke={P.red} strokeWidth="2"/>
                 <line x1={RX+n.x-10} y1={n.y} x2={RX+n.x+10} y2={n.y} stroke={P.red} strokeWidth="2.5"/>
                 <line x1={RX+n.x} y1={n.y-10} x2={RX+n.x} y2={n.y+10} stroke={P.red} strokeWidth="2.5"/>
-                <text x={RX+n.x} y={n.y+34} textAnchor="middle" fill={P.red} fontSize="11.5"
+                <text x={RX+n.x} y={n.y+34} textAnchor="middle" fill={P.red} fontSize="13"
                   fontFamily="'Inter',sans-serif">{svgFx(`R_${i+1} fixed`)}</text>
               </g>
             );
@@ -478,9 +478,9 @@ export default function DFTMovieModule() {
 
           {/* Speed labels */}
           <g opacity={ease(clamp01((t-0.40)*5))}>
-            <text x={RX+RW/2} y={224} textAnchor="middle" fill={P.blue} fontSize="12.5" fontWeight="500"
+            <text x={RX+RW/2} y={224} textAnchor="middle" fill={P.blue} fontSize="13.5" fontWeight="500"
               fontFamily="'Inter',sans-serif">electrons: fast (fs timescale)</text>
-            <text x={RX+RW/2} y={246} textAnchor="middle" fill={P.red} fontSize="12.5" fontWeight="500"
+            <text x={RX+RW/2} y={246} textAnchor="middle" fill={P.red} fontSize="13.5" fontWeight="500"
               fontFamily="'Inter',sans-serif">nuclei: slow (ps timescale)</text>
           </g>
 
@@ -491,9 +491,9 @@ export default function DFTMovieModule() {
             {/* Axes */}
             <line x1={pesX0} y1={480} x2={pesX1} y2={480} stroke={P.muted} strokeWidth="1"/>
             <line x1={pesX0} y1={306} x2={pesX0} y2={480} stroke={P.muted} strokeWidth="1"/>
-            <text x={pesCx} y={506} textAnchor="middle" fill={P.muted} fontSize="12"
+            <text x={pesCx} y={506} textAnchor="middle" fill={P.muted} fontSize="13"
               fontFamily="'Inter',sans-serif">Nuclear coordinate R</text>
-            <text x={RX+24} y={393} textAnchor="middle" fill={P.muted} fontSize="12"
+            <text x={RX+24} y={393} textAnchor="middle" fill={P.muted} fontSize="13"
               fontFamily="'Inter',sans-serif" transform={`rotate(-90 ${RX+24} 393)`}>E (eV)</text>
             {/* PES valley curve */}
             <path d={Array.from({length:50}, (_,i) => {
@@ -506,7 +506,7 @@ export default function DFTMovieModule() {
             {/* Equilibrium marker */}
             <circle cx={pesCx} cy={452} r={5.5} fill={P.amber} opacity={0.95}/>
             <line x1={pesCx} y1={452} x2={pesCx} y2={480} stroke={P.amber} strokeWidth="1.2" strokeDasharray="4,3" opacity={0.65}/>
-            <text x={pesCx+12} y={442} fill={P.amber} fontSize="12" fontWeight="500"
+            <text x={pesCx+12} y={442} fill={P.amber} fontSize="13" fontWeight="500"
               fontFamily="'Inter',sans-serif">{svgFx("R_eq")}</text>
           </g>
           </g>
@@ -563,7 +563,7 @@ export default function DFTMovieModule() {
             const op = ease(clamp01((t - ln.delay) * 5));
             if (!ln.text) return null;
             return (
-              <text key={i} x={LX+14} y={70+i*23} fill={ln.color} fontSize="12"
+              <text key={i} x={LX+14} y={70+i*23} fill={ln.color} fontSize="13"
                 fontFamily="'Fira Code','Consolas',monospace" opacity={op}>{ln.text}</text>
             );
           })}
@@ -583,7 +583,7 @@ export default function DFTMovieModule() {
             <line x1={triCx - 76} y1={258} x2={triCx - 24} y2={144} stroke={P.blue} strokeWidth="1.6" strokeDasharray="5,3"/>
             <polygon points={`${triCx-28},${142} ${triCx-19},${146} ${triCx-20},${136}`} fill={P.blue}/>
             <rect x={triCx - 102} y={187} width={52} height={20} rx="4" fill={P.bg}/>
-            <text x={triCx - 76} y={201} textAnchor="middle" fill={P.blue} fontSize="11.5" fontWeight="500"
+            <text x={triCx - 76} y={201} textAnchor="middle" fill={P.blue} fontSize="13" fontWeight="500"
               fontFamily="'Inter',sans-serif">HK1</text>
           </g>
           <g opacity={ease(clamp01((t - 0.36) * 5))}>
@@ -591,14 +591,14 @@ export default function DFTMovieModule() {
             <line x1={triCx + 24} y1={144} x2={triCx + 76} y2={252} stroke={P.ink} strokeWidth="1.6" strokeDasharray="5,3"/>
             <polygon points={`${triCx+71},${252} ${triCx+80},${248} ${triCx+80},${259}`} fill={P.ink}/>
             <rect x={triCx + 24} y={187} width={88} height={20} rx="4" fill={P.bg}/>
-            <text x={triCx + 68} y={201} textAnchor="middle" fill={P.ink} fontSize="11.5" fontWeight="500"
+            <text x={triCx + 68} y={201} textAnchor="middle" fill={P.ink} fontSize="13" fontWeight="500"
               fontFamily="'Inter',sans-serif">Schrödinger</text>
           </g>
           <g opacity={ease(clamp01((t - 0.44) * 5))}>
             {/* Psi -> n(r) */}
             <line x1={triCx + 18} y1={284} x2={triCx - 12} y2={284} stroke={P.teal} strokeWidth="1.8" strokeDasharray="4,2"/>
             <polygon points={`${triCx-12},${280} ${triCx-12},${288} ${triCx-20},${284}`} fill={P.teal}/>
-            <text x={triCx} y={332} textAnchor="middle" fill={P.teal} fontSize="11.5" fontWeight="500"
+            <text x={triCx} y={332} textAnchor="middle" fill={P.teal} fontSize="13" fontWeight="500"
               fontFamily="'Inter',sans-serif">density def.</text>
           </g>
 
@@ -609,9 +609,9 @@ export default function DFTMovieModule() {
               <g key={i} opacity={op}>
                 <rect x={n.x - n.w/2} y={n.y - 24} width={n.w} height={48} rx="10"
                   fill={n.col+"1a"} stroke={n.col+"90"} strokeWidth="1.8"/>
-                <text x={n.x} y={n.y - 3} textAnchor="middle" fill={n.col} fontSize="13" fontWeight="500"
+                <text x={n.x} y={n.y - 3} textAnchor="middle" fill={n.col} fontSize="13.5" fontWeight="500"
                   fontFamily="'Inter',sans-serif">{svgFx(n.label)}</text>
-                <text x={n.x} y={n.y + 15} textAnchor="middle" fill={P.muted} fontSize="11.5"
+                <text x={n.x} y={n.y + 15} textAnchor="middle" fill={P.muted} fontSize="13"
                   fontFamily="'Inter',sans-serif">{svgFx(n.sub)}</text>
               </g>
             );
@@ -625,18 +625,18 @@ export default function DFTMovieModule() {
               fontFamily="'Inter',sans-serif">Dimensionality Reduction</text>
             {/* 3N box */}
             <rect x={triCx-122} y={404} width={96} height={42} rx="6" fill={P.warn+"20"} stroke={P.warn} strokeWidth="1.5"/>
-            <text x={triCx-74} y={430} textAnchor="middle" fill={P.warn} fontSize="13" fontWeight="500"
+            <text x={triCx-74} y={430} textAnchor="middle" fill={P.warn} fontSize="13.5" fontWeight="500"
               fontFamily="'Inter',sans-serif">3N = 300</text>
             {/* Arrow */}
             <line x1={triCx-20} y1={425} x2={triCx+22} y2={425} stroke={P.green} strokeWidth="2.2"/>
             <polygon points={`${triCx+22},${420} ${triCx+22},${430} ${triCx+31},${425}`} fill={P.green}/>
-            <text x={triCx+2} y={415} textAnchor="middle" fill={P.green} fontSize="11.5" fontWeight="500"
+            <text x={triCx+2} y={415} textAnchor="middle" fill={P.green} fontSize="13" fontWeight="500"
               fontFamily="'Inter',sans-serif">HK</text>
             {/* 3D box */}
             <rect x={triCx+36} y={404} width={80} height={42} rx="6" fill={P.green+"20"} stroke={P.green} strokeWidth="1.5"/>
             <text x={triCx+76} y={430} textAnchor="middle" fill={P.green} fontSize="14" fontWeight="500"
               fontFamily="'Inter',sans-serif">3D</text>
-            <text x={triCx} y={482} textAnchor="middle" fill={P.muted} fontSize="12"
+            <text x={triCx} y={482} textAnchor="middle" fill={P.muted} fontSize="13"
               fontFamily="'Inter',sans-serif">n(r) encodes the full ground state</text>
           </g>
           </g>
@@ -703,7 +703,7 @@ export default function DFTMovieModule() {
             const op = ease(clamp01((t - ln.delay) * 5));
             if (!ln.text) return null;
             return (
-              <text key={i} x={LX+14} y={66+i*22} fill={ln.color} fontSize="12"
+              <text key={i} x={LX+14} y={66+i*22} fill={ln.color} fontSize="13"
                 fontFamily="'Fira Code','Consolas',monospace" opacity={op}>{ln.text}</text>
             );
           })}
@@ -734,25 +734,25 @@ export default function DFTMovieModule() {
             const ny = fcCy + fcRy * Math.sin(rad);
             return (
               <g key={i} opacity={op}>
-                <rect x={nx - 58} y={ny - 22} width={116} height={44} rx="10"
+                <rect x={nx - 58} y={ny - 26} width={116} height={52} rx="10"
                   fill={P.bg} stroke={node.col+"90"} strokeWidth="1.8"/>
-                <rect x={nx - 58} y={ny - 22} width={116} height={44} rx="10"
+                <rect x={nx - 58} y={ny - 26} width={116} height={52} rx="10"
                   fill={node.col+"18"}/>
-                <text x={nx} y={ny - 3} textAnchor="middle" fill={node.col}
-                  fontSize="12" fontWeight="500" fontFamily="'Inter',sans-serif">{svgFx(node.label)}</text>
-                <text x={nx} y={ny + 14} textAnchor="middle" fill={P.muted}
-                  fontSize="11.5" fontFamily="'Inter',sans-serif">{svgFx(node.sub)}</text>
+                <text x={nx} y={ny - 7} textAnchor="middle" fill={node.col}
+                  fontSize="13" fontWeight="500" fontFamily="'Inter',sans-serif">{svgFx(node.label)}</text>
+                <text x={nx} y={ny + 15} textAnchor="middle" fill={P.muted}
+                  fontSize="13" fontFamily="'Inter',sans-serif">{svgFx(node.sub)}</text>
               </g>
             );
           })}
 
           {/* Yes/No feedback */}
           <g opacity={ease(clamp01((t-0.72)*4))}>
-            <text x={fcCx - 98} y={146} textAnchor="middle" fill={P.warn} fontSize="11.5" fontWeight="500"
+            <text x={fcCx - 98} y={146} textAnchor="middle" fill={P.warn} fontSize="13" fontWeight="500"
               fontFamily="'Inter',sans-serif">No (loop)</text>
             <line x1={fcCx} y1={336} x2={fcCx} y2={370} stroke={P.ok} strokeWidth="2"/>
             <polygon points={`${fcCx-4},${366} ${fcCx+4},${366} ${fcCx},${374}`} fill={P.ok}/>
-            <text x={fcCx + 24} y={358} fill={P.ok} fontSize="12" fontWeight="500"
+            <text x={fcCx + 24} y={358} fill={P.ok} fontSize="13" fontWeight="500"
               fontFamily="'Inter',sans-serif">Yes</text>
           </g>
 
@@ -762,11 +762,11 @@ export default function DFTMovieModule() {
               fill={P.ok+"12"} stroke={P.ok+"50"} strokeWidth="1.5"/>
             <text x={fcCx} y={404} textAnchor="middle" fill={P.ok} fontSize="14" fontWeight="500"
               fontFamily="'Inter',sans-serif">Converged!</text>
-            <text x={fcCx} y={430} textAnchor="middle" fill={P.muted} fontSize="12"
+            <text x={fcCx} y={430} textAnchor="middle" fill={P.muted} fontSize="13"
               fontFamily="'Inter',sans-serif">{svgFx("Output: E_tot, n(r), {φᵢ}, {εᵢ}")}</text>
-            <text x={fcCx} y={456} textAnchor="middle" fill={P.muted} fontSize="12"
+            <text x={fcCx} y={456} textAnchor="middle" fill={P.muted} fontSize="13"
               fontFamily="'Inter',sans-serif">→ band structure, forces, DOS</text>
-            <text x={fcCx} y={484} textAnchor="middle" fill={P.muted} fontSize="11.5"
+            <text x={fcCx} y={484} textAnchor="middle" fill={P.muted} fontSize="13"
               fontFamily="'Inter',sans-serif">typical: 20–100 SCF iterations</text>
           </g>
           </g>
@@ -828,7 +828,7 @@ export default function DFTMovieModule() {
             const op = ease(clamp01((t - ln.delay) * 5));
             if (!ln.text) return null;
             return (
-              <text key={i} x={LX+14} y={66+i*22} fill={ln.color} fontSize="12"
+              <text key={i} x={LX+14} y={66+i*22} fill={ln.color} fontSize="13"
                 fontFamily="'Fira Code','Consolas',monospace" opacity={op}>{ln.text}</text>
             );
           })}
@@ -855,16 +855,16 @@ export default function DFTMovieModule() {
 
           {/* Heaven label */}
           <g opacity={ease(clamp01((t-0.16)*5))}>
-            <text x={RX+RW/2} y={102} textAnchor="middle" fill={P.amber} fontSize="13" fontWeight="500"
+            <text x={RX+RW/2} y={102} textAnchor="middle" fill={P.amber} fontSize="13.5" fontWeight="500"
               fontFamily="'Inter',sans-serif">Chemical Accuracy Heaven</text>
             <line x1={RX+RW/2-88} y1={112} x2={RX+RW/2+88} y2={112} stroke={P.amber} strokeWidth="1" opacity={0.4} strokeDasharray="4,3"/>
           </g>
 
           {/* Axis labels */}
           <g opacity={ease(clamp01((t-0.18)*5))}>
-            <text x={RX+20} y={294} textAnchor="middle" fill={P.muted} fontSize="12"
+            <text x={RX+20} y={294} textAnchor="middle" fill={P.muted} fontSize="13"
               fontFamily="'Inter',sans-serif" transform={`rotate(-90 ${RX+20} 294)`}>Accuracy</text>
-            <text x={RX+RW-16} y={294} textAnchor="middle" fill={P.warn} fontSize="12"
+            <text x={RX+RW-16} y={294} textAnchor="middle" fill={P.warn} fontSize="13"
               fontFamily="'Inter',sans-serif" transform={`rotate(90 ${RX+RW-16} 294)`}>Cost</text>
           </g>
 
@@ -875,9 +875,9 @@ export default function DFTMovieModule() {
               <g key={i} opacity={op}>
                 <rect x={ladderX} y={rung.y} width={rung.w} height={46} rx="7"
                   fill={rung.col+"1a"} stroke={rung.col+"80"} strokeWidth="2"/>
-                <text x={ladderX+12} y={rung.y+19} fill={rung.col} fontSize="12.5" fontWeight="500"
+                <text x={ladderX+12} y={rung.y+19} fill={rung.col} fontSize="13.5" fontWeight="500"
                   fontFamily="'Inter',sans-serif">{rung.label}</text>
-                <text x={ladderX+12} y={rung.y+37} fill={P.muted} fontSize="11.5"
+                <text x={ladderX+12} y={rung.y+37} fill={P.muted} fontSize="13"
                   fontFamily="'Inter',sans-serif">{rung.sub}</text>
                 {/* Cost indicator dot */}
                 <circle cx={ladderX + rung.w - 16} cy={rung.y+23}
@@ -888,9 +888,9 @@ export default function DFTMovieModule() {
 
           {/* Bottom label */}
           <g opacity={ease(clamp01((t-0.72)*4))}>
-            <text x={RX+RW/2} y={478} textAnchor="middle" fill={P.muted} fontSize="12"
+            <text x={RX+RW/2} y={478} textAnchor="middle" fill={P.muted} fontSize="13"
               fontFamily="'Inter',sans-serif">More rungs = more accuracy &amp; cost</text>
-            <text x={RX+RW/2} y={502} textAnchor="middle" fill={P.muted} fontSize="12"
+            <text x={RX+RW/2} y={502} textAnchor="middle" fill={P.muted} fontSize="13"
               fontFamily="'Inter',sans-serif">GGA-PBE: workhorse of DFT</text>
           </g>
           </g>
@@ -965,7 +965,7 @@ export default function DFTMovieModule() {
             const op = ease(clamp01((t - ln.delay) * 5));
             if (!ln.text) return null;
             return (
-              <text key={i} x={LX+14} y={66+i*22} fill={ln.color} fontSize="12"
+              <text key={i} x={LX+14} y={66+i*22} fill={ln.color} fontSize="13"
                 fontFamily="'Fira Code','Consolas',monospace" opacity={op}>{ln.text}</text>
             );
           })}
@@ -993,24 +993,24 @@ export default function DFTMovieModule() {
                 <rect x={nx - 34} y={ny - 14} width={68} height={28} rx="14"
                   fill={node.col+"1a"}/>
                 <text x={nx} y={ny + 4} textAnchor="middle" fill={node.col}
-                  fontSize="11.5" fontWeight="500" fontFamily="'Inter',sans-serif">{svgFx(node.label)}</text>
+                  fontSize="13" fontWeight="500" fontFamily="'Inter',sans-serif">{svgFx(node.label)}</text>
               </g>
             );
           })}
-          <text x={cx} y={cycleY+5} textAnchor="middle" fill={P.amber} fontSize="12.5" fontWeight="500"
+          <text x={cx} y={cycleY+5} textAnchor="middle" fill={P.amber} fontSize="13.5" fontWeight="500"
             fontFamily="'Inter',sans-serif" opacity={ease(clamp01((t-0.40)*4))}>
             iter {iterCount}
           </text>
 
           {/* Convergence graph */}
           <g opacity={ease(clamp01((t-0.55)*4))}>
-            <text x={cx} y={232} textAnchor="middle" fill={P.teal} fontSize="13" fontWeight="500"
+            <text x={cx} y={232} textAnchor="middle" fill={P.teal} fontSize="13.5" fontWeight="500"
               fontFamily="'Inter',sans-serif">Convergence — Na Total Energy</text>
             <line x1={gX} y1={gYtop} x2={gX} y2={gYtop+gH} stroke={P.muted} strokeWidth="1"/>
             <line x1={gX} y1={gYtop+gH} x2={gX+gW} y2={gYtop+gH} stroke={P.muted} strokeWidth="1"/>
-            <text x={gX+gW/2} y={gYtop+gH+34} textAnchor="middle" fill={P.muted} fontSize="11.5"
+            <text x={gX+gW/2} y={gYtop+gH+34} textAnchor="middle" fill={P.muted} fontSize="13"
               fontFamily="'Inter',sans-serif">SCF Iteration</text>
-            <text x={RX+22} y={gYtop+gH/2} textAnchor="middle" fill={P.muted} fontSize="11.5"
+            <text x={RX+22} y={gYtop+gH/2} textAnchor="middle" fill={P.muted} fontSize="13"
               fontFamily="'Inter',sans-serif" transform={`rotate(-90 ${RX+22} ${gYtop+gH/2})`}>E (eV)</text>
             {/* Converged line */}
             <line x1={gX} y1={toGy(-161.856)} x2={gX+gW} y2={toGy(-161.856)}
@@ -1031,13 +1031,13 @@ export default function DFTMovieModule() {
             {/* Axis tick labels */}
             {convData.map((d, i) => (
               <text key={i} x={toGx(d.iter)} y={gYtop+gH+15} textAnchor="middle"
-                fill={P.muted} fontSize="11.5" fontFamily="'Inter',sans-serif">{d.iter}</text>
+                fill={P.muted} fontSize="13" fontFamily="'Inter',sans-serif">{d.iter}</text>
             ))}
           </g>
 
           {/* Density profile for Na */}
           <g opacity={ease(clamp01((t-0.75)*4))}>
-            <text x={cx} y={396} textAnchor="middle" fill={P.purple} fontSize="13" fontWeight="500"
+            <text x={cx} y={396} textAnchor="middle" fill={P.purple} fontSize="13.5" fontWeight="500"
               fontFamily="'Inter',sans-serif">Na Radial Density n(r)</text>
             <line x1={gX} y1={410} x2={gX} y2={484} stroke={P.muted} strokeWidth="1"/>
             <line x1={gX} y1={484} x2={gX+gW} y2={484} stroke={P.muted} strokeWidth="1"/>
@@ -1056,10 +1056,10 @@ export default function DFTMovieModule() {
               return <line key={i} x1={px0} y1={py0} x2={px} y2={py}
                 stroke={P.blue} strokeWidth="1.8"/>;
             })}
-            <text x={gX+16} y={424} fill={P.muted} fontSize="11.5" fontFamily="'Inter',sans-serif">1s</text>
-            <text x={gX+gW*0.26} y={454} fill={P.muted} fontSize="11.5" fontFamily="'Inter',sans-serif">2s, 2p</text>
-            <text x={gX+gW*0.78} y={468} fill={P.muted} fontSize="11.5" fontFamily="'Inter',sans-serif">3s</text>
-            <text x={gX+gW/2} y={508} textAnchor="middle" fill={P.muted} fontSize="11.5"
+            <text x={gX+16} y={424} fill={P.muted} fontSize="13" fontFamily="'Inter',sans-serif">1s</text>
+            <text x={gX+gW*0.26} y={454} fill={P.muted} fontSize="13" fontFamily="'Inter',sans-serif">2s, 2p</text>
+            <text x={gX+gW*0.78} y={468} fill={P.muted} fontSize="13" fontFamily="'Inter',sans-serif">3s</text>
+            <text x={gX+gW/2} y={508} textAnchor="middle" fill={P.muted} fontSize="13"
               fontFamily="'Inter',sans-serif">r (au)</text>
           </g>
           </g>
@@ -1112,7 +1112,7 @@ export default function DFTMovieModule() {
             const op = ease(clamp01((t - ln.delay) * 5));
             if (!ln.text) return null;
             return (
-              <text key={i} x={LX+14} y={66+i*22} fill={ln.color} fontSize="12"
+              <text key={i} x={LX+14} y={66+i*22} fill={ln.color} fontSize="13"
                 fontFamily="'Fira Code','Consolas',monospace" opacity={op}>{ln.text}</text>
             );
           })}
@@ -1127,9 +1127,9 @@ export default function DFTMovieModule() {
               fontFamily="'Inter',sans-serif">Pseudopotential Concept</text>
             <line x1={psX0} y1={150} x2={psX0} y2={80} stroke={P.muted} strokeWidth="1"/>
             <line x1={psX0} y1={150} x2={psX0+psW} y2={150} stroke={P.muted} strokeWidth="1"/>
-            <text x={psX0+psW/2} y={166} textAnchor="middle" fill={P.muted} fontSize="11.5"
+            <text x={psX0+psW/2} y={166} textAnchor="middle" fill={P.muted} fontSize="13"
               fontFamily="'Inter',sans-serif">r</text>
-            <text x={RX+20} y={116} textAnchor="middle" fill={P.muted} fontSize="11.5"
+            <text x={RX+20} y={116} textAnchor="middle" fill={P.muted} fontSize="13"
               fontFamily="'Inter',sans-serif" transform={`rotate(-90 ${RX+20} 116)`}>ψ(r)</text>
 
             {/* All-electron wavefunction (oscillates near nucleus) */}
@@ -1160,14 +1160,14 @@ export default function DFTMovieModule() {
             {/* r_c vertical line */}
             <line x1={psX0+0.35*psW} y1={80} x2={psX0+0.35*psW} y2={150}
               stroke={P.amber} strokeWidth="1.3" strokeDasharray="4,3"/>
-            <text x={psX0+0.35*psW+6} y={92} fill={P.amber} fontSize="11.5"
+            <text x={psX0+0.35*psW+6} y={92} fill={P.amber} fontSize="13"
               fontFamily="'Inter',sans-serif">{svgFx("r_c")}</text>
 
             {/* Legend */}
             <line x1={RX+38} y1={186} x2={RX+62} y2={186} stroke={P.warn} strokeWidth="2"/>
-            <text x={RX+68} y={190} fill={P.warn} fontSize="11.5" fontFamily="'Inter',sans-serif">all-electron</text>
+            <text x={RX+68} y={190} fill={P.warn} fontSize="13" fontFamily="'Inter',sans-serif">all-electron</text>
             <line x1={RX+192} y1={186} x2={RX+216} y2={186} stroke={P.teal} strokeWidth="2" strokeDasharray="4,2"/>
-            <text x={RX+222} y={190} fill={P.teal} fontSize="11.5" fontFamily="'Inter',sans-serif">pseudo</text>
+            <text x={RX+222} y={190} fill={P.teal} fontSize="13" fontFamily="'Inter',sans-serif">pseudo</text>
           </g>
 
           {/* Brillouin Zone */}
@@ -1202,11 +1202,11 @@ export default function DFTMovieModule() {
             ].map((p, i) => (
               <g key={i}>
                 <circle cx={p.x} cy={p.y} r={5} fill={P.amber} opacity={0.9}/>
-                <text x={p.x+p.dx} y={p.y+p.dy} fill={P.amber} fontSize="12.5" fontWeight="500"
+                <text x={p.x+p.dx} y={p.y+p.dy} fill={P.amber} fontSize="13.5" fontWeight="500"
                   fontFamily="'Inter',sans-serif">{p.label}</text>
               </g>
             ))}
-            <text x={RX+RW/2} y={bzCy+bzR+24} textAnchor="middle" fill={P.muted} fontSize="12"
+            <text x={RX+RW/2} y={bzCy+bzR+24} textAnchor="middle" fill={P.muted} fontSize="13"
               fontFamily="'Inter',sans-serif">5×5 Monkhorst-Pack grid</text>
           </g>
 
@@ -1214,11 +1214,11 @@ export default function DFTMovieModule() {
           <g opacity={ease(clamp01((t-0.72)*4))}>
             <rect x={RX+16} y={422} width={RW-32} height={92} rx="8"
               fill={P.panel} stroke={P.border} strokeWidth="1"/>
-            <text x={RX+RW/2} y={446} textAnchor="middle" fill={P.green} fontSize="13" fontWeight="500"
+            <text x={RX+RW/2} y={446} textAnchor="middle" fill={P.green} fontSize="13.5" fontWeight="500"
               fontFamily="'Inter',sans-serif">Convergence Parameters</text>
-            <text x={RX+RW/2} y={472} textAnchor="middle" fill={P.muted} fontSize="12"
+            <text x={RX+RW/2} y={472} textAnchor="middle" fill={P.muted} fontSize="13"
               fontFamily="'Inter',sans-serif">{svgFx("E_cut: 300–600 eV (plane waves)")}</text>
-            <text x={RX+RW/2} y={496} textAnchor="middle" fill={P.muted} fontSize="12"
+            <text x={RX+RW/2} y={496} textAnchor="middle" fill={P.muted} fontSize="13"
               fontFamily="'Inter',sans-serif">k-mesh: denser → better bands</text>
           </g>
           </g>
@@ -1288,7 +1288,7 @@ export default function DFTMovieModule() {
             const op = ease(clamp01((t - ln.delay) * 5));
             if (!ln.text) return null;
             return (
-              <text key={i} x={LX+14} y={68+i*22} fill={ln.color} fontSize="12"
+              <text key={i} x={LX+14} y={68+i*22} fill={ln.color} fontSize="13"
                 fontFamily="'Fira Code','Consolas',monospace" opacity={op}>{ln.text}</text>
             );
           })}
@@ -1305,14 +1305,14 @@ export default function DFTMovieModule() {
           <g opacity={ease(clamp01((t-0.10)*5))}>
             <line x1={bsX} y1={bsYt} x2={bsX} y2={bsYt+bsH} stroke={P.muted} strokeWidth="1"/>
             <line x1={bsX} y1={bsYt+bsH} x2={bsX+bsW} y2={bsYt+bsH} stroke={P.muted} strokeWidth="1"/>
-            <text x={RX+20} y={bsYt+bsH/2} textAnchor="middle" fill={P.muted} fontSize="11.5"
+            <text x={RX+20} y={bsYt+bsH/2} textAnchor="middle" fill={P.muted} fontSize="13"
               fontFamily="'Inter',sans-serif" transform={`rotate(-90 ${RX+20} ${bsYt+bsH/2})`}>Energy (eV)</text>
             {kLbs.map((lb, i) => (
               <g key={i}>
                 <line x1={bsX+kPts[i]} y1={bsYt} x2={bsX+kPts[i]} y2={bsYt+bsH}
                   stroke={P.dim} strokeWidth="0.6" opacity={0.6}/>
                 <text x={bsX+kPts[i]} y={bsYt+bsH+17} textAnchor="middle"
-                  fill={P.muted} fontSize="12" fontWeight="500" fontFamily="'Inter',sans-serif">{lb}</text>
+                  fill={P.muted} fontSize="13" fontWeight="500" fontFamily="'Inter',sans-serif">{lb}</text>
               </g>
             ))}
           </g>
@@ -1321,7 +1321,7 @@ export default function DFTMovieModule() {
           <line x1={bsX} y1={bsYt+bsH} x2={bsX+bsW} y2={bsYt+bsH}
             stroke={P.muted} strokeWidth="0.9" strokeDasharray="4,3"
             opacity={ease(clamp01((t-0.12)*5))*0.5}/>
-          <text x={bsX-6} y={bsYt+bsH+4} textAnchor="end" fill={P.muted} fontSize="11.5"
+          <text x={bsX-6} y={bsYt+bsH+4} textAnchor="end" fill={P.muted} fontSize="13"
             fontFamily="'Inter',sans-serif" opacity={ease(clamp01((t-0.12)*5))}>{svgFx("E_F")}</text>
 
           {/* Valence band (filled) */}
@@ -1333,7 +1333,7 @@ export default function DFTMovieModule() {
                 <polygon points={vbFill.map(([kx,ky])=>`${bsX+kx},${bsYt+ky}`).join(' ')}
                   fill={P.purple+"22"}/>
                 <polyline points={toBS(vb)} fill="none" stroke={P.purple} strokeWidth="2.2"/>
-                <text x={bsX+98} y={bsYt+178} textAnchor="middle" fill={P.purple} fontSize="11.5" fontWeight="500"
+                <text x={bsX+98} y={bsYt+178} textAnchor="middle" fill={P.purple} fontSize="13" fontWeight="500"
                   fontFamily="'Inter',sans-serif">Valence Band</text>
               </g>
             );
@@ -1345,7 +1345,7 @@ export default function DFTMovieModule() {
             return (
               <g opacity={op}>
                 <polyline points={toBS(cb)} fill="none" stroke={P.blue} strokeWidth="2.2"/>
-                <text x={bsX+98} y={bsYt+64} textAnchor="middle" fill={P.blue} fontSize="11.5" fontWeight="500"
+                <text x={bsX+98} y={bsYt+64} textAnchor="middle" fill={P.blue} fontSize="13" fontWeight="500"
                   fontFamily="'Inter',sans-serif">Conduction Band</text>
               </g>
             );
@@ -1362,11 +1362,11 @@ export default function DFTMovieModule() {
                 <line x1={gapX} y1={topY} x2={gapX} y2={botY} stroke={P.ok} strokeWidth="1.6"/>
                 <polygon points={`${gapX-4},${topY+6} ${gapX+4},${topY+6} ${gapX},${topY-2}`} fill={P.ok}/>
                 <polygon points={`${gapX-4},${botY-6} ${gapX+4},${botY-6} ${gapX},${botY+2}`} fill={P.ok}/>
-                <rect x={gapX+8} y={midY-19} width={78} height={38} rx="5"
+                <rect x={gapX+8} y={midY-24} width={78} height={48} rx="5"
                   fill={P.ok+"1a"} stroke={P.ok+"60"} strokeWidth="1"/>
-                <text x={gapX+47} y={midY-3} textAnchor="middle" fill={P.ok} fontSize="12" fontWeight="500"
+                <text x={gapX+47} y={midY-6} textAnchor="middle" fill={P.ok} fontSize="13" fontWeight="500"
                   fontFamily="'Inter',sans-serif">{svgFx("E_g")}</text>
-                <text x={gapX+47} y={midY+13} textAnchor="middle" fill={P.muted} fontSize="11.5"
+                <text x={gapX+47} y={midY+15} textAnchor="middle" fill={P.muted} fontSize="13"
                   fontFamily="'Inter',sans-serif">2.26 eV</text>
               </g>
             );
@@ -1377,7 +1377,7 @@ export default function DFTMovieModule() {
             const op = ease(clamp01((t-0.50)*5));
             return (
               <g opacity={op}>
-                <text x={dosX+26} y={bsYt+14} textAnchor="middle" fill={P.muted} fontSize="11.5" fontWeight="500"
+                <text x={dosX+26} y={bsYt+14} textAnchor="middle" fill={P.muted} fontSize="13" fontWeight="500"
                   fontFamily="'Inter',sans-serif">DOS</text>
                 <line x1={dosX} y1={bsYt} x2={dosX} y2={bsYt+bsH} stroke={P.muted} strokeWidth="0.9"/>
                 {dosData.map((d, i) => (
@@ -1385,7 +1385,7 @@ export default function DFTMovieModule() {
                     fill={d.ey < 130 ? P.blue : P.purple} opacity={0.75}/>
                 ))}
                 {/* Gap region */}
-                <text x={dosX+22} y={bsYt+137} textAnchor="middle" fill={P.muted} fontSize="11.5"
+                <text x={dosX+22} y={bsYt+137} textAnchor="middle" fill={P.muted} fontSize="13"
                   fontFamily="'Inter',sans-serif">gap</text>
               </g>
             );
@@ -1395,7 +1395,7 @@ export default function DFTMovieModule() {
           <g opacity={ease(clamp01((t-0.65)*4))}>
             <rect x={RX+16} y={298} width={RW-32} height={124} rx="8"
               fill={P.panel} stroke={P.border} strokeWidth="1"/>
-            <text x={RX+RW/2} y={320} textAnchor="middle" fill={P.teal} fontSize="13" fontWeight="500"
+            <text x={RX+RW/2} y={320} textAnchor="middle" fill={P.teal} fontSize="13.5" fontWeight="500"
               fontFamily="'Inter',sans-serif">ZnTe Bandgap Comparison</text>
             {[
               { label: "GGA-PBE", val: "2.26 eV", err: "-0.04 eV", col: P.green  },
@@ -1405,16 +1405,16 @@ export default function DFTMovieModule() {
               const ry = 344 + i*23;
               return (
                 <g key={i}>
-                  <text x={RX+28} y={ry} fill={row.col} fontSize="12" fontWeight="500"
+                  <text x={RX+28} y={ry} fill={row.col} fontSize="13" fontWeight="500"
                     fontFamily="'Inter',sans-serif">{row.label}</text>
-                  <text x={RX+142} y={ry} fill={P.ink} fontSize="12"
+                  <text x={RX+142} y={ry} fill={P.ink} fontSize="13"
                     fontFamily="'Inter',sans-serif">{row.val}</text>
-                  <text x={RX+238} y={ry} fill={P.muted} fontSize="11.5"
+                  <text x={RX+238} y={ry} fill={P.muted} fontSize="13"
                     fontFamily="'Inter',sans-serif">{row.err}</text>
                 </g>
               );
             })}
-            <text x={RX+RW/2} y={414} textAnchor="middle" fill={P.muted} fontSize="11.5"
+            <text x={RX+RW/2} y={414} textAnchor="middle" fill={P.muted} fontSize="13"
               fontFamily="'Inter',sans-serif">GGA underestimates · HSE06 more accurate</text>
           </g>
 
@@ -1422,11 +1422,11 @@ export default function DFTMovieModule() {
           <g opacity={ease(clamp01((t-0.80)*4))}>
             <rect x={RX+16} y={432} width={RW-32} height={84} rx="8"
               fill={P.surface} stroke={P.ok+"50"} strokeWidth="1.5"/>
-            <text x={RX+RW/2} y={456} textAnchor="middle" fill={P.ok} fontSize="13" fontWeight="500"
+            <text x={RX+RW/2} y={456} textAnchor="middle" fill={P.ok} fontSize="13.5" fontWeight="500"
               fontFamily="'Inter',sans-serif">DFT: workhorse of computational</text>
-            <text x={RX+RW/2} y={476} textAnchor="middle" fill={P.ok} fontSize="13" fontWeight="500"
+            <text x={RX+RW/2} y={476} textAnchor="middle" fill={P.ok} fontSize="13.5" fontWeight="500"
               fontFamily="'Inter',sans-serif">materials science</text>
-            <text x={RX+RW/2} y={500} textAnchor="middle" fill={P.muted} fontSize="11.5"
+            <text x={RX+RW/2} y={500} textAnchor="middle" fill={P.muted} fontSize="13"
               fontFamily="'Inter',sans-serif">10,000+ publications per year use DFT</text>
           </g>
           </g>
@@ -1461,7 +1461,7 @@ export default function DFTMovieModule() {
           </span>
           <span style={{ fontSize: 14.5, fontWeight: 500, color: P.ink }}>{scene.label}</span>
         </div>
-        <div style={{ position: "absolute", top: 10, right: 14, zIndex: 2, fontSize: 13.5, color: P.muted, fontWeight: 500, opacity: 0.85 }}>
+        <div className="mv-credit" style={{ position: "absolute", top: 10, right: 14, zIndex: 2, fontSize: 13.5, color: P.muted, fontWeight: 500, opacity: 0.85 }}>
           DFT Basics
         </div>
         <div style={{ opacity: fadeOpacity, transition: "opacity 0.25s ease-in-out", willChange: "opacity" }}>

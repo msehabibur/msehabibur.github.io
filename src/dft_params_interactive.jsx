@@ -182,7 +182,7 @@ function SecBZ() {
 
       <Card title="Electron Waves Repeat in the BZ" color={T.main}>
         <div style={{ fontSize: 13.5, lineHeight: 1.65, color: T.muted, marginBottom: 6 }}>Watch: electron waves repeat every 2π/a — the BZ captures one full period</div>
-        <svg viewBox="0 0 400 132" style={{ width: "100%", maxWidth: 460, display: "block", background: "var(--paper-2)", borderRadius: 10, border: "1px solid var(--line)" }}>
+        <svg viewBox="0 0 400 120" style={{ width: "100%", maxWidth: 460, display: "block", background: "var(--paper-2)", borderRadius: 10, border: "1px solid var(--line)" }}>
           {[0,1,2,3,4,5,6,7].map(i => (
             <circle key={i} cx={25 + i * 50} cy={70} r={8} fill={tint(T.main, "30")} stroke={T.main} strokeWidth={1.5} />
           ))}
@@ -205,12 +205,12 @@ function SecBZ() {
           of the reciprocal lattice — the region of <strong>k-space</strong> closest to the origin.
           Every electronic property (band structure, DOS) is defined within this zone.
         </div>
-        <div style={{ marginTop: 10, display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(280px, 1fr))", gap: 8 }}>
+        <div style={{ marginTop: 10, display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(280px, 1fr))", gap: "8px 28px" }}>
           <InfoBox color={T.main}>
             <strong>Real space:</strong> atoms repeat with lattice vectors <strong>a₁, a₂, a₃</strong>
           </InfoBox>
           <InfoBox color={T.eqn}>
-            <strong>Reciprocal space:</strong> Fourier transform gives <strong>b₁, b₂, b₃</strong> where bᵢ · aⱼ = 2πδᵢⱼ
+            <strong>Reciprocal space:</strong> Fourier transform gives <strong>b₁, b₂, b₃</strong> where b<sub>i</sub> · a<sub>j</sub> = 2πδ<sub>ij</sub>
           </InfoBox>
         </div>
       </Card>
@@ -259,7 +259,7 @@ function SecBZ() {
         <div style={{ fontSize: 14.5, fontWeight: 500, color: T.main, marginBottom: 4 }}>{L.name}</div>
         <div style={{ fontSize: 13, color: T.muted, marginBottom: 12 }}>Examples: {L.examples}</div>
 
-        <svg viewBox="0 0 300 248" style={{
+        <svg viewBox="54 17 237 225" style={{
           width: "100%", maxWidth: 380, margin: "0 auto", display: "block",
           background: tint(T.main, "05"), borderRadius: 12, border: `1px solid ${tint(T.main, "15")}`
         }}>
@@ -365,7 +365,7 @@ function SecKpoints() {
 
       <Card title="Watch k-points Sample the BZ" color={T.eqn}>
         <div style={{ fontSize: 13.5, lineHeight: 1.65, color: T.muted, marginBottom: 6 }}>Points appear one by one, sampling electron energies across the zone</div>
-        <svg viewBox="0 0 300 214" style={{ width: "100%", maxWidth: 360, display: "block", margin: "0 auto", background: "var(--paper-2)", borderRadius: 10, border: "1px solid var(--line)" }}>
+        <svg viewBox="17 0 266 201" style={{ width: "100%", maxWidth: 360, display: "block", margin: "0 auto", background: "var(--paper-2)", borderRadius: 10, border: "1px solid var(--line)" }}>
           <rect x={30} y={28} width={240} height={160} fill={tint(T.eqn, "05")} stroke={tint(T.eqn, "30")} strokeWidth={1.5} rx={6} />
           <text x={150} y={20} textAnchor="middle" fontSize={13} fill={T.eqn} fontWeight="500">Brillouin Zone</text>
           {[40, 60, 80].map(r => (
@@ -413,7 +413,7 @@ function SecKpoints() {
           desc={`${kDensity ** 3} total k-points (${kDensity}³) — ${converged ? "✓ converged" : "✗ not converged"}`}
         />
 
-        <svg viewBox="0 0 320 305" style={{
+        <svg viewBox="17 0 284 283" style={{
           width: "100%", maxWidth: 360, margin: "0 auto", display: "block",
           background: tint(T.eqn, "05"), borderRadius: 12, border: `1px solid ${tint(T.eqn, "15")}`
         }}>
@@ -829,7 +829,7 @@ function SecIsmear() {
 
       <Card title="Step Function vs Smooth Smearing" color={T.xc}>
         <div style={{ fontSize: 13.5, lineHeight: 1.65, color: T.muted, marginBottom: 6 }}>Watch the sharp step at zero temperature smoothly transition to Gaussian smearing as σ increases</div>
-        <svg viewBox="0 0 420 162" style={{ width: "100%", maxWidth: 460, display: "block", background: "var(--paper-2)", borderRadius: 10, border: "1px solid var(--line)" }}>
+        <svg viewBox="37 0 372 162" style={{ width: "100%", maxWidth: 460, display: "block", background: "var(--paper-2)", borderRadius: 10, border: "1px solid var(--line)" }}>
           {(() => {
             const animSigma = 0.01 + 0.3 * (0.5 + 0.5 * Math.sin(smFrame * 0.04));
             const pts = Array.from({length: 200}, (_, i) => {
@@ -1028,7 +1028,7 @@ function SecAlgo() {
            algo === "VeryFast" ? "VeryFast: rockets toward minimum but may overshoot and oscillate" :
            "All-bands CG: zigzag path — alternating conjugate directions, many small steps"}
         </div>
-        <svg viewBox="0 0 400 194" style={{ width: "100%", maxWidth: 460, display: "block", background: "var(--paper-2)", borderRadius: 10, border: "1px solid var(--line)" }}>
+        <svg viewBox="0 26 400 168" style={{ width: "100%", maxWidth: 460, display: "block", background: "var(--paper-2)", borderRadius: 10, border: "1px solid var(--line)" }}>
           <path d="M0,42 Q100,52 150,92 Q200,142 250,152 Q300,142 350,92 Q400,52 400,42" fill={tint(sel.color, "08")} stroke={tint(sel.color, "30")} strokeWidth={1.5} />
           <circle cx={250} cy={152} r={4} fill={T.xc} />
           <text x={250} y={174} textAnchor="middle" fontSize={12} fill={T.xc} fontWeight="500">{svgFx("E_min")}</text>
@@ -1179,14 +1179,14 @@ function SecAlgo() {
             points={sel.convergence.map((v, i) => {
               const x = padL + (i / (sel.convergence.length - 1)) * plotW;
               const logV = Math.log10(Math.max(v, 1e-8));
-              const y = plotH - ((-logV) / 8) * (plotH - 12);
+              const y = 12 + ((-logV) / 8) * (plotH - 12);
               return `${x},${Math.max(10, Math.min(plotH - 4, y))}`;
             }).join(" ")} />
 
           {sel.convergence.map((v, i) => {
             const x = padL + (i / (sel.convergence.length - 1)) * plotW;
             const logV = Math.log10(Math.max(v, 1e-8));
-            const y = plotH - ((-logV) / 8) * (plotH - 12);
+            const y = 12 + ((-logV) / 8) * (plotH - 12);
             return (
               <circle key={i} cx={x} cy={Math.max(10, Math.min(plotH - 4, y))} r={3}
                 fill={sel.color} opacity={0.7} />
@@ -1307,7 +1307,7 @@ function SecEdiff() {
             const ionicStep = Math.floor(edFrame / 45);
             const scfPhase = (edFrame % 45) / 45;
             const scfRadius = 36 - scfPhase * 26;
-            const ionicPositions = [{x:75, y:100}, {x:155, y:85}, {x:235, y:70}, {x:305, y:58}];
+            const ionicPositions = [{x:75, y:105}, {x:180, y:90}, {x:285, y:77}, {x:385, y:68}];
             const pos = ionicPositions[Math.min(ionicStep, ionicPositions.length - 1)];
             return (
               <g>

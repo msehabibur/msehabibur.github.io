@@ -174,7 +174,7 @@ function CVDSection() {
         </div>
         <div style={{ display: "grid", gridTemplateColumns: "repeat(4, 1fr)", gap: 8 }}>
           {cvdVariants.map(v => (
-            <div key={v.name} style={{ padding: "10px", fontSize: 14, lineHeight: 1.55, textAlign: "left" }}>
+            <div key={v.name} style={{ padding: "10px 10px 10px 0", fontSize: 14, lineHeight: 1.55, textAlign: "left" }}>
               <div style={{ fontWeight: 500, color: v.color, fontSize: 15, marginBottom: 4, textAlign: "left" }}>{v.name}</div>
               <div style={{ color: T.muted, textAlign: "left" }}>{v.pressure}</div>
               <div style={{ color: T.muted, textAlign: "left" }}>{v.temp}</div>
@@ -199,8 +199,8 @@ function CVDSection() {
           <div style={{ fontSize: 16.5, lineHeight: 1.78, color: T.ink, textAlign: "justify" }}>{step.analogy}</div>
         </div>
 
-        <svg width="100%" viewBox="0 0 500 290" style={{ background: T.bg, borderRadius: 10, border: `1px solid ${T.border}`, display: "block", margin: "0 auto", overflow: "hidden" }}>
-          <rect x={12} y={12} width={476} height={266} rx={8} fill={T.surface} />
+        <svg width="100%" viewBox="0 22 500 256" style={{ background: T.bg, borderRadius: 10, border: `1px solid ${T.border}`, display: "block", margin: "0 auto", overflow: "hidden" }}>
+          <rect x={12} y={32} width={476} height={236} rx={8} fill={T.surface} />
           {/* Chamber walls */}
           <rect x={82} y={36} width={336} height={204} rx={10} fill={T.bg} stroke={"color-mix(in srgb, var(--ink) 19%, transparent)"} strokeWidth={2} />
           {/* Substrate (heated stage) */}
@@ -297,7 +297,7 @@ function CVDSection() {
               <InfoRow label="Chamber pressure" value="0.3 Torr (LPCVD)" />
               <InfoRow label="Substrate temperature" value="625°C = 898 K" />
               <InfoRow label="Activation energy Eₐ" value="1.7 eV (for SiH₄ → Si)" />
-              <InfoRow label="Pre-exponential R₀" value="1.5 × 10⁸ nm/min" />
+              <InfoRow label="Pre-exponential R₀" value="1.5 × 10¹¹ nm/min" />
               <InfoRow label="Target thickness" value="300 nm" />
             </div>
             <div style={{ fontSize: 14.5, color: T.muted, marginBottom: 8 }}><strong style={{ color: T.ink }}>Step 2 — Calculate Deposition Rate:</strong></div>
@@ -306,7 +306,7 @@ function CVDSection() {
               <CalcRow eq="kT = (8.617 × 10⁻⁵ eV/K)(898 K)" result="0.0774 eV" color={T.syn_cvd} />
               <CalcRow eq="Eₐ/kT = 1.7 / 0.0774" result="21.96" color={T.syn_cvd} />
               <CalcRow eq="exp(−21.96)" result="2.89 × 10⁻¹⁰" color={T.syn_cvd} />
-              <CalcRow eq="R = 1.5 × 10⁸ × 2.89 × 10⁻¹⁰" result="43.4 nm/min" color={T.syn_cvd} />
+              <CalcRow eq="R = 1.5 × 10¹¹ × 2.89 × 10⁻¹⁰" result="43.4 nm/min" color={T.syn_cvd} />
             </div>
             <div style={{ fontSize: 14.5, color: T.muted, marginBottom: 8 }}><strong style={{ color: T.ink }}>Step 3 — Calculate Deposition Time:</strong></div>
             <div style={{ display: "flex", flexDirection: "column", gap: 2, marginBottom: 14 }}>
@@ -472,7 +472,7 @@ function PVDSection() {
             { name: "Sputtering", desc: "Ar⁺ ions knock atoms off target. Better uniformity than evaporation.", use: "Metals, oxides, nitrides, alloys", color: T.syn_cvd },
             { name: "Pulsed Laser (PLD)", desc: "Laser ablates target. Preserves stoichiometry of complex materials.", use: "Complex oxides (YBCO, BaTiO₃), multicomponent films", color: T.syn_ald },
           ].map(v => (
-            <div key={v.name} style={{ padding: "10px", fontSize: 14, textAlign: "left" }}>
+            <div key={v.name} style={{ padding: "10px 10px 10px 0", fontSize: 14, textAlign: "left" }}>
               <div style={{ fontWeight: 500, color: v.color, fontSize: 15, marginBottom: 4, textAlign: "left" }}>{v.name}</div>
               <div style={{ color: T.ink, lineHeight: 1.55, marginBottom: 4, textAlign: "left" }}>{v.desc}</div>
               <div style={{ color: T.muted, fontStyle: "italic", textAlign: "left" }}>{v.use}</div>
@@ -496,7 +496,7 @@ function PVDSection() {
           <div style={{ fontSize: 16.5, lineHeight: 1.78, color: T.ink, textAlign: "justify" }}>{step.analogy}</div>
         </div>
 
-        <svg width="100%" viewBox="0 0 480 290" style={{ background: T.bg, borderRadius: 10, border: `1px solid ${T.border}`, display: "block", margin: "0 auto", overflow: "hidden" }}>
+        <svg width="100%" viewBox="28 20 424 256" style={{ background: T.bg, borderRadius: 10, border: `1px solid ${T.border}`, display: "block", margin: "0 auto", overflow: "hidden" }}>
           <rect x={14} y={14} width={452} height={262} rx={8} fill={T.surface} />
           {/* Vacuum chamber */}
           <rect x={40} y={30} width={400} height={214} rx={10} fill={T.bg} stroke={"color-mix(in srgb, var(--ink) 19%, transparent)"} strokeWidth={2} />
@@ -719,7 +719,7 @@ function SolGelSection() {
           <div style={{ fontSize: 16.5, lineHeight: 1.78, color: T.ink, textAlign: "justify" }}>{step.analogy}</div>
         </div>
 
-        <svg width="100%" viewBox="0 0 480 290" style={{ background: T.bg, borderRadius: 10, border: `1px solid ${T.border}`, display: "block", margin: "0 auto", overflow: "hidden" }}>
+        <svg width="100%" viewBox="100 22 280 250" style={{ background: T.bg, borderRadius: 10, border: `1px solid ${T.border}`, display: "block", margin: "0 auto", overflow: "hidden" }}>
           <rect x={14} y={14} width={452} height={262} rx={8} fill={T.surface} />
 
           {/* Step 1: Beaker with solution */}
@@ -749,11 +749,14 @@ function SolGelSection() {
 
           {/* Step 3: Spin coating */}
           {sgStep === 2 && <>
-            <rect x={140} y={146} width={200} height={26} rx={4} fill={tint(T.syn_main, "22")} stroke={T.syn_main} strokeWidth={1.5} />
-            <text x={240} y={163} textAnchor="middle" fill={T.syn_main} fontSize={12.5} fontWeight={500}>Substrate</text>
+            <rect x={140} y={100} width={200} height={26} rx={4} fill={tint(T.syn_main, "22")} stroke={T.syn_main} strokeWidth={1.5} />
+            <text x={240} y={117} textAnchor="middle" fill={T.syn_main} fontSize={12.5} fontWeight={500}>Substrate</text>
+            {/* Spin chuck */}
+            <rect x={228} y={126} width={24} height={52} rx={3} fill={tint(T.syn_spin, "25")} stroke={T.syn_spin} strokeWidth={1.2} />
+            <rect x={196} y={178} width={88} height={16} rx={4} fill={tint(T.syn_spin, "18")} stroke={T.syn_spin} strokeWidth={1.2} />
             {/* Film spreading */}
-            <rect x={150 - (tick % 25)} y={136} width={180 + (tick % 25) * 2} height={8} rx={2} fill={tint(T.syn_sol, "60")} />
-            <text x={240} y={108} textAnchor="middle" fill={T.syn_spin} fontSize={14} fontWeight={500}>{(3000 + (tick * 10) % 3000)} RPM</text>
+            <rect x={150 - (tick % 25)} y={90} width={180 + (tick % 25) * 2} height={8} rx={2} fill={tint(T.syn_sol, "60")} />
+            <text x={240} y={46} textAnchor="middle" fill={T.syn_spin} fontSize={14} fontWeight={500}>{(3000 + (tick * 10) % 3000)} RPM</text>
             <text x={240} y={218} textAnchor="middle" fill={T.muted} fontSize={12.5}>Centrifugal force spreads uniform thin film</text>
           </>}
 
@@ -952,7 +955,7 @@ function ALDSection() {
           <div style={{ fontSize: 16.5, lineHeight: 1.78, color: T.ink, textAlign: "justify" }}>{step.analogy}</div>
         </div>
 
-        <svg width="100%" viewBox="0 0 480 260" style={{ background: T.bg, borderRadius: 10, border: `1px solid ${T.border}`, display: "block", margin: "0 auto", overflow: "hidden" }}>
+        <svg width="100%" viewBox="40 26 400 220" style={{ background: T.bg, borderRadius: 10, border: `1px solid ${T.border}`, display: "block", margin: "0 auto", overflow: "hidden" }}>
           <rect x={14} y={14} width={452} height={232} rx={8} fill={T.surface} />
           {/* Substrate */}
           <rect x={70} y={182} width={340} height={28} rx={4} fill={tint(T.syn_main, "22")} stroke={T.syn_main} strokeWidth={1.5} />
@@ -1445,7 +1448,7 @@ function SpinCoatingSection() {
           <div style={{ fontSize: 16.5, lineHeight: 1.78, color: T.ink, textAlign: "justify" }}>{scStep_.analogy}</div>
         </div>
 
-        <svg width="100%" viewBox="0 0 500 290" style={{ background: T.bg, borderRadius: 10, border: `1px solid ${T.border}`, display: "block", margin: "0 auto", overflow: "hidden" }}>
+        <svg width="100%" viewBox="56 18 388 254" style={{ background: T.bg, borderRadius: 10, border: `1px solid ${T.border}`, display: "block", margin: "0 auto", overflow: "hidden" }}>
           <defs>
             <marker id="scArr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
               <path d="M 0 1 L 10 5 L 0 9 z" fill={T.syn_spin} />
@@ -1472,6 +1475,7 @@ function SpinCoatingSection() {
           {/* Step 2: Spin-Up */}
           {scStep === 1 && <>
             {/* Substrate spinning */}
+            <g transform="translate(250 164) scale(1.5) translate(-250 -162)">
             <ellipse cx={250} cy={162} rx={96+Math.sin(tick*0.15)*5} ry={24} fill={tint(T.syn_sol, "20")} stroke={T.syn_sol} strokeWidth={1.5}/>
             <ellipse cx={250} cy={162} rx={60} ry={15} fill={tint(T.syn_sol, "30")}/>
             <ellipse cx={250} cy={162} rx={22} ry={5.5} fill={tint(T.syn_sol, "45")}/>
@@ -1483,14 +1487,17 @@ function SpinCoatingSection() {
               const r = 32 + (tick*0.5+i*8)%62;
               return <circle key={i} cx={250+Math.cos(angle)*r} cy={162+Math.sin(angle)*r*0.25} r={3-r*0.02} fill={tint(T.syn_spin, "60")}/>;
             })}
+            </g>
             {/* RPM indicator */}
             <text x={250} y={54} textAnchor="middle" fill={T.syn_spin} fontSize={16} fontWeight={500}>↻ Accelerating</text>
             <text x={250} y={78} textAnchor="middle" fill={T.muted} fontSize={12.5}>0 → 4000 RPM in 2 seconds</text>
             {/* Arrows showing outward flow */}
+            <g transform="translate(250 164) scale(1.5) translate(-250 -162)">
             {Array.from({length:4},(_,i)=>{
               const angle = i*Math.PI/2;
-              return <line key={i+6} x1={250+Math.cos(angle)*38} y1={162+Math.sin(angle)*10} x2={250+Math.cos(angle)*(66+Math.sin(tick*0.2)*8)} y2={162+Math.sin(angle)*(17+Math.sin(tick*0.2)*2)} stroke={tint(T.syn_spin, "65")} strokeWidth={2} markerEnd="url(#scArr)"/>;
+              return <line key={i+6} x1={250+Math.cos(angle)*38} y1={162+Math.sin(angle)*6} x2={250+Math.cos(angle)*(66+Math.sin(tick*0.2)*8)} y2={162+Math.sin(angle)*(21+Math.sin(tick*0.2)*2)} stroke={tint(T.syn_spin, "65")} strokeWidth={1.5} markerEnd="url(#scArr)"/>;
             })}
+            </g>
             <text x={250} y={252} textAnchor="middle" fill={T.syn_sol} fontSize={13} fontWeight={500}>Centrifugal force spreads solution outward</text>
           </>}
 
@@ -1538,7 +1545,7 @@ function SpinCoatingSection() {
               <line key={i} x1={ex} y1={148} x2={ex + Math.sin(tick * 0.12 + i) * 4} y2={112 - Math.sin(tick * 0.1 + i) * 10} stroke={tint(T.syn_cvd, "35")} strokeWidth={1.5} strokeDasharray="4,3"/>
             ))}
             {/* Film thickness annotation */}
-            <line x1={216} y1={152} x2={216} y2={160} stroke={T.syn_spin} strokeWidth={1.8}/>
+            <line x1={250} y1={152} x2={250} y2={160} stroke={T.syn_spin} strokeWidth={1.8}/>
             <text x={250} y={138} textAnchor="middle" fill={T.syn_spin} fontSize={11.5} fontWeight={500}>~500 nm</text>
             {/* Heat from below */}
             {Array.from({length:5},(_,i)=><line key={i+8} x1={150+i*50} y1={192} x2={150+i*50+Math.sin(tick*0.15+i)*5} y2={208+Math.sin(tick*0.1+i)*5} stroke={tint(T.syn_ald, "45")} strokeWidth={2.2} strokeLinecap="round"/>)}
@@ -1752,7 +1759,7 @@ function HydrothermalSection() {
           <div style={{ fontSize: 16.5, lineHeight: 1.78, color: T.ink, textAlign: "justify" }}>{htStep_.analogy}</div>
         </div>
 
-        <svg width="100%" viewBox="0 0 500 300" style={{ background: T.bg, borderRadius: 10, border: `1px solid ${T.border}`, display: "block", margin: "0 auto", overflow: "hidden" }}>
+        <svg width="100%" viewBox="14 20 472 256" style={{ background: T.bg, borderRadius: 10, border: `1px solid ${T.border}`, display: "block", margin: "0 auto", overflow: "hidden" }}>
           <defs>
             <marker id="htArr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
               <path d="M 0 1 L 10 5 L 0 9 z" fill={T.muted} />
@@ -1772,7 +1779,7 @@ function HydrothermalSection() {
               return <circle key={i} cx={x} cy={y} r={4+Math.sin(tick*0.06+i)*1.5} fill={tint([T.syn_hydro,T.syn_sol,T.syn_main,T.syn_cvd,T.syn_ald][i%5], "50")}/>;
             })}
             {/* Stirring bar at bottom */}
-            <rect x={225} y={182} width={50} height={8} rx={4} fill={"color-mix(in srgb, var(--muted) 31%, transparent)"} transform={`rotate(${tick*2%360},250,186)`}/>
+            <rect x={235} y={176} width={30} height={8} rx={4} fill={"color-mix(in srgb, var(--muted) 31%, transparent)"} transform={`rotate(${tick*2%360},250,180)`}/>
             {/* Labels */}
             <text x={250} y={230} textAnchor="middle" fill={T.muted} fontSize={12.5}>Zn(NO₃)₂ + HMTA in H₂O</text>
             <text x={250} y={256} textAnchor="middle" fill={T.syn_hydro} fontSize={12.5} fontWeight={500}>pH controlled, stirring</text>
@@ -2047,7 +2054,7 @@ function SynthesisComparisonSection() {
                 <tr key={method} style={{ background: i % 2 === 0 ? tint(T.syn_main, "05") : "transparent", borderBottom: `1px solid ${tint(T.border, "55")}` }}>
                   <td style={{ padding: "8px 10px", fontWeight: 500, color: T.ink }}>{method}</td>
                   <td style={{ padding: "8px 10px", color: T.muted }}>{vac}</td>
-                  <td style={{ padding: "8px 10px", color: T.muted }}>{temp}</td>
+                  <td style={{ padding: "8px 10px", color: T.muted, whiteSpace: "nowrap" }}>{temp}</td>
                   <td style={{ padding: "8px 10px", color: T.muted }}>{rate}</td>
                   <td style={{ padding: "8px 10px", color: T.ink, fontWeight: 500 }}>{ctrl}</td>
                   <td style={{ padding: "8px 10px", color: T.muted }}>{conf}</td>

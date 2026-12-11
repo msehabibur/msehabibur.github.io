@@ -1,9 +1,27 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
-// One reading shell for every chapter: a vertical contents rail on the left,
-// a measured reading column in the middle, references on the right.
-// Blocks become rail groups, sections become rail items — the same data the
-// three stacked pill strips used to be built from.
+// Every figure is sized from its own drawing so its labels land at one on-screen size:
+// the median label is shown at FIG_TEXT px, never wider than the card or taller than FIG_MAX_H.
+const FIG_TEXT = 19;
+const FIG_MAX_H = 660;
+function fitFigures(root) {
+  root.querySelectorAll("svg[viewBox]:not(.lucide)").forEach(svg => {
+    const vb = svg.viewBox.baseVal;
+    if (!vb || vb.width < 200 || svg.closest("button, a")) return;
+    const key = `${vb.width}x${vb.height}`;
+    if (svg.dataset.fit === key) return;
+    svg.dataset.fit = key;
+    const sizes = [...svg.querySelectorAll("text")]
+      .map(t => parseFloat(getComputedStyle(t).fontSize))
+      .filter(Boolean)
+      .sort((a, b) => a - b);
+    const label = sizes.length ? sizes[sizes.length >> 1] : 12;
+    const scale = Math.min(2.1, Math.max(1.2, FIG_TEXT / label));
+    const w = Math.round(Math.min(vb.width * scale, (FIG_MAX_H * vb.width) / vb.height));
+    svg.style.maxWidth = `min(100%, ${w}px)`;
+  });
+}
+
 const name = s => s.label || s.title || s.id;
 const title = id =>
   String(id || "").replace(/[-_]/g, " ").replace(/^./, c => c.toUpperCase());
@@ -17,6 +35,14 @@ export default function ChapterShell({
   children
 }) {
   const [railOpen, setRailOpen] = useState(false);
+  const stageRef = useRef(null);
+  useEffect(() => {
+    const el = stageRef.current;
+    fitFigures(el);
+    const mo = new MutationObserver(() => fitFigures(el));
+    mo.observe(el, { childList: true, subtree: true, attributes: true, attributeFilter: ["viewBox"] });
+    return () => mo.disconnect();
+  }, []);
 
   const idx = sections.findIndex(s => s.id === active);
   const sec = sections[idx];
@@ -83,12 +109,12 @@ export default function ChapterShell({
             </div>
           </div>
 
-          <div className="cs-stage">{children}</div>
+          <div className="cs-stage" ref={stageRef}>{children}</div>
 
           {sec && sec.nextReason && (
             <div className="cs-next">
               {sec.nextReason}
-              {next && <> Up next: {name(next)}.</>}
+              {next && <> Up next: {name(next)}{/[?!.]$/.test(name(next)) ? "" : "."}</>}
             </div>
           )}
 

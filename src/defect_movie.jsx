@@ -272,7 +272,7 @@ export default function DefectMovieModule() {
           {/* Sun */}
           <g opacity={sunT}>
             <circle cx={74} cy={96} r={28} fill={P.photon + "30"} stroke={P.photon} strokeWidth="2" />
-            <text x={74} y={100} textAnchor="middle" fill={P.photon} fontSize="12" fontWeight="500">Sun</text>
+            <text x={74} y={100} textAnchor="middle" fill={P.photon} fontSize="13" fontWeight="500">Sun</text>
             {[0, 45, 90, 135, 180, 225, 270, 315].map((deg, i) => {
               const rad = deg * Math.PI / 180;
               return (
@@ -287,7 +287,7 @@ export default function DefectMovieModule() {
           <g opacity={sunT}>
             <line x1={116} y1={116} x2={216} y2={168} stroke={P.photon} strokeWidth="1.5" strokeDasharray="5,3" />
             <polygon points="213,162 222,171 210,170" fill={P.photon} />
-            <text x={152} y={96} textAnchor="middle" fill={P.photon} fontSize="11.5" fontWeight="500">
+            <text x={152} y={96} textAnchor="middle" fill={P.photon} fontSize="13" fontWeight="500">
               h{"\u03BD"} (photon)
             </text>
           </g>
@@ -298,24 +298,24 @@ export default function DefectMovieModule() {
             <rect x={220} y={66} width={272} height={272} rx="8" fill="none" stroke={P.border} strokeWidth="1.5" />
             {/* n-type top */}
             <rect x={226} y={72} width={260} height={54} rx="4" fill={P.electron + "10"} stroke={P.electron + "25"} strokeWidth="0.8" />
-            <text x={238} y={94} textAnchor="start" fill={P.electron} fontSize="12" fontWeight="500">n-type (CdS)</text>
-            <text x={238} y={114} textAnchor="start" fill={P.muted} fontSize="11.5">Electron-rich side</text>
+            <text x={238} y={94} textAnchor="start" fill={P.electron} fontSize="13" fontWeight="500">n-type (CdS)</text>
+            <text x={238} y={114} textAnchor="start" fill={P.muted} fontSize="13">Electron-rich side</text>
             {/* Junction line */}
             <line x1={226} y1={132} x2={486} y2={132} stroke={P.ink} strokeWidth="1.5" strokeDasharray="4,3" />
-            <text x={500} y={136} textAnchor="start" fill={P.ink} fontSize="11.5" fontWeight="500">p-n junction</text>
+            <text x={500} y={136} textAnchor="start" fill={P.ink} fontSize="13" fontWeight="500">p-n junction</text>
             {/* p-type absorber */}
             <rect x={226} y={138} width={260} height={144} rx="4" fill={P.solar + "08"} stroke={P.solar + "20"} strokeWidth="0.8" />
-            <text x={238} y={168} textAnchor="start" fill={P.solar} fontSize="12" fontWeight="500">p-type (CdTe absorber)</text>
-            <text x={238} y={190} textAnchor="start" fill={P.muted} fontSize="11.5">Photon absorbed here</text>
-            <text x={238} y={208} textAnchor="start" fill={P.muted} fontSize="11.5">{"\u2192"} e{"\u207B"}/h{"\u207A"} pair created</text>
+            <text x={238} y={168} textAnchor="start" fill={P.solar} fontSize="13" fontWeight="500">p-type (CdTe absorber)</text>
+            <text x={238} y={190} textAnchor="start" fill={P.muted} fontSize="13">Photon absorbed here</text>
+            <text x={238} y={208} textAnchor="start" fill={P.muted} fontSize="13">{"\u2192"} e{"\u207B"}/h{"\u207A"} pair created</text>
             {/* Back contact */}
             <rect x={226} y={288} width={260} height={42} rx="4" fill={P.dim + "15"} stroke={P.dim + "30"} strokeWidth="0.8" />
-            <text x={356} y={313} textAnchor="middle" fill={P.muted} fontSize="11.5" fontWeight="500">Back contact (Cu/Mo)</text>
+            <text x={356} y={313} textAnchor="middle" fill={P.muted} fontSize="13" fontWeight="500">Back contact (Cu/Mo)</text>
             {/* Built-in electric field arrow */}
             <line x1={204} y1={290} x2={204} y2={78} stroke={P.ok} strokeWidth="1.5" />
             <polygon points="200,82 208,82 204,71" fill={P.ok} />
-            <text x={190} y={196} textAnchor="middle" fill={P.ok} fontSize="11.5" fontWeight="500"
-              transform="rotate(-90,190,196)">Built-in E-field</text>
+            <text x={190} y={216} textAnchor="middle" fill={P.ok} fontSize="13" fontWeight="500"
+              transform="rotate(-90,190,216)">Built-in E-field</text>
           </g>
 
           {/* Photon entering absorber */}
@@ -323,7 +323,7 @@ export default function DefectMovieModule() {
             <g>
               <circle cx={444} cy={photonY} r={12} fill={P.bg} stroke={P.photon} strokeWidth="1.8" />
               <circle cx={444} cy={photonY} r={12} fill={P.photon + "25"} stroke="none" />
-              <text x={444} y={photonY + 4} textAnchor="middle" fill={P.photon} fontSize="11.5" fontWeight="500">h{"\u03BD"}</text>
+              <text x={444} y={photonY + 4} textAnchor="middle" fill={P.photon} fontSize="13" fontWeight="500">h{"\u03BD"}</text>
             </g>
           )}
 
@@ -338,7 +338,7 @@ export default function DefectMovieModule() {
               {/* Electron moving up */}
               <circle cx={424} cy={eY} r={12} fill={P.bg} stroke={P.electron} strokeWidth="1.8" />
               <circle cx={424} cy={eY} r={12} fill={P.electron + "25"} stroke="none" />
-              <text x={424} y={eY + 4} textAnchor="middle" fill={P.ink} fontSize="11.5" fontWeight="500">e{"\u207B"}</text>
+              <text x={424} y={eY + 4} textAnchor="middle" fill={P.ink} fontSize="13" fontWeight="500">e{"\u207B"}</text>
               {driftT > 0 && driftT < 1 && (
                 <line x1={424} y1={eY + 13} x2={424} y2={eY + 30}
                   stroke={P.electron} strokeWidth="1.2" strokeDasharray="2,3" opacity="0.5" />
@@ -346,7 +346,7 @@ export default function DefectMovieModule() {
               {/* Hole moving down */}
               <circle cx={464} cy={hY} r={12} fill={P.bg} stroke={P.hole} strokeWidth="1.8" />
               <circle cx={464} cy={hY} r={12} fill={P.hole + "25"} stroke="none" />
-              <text x={464} y={hY + 4} textAnchor="middle" fill={P.ink} fontSize="11.5" fontWeight="500">h{"\u207A"}</text>
+              <text x={464} y={hY + 4} textAnchor="middle" fill={P.ink} fontSize="13" fontWeight="500">h{"\u207A"}</text>
               {driftT > 0 && driftT < 1 && (
                 <line x1={464} y1={hY - 13} x2={464} y2={hY - 30}
                   stroke={P.hole} strokeWidth="1.2" strokeDasharray="2,3" opacity="0.5" />
@@ -365,9 +365,9 @@ export default function DefectMovieModule() {
               <line x1={592} y1={308} x2={592} y2={250} stroke={P.electron + "60"} strokeWidth="1.5" />
               {/* Load / bulb */}
               <rect x={577} y={212} width={80} height={38} rx="6" fill={P.photon + "15"} stroke={P.photon + "50"} strokeWidth="1.5" />
-              <text x={617} y={236} textAnchor="middle" fill={P.photon} fontSize="12" fontWeight="500">Load</text>
+              <text x={617} y={236} textAnchor="middle" fill={P.photon} fontSize="13" fontWeight="500">Load</text>
               {/* Current direction */}
-              <text x={670} y={158} textAnchor="middle" fill={P.electron} fontSize="11.5" fontWeight="500"
+              <text x={670} y={158} textAnchor="middle" fill={P.electron} fontSize="13" fontWeight="500"
                 transform="rotate(90,670,158)">Current {"\u2192"}</text>
               {/* Flowing electrons */}
               {[0, 0.33, 0.66].map((off, i) => {
@@ -388,13 +388,13 @@ export default function DefectMovieModule() {
             ].map((s, i) => (
               <g key={i}>
                 <circle cx={s.x} cy={s.y} r={13} fill={s.color + "20"} stroke={s.color} strokeWidth="1.2" />
-                <text x={s.x} y={s.y + 4} textAnchor="middle" fill={s.color} fontSize="11.5" fontWeight="500">{s.n}</text>
-                <text x={s.x} y={s.y + 32} textAnchor="middle" fill={P.muted} fontSize="11.5" fontWeight="500">{s.text}</text>
+                <text x={s.x} y={s.y + 4} textAnchor="middle" fill={s.color} fontSize="13" fontWeight="500">{s.n}</text>
+                <text x={s.x} y={s.y + 32} textAnchor="middle" fill={P.muted} fontSize="13" fontWeight="500">{s.text}</text>
               </g>
             ))}
           </g>
 
-          <text x={sW / 2} y={sH - 22} textAnchor="middle" fill={P.muted} fontSize="12.5" opacity={sunT}>
+          <text x={sW / 2} y={sH - 22} textAnchor="middle" fill={P.muted} fontSize="13.5" opacity={sunT}>
             Photovoltaic effect: light energy {"\u2192"} electrical energy
           </text>
         </svg>
@@ -444,7 +444,7 @@ export default function DefectMovieModule() {
                 {/* Efficiency value */}
                 {barT > 0.5 && (
                   <text x={barX + bw + 10} y={by + barH / 2 + 4}
-                    fill={c.color === P.dim ? P.muted : c.color} fontSize="12.5" fontWeight="500" opacity={ease(clamp01((barT - 0.5) * 4))}>
+                    fill={c.color === P.dim ? P.muted : c.color} fontSize="13.5" fontWeight="500" opacity={ease(clamp01((barT - 0.5) * 4))}>
                     {c.eff}%
                   </text>
                 )}
@@ -470,11 +470,11 @@ export default function DefectMovieModule() {
                   return (
                     <g key={v}>
                       <line x1={xx} y1={axY} x2={xx} y2={axY + 5} stroke={P.dim} strokeWidth="0.8" />
-                      <text x={xx} y={axY + 18} textAnchor="middle" fill={P.muted} fontSize="11.5">{v}</text>
+                      <text x={xx} y={axY + 18} textAnchor="middle" fill={P.muted} fontSize="13">{v}</text>
                     </g>
                   );
                 })}
-                <text x={barX + barMaxW / 2} y={axY + 38} textAnchor="middle" fill={P.muted} fontSize="12" fontWeight="500">
+                <text x={barX + barMaxW / 2} y={axY + 38} textAnchor="middle" fill={P.muted} fontSize="13" fontWeight="500">
                   Cell efficiency (%)
                 </text>
               </g>
@@ -487,17 +487,17 @@ export default function DefectMovieModule() {
             return callT > 0 ? (
               <g opacity={callT}>
                 <rect x={80} y={376} width={520} height={60} rx="6" fill={P.solar + "10"} stroke={P.solar + "40"} strokeWidth="1.5" />
-                <text x={340} y={399} textAnchor="middle" fill={P.solar} fontSize="12.5" fontWeight="500">
+                <text x={340} y={399} textAnchor="middle" fill={P.solar} fontSize="13.5" fontWeight="500">
                   CdTe: dominant thin-film PV {"\u2014"} defects limit efficiency
                 </text>
-                <text x={340} y={421} textAnchor="middle" fill={P.muted} fontSize="11.5">
+                <text x={340} y={421} textAnchor="middle" fill={P.muted} fontSize="13">
                   Shockley-Queisser limit ~32% {"\u2192"} ~10% lost to defect recombination
                 </text>
               </g>
             ) : null;
           })()}
 
-          <text x={sW / 2} y={sH - 14} textAnchor="middle" fill={P.muted} fontSize="11.5" opacity={titleT}>
+          <text x={sW / 2} y={sH - 14} textAnchor="middle" fill={P.muted} fontSize="13" opacity={titleT}>
             Source: NREL Best Research-Cell Efficiency Chart (2024)
           </text>
         </svg>
@@ -829,7 +829,7 @@ export default function DefectMovieModule() {
             );
           })}
           {/* Sun label */}
-          <text x={357} y={34} textAnchor="middle" fill={P.photon} fontSize="11.5" fontWeight="500" opacity="0.85">Sunlight (photons)</text>
+          <text x={357} y={34} textAnchor="middle" fill={P.photon} fontSize="13" fontWeight="500" opacity="0.85">Sunlight (photons)</text>
 
           {/* ── Full CdTe solar cell architecture ── */}
           {(() => {
@@ -855,8 +855,8 @@ export default function DefectMovieModule() {
                     <g key={`ly${i}`}>
                       <rect x={cx} y={ly} width={cw} height={l.h} rx="3"
                         fill={l.fill} stroke={l.stroke} strokeWidth="0.8" />
-                      <text x={cx + 8} y={l.h > 40 ? ly + l.h - 8 : ly + l.h / 2 + 4} fill={l.lc} fontSize="11.5" fontWeight="500">{l.label}</text>
-                      <text x={cx + cw - 8} y={l.h > 40 ? ly + l.h - 8 : ly + l.h / 2 + 4} textAnchor="end" fill={P.muted} fontSize="11.5">{l.role}</text>
+                      <text x={cx + 8} y={l.h > 40 ? ly + l.h - 8 : ly + l.h / 2 + 4} fill={l.lc} fontSize="13" fontWeight="500">{l.label}</text>
+                      <text x={cx + cw - 8} y={l.h > 40 ? ly + l.h - 8 : ly + l.h / 2 + 4} textAnchor="end" fill={P.muted} fontSize="13">{l.role}</text>
                     </g>
                   );
                 })}
@@ -872,8 +872,8 @@ export default function DefectMovieModule() {
             return (
               <g key={i} opacity={pop}>
                 <circle cx={dx} cy={dy} r={11} fill={P.defect + "25"} stroke={P.defect} strokeWidth="1.5" />
-                <text x={dx} y={dy + 4} textAnchor="middle" fill={P.defect} fontSize="11.5" fontWeight="500">V</text>
-                <text x={dx + 18} y={dy + 3} fill={P.heat} fontSize="11.5" opacity={0.6 + Math.sin(t * 10 + i) * 0.25}>{"\u223C"}</text>
+                <text x={dx} y={dy + 4} textAnchor="middle" fill={P.defect} fontSize="13" fontWeight="500">V</text>
+                <text x={dx + 18} y={dy + 3} fill={P.heat} fontSize="13" opacity={0.6 + Math.sin(t * 10 + i) * 0.25}>{"\u223C"}</text>
               </g>
             );
           })}
@@ -943,7 +943,7 @@ export default function DefectMovieModule() {
                   strokeLinecap="round" />
               );
             })}
-            <text x={648} y={298} textAnchor="middle" fill={P.muted} fontSize="11.5">
+            <text x={648} y={298} textAnchor="middle" fill={P.muted} fontSize="13">
               {bulbBright > 0.7 ? "Bright" : bulbBright > 0.5 ? "Dimming" : "Dim"}
             </text>
           </g>
@@ -955,14 +955,14 @@ export default function DefectMovieModule() {
           <text x={96} y={70} textAnchor="middle" fill={lossColor} fontSize="18" fontWeight="500">
             {eff.toFixed(1)}%
           </text>
-          <text x={96} y={barH + 106} textAnchor="middle" fill={P.muted} fontSize="12">Efficiency</text>
+          <text x={96} y={barH + 106} textAnchor="middle" fill={P.muted} fontSize="13">Efficiency</text>
           {/* Scale markers */}
           {[0, 10, 20, 30].map(v => {
             const yy = 84 + barH - (v / 35) * barH;
             return (
               <g key={v}>
                 <line x1={52} y1={yy} x2={58} y2={yy} stroke={P.dim} strokeWidth="0.8" />
-                <text x={48} y={yy + 4} textAnchor="end" fill={P.muted} fontSize="11.5">{v}%</text>
+                <text x={48} y={yy + 4} textAnchor="end" fill={P.muted} fontSize="13">{v}%</text>
               </g>
             );
           })}
@@ -973,7 +973,7 @@ export default function DefectMovieModule() {
 
           {/* Energy lost as heat label */}
           {nDefects > 2 && (
-            <text x={357} y={356} textAnchor="middle" fill={P.heat} fontSize="12" fontWeight="500"
+            <text x={357} y={356} textAnchor="middle" fill={P.heat} fontSize="13" fontWeight="500"
               opacity={ease(clamp01((t - 0.4) * 3))}>
               Energy lost as heat {"\u2014"} {(32.1 - eff).toFixed(1)}% wasted
             </text>
@@ -981,22 +981,22 @@ export default function DefectMovieModule() {
 
           {/* Layer descriptions (2 clean columns) */}
           <g opacity={circuitT}>
-            <text x={42} y={384} fill={P.muted} fontSize="11.5" fontWeight="500">
+            <text x={42} y={384} fill={P.muted} fontSize="13" fontWeight="500">
               Glass {"\u2014"} optical superstrate &amp; support
             </text>
-            <text x={42} y={404} fill={P.muted} fontSize="11.5" fontWeight="500">
+            <text x={42} y={404} fill={P.muted} fontSize="13" fontWeight="500">
               ITO/FTO {"\u2014"} transparent front electrode
             </text>
-            <text x={42} y={424} fill={P.muted} fontSize="11.5" fontWeight="500">
+            <text x={42} y={424} fill={P.muted} fontSize="13" fontWeight="500">
               CdS/CdTe {"\u2014"} p-n junction separates pairs
             </text>
-            <text x={386} y={384} fill={P.muted} fontSize="11.5" fontWeight="500">
+            <text x={386} y={384} fill={P.muted} fontSize="13" fontWeight="500">
               {svgFx("p-CdTe \u2014 main absorber (E_g \u2248 1.5 eV)")}
             </text>
-            <text x={386} y={404} fill={P.muted} fontSize="11.5" fontWeight="500">
+            <text x={386} y={404} fill={P.muted} fontSize="13" fontWeight="500">
               {svgFx("CdSeTe \u2014 graded gap, boosts V_oc")}
             </text>
-            <text x={386} y={424} fill={P.muted} fontSize="11.5" fontWeight="500">
+            <text x={386} y={424} fill={P.muted} fontSize="13" fontWeight="500">
               ZnTe:Cu {"\u2014"} lowers hole contact barrier
             </text>
           </g>
@@ -1005,7 +1005,7 @@ export default function DefectMovieModule() {
           <text x={sW / 2} y={sH - 40} textAnchor="middle" fill={P.defect} fontSize="14" fontWeight="500">
             More defects {"\u2192"} more recombination {"\u2192"} lower efficiency
           </text>
-          <text x={sW / 2} y={sH - 16} textAnchor="middle" fill={P.muted} fontSize="12">
+          <text x={sW / 2} y={sH - 16} textAnchor="middle" fill={P.muted} fontSize="13">
             {nDefects} deep-level defects active | bulb dims as carriers recombine at traps
           </text>
         </svg>
@@ -1055,7 +1055,7 @@ export default function DefectMovieModule() {
           <rect x={cellOx} y={cellOy} width={cellSize} height={cellSize}
             fill={P.dft + "08"} stroke={P.dft} strokeWidth="1.5" rx="6"
             strokeDasharray={buildT < 1 ? "6,4" : "none"} opacity={buildT} />
-          <text x={cellOx + cellSize / 2} y={cellOy - 10} textAnchor="middle" fill={P.dft} fontSize="12.5" fontWeight="500" opacity={buildT}>
+          <text x={cellOx + cellSize / 2} y={cellOy - 10} textAnchor="middle" fill={P.dft} fontSize="13.5" fontWeight="500" opacity={buildT}>
             DFT supercell
           </text>
           {/* Atoms with relaxation */}
@@ -1066,7 +1066,7 @@ export default function DefectMovieModule() {
                 <g key={i} opacity={op}>
                   <circle cx={a.bx} cy={a.by} r={11} fill="none" stroke={P.defect}
                     strokeWidth="1.5" strokeDasharray="3,2" />
-                  <text x={a.bx} y={a.by + 4} textAnchor="middle" fill={P.defect} fontSize="11.5" fontWeight="500">V</text>
+                  <text x={a.bx} y={a.by + 4} textAnchor="middle" fill={P.defect} fontSize="13" fontWeight="500">V</text>
                 </g>
               );
             }
@@ -1128,7 +1128,7 @@ export default function DefectMovieModule() {
                 <rect x={box1x} y={compY} width={miniW} height={miniH}
                   fill={P.surface} stroke={P.border} strokeWidth="1" rx="4" />
                 <text x={box1x + miniW / 2} y={compY - 10} textAnchor="middle"
-                  fill={P.muted} fontSize="11.5" fontWeight="500">Initial (unrelaxed)</text>
+                  fill={P.muted} fontSize="13" fontWeight="500">Initial (unrelaxed)</text>
                 {renderMiniCell(box1x, compY, false, 0)}
                 {/* Arrow */}
                 <text x={146} y={compY + miniH / 2 + 5}
@@ -1137,18 +1137,18 @@ export default function DefectMovieModule() {
                 <rect x={box2x} y={compY} width={miniW} height={miniH}
                   fill={P.dft + "08"} stroke={P.dft} strokeWidth="1" rx="4" />
                 <text x={box2x + miniW / 2} y={compY - 10} textAnchor="middle"
-                  fill={P.dft} fontSize="11.5" fontWeight="500">Final (q = -2)</text>
+                  fill={P.dft} fontSize="13" fontWeight="500">Final (q = -2)</text>
                 {renderMiniCell(box2x, compY, true, 5)}
                 {/* Label */}
                 <text x={146} y={compY + miniH + 20} textAnchor="middle"
-                  fill={P.muted} fontSize="11.5">Outward neighbor relaxation at q = -2</text>
+                  fill={P.muted} fontSize="13">Outward neighbor relaxation at q = -2</text>
               </g>
             );
           })()}
 
           {/* Energy convergence panel */}
           <rect x={320} y={38} width={390} height={178} rx="8" fill={P.surface} stroke={P.border} strokeWidth="1" />
-          <text x={515} y={60} textAnchor="middle" fill={P.dft} fontSize="12.5" fontWeight="500">SCF energy convergence</text>
+          <text x={515} y={60} textAnchor="middle" fill={P.dft} fontSize="13.5" fontWeight="500">SCF energy convergence</text>
           {/* Plot */}
           {nSteps > 0 && (() => {
             const px = 348, py = 74, pw2 = 250, ph2 = 102;
@@ -1168,11 +1168,11 @@ export default function DefectMovieModule() {
                 ))}
                 {nSteps > 0 && (
                   <text x={pts[pts.length - 1].x + 8} y={pts[pts.length - 1].y - 5}
-                    fill={P.dft} fontSize="11.5" fontWeight="500">
+                    fill={P.dft} fontSize="13" fontWeight="500">
                     {energies[nSteps - 1].toFixed(2)} eV
                   </text>
                 )}
-                <text x={px + pw2 / 2} y={py + ph2 + 22} textAnchor="middle" fill={P.muted} fontSize="11.5">SCF iteration</text>
+                <text x={px + pw2 / 2} y={py + ph2 + 22} textAnchor="middle" fill={P.muted} fontSize="13">SCF iteration</text>
               </g>
             );
           })()}
@@ -1181,10 +1181,10 @@ export default function DefectMovieModule() {
           {resultT > 0 && (
             <g opacity={resultT}>
               <rect x={320} y={232} width={390} height={64} rx="8" fill={P.dft + "15"} stroke={P.dft} strokeWidth="1.5" />
-              <text x={515} y={258} textAnchor="middle" fill={P.dft} fontSize="13" fontWeight="500">
+              <text x={515} y={258} textAnchor="middle" fill={P.dft} fontSize="13.5" fontWeight="500">
                 {svgFx("E_tot[V_Cd\u00B2\u207B] = -548.05 eV")}
               </text>
-              <text x={515} y={282} textAnchor="middle" fill={P.muted} fontSize="11.5">
+              <text x={515} y={282} textAnchor="middle" fill={P.muted} fontSize="13">
                 512 cores {"\u00D7"} 8 hrs = 4,096 core-hours
               </text>
             </g>
@@ -1194,16 +1194,16 @@ export default function DefectMovieModule() {
           {resultT > 0 && (
             <g opacity={resultT}>
               <rect x={320} y={312} width={390} height={94} rx="8" fill={P.surface} stroke={P.border} strokeWidth="1" />
-              <text x={340} y={338} fill={P.muted} fontSize="11.5" fontWeight="500">Forces converged:</text>
-              <text x={690} y={338} textAnchor="end" fill={P.ok} fontSize="11.5" fontWeight="500">{"< 0.01 eV/\u00C5"}</text>
-              <text x={340} y={364} fill={P.muted} fontSize="11.5" fontWeight="500">Neighbor displacement:</text>
-              <text x={690} y={364} textAnchor="end" fill={P.dft} fontSize="11.5" fontWeight="500">0.12 {"\u00C5"} outward</text>
-              <text x={340} y={390} fill={P.muted} fontSize="11.5" fontWeight="500">Charge state:</text>
-              <text x={690} y={390} textAnchor="end" fill={P.defect} fontSize="11.5" fontWeight="500">q = -2</text>
+              <text x={340} y={338} fill={P.muted} fontSize="13" fontWeight="500">Forces converged:</text>
+              <text x={690} y={338} textAnchor="end" fill={P.ok} fontSize="13" fontWeight="500">{"< 0.01 eV/\u00C5"}</text>
+              <text x={340} y={364} fill={P.muted} fontSize="13" fontWeight="500">Neighbor displacement:</text>
+              <text x={690} y={364} textAnchor="end" fill={P.dft} fontSize="13" fontWeight="500">0.12 {"\u00C5"} outward</text>
+              <text x={340} y={390} fill={P.muted} fontSize="13" fontWeight="500">Charge state:</text>
+              <text x={690} y={390} textAnchor="end" fill={P.defect} fontSize="13" fontWeight="500">q = -2</text>
             </g>
           )}
 
-          <text x={sW / 2} y={sH - 22} textAnchor="middle" fill={P.dft} fontSize="13" fontWeight="500">
+          <text x={sW / 2} y={sH - 22} textAnchor="middle" fill={P.dft} fontSize="13.5" fontWeight="500">
             DFT relaxes atoms around the vacancy until forces converge
           </text>
         </svg>
@@ -1338,19 +1338,19 @@ export default function DefectMovieModule() {
           <text x={sW / 2} y={34} textAnchor="middle" fill={P.mlff} fontSize="16" fontWeight="500" opacity={titleT}>
             How MLFF learns from DFT
           </text>
-          <text x={sW / 2} y={56} textAnchor="middle" fill={P.muted} fontSize="12" opacity={titleT}>
+          <text x={sW / 2} y={56} textAnchor="middle" fill={P.muted} fontSize="13" opacity={titleT}>
             Training a neural network potential on ab initio data
           </text>
 
           {/* LEFT: DFT training data */}
           <g opacity={dftDataT}>
             <rect x={dftX} y={74} width={dftW} height={230} rx="8" fill={P.dft + "08"} stroke={P.dft + "40"} strokeWidth="1" />
-            <text x={dftX + dftW / 2} y={96} textAnchor="middle" fill={P.dft} fontSize="12" fontWeight="500">DFT training data</text>
-            <text x={dftX + dftW / 2} y={114} textAnchor="middle" fill={P.muted} fontSize="11.5">HSE06 supercells</text>
+            <text x={dftX + dftW / 2} y={96} textAnchor="middle" fill={P.dft} fontSize="13" fontWeight="500">DFT training data</text>
+            <text x={dftX + dftW / 2} y={114} textAnchor="middle" fill={P.muted} fontSize="13">HSE06 supercells</text>
             {/* Header row */}
-            <text x={dftX + 10} y={136} fill={P.muted} fontSize="11.5" fontWeight="500">Cfg</text>
-            <text x={dftX + 114} y={136} textAnchor="middle" fill={P.muted} fontSize="11.5" fontWeight="500">E (eV)</text>
-            <text x={dftX + dftW - 10} y={136} textAnchor="end" fill={P.muted} fontSize="11.5" fontWeight="500">F (eV/{"\u00C5"})</text>
+            <text x={dftX + 10} y={136} fill={P.muted} fontSize="13" fontWeight="500">Cfg</text>
+            <text x={dftX + 114} y={136} textAnchor="middle" fill={P.muted} fontSize="13" fontWeight="500">E (eV)</text>
+            <text x={dftX + dftW - 10} y={136} textAnchor="end" fill={P.muted} fontSize="13" fontWeight="500">F (eV/{"\u00C5"})</text>
             <line x1={dftX + 8} y1={142} x2={dftX + dftW - 8} y2={142} stroke={P.border} strokeWidth="0.6" />
             {configs.slice(0, nConfigs).map((c, i) => {
               const cy = 162 + i * 24;
@@ -1359,9 +1359,9 @@ export default function DefectMovieModule() {
                 <g key={i}>
                   <rect x={dftX + 5} y={cy - 13} width={dftW - 10} height={20} rx="3"
                     fill={flash ? P.dft + "15" : "transparent"} />
-                  <text x={dftX + 10} y={cy} fill={P.dft} fontSize="11.5" fontWeight="500">{c.label}</text>
-                  <text x={dftX + 114} y={cy} textAnchor="middle" fill={P.ink} fontSize="11.5">{c.e}</text>
-                  <text x={dftX + dftW - 10} y={cy} textAnchor="end" fill={P.ink} fontSize="11.5">{c.f}</text>
+                  <text x={dftX + 10} y={cy} fill={P.dft} fontSize="13" fontWeight="500">{c.label}</text>
+                  <text x={dftX + 114} y={cy} textAnchor="middle" fill={P.ink} fontSize="13">{c.e}</text>
+                  <text x={dftX + dftW - 10} y={cy} textAnchor="end" fill={P.ink} fontSize="13">{c.f}</text>
                 </g>
               );
             })}
@@ -1372,17 +1372,17 @@ export default function DefectMovieModule() {
             <line x1={dftX + dftW + 6} y1={midY} x2={nnX - 10} y2={midY}
               stroke={P.mlff} strokeWidth="1.5" strokeDasharray="4,3" />
             <polygon points={`${nnX - 12},${midY - 4} ${nnX - 4},${midY} ${nnX - 12},${midY + 4}`} fill={P.mlff} />
-            <text x={(dftX + dftW + nnX) / 2} y={midY - 10} textAnchor="middle" fill={P.mlff} fontSize="11.5" fontWeight="500">Train</text>
+            <text x={(dftX + dftW + nnX) / 2} y={midY - 10} textAnchor="middle" fill={P.mlff} fontSize="13" fontWeight="500">Train</text>
           </g>
 
           {/* CENTER: Neural Network */}
           <g opacity={nnT}>
             <rect x={nnX} y={nnY} width={nnW} height={nnH} rx="10"
               fill={P.mlff + "06"} stroke={P.mlff + "30"} strokeWidth="1" />
-            <text x={nnX + nnW / 2} y={nnY + 22} textAnchor="middle" fill={P.mlff} fontSize="12" fontWeight="500">
+            <text x={nnX + nnW / 2} y={nnY + 22} textAnchor="middle" fill={P.mlff} fontSize="13" fontWeight="500">
               Neural network potential
             </text>
-            <text x={nnX + nnW / 2} y={nnY + 40} textAnchor="middle" fill={P.muted} fontSize="11.5">
+            <text x={nnX + nnW / 2} y={nnY + 40} textAnchor="middle" fill={P.muted} fontSize="13">
               M3GNet / MACE / CHGNet
             </text>
             {/* Draw layers */}
@@ -1412,7 +1412,7 @@ export default function DefectMovieModule() {
                     );
                   })}
                   {/* Layer label */}
-                  <text x={lx} y={nnY + nnH - 12} textAnchor="middle" fill={P.muted} fontSize="11.5">
+                  <text x={lx} y={nnY + nnH - 12} textAnchor="middle" fill={P.muted} fontSize="13">
                     {li === 0 ? "In" : li === layers.length - 1 ? "Out" : `H${li}`}
                   </text>
                 </g>
@@ -1425,24 +1425,24 @@ export default function DefectMovieModule() {
             <line x1={nnX + nnW + 6} y1={midY} x2={outX - 10} y2={midY}
               stroke={P.ok} strokeWidth="1.5" strokeDasharray="4,3" />
             <polygon points={`${outX - 12},${midY - 4} ${outX - 4},${midY} ${outX - 12},${midY + 4}`} fill={P.ok} />
-            <text x={(nnX + nnW + outX) / 2} y={midY - 10} textAnchor="middle" fill={P.ok} fontSize="11.5" fontWeight="500">Predict</text>
+            <text x={(nnX + nnW + outX) / 2} y={midY - 10} textAnchor="middle" fill={P.ok} fontSize="13" fontWeight="500">Predict</text>
           </g>
 
           {/* RIGHT: MLFF output */}
           <g opacity={predictT}>
             <rect x={outX} y={84} width={outW} height={210} rx="8"
               fill={P.ok + "08"} stroke={P.ok + "40"} strokeWidth="1" />
-            <text x={outX + outW / 2} y={108} textAnchor="middle" fill={P.ok} fontSize="12.5" fontWeight="500">MLFF output</text>
-            <text x={outX + outW / 2} y={126} textAnchor="middle" fill={P.muted} fontSize="11.5">DFT accuracy</text>
+            <text x={outX + outW / 2} y={108} textAnchor="middle" fill={P.ok} fontSize="13.5" fontWeight="500">MLFF output</text>
+            <text x={outX + outW / 2} y={126} textAnchor="middle" fill={P.muted} fontSize="13">DFT accuracy</text>
 
-            <text x={outX + 16} y={154} fill={P.ink} fontSize="11.5" fontWeight="500">Energy</text>
-            <text x={outX + 16} y={172} fill={P.mlff} fontSize="12">{"\u2248"} -548.04 eV</text>
+            <text x={outX + 16} y={154} fill={P.ink} fontSize="13" fontWeight="500">Energy</text>
+            <text x={outX + 16} y={172} fill={P.mlff} fontSize="13">{"\u2248"} -548.04 eV</text>
 
-            <text x={outX + 16} y={200} fill={P.ink} fontSize="11.5" fontWeight="500">Forces</text>
-            <text x={outX + 16} y={218} fill={P.mlff} fontSize="12">{"\u2248"} 0.11 eV/{"\u00C5"}</text>
+            <text x={outX + 16} y={200} fill={P.ink} fontSize="13" fontWeight="500">Forces</text>
+            <text x={outX + 16} y={218} fill={P.mlff} fontSize="13">{"\u2248"} 0.11 eV/{"\u00C5"}</text>
 
-            <text x={outX + 16} y={246} fill={P.ink} fontSize="11.5" fontWeight="500">Stress tensor</text>
-            <text x={outX + 16} y={264} fill={P.mlff} fontSize="12">{"\u2248"} 0.02 GPa</text>
+            <text x={outX + 16} y={246} fill={P.ink} fontSize="13" fontWeight="500">Stress tensor</text>
+            <text x={outX + 16} y={264} fill={P.mlff} fontSize="13">{"\u2248"} 0.02 GPa</text>
           </g>
 
           {/* Training loss curve (bottom left) */}
@@ -1453,15 +1453,15 @@ export default function DefectMovieModule() {
               <g>
                 <rect x={boxX} y={boxY} width={boxW} height={boxH} rx="6"
                   fill={P.surface} stroke={P.border} strokeWidth="1" />
-                <text x={boxX + boxW / 2} y={boxY + 20} textAnchor="middle" fill={P.mlff} fontSize="11.5" fontWeight="500">
+                <text x={boxX + boxW / 2} y={boxY + 20} textAnchor="middle" fill={P.mlff} fontSize="13" fontWeight="500">
                   Training loss
                 </text>
                 {/* Axes */}
                 <line x1={px} y1={py} x2={px} y2={py + ph} stroke={P.dim} strokeWidth="0.9" />
                 <line x1={px} y1={py + ph} x2={px + pw} y2={py + ph} stroke={P.dim} strokeWidth="0.9" />
-                <text x={px - 6} y={py + 10} fill={P.muted} fontSize="11.5" textAnchor="end">High</text>
-                <text x={px - 6} y={py + ph - 2} fill={P.muted} fontSize="11.5" textAnchor="end">Low</text>
-                <text x={px + pw / 2} y={py + ph + 19} textAnchor="middle" fill={P.muted} fontSize="11.5">Epochs</text>
+                <text x={px - 6} y={py + 10} fill={P.muted} fontSize="13" textAnchor="end">High</text>
+                <text x={px - 6} y={py + ph - 2} fill={P.muted} fontSize="13" textAnchor="end">Low</text>
+                <text x={px + pw / 2} y={py + ph + 19} textAnchor="middle" fill={P.muted} fontSize="13">Epochs</text>
                 {/* Loss curve */}
                 {visibleLoss > 1 && (
                   <polyline fill="none" stroke={P.mlff} strokeWidth="1.8"
@@ -1481,19 +1481,19 @@ export default function DefectMovieModule() {
           {compareT > 0 && (
             <g opacity={compareT}>
               <rect x={336} y={334} width={396} height={112} rx="8" fill={P.mlff + "10"} stroke={P.mlff + "50"} strokeWidth="1.5" />
-              <text x={534} y={364} textAnchor="middle" fill={P.mlff} fontSize="13" fontWeight="500">
+              <text x={534} y={364} textAnchor="middle" fill={P.mlff} fontSize="13.5" fontWeight="500">
                 Train once {"\u2192"} predict thousands
               </text>
-              <text x={534} y={392} textAnchor="middle" fill={P.muted} fontSize="11.5">
+              <text x={534} y={392} textAnchor="middle" fill={P.muted} fontSize="13">
                 Energy MAE {"<"} 5 meV/atom {"\u00B7"} Force MAE {"<"} 50 meV/{"\u00C5"}
               </text>
-              <text x={534} y={418} textAnchor="middle" fill={P.muted} fontSize="11.5">
+              <text x={534} y={418} textAnchor="middle" fill={P.muted} fontSize="13">
                 ~1000 DFT configs {"\u2192"} universal potential for CdTe
               </text>
             </g>
           )}
 
-          <text x={sW / 2} y={sH - 18} textAnchor="middle" fill={P.muted} fontSize="12.5" opacity={titleT}>
+          <text x={sW / 2} y={sH - 18} textAnchor="middle" fill={P.muted} fontSize="13.5" opacity={titleT}>
             MLFF learns the DFT potential energy surface from reference calculations
           </text>
         </svg>
@@ -1540,7 +1540,7 @@ export default function DefectMovieModule() {
           <text x={sW / 2} y={32} textAnchor="middle" fill={P.ink} fontSize="16" fontWeight="500" opacity={titleT}>
             Defect formation energy vs Fermi level
           </text>
-          <text x={sW / 2} y={54} textAnchor="middle" fill={P.muted} fontSize="12" opacity={titleT}>
+          <text x={sW / 2} y={54} textAnchor="middle" fill={P.muted} fontSize="13" opacity={titleT}>
             {svgFx("V_Cd in CdTe \u2014 DFT (HSE06) vs MLFF prediction")}
           </text>
 
@@ -1551,12 +1551,12 @@ export default function DefectMovieModule() {
             {/* X axis */}
             <line x1={px} y1={py + ph} x2={px + pw} y2={py + ph} stroke={P.dim} strokeWidth="1.5" />
             {/* Y label */}
-            <text x={34} y={py + ph / 2} textAnchor="middle" fill={P.muted} fontSize="12" fontWeight="500"
+            <text x={34} y={py + ph / 2} textAnchor="middle" fill={P.muted} fontSize="13" fontWeight="500"
               transform={`rotate(-90,34,${py + ph / 2})`}>
               Formation energy (eV)
             </text>
             {/* X label */}
-            <text x={px + pw / 2} y={py + ph + 38} textAnchor="middle" fill={P.muted} fontSize="12" fontWeight="500">
+            <text x={px + pw / 2} y={py + ph + 38} textAnchor="middle" fill={P.muted} fontSize="13" fontWeight="500">
               Fermi level (eV)
             </text>
             {/* Y ticks */}
@@ -1565,7 +1565,7 @@ export default function DefectMovieModule() {
               return (
                 <g key={`yt${v}`}>
                   <line x1={px - 5} y1={yy} x2={px} y2={yy} stroke={P.dim} strokeWidth="1" />
-                  <text x={px - 11} y={yy + 4} textAnchor="end" fill={P.muted} fontSize="11.5">{v}</text>
+                  <text x={px - 11} y={yy + 4} textAnchor="end" fill={P.muted} fontSize="13">{v}</text>
                   <line x1={px} y1={yy} x2={px + pw} y2={yy} stroke={P.dim} strokeWidth="0.3" opacity="0.5" />
                 </g>
               );
@@ -1576,13 +1576,13 @@ export default function DefectMovieModule() {
               return (
                 <g key={`xt${v}`}>
                   <line x1={xx} y1={py + ph} x2={xx} y2={py + ph + 5} stroke={P.dim} strokeWidth="1" />
-                  <text x={xx} y={py + ph + 19} textAnchor="middle" fill={P.muted} fontSize="11.5">{v.toFixed(1)}</text>
+                  <text x={xx} y={py + ph + 19} textAnchor="middle" fill={P.muted} fontSize="13">{v.toFixed(1)}</text>
                 </g>
               );
             })}
             {/* VBM and CBM labels */}
-            <text x={px} y={py + ph + 38} textAnchor="middle" fill={P.hole} fontSize="11.5" fontWeight="500">VBM</text>
-            <text x={px + pw} y={py + ph + 38} textAnchor="middle" fill={P.electron} fontSize="11.5" fontWeight="500">CBM</text>
+            <text x={px} y={py + ph + 38} textAnchor="middle" fill={P.hole} fontSize="13" fontWeight="500">VBM</text>
+            <text x={px + pw} y={py + ph + 38} textAnchor="middle" fill={P.electron} fontSize="13" fontWeight="500">CBM</text>
             {/* Band gap shading */}
             <rect x={px} y={py} width={pw} height={ph} fill={P.ink + "02"} />
           </g>
@@ -1604,9 +1604,9 @@ export default function DefectMovieModule() {
             {/* Charge state labels for DFT */}
             {dftT > 0.8 && (
               <g opacity={ease(clamp01((dftT - 0.8) * 5))}>
-                <text x={toX(0.15)} y={toY(2.8) - 10} fill={P.dft} fontSize="11.5" fontWeight="500">q = 0</text>
-                <text x={toX(1.22)} y={toY(2.2 - 1.22) - 12} fill={P.dft} fontSize="11.5" fontWeight="500">q = -1</text>
-                <text x={toX(0.22)} y={toY(1.4 - 0.44) + 22} fill={P.dft} fontSize="11.5" fontWeight="500">q = -2</text>
+                <text x={toX(0.15)} y={toY(2.8) - 10} fill={P.dft} fontSize="13" fontWeight="500">q = 0</text>
+                <text x={toX(1.22)} y={toY(2.2 - 1.22) - 12} fill={P.dft} fontSize="13" fontWeight="500">q = -1</text>
+                <text x={toX(0.22)} y={toY(1.4 - 0.44) + 22} fill={P.dft} fontSize="13" fontWeight="500">q = -2</text>
               </g>
             )}
           </g>
@@ -1632,13 +1632,13 @@ export default function DefectMovieModule() {
             {/* 0/-1 transition */}
             <line x1={toX(trans01)} y1={py + 5} x2={toX(trans01)} y2={py + ph - 5}
               stroke={P.defect} strokeWidth="1" strokeDasharray="3,4" opacity="0.55" />
-            <text x={toX(trans01)} y={py + 18} textAnchor="middle" fill={P.defect} fontSize="11.5" fontWeight="500">
+            <text x={toX(trans01)} y={py + 18} textAnchor="middle" fill={P.defect} fontSize="13" fontWeight="500">
               {"\u03B5"}(0/-1)
             </text>
             {/* -1/-2 transition */}
             <line x1={toX(trans12)} y1={py + 5} x2={toX(trans12)} y2={py + ph - 5}
               stroke={P.defect} strokeWidth="1" strokeDasharray="3,4" opacity="0.55" />
-            <text x={toX(trans12)} y={py + 38} textAnchor="middle" fill={P.defect} fontSize="11.5" fontWeight="500">
+            <text x={toX(trans12)} y={py + 38} textAnchor="middle" fill={P.defect} fontSize="13" fontWeight="500">
               {"\u03B5"}(-1/-2)
             </text>
           </g>
@@ -1647,10 +1647,10 @@ export default function DefectMovieModule() {
           <g opacity={labelT}>
             <line x1={px + pw - 152} y1={py + 16} x2={px + pw - 124} y2={py + 16}
               stroke={P.dft} strokeWidth="2.5" />
-            <text x={px + pw - 118} y={py + 20} fill={P.dft} fontSize="11.5" fontWeight="500">DFT (HSE06)</text>
+            <text x={px + pw - 118} y={py + 20} fill={P.dft} fontSize="13" fontWeight="500">DFT (HSE06)</text>
             <line x1={px + pw - 152} y1={py + 38} x2={px + pw - 124} y2={py + 38}
               stroke={P.mlff} strokeWidth="2" strokeDasharray="6,3" />
-            <text x={px + pw - 118} y={py + 42} fill={P.mlff} fontSize="11.5" fontWeight="500">MLFF (M3GNet)</text>
+            <text x={px + pw - 118} y={py + 42} fill={P.mlff} fontSize="13" fontWeight="500">MLFF (M3GNet)</text>
           </g>
 
           {/* Comparison callout */}
@@ -1658,16 +1658,16 @@ export default function DefectMovieModule() {
             <g opacity={compareT}>
               <rect x={90} y={370} width={500} height={66} rx="8"
                 fill={P.mlff + "10"} stroke={P.mlff + "40"} strokeWidth="1.5" />
-              <text x={sW / 2} y={395} textAnchor="middle" fill={P.mlff} fontSize="12.5" fontWeight="500">
+              <text x={sW / 2} y={395} textAnchor="middle" fill={P.mlff} fontSize="13.5" fontWeight="500">
                 MLFF reproduces DFT transition levels within ~0.05 eV
               </text>
-              <text x={sW / 2} y={419} textAnchor="middle" fill={P.muted} fontSize="11.5">
+              <text x={sW / 2} y={419} textAnchor="middle" fill={P.muted} fontSize="13">
                 Charge transition levels {"\u03B5"}(0/-1) and {"\u03B5"}(-1/-2) accurately predicted
               </text>
             </g>
           )}
 
-          <text x={sW / 2} y={sH - 18} textAnchor="middle" fill={P.muted} fontSize="12.5" opacity={titleT}>
+          <text x={sW / 2} y={sH - 18} textAnchor="middle" fill={P.muted} fontSize="13.5" opacity={titleT}>
             Formation energy diagram validates MLFF accuracy for defect thermodynamics
           </text>
         </svg>
@@ -1798,13 +1798,13 @@ export default function DefectMovieModule() {
                     strokeWidth={justFilled ? 2 : 1} />
                   {filled && (
                     <text x={x + cellW - 7} y={y + 16} textAnchor="end"
-                      fill={isDeep ? P.defect : P.ok} fontSize="11.5" fontWeight="500">
+                      fill={isDeep ? P.defect : P.ok} fontSize="13" fontWeight="500">
                       {isDeep ? "\u2717" : "\u2713"}
                     </text>
                   )}
                   <text x={x + cellW / 2} y={y + 38} textAnchor="middle"
                     fill={filled ? (isDeep ? P.defect : P.mlff) : P.dim}
-                    fontSize="11.5" fontWeight="500">
+                    fontSize="13" fontWeight="500">
                     {svgFx(defNames[idx] || `D${idx}`)}
                   </text>
                 </g>
@@ -1814,15 +1814,15 @@ export default function DefectMovieModule() {
           {/* Legend */}
           <g>
             <circle cx={225} cy={388} r={6} fill={P.mlff + "40"} stroke={P.mlff} strokeWidth="1" />
-            <text x={238} y={392} fill={P.mlff} fontSize="12" fontWeight="500">Shallow / benign</text>
+            <text x={238} y={392} fill={P.mlff} fontSize="13" fontWeight="500">Shallow / benign</text>
             <circle cx={405} cy={388} r={6} fill={P.defect + "40"} stroke={P.defect} strokeWidth="1" />
-            <text x={418} y={392} fill={P.defect} fontSize="12" fontWeight="500">Deep / harmful</text>
+            <text x={418} y={392} fill={P.defect} fontSize="13" fontWeight="500">Deep / harmful</text>
           </g>
           {/* Stats */}
           <text x={sW / 2} y={sH - 56} textAnchor="middle" fill={P.ink} fontSize="14" fontWeight="500">
             {fillCount}/{cols * rows} defects screened {"\u2014"} total cost: ~50 core-hours
           </text>
-          <text x={sW / 2} y={sH - 28} textAnchor="middle" fill={P.muted} fontSize="12">
+          <text x={sW / 2} y={sH - 28} textAnchor="middle" fill={P.muted} fontSize="13">
             vs ~400,000 core-hours with pure DFT
           </text>
         </svg>
@@ -1865,7 +1865,7 @@ export default function DefectMovieModule() {
                 <rect x={box.x} y={58} width={186} height={68} rx="8"
                   fill={box.color + "12"} stroke={box.color} strokeWidth="1.5" />
                 <text x={box.x + 93} y={86} textAnchor="middle" fill={box.color} fontSize="14.5" fontWeight="500">{box.label}</text>
-                <text x={box.x + 93} y={109} textAnchor="middle" fill={P.muted} fontSize="11.5">{box.sub}</text>
+                <text x={box.x + 93} y={109} textAnchor="middle" fill={P.muted} fontSize="13">{box.sub}</text>
                 {i < 2 && (
                   <text x={box.x + 204} y={97} textAnchor="middle" fill={P.ink} fontSize="18" fontWeight="500" opacity={op * 0.7}>{"\u2192"}</text>
                 )}
@@ -1880,7 +1880,7 @@ export default function DefectMovieModule() {
               <line x1={sW / 2} y1={130} x2={sW / 2} y2={152} stroke={P.solar} strokeWidth="1.5" strokeDasharray="3,2" />
               <polygon points={`${sW / 2 - 4},152 ${sW / 2 + 4},152 ${sW / 2},159`} fill={P.solar} />
 
-              <text x={sW / 2} y={178} textAnchor="middle" fill={P.solar} fontSize="13" fontWeight="500">
+              <text x={sW / 2} y={178} textAnchor="middle" fill={P.solar} fontSize="13.5" fontWeight="500">
                 Experimental validation
               </text>
 
@@ -1895,8 +1895,8 @@ export default function DefectMovieModule() {
                   <g key={`e${i}`} opacity={eop}>
                     <rect x={box.x} y={192} width={190} height={64} rx="7"
                       fill={box.color + "0a"} stroke={box.color + "50"} strokeWidth="1" strokeDasharray="4,3" />
-                    <text x={box.x + 95} y={219} textAnchor="middle" fill={box.color} fontSize="12.5" fontWeight="500">{box.label}</text>
-                    <text x={box.x + 95} y={241} textAnchor="middle" fill={P.muted} fontSize="11.5">{box.sub}</text>
+                    <text x={box.x + 95} y={219} textAnchor="middle" fill={box.color} fontSize="13.5" fontWeight="500">{box.label}</text>
+                    <text x={box.x + 95} y={241} textAnchor="middle" fill={P.muted} fontSize="13">{box.sub}</text>
                     {i < 2 && (
                       <text x={box.x + 207} y={229} textAnchor="middle" fill={P.ink} fontSize="16" fontWeight="500" opacity={eop * 0.6}>{"\u2192"}</text>
                     )}
@@ -1916,7 +1916,7 @@ export default function DefectMovieModule() {
               ].map((s, i) => (
                 <g key={i}>
                   <text x={s.x} y={324} textAnchor="middle" fill={s.color} fontSize="24" fontWeight="500">{s.val}</text>
-                  <text x={s.x} y={348} textAnchor="middle" fill={P.muted} fontSize="12">{s.label}</text>
+                  <text x={s.x} y={348} textAnchor="middle" fill={P.muted} fontSize="13">{s.label}</text>
                 </g>
               ))}
             </g>
@@ -1925,10 +1925,10 @@ export default function DefectMovieModule() {
           <text x={sW / 2} y={sH - 86} textAnchor="middle" fill={P.ink} fontSize="14" fontWeight="500" opacity={glow}>
             Data-driven defect engineering validated by experiment
           </text>
-          <text x={sW / 2} y={sH - 58} textAnchor="middle" fill={P.muted} fontSize="12" opacity={glow}>
+          <text x={sW / 2} y={sH - 58} textAnchor="middle" fill={P.muted} fontSize="13" opacity={glow}>
             MLFF structures {"\u2192"} simulated XANES spectra {"\u2192"} comparison with experimental spectra
           </text>
-          <text x={sW / 2} y={sH - 30} textAnchor="middle" fill={P.muted} fontSize="11.5" opacity={glow}>
+          <text x={sW / 2} y={sH - 30} textAnchor="middle" fill={P.muted} fontSize="13" opacity={glow}>
             M.H. Rahman et al. {"\u00B7"} Purdue University
           </text>
         </svg>
@@ -1981,7 +1981,7 @@ export default function DefectMovieModule() {
         </div>
 
         {/* Author watermark */}
-        <div style={{
+        <div className="mv-credit" style={{
           position: "absolute", top: 10, right: 14, zIndex: 2,
           fontSize: 13.5, color: "#c2b8a6", fontWeight: 500, opacity: 0.85
         }}>
@@ -1989,7 +1989,7 @@ export default function DefectMovieModule() {
         </div>
 
         {/* SVG Scene */}
-        <div style={{ opacity: sceneOpacity, transition: "opacity 0.15s ease" }}>
+        <div style={{ opacity: sceneOpacity, transition: "opacity 0.15s ease", paddingTop: 36 }}>
           {renderScene()}
         </div>
 
