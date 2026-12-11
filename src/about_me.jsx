@@ -2442,7 +2442,10 @@ export default function AboutMeModule({ dark, onToggleDark }) {
                 <span className="sbb-tl-date">2026 to Present</span>
                 <div>
                   <div className="sbb-tl-title">
-                    Postdoctoral Researcher, Lawrence Berkeley National Laboratory
+                    Postdoctoral Researcher,{" "}
+                    <a href="https://eta.lbl.gov/people/md-habibur-rahman" target="_blank" rel="noopener noreferrer">
+                      Lawrence Berkeley National Laboratory
+                    </a>
                   </div>
                   <div className="sbb-tl-place">Berkeley, California</div>
                   <div className="sbb-tl-body">
@@ -2465,7 +2468,12 @@ export default function AboutMeModule({ dark, onToggleDark }) {
               <li>
                 <span className="sbb-tl-date">Aug 2022 to May 2026</span>
                 <div>
-                  <div className="sbb-tl-title">Graduate Research Assistant, Purdue University</div>
+                  <div className="sbb-tl-title">
+                    Graduate Research Assistant,{" "}
+                    <a href="https://engineering.purdue.edu/Engr/People/ptProfile?resource_id=277454" target="_blank" rel="noopener noreferrer">
+                      Purdue University
+                    </a>
+                  </div>
                   <div className="sbb-tl-place">West Lafayette, Indiana</div>
                   <div className="sbb-tl-body">
                     Modeling and simulations of semiconductors for photovoltaics, point defect thermodynamics, and machine-learned interatomic potentials.
