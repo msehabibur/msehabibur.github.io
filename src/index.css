@@ -2247,3 +2247,8 @@ input[type="range"], input[type="checkbox"], progress { accent-color: var(--acce
   .cs-stage { overflow-wrap: anywhere; }
   .cs-stage .na-atom { zoom: 1.15 !important; }
 }
+
+/* Text lines inside a button or a centred clickable tile follow its alignment (tab titles and their subtitles stay on one centre line) */
+.cs-stage :is(button, [style*="cursor: pointer"][style*="text-align: center"]) :is(div, p, li):not([style*="text-align"]) {
+  text-align: inherit !important;
+}
