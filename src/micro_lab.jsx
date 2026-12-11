@@ -16,6 +16,7 @@ import SSSynthesisMovieModule from "./ss_synthesis_movie.jsx";
 import MongoDBMovieModule from "./mongodb_movie.jsx";
 import CdTeSolarCellModule from "./cdte_solar.jsx";
 import MaterialsSynthesisModule from "./materials_synthesis.jsx";
+import PhononsModule from "./phonons.jsx";
 import MDMovieModule from "./md_movie.jsx";
 import AboutMeModule from "./about_me.jsx";
 import _baseFx from "./fx.jsx";
@@ -252,6 +253,38 @@ const CHAPTER_REFERENCES = {
     "Pedregosa, F. et al. Scikit-learn: Machine Learning in Python. JMLR 12, 2825 (2011)",
     "Paszke, A. et al. PyTorch: An Imperative Style, High-Performance Deep Learning Library. NeurIPS (2019)",
     "Rupp, M. et al. Fast and Accurate Modeling of Molecular Atomization Energies with Machine Learning. Phys. Rev. Lett. 108, 058301 (2012)",
+  ],
+  phonons: [
+    "Born, M. & Huang, K. Dynamical Theory of Crystal Lattices. Oxford University Press (1954)",
+    "Ashcroft, N.W. & Mermin, N.D. Solid State Physics. Holt, Rinehart and Winston (1976)",
+    "Dove, M.T. Introduction to Lattice Dynamics. Cambridge University Press (1993)",
+    "Ziman, J.M. Electrons and Phonons. Oxford University Press (1960)",
+    "Einstein, A. Die Plancksche Theorie der Strahlung und die Theorie der spezifischen Wärme. Ann. Phys. 327, 180 (1907)",
+    "Debye, P. Zur Theorie der spezifischen Wärmen. Ann. Phys. 344, 789 (1912)",
+    "Peierls, R. Zur kinetischen Theorie der Wärmeleitung in Kristallen. Ann. Phys. 395, 1055 (1929)",
+    "Lyddane, R.H., Sachs, R.G. & Teller, E. On the Polar Vibrations of Alkali Halides. Phys. Rev. 59, 673 (1941)",
+    "Brockhouse, B.N. & Iyengar, P.K. Normal Modes of Germanium by Neutron Spectrometry. Phys. Rev. 111, 747 (1958)",
+    "Callaway, J. Model for Lattice Thermal Conductivity at Low Temperatures. Phys. Rev. 113, 1046 (1959)",
+    "Glassbrenner, C.J. & Slack, G.A. Thermal Conductivity of Silicon and Germanium from 3 K to the Melting Point. Phys. Rev. 134, A1058 (1964)",
+    "Slack, G.A. Nonmetallic Crystals with High Thermal Conductivity. J. Phys. Chem. Solids 34, 321 (1973)",
+    "Cahill, D.G., Watson, S.K. & Pohl, R.O. Lower Limit to the Thermal Conductivity of Disordered Crystals. Phys. Rev. B 46, 6131 (1992)",
+    "Giannozzi, P. et al. Ab Initio Calculation of Phonon Dispersions in Semiconductors. Phys. Rev. B 43, 7231 (1991)",
+    "Gonze, X. & Lee, C. Dynamical Matrices, Born Effective Charges, Dielectric Permittivity Tensors, and Interatomic Force Constants from Density-Functional Perturbation Theory. Phys. Rev. B 55, 10355 (1997)",
+    "Parlinski, K., Li, Z.Q. & Kawazoe, Y. First-Principles Determination of the Soft Mode in Cubic ZrO₂. Phys. Rev. Lett. 78, 4063 (1997)",
+    "Baroni, S. et al. Phonons and Related Crystal Properties from Density-Functional Perturbation Theory. Rev. Mod. Phys. 73, 515 (2001)",
+    "Broido, D.A. et al. Intrinsic Lattice Thermal Conductivity of Semiconductors from First Principles. Appl. Phys. Lett. 91, 231922 (2007)",
+    "Ward, A. et al. Ab Initio Theory of the Lattice Thermal Conductivity in Diamond. Phys. Rev. B 80, 125203 (2009)",
+    "Esfarjani, K., Chen, G. & Stokes, H.T. Heat Transport in Silicon from First-Principles Calculations. Phys. Rev. B 84, 085204 (2011)",
+    "Hellman, O., Abrikosov, I.A. & Simak, S.I. Lattice Dynamics of Anharmonic Solids from First Principles. Phys. Rev. B 84, 180301 (2011)",
+    "Lindsay, L., Broido, D.A. & Reinecke, T.L. First-Principles Determination of Ultrahigh Thermal Conductivity of Boron Arsenide: A Competitor for Diamond? Phys. Rev. Lett. 111, 025901 (2013)",
+    "Li, W. et al. ShengBTE: A Solver of the Boltzmann Transport Equation for Phonons. Comput. Phys. Commun. 185, 1747 (2014)",
+    "Tadano, T., Gohda, Y. & Tsuneyuki, S. Anharmonic Force Constants Extracted from First-Principles Molecular Dynamics: Applications to Heat Transfer Simulations. J. Phys.: Condens. Matter 26, 225402 (2014)",
+    "Togo, A. & Tanaka, I. First Principles Phonon Calculations in Materials Science. Scr. Mater. 108, 1 (2015)",
+    "Togo, A., Chaput, L. & Tanaka, I. Distributions of Phonon Lifetimes in Brillouin Zones. Phys. Rev. B 91, 094306 (2015)",
+    "Feng, T., Lindsay, L. & Ruan, X. Four-Phonon Scattering Significantly Reduces Intrinsic Thermal Conductivity of Solids. Phys. Rev. B 96, 161201 (2017)",
+    "Kang, J.S. et al. Experimental Observation of High Thermal Conductivity in Boron Arsenide. Science 361, 575 (2018)",
+    "Simoncelli, M., Marzari, N. & Mauri, F. Unified Theory of Thermal Transport in Crystals and Glasses. Nat. Phys. 15, 809 (2019)",
+    "Ioffe Institute. NSM Archive: Physical Properties of Semiconductors. www.ioffe.ru/SVA/NSM/Semicond",
   ],
   synthesis: [
     "Ohring, M. Materials Science of Thin Films, 2nd ed. Academic Press (2001)",
@@ -21411,12 +21444,13 @@ const MODULE_TABS = [
   { id: "characterization", chapter: 3,  label: "Materials Characterization", color: T.eo_e, desc: "XRD, XPS, SEM, TEM, AFM, STM, Raman, XANES — interactive guides to every major characterization technique", topics: 18 },
   { id: "dft",              chapter: 4,  label: "DFT Basics",                color: T.eo_e, desc: "Density functional theory from first principles", topics: 14 },
   { id: "md",               chapter: 5,  label: "Molecular Dynamics",        color: T.eo_e, desc: "Classical and ab initio molecular dynamics", topics: 10 },
-  { id: "convexhull",       chapter: 6,  label: "Computational Phase Diagram", color: T.eo_e, desc: "Phase stability, convex hull, and chemical potential diagrams", topics: 12 },
-  { id: "defectsemi",       chapter: 7,  label: "Defects in Semiconductors", color: T.eo_e, desc: "Point defect thermodynamics — formation energy, entropy, equilibrium concentrations, defect diagrams, and FNV correction", topics: 18 },
-  { id: "cdtesolar",        chapter: 8,  label: "CdTe Solar Cell",           color: T.eo_e, desc: "CdTe device physics and defect engineering", topics: 15 },
-  { id: "forcefield",       chapter: 9,  label: "Force Fields",              color: T.eo_e, desc: "Classical and machine-learned interatomic potentials — from harmonic bonds to ReaxFF and EAM", topics: 12 },
-  { id: "pipeline",         chapter: 10, label: "MLFF Pipeline",             color: T.eo_e, desc: "DefectNet force field: graph neural network step by step", topics: 14 },
-  { id: "mlintro",          chapter: 11, label: "Introduction to ML",        color: T.eo_e, desc: "Machine learning foundations, algorithms, neural networks, and applications in materials science", topics: 20 },
+  { id: "phonons",          chapter: 6,  label: "Phonons",                   color: T.eo_e, desc: "Lattice vibrations, dispersion, density of states, heat capacity and lattice thermal conductivity", topics: 18 },
+  { id: "convexhull",       chapter: 7,  label: "Computational Phase Diagram", color: T.eo_e, desc: "Phase stability, convex hull, and chemical potential diagrams", topics: 12 },
+  { id: "defectsemi",       chapter: 8,  label: "Defects in Semiconductors", color: T.eo_e, desc: "Point defect thermodynamics — formation energy, entropy, equilibrium concentrations, defect diagrams, and FNV correction", topics: 18 },
+  { id: "cdtesolar",        chapter: 9,  label: "CdTe Solar Cell",           color: T.eo_e, desc: "CdTe device physics and defect engineering", topics: 15 },
+  { id: "forcefield",       chapter: 10, label: "Force Fields",              color: T.eo_e, desc: "Classical and machine-learned interatomic potentials — from harmonic bonds to ReaxFF and EAM", topics: 12 },
+  { id: "pipeline",         chapter: 11, label: "MLFF Pipeline",             color: T.eo_e, desc: "DefectNet force field: graph neural network step by step", topics: 14 },
+  { id: "mlintro",          chapter: 12, label: "Introduction to ML",        color: T.eo_e, desc: "Machine learning foundations, algorithms, neural networks, and applications in materials science", topics: 20 },
 ];
 
 // ═══════════════════════════════════════════════════════════════════════════
@@ -21572,6 +21606,7 @@ export default function MicroLab({ initialModule = null, blogMode = false }) {
       {module === "characterization" && <ErrorBoundary><CharacterizationModule references={CHAPTER_REFERENCES["characterization"] || []} /></ErrorBoundary>}
       {module === "mlintro" && <ErrorBoundary><MLIntroModule references={CHAPTER_REFERENCES["mlintro"] || []} /></ErrorBoundary>}
       {module === "synthesis" && <MaterialsSynthesisModule references={CHAPTER_REFERENCES["synthesis"] || []} />}
+      {module === "phonons" && <ErrorBoundary><PhononsModule references={CHAPTER_REFERENCES["phonons"] || []} /></ErrorBoundary>}
 
       <footer className="cs-credit">
         Developed by Habibur Rahman · Lawrence Berkeley National Laboratory ·{" "}

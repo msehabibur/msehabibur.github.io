@@ -63,8 +63,16 @@ const BLOG_CHAPTERS = [
     scope: "Finite-temperature dynamics",
   },
   {
-    id: "convexhull",
+    id: "phonons",
     chapter: 6,
+    label: "Phonons",
+    category: "simulation",
+    desc: "Lattice vibrations from the atomic chain to real crystals: dispersion, density of states, heat capacity, anharmonic scattering, and lattice thermal conductivity.",
+    scope: "Lattice dynamics & heat transport",
+  },
+  {
+    id: "convexhull",
+    chapter: 7,
     label: "Computational Phase Diagram",
     category: "simulation",
     desc: "Phase stability, convex hull construction, energy above hull, and chemical potential diagrams.",
@@ -72,7 +80,7 @@ const BLOG_CHAPTERS = [
   },
   {
     id: "defectsemi",
-    chapter: 7,
+    chapter: 8,
     label: "Defects in Semiconductors",
     category: "semiconductors",
     desc: "Point defect thermodynamics: formation energy, charge transition levels, equilibrium concentrations, and FNV correction.",
@@ -80,7 +88,7 @@ const BLOG_CHAPTERS = [
   },
   {
     id: "cdtesolar",
-    chapter: 8,
+    chapter: 9,
     label: "CdTe Solar Cell",
     category: "semiconductors",
     desc: "CdTe device physics, defect engineering, and thin-film photovoltaic performance optimization.",
@@ -88,7 +96,7 @@ const BLOG_CHAPTERS = [
   },
   {
     id: "forcefield",
-    chapter: 9,
+    chapter: 10,
     label: "Force Fields",
     category: "simulation",
     desc: "Classical and machine-learned interatomic potentials from harmonic bonds to ReaxFF and EAM.",
@@ -96,7 +104,7 @@ const BLOG_CHAPTERS = [
   },
   {
     id: "pipeline",
-    chapter: 10,
+    chapter: 11,
     label: "MLFF Pipeline",
     category: "ml_ai",
     desc: "DefectNet force field: graph neural network architecture, active training, and deployment.",
@@ -104,7 +112,7 @@ const BLOG_CHAPTERS = [
   },
   {
     id: "mlintro",
-    chapter: 11,
+    chapter: 12,
     label: "Introduction to ML",
     category: "ml_ai",
     desc: "Machine learning foundations, supervised algorithms, neural networks, and applications in materials science.",
