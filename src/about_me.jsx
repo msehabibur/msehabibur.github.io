@@ -2216,9 +2216,9 @@ export default function AboutMeModule({ dark, onToggleDark }) {
                 </div>
 
                 <p className="sbb-lede">
-                  Computational materials discovery at atomic scale.{" "}
+                  Atomistic modeling of defects, ion transport, and stability in semiconductors.{" "}
                   <span className="sbb-lede-accent">
-                    Semiconductor defect physics, machine learning force fields, and agentic simulation workflows.
+                    Combining density functional theory, machine learning force fields, and physics-based device model.
                   </span>
                 </p>
 
