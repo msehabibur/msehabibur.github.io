@@ -156,10 +156,10 @@ function relu(x) { return Math.max(0, x); }
 /* ─── Block Definitions ─── */
 const ML_BLOCKS = [
   { id: "foundations", label: "Foundations", color: M.found },
+  { id: "matsci", label: "ML for Materials", color: M.mat },
   { id: "algorithms", label: "Core Algorithms", color: M.algo },
   { id: "neuralnet", label: "Neural Networks", color: M.nn },
   { id: "generative", label: "Generative & Advanced", color: "var(--ch-plum)" },
-  { id: "matsci", label: "ML for Materials", color: M.mat },
   { id: "practical", label: "Practical Guide", color: M.prac },
 ];
 
@@ -3572,14 +3572,18 @@ const ML_SECTIONS = [
   { id: "overfitting", block: "foundations", title: "Overfitting", component: OverfittingSection,
     nextReason: "To detect overfitting reliably, we need cross-validation — a robust evaluation strategy." },
   { id: "crossval", block: "foundations", title: "Cross-Validation", component: CrossValidationSection,
-    nextReason: "With evaluation tools in hand, let's learn powerful algorithms — starting with decision trees." },
+    nextReason: "Cross-validation tells us how well a model will do on data it has not seen. Before a model can learn anything about materials, each material has to be written as a list of numbers." },
+  { id: "features", block: "matsci", title: "Feature Engineering", component: FeatureEngineeringSection,
+    nextReason: "With features defined, let's train a model to predict bandgaps from composition." },
+  { id: "prediction", block: "matsci", title: "Property Prediction", component: PropertyPredictionSection,
+    nextReason: "The parity plot scores a model but does not show how it works inside. A decision tree is one of the simplest models that learns a bandgap from a feature such as mean electronegativity." },
 
   { id: "dtree", block: "algorithms", title: "Decision Tree Regression", component: DecisionTreeSection,
     nextReason: "Single trees overfit easily. Random forests fix this by combining many trees — let's see how." },
   { id: "rforest", block: "algorithms", title: "Random Forest Regression", component: RandomForestSection,
     nextReason: "Another powerful algorithm is Support Vector Regression, which uses an epsilon-insensitive tube." },
   { id: "svm", block: "algorithms", title: "Support Vector Regression", component: SVMSection,
-    nextReason: "With many features, we need dimensionality reduction. Principal Component Analysis finds the most important directions." },
+    nextReason: "The SVR example used a single feature. Real materials datasets often have many correlated features, and Principal Component Analysis reduces them to a few directions that keep most of the variance." },
   { id: "pca", block: "algorithms", title: "Principal Component Analysis", component: PCASection,
     nextReason: "Now let's go deeper — neural networks can learn any function. Starting with a single neuron." },
 
@@ -3588,7 +3592,7 @@ const ML_SECTIONS = [
   { id: "dnn", block: "neuralnet", title: "Deep Neural Network", component: DNNSection,
     nextReason: "But how do deep networks learn? Through backpropagation — the engine of modern ML." },
   { id: "backprop", block: "neuralnet", title: "Backpropagation", component: BackpropSection,
-    nextReason: "Beyond feedforward nets, Convolutional Neural Networks handle images and spatial data." },
+    nextReason: "In the networks so far, every input connects to every neuron. Convolutional Neural Networks slide small shared filters across an image, which suits images and other spatial data." },
   { id: "cnn", block: "neuralnet", title: "Convolutional Neural Network", component: CNNSection,
     nextReason: "Now let's explore Transformers and generative models that power cutting-edge materials design." },
 
@@ -3599,19 +3603,15 @@ const ML_SECTIONS = [
   { id: "diffusion", block: "generative", title: "Diffusion Model", component: DiffusionModelSection,
     nextReason: "With generative models understood, let's see how active learning optimizes expensive experiments." },
   { id: "activelearn", block: "generative", title: "Active Learning", component: ActiveLearningSection,
-    nextReason: "Now let's apply all this to materials science — starting with how we represent materials as features." },
+    nextReason: "Active learning decides which sample to measure next. In practice every model also sits inside a data pipeline, from raw database entries to a clean train/test split." },
 
-  { id: "features", block: "matsci", title: "Feature Engineering", component: FeatureEngineeringSection,
-    nextReason: "With features defined, let's train a model to predict bandgaps from composition." },
-  { id: "prediction", block: "matsci", title: "Property Prediction", component: PropertyPredictionSection,
-    nextReason: "Let's tie it all together with practical workflow guidance." },
 
   { id: "pipeline", block: "practical", title: "Data Pipeline", component: DataPipelineSection,
     nextReason: "The pipeline is set — now we need to tune hyperparameters for best performance." },
   { id: "hyperparam", block: "practical", title: "Hyperparameters", component: HyperparamSection,
     nextReason: "A good model isn't enough — we need to explain its decisions. Enter SHAP." },
   { id: "interpret", block: "practical", title: "Interpretability", component: InterpretabilitySection,
-    nextReason: "Finally, let's compare all methods and build a decision framework for choosing the right tool." },
+    nextReason: "Finally, the summary compares the main methods of this chapter side by side and gives a short guide for choosing one." },
   { id: "summary", block: "practical", title: "ML Summary", component: MLSummarySection,
     nextReason: "You've completed the full ML for Materials Science journey!" },
 ];

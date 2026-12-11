@@ -616,18 +616,21 @@ const PIPELINE_SECTIONS = [
   { id: "gauss",   block: "representation", label: "Gaussian Smearing", color: T.dn2, nextReason: "Gaussian features describe radial density. A cosine cutoff function now smoothly zeroes out interactions beyond a radius, so the network ignores irrelevant distant atoms while remaining fully differentiable." },
   { id: "cutoff",  block: "representation", label: "Cosine Cutoff", color: T.dn6, nextReason: "Radial features with a smooth cutoff are in place. Angular basis functions add bond-angle information — the 3D directional geometry that makes the representation rotationally invariant." },
   { id: "angular", block: "representation", label: "Angular Basis", color: T.dn5, nextReason: "Both radial and angular features are computed at each atom. Message passing now propagates these features across bonds — each atom iteratively aggregates its neighbors’ information, building non-local representations." },
+
   // Block 2: Network Architecture
   { id: "conv",    block: "architecture", label: "Message Passing", color: T.dn4, nextReason: "Atom representations have converged through message passing. Prediction heads now map each atom’s final representation to physical outputs: energy (summed over atoms), forces (gradient), and stress tensor." },
   { id: "predict", block: "architecture", label: "Predictions", color: T.dn3, nextReason: "Individual pieces are understood. The full pipeline animation shows all stages operating simultaneously — watch a molecular graph flow from raw coordinates through every layer to predicted energy and forces." },
-  { id: "animate", block: "architecture", label: "Full Pipeline", color: T.dn1, nextReason: "The architecture is clear. Parameters dives into the engineering choices: how many layers, what embedding dimension, how many DFT training points are needed to reach chemical accuracy." },
+  { id: "animate", block: "architecture", label: "Full Pipeline", color: T.dn1, nextReason: "The architecture is clear. Parameters counts the weights in each layer of the full DefectNet model and shows where its 257,921 numbers sit." },
   { id: "params",  block: "architecture", label: "Parameters", color: T.dn2, nextReason: "Network design is settled. Now we examine the fundamental symmetry requirement: equivariance — why forces must rotate with the crystal and how E(3)-equivariant architectures guarantee this automatically." },
+
   // Block 3: Physics & Symmetry
   { id: "equiv",   block: "physics", label: "Symmetry & Equivariance", color: T.dn1, nextReason: "Symmetry principles are clear. Local cutoffs miss long-range Coulomb interactions in ionic materials — we now explore how Ewald summation, learned charges, and large cutoffs address this." },
   { id: "longrange", block: "physics", label: "Long-Range Electrostatics", color: T.dn4, nextReason: "Long-range treatment understood. But how confident is the model? Uncertainty quantification via MC Dropout lets us flag unreliable predictions and drive active learning loops." },
   { id: "uncertainty", block: "physics", label: "Uncertainty", color: T.dn3, nextReason: "Uncertainty estimation mastered. Now see the full DefectNet architecture — how all pieces (2-body, 3-body, equivariant vectors, global conditioning) fit together for charged defect modeling." },
+
   // Block 4: DefectNet & Workflow
-  { id: "defectnet", block: "defectnet", label: "DefectNet Deep Dive", color: T.dn2, nextReason: "DefectNet architecture understood. The MLFF workflow shows the full end-to-end process: DFT data generation → model training → active learning → deployment in large-scale MD." },
-  { id: "mlflow",  block: "defectnet", label: "MLFF Flow", color: T.dn6, nextReason: "MLFF pipeline mastered. Chapter 3 (Computational Phase Diagram) applies MLFF-generated energies to a key materials science problem: mapping thermodynamic phase stability across composition space at DFT quality and MD speed." },
+  { id: "defectnet", block: "defectnet", label: "DefectNet Deep Dive", color: T.dn2, nextReason: "DefectNet architecture understood. The last topic runs the model on a CdTe supercell with a Cd vacancy, from the crystal structure through the graph and message passing to energy, forces and stress." },
+  { id: "mlflow",  block: "defectnet", label: "MLFF Flow", color: T.dn6, nextReason: "MLFF pipeline mastered. The Introduction to ML chapter covers the machine-learning basics behind it: regression, overfitting, neural networks and how they are trained." },
 ];
 
 // ─── UI COMPONENTS ─────────────────────────────────────────────────────
@@ -5924,21 +5927,23 @@ const FF_BLOCKS = [
 
 const FF_SECTIONS = [
   // Classical Potentials
-  { id:"bond",     block:"classical", label:"Bond Stretching",     color: T.eo_core,    Component: BondSection,     nextReason:"Bond stretching is one degree of freedom. Atoms also resist bending — the angle potential captures the energy cost of deviating from equilibrium bond angles." },
-  { id:"angle",    block:"classical", label:"Angle Bending",       color: T.eo_core,    Component: AngleSection,    nextReason:"Bonds and angles describe covalently bonded neighbors. Van der Waals forces handle all non-bonded pairs — dispersion and Pauli repulsion." },
+  { id:"bond",     block:"classical", label:"Bond Stretching",     color: T.eo_core,    Component: BondSection,     nextReason: "The harmonic spring only works for small stretches, and it never lets a bond break. The Morse potential follows the bond energy out to large distances and dissociation." },
+  { id:"morse",    block:"classical", label:"Morse Potential",     color: T.eo_core,    Component: MorseSection,    nextReason: "Bond terms describe the distance between two atoms. Atoms also resist bending — the angle potential captures the energy cost of moving away from the equilibrium bond angle." },
+  { id:"angle",    block:"classical", label:"Angle Bending",       color: T.eo_core,    Component: AngleSection,    nextReason: "Angles involve three bonded atoms. Dihedral terms add four-body interactions: the energy barrier to rotating around the middle bond." },
+  { id:"dihedral", block:"classical", label:"Dihedral Torsion",    color: T.eo_core,    Component: DihedralSection, nextReason: "Bonds, angles and dihedrals describe covalently bonded neighbors. Van der Waals forces handle all non-bonded pairs — dispersion and Pauli repulsion." },
   { id:"vdw",      block:"classical", label:"van der Waals",       color: T.eo_core,    Component: VdwSection,      nextReason:"vdW handles short-range non-bonded interactions. Charged atoms add long-range electrostatics — Coulomb forces dominate in ionic crystals." },
-  { id:"coulomb",  block:"classical", label:"Coulomb",             color: T.eo_core,    Component: CoulombSection,  nextReason:"All pairwise terms are now covered. Dihedral terms introduce four-body interactions — the energy barrier to rotating around a bond." },
-  { id:"dihedral", block:"classical", label:"Dihedral Torsion",    color: T.eo_core,    Component: DihedralSection, nextReason:"Harmonic bond terms assume small displacements. The Morse potential extends coverage to large displacements and bond dissociation." },
-  { id:"morse",    block:"classical", label:"Morse Potential",     color: T.eo_core,    Component: MorseSection,    nextReason:"Classical pair potentials cannot capture many-body metallic bonding. EAM adds an embedding function that depends on the local electron density." },
+  { id:"coulomb",  block:"classical", label:"Coulomb",             color: T.eo_core,    Component: CoulombSection,  nextReason: "These terms add up pair by pair or over fixed groups of bonded atoms. Metallic bonding is many-body: EAM adds an embedding function that depends on the local electron density." },
+
   // Advanced Force Fields
   { id:"eam",      block:"advanced",  label:"EAM (Metals)",        color: T.eo_valence, Component: EAMSection,      nextReason:"EAM works for metals but not for reactive chemistry. ReaxFF introduces bond-order-dependent potentials that allow bonds to form and break dynamically." },
-  { id:"reaxff",   block:"advanced",  label:"ReaxFF (Reactive)",   color: T.eo_valence, Component: ReaxFFSection,   nextReason:"ReaxFF predicts energies but how do we get the parameters? Fitting a force field to DFT data reveals the core challenge: matching a rigid functional form to quantum-mechanical reality." },
-  { id:"fit",      block:"advanced",  label:"FF Fitting",          color: T.eo_valence, Component: FittingSection,  nextReason:"Fitting shows the limitation of fixed functional forms. ReaxFF training takes this further with thousands of parameters optimized simultaneously." },
-  { id:"reaxfftrain", block:"advanced", label:"ReaxFF Training",   color: T.eo_valence, Component: ReaxFFTrainingSection, nextReason:"Classical FF fitting requires manually chosen functional forms. Machine-learning force fields learn the potential energy surface directly from data." },
+  { id:"reaxff",   block:"advanced",  label:"ReaxFF (Reactive)",   color: T.eo_valence, Component: ReaxFFSection,   nextReason: "ReaxFF has hundreds to thousands of parameters, all fitted to DFT data. The fitting idea is easiest to see on a simple case: fitting the two Lennard-Jones parameters to DFT data for Ar–Ar." },
+
   // Fitting & ML
+  { id:"fit",      block:"learning",  label:"FF Fitting",          color: T.eo_valence, Component: FittingSection,  nextReason:"Fitting shows the limitation of fixed functional forms. ReaxFF training takes this further with thousands of parameters optimized simultaneously." },
+  { id:"reaxfftrain", block:"learning", label:"ReaxFF Training",   color: T.eo_valence, Component: ReaxFFTrainingSection, nextReason:"Classical FF fitting requires manually chosen functional forms. Machine-learning force fields learn the potential energy surface directly from data." },
   { id:"mlff",     block:"learning",  label:"MLFF",                color: T.eo_cond,    Component: MLFFSection,     nextReason:"Neural network potentials are one family of MLFFs. SNAP, MTP, and ACE use explicit atomic descriptors instead of neural networks — with different trade-offs in speed, accuracy, and interpretability." },
-  { id:"snapmtpace", block:"learning", label:"SNAP / MTP / ACE",   color: T.eo_cond,    Component: SNAPMTPACESection, nextReason:"Every approach makes trade-offs. The summary compares classical FF, EAM, Tersoff, SW, ReaxFF, and all MLFF flavors side-by-side." },
-  { id:"compare",  block:"learning",  label:"Summary",             color: T.eo_cond,    Component: CompareSection,  nextReason:"Force fields model the interactions. Molecular Dynamics uses these potentials to integrate Newton's equations and simulate real atomic trajectories." },
+  { id:"snapmtpace", block:"learning", label:"SNAP / MTP / ACE",   color: T.eo_cond,    Component: SNAPMTPACESection, nextReason: "Every approach trades speed against accuracy. The summary puts the classical terms, EAM, ReaxFF and the machine-learned potentials side by side." },
+  { id:"compare",  block:"learning",  label:"Summary",             color: T.eo_cond,    Component: CompareSection,  nextReason: "Force fields model the interactions. The MLFF Pipeline chapter builds one machine-learned force field, DefectNet, step by step, from the atom graph to energies, forces and stress." },
 ];
 
 function FFSectionTitle({ color, children }) {
@@ -6025,10 +6030,12 @@ const DFT_ANALOGY_BOX = ({ text }) => (
 
 // ── DFT Block/Section definitions ──
 const DFT_BLOCKS = [
+  { id: "bigq",        label: "Big Questions",           color: T.dft_accent },
   { id: "foundations", label: "Theoretical Foundations",  color: T.dft_main },
   { id: "functionals", label: "XC Functionals",          color: T.dft_xc },
   { id: "basissets",   label: "Basis Sets",              color: T.dft_eqn },
-  { id: "examples",    label: "Numerical Parameters",       color: T.dft_accent },
+  { id: "atoms",       label: "Worked Examples: Atoms",  color: T.dft_eqn },
+  { id: "examples",    label: "Crystal Calculations",    color: T.dft_accent },
   { id: "movies",      label: "Movies",                   color: T.dft_warm },
 ];
 
@@ -11083,6 +11090,8 @@ function DFTParamsLabSection() {
 }
 
 const DFT_SECTIONS = [
+  { id: "faq",      block: "bigq", label: "Big Questions",    color: T.dft_accent, Component: DFTFAQSection, nextReason: "These fundamental questions set the stage. Now let’s see the full many-body problem that quantum mechanics poses for materials — and why it’s so impossibly hard that we need DFT." },
+
   { id: "manybody", block: "foundations", label: "Many-Body Problem", color: T.dft_main, Component: DFTManyBodySection, nextReason: "The exact many-body problem is intractable. Hohenberg-Kohn next proves a remarkable theorem: the ground-state electron density alone — a function of just 3 coordinates — uniquely determines all ground-state properties, replacing the 3N-coordinate wavefunction." },
   { id: "hk",       block: "foundations", label: "Hohenberg-Kohn",   color: T.dft_eqn,  Component: DFTHohenbergKohnSection, nextReason: "Density uniquely determines properties — but the theorem gives no prescription for finding it. Kohn-Sham maps the interacting electron system onto a fictitious non-interacting system with the same density, yielding solvable single-particle equations." },
   { id: "ks",       block: "foundations", label: "Kohn-Sham Equations", color: T.dft_eqn, Component: DFTKohnShamSection, nextReason: "KS equations are exact in principle, but the exchange-correlation (XC) functional is unknown. The choice of XC approximation is the central challenge of practical DFT — next we survey the approximations and when each is appropriate." },
@@ -11097,16 +11106,16 @@ const DFT_SECTIONS = [
   { id: "basis_intro", block: "basissets", label: "What is a Basis Set?", color: T.dft_eqn, Component: DFTBasisIntroSection, nextReason: "A basis set is chosen based on your system. For periodic crystals (solids), plane waves are the natural choice — they exploit translational symmetry perfectly and converge systematically by increasing a single parameter." },
   { id: "basis_pw",    block: "basissets", label: "Plane-Wave DFT",      color: T.dft_basis, Component: DFTPlaneWavesSection, nextReason: "Plane waves work beautifully for periodic systems, but what about molecules in vacuum? Gaussian basis sets are localized on atoms and designed for isolated systems — the workhorse of quantum chemistry." },
   { id: "basis_gto",   block: "basissets", label: "Gaussian DFT",        color: T.dft_accent, Component: DFTGaussianSection, nextReason: "Both approaches have strengths. The comparison reveals when each is ideal and how modern codes blur the boundary with hybrid methods like PAW and numerical atomic orbitals." },
-  { id: "basis_compare", block: "basissets", label: "PW vs Gaussian",    color: T.dft_warm, Component: DFTBasisCompareSection, nextReason: "Basis sets understood. Numerical Parameters lets you explore key DFT settings interactively — energy cutoff, k-point meshes, smearing, convergence thresholds — seeing how each knob affects convergence and accuracy." },
+  { id: "basis_compare", block: "basissets", label: "PW vs Gaussian",    color: T.dft_warm, Component: DFTBasisCompareSection, nextReason: "Basis sets understood. The next three topics apply the full machinery to single atoms, starting with H and He, the only atoms where DFT can be checked against exact answers." },
+
+  { id: "h_he_example", block: "atoms", label: "H & He Analytic", color: T.dft_eqn, Component: DFTHHeExampleSection, nextReason: "H and He give exact benchmarks. The Na atom example now applies the full SCF machinery numerically — showing every iteration, orbital, and energy convergence in a real multi-electron system." },
+  { id: "na_example",   block: "atoms", label: "Na Atom Example",  color: T.dft_accent, Component: DFTNaExampleSection, nextReason: <>Na atom done. The next example walks through every single SCF step with actual numbers — guessing the initial density, building v<sub>KS</sub>, solving the eigenvalue problem with Davidson iteration, and checking convergence.</> },
+  { id: "scf_walkthrough", block: "atoms", label: "SCF Step by Step", color: T.dft_main, Component: DFTSCFWalkthroughSection, nextReason: "A crystal runs the same SCF loop, but it adds settings an isolated atom does not need: k-points, smearing, the energy cutoff and convergence thresholds. The next topic lets you explore each one." },
 
   { id: "dft_params",  block: "examples", label: "Numerical Parameters",   color: T.dft_basis, Component: DFTParamsLabSection, nextReason: "Numerical parameters complete. Now learn how DFT computes two of the most important material properties: band structure (which electron energies are allowed at each k-point) and density of states (how many states exist at each energy)." },
-  { id: "bands_dos",   block: "examples", label: "Band Structure & DOS", color: T.dft_xc, Component: DFTBandsDOSSection, nextReason: "Band structure and DOS understood. H and He give exact benchmarks — the only atoms where we can compare DFT approximations against known analytical solutions." },
-  { id: "h_he_example", block: "examples", label: "H & He Analytic", color: T.dft_eqn, Component: DFTHHeExampleSection, nextReason: "H and He give exact benchmarks. The Na atom example now applies the full SCF machinery numerically — showing every iteration, orbital, and energy convergence in a real multi-electron system." },
-  { id: "na_example",   block: "examples", label: "Na Atom Example",  color: T.dft_accent, Component: DFTNaExampleSection, nextReason: <>Na atom done. The next example walks through every single SCF step with actual numbers — guessing the initial density, building v<sub>KS</sub>, solving the eigenvalue problem with Davidson iteration, and checking convergence.</> },
-  { id: "scf_walkthrough", block: "examples", label: "SCF Step by Step", color: T.dft_main, Component: DFTSCFWalkthroughSection, nextReason: "Full SCF walkthrough complete. The DFT Movie ties everything together — animated scenes of electron clouds, SCF convergence, and equation-by-equation derivations from scratch." },
+  { id: "bands_dos",   block: "examples", label: "Band Structure & DOS", color: T.dft_xc, Component: DFTBandsDOSSection, nextReason: "Band structure and DOS are the main outputs of a DFT run. The DFT Movie replays the chapter in one pass, from the many-body problem to these outputs." },
 
-  { id: "dft_movie",   block: "movies", label: "DFT Movie",          color: T.dft_main, Component: () => <div style={{ maxWidth: 920, margin: "0 auto", borderRadius: 14, overflow: "hidden", border: `2px solid ${tint(T.dft_main, "50")}`, boxShadow: `0 4px 24px ${tint(T.dft_main, "20")}` }}><DFTMovieModule /></div>, nextReason: "DFT is fully grounded. Chapter 7 (MLFF Pipeline) builds on DFT as a data source: graph neural networks learn to reproduce DFT-quality energies ~1000× faster, enabling the large-scale simulations that DFT alone cannot reach." },
-  { id: "faq",      block: "movies", label: "Big Questions",    color: T.dft_accent, Component: DFTFAQSection, nextReason: "These fundamental questions set the stage. Now let’s see the full many-body problem that quantum mechanics poses for materials — and why it’s so impossibly hard that we need DFT." },
+  { id: "dft_movie",   block: "movies", label: "DFT Movie",          color: T.dft_main, Component: () => <div style={{ maxWidth: 920, margin: "0 auto", borderRadius: 14, overflow: "hidden", border: `2px solid ${tint(T.dft_main, "50")}`, boxShadow: `0 4px 24px ${tint(T.dft_main, "20")}` }}><DFTMovieModule /></div>, nextReason: "DFT is fully grounded. The Molecular Dynamics chapter uses DFT forces to move atoms in time, and the MLFF Pipeline chapter trains graph neural networks on DFT data so that large simulations keep close to DFT accuracy." },
 ];
 
 function DFTBasicsModule() {
@@ -13831,16 +13840,16 @@ function MDFAQSection() {
 }
 
 const MD_SECTIONS = [
-  { id: "intro", block: "foundations", label: "What is MD?", color: T.md_main, Component: MDIntroSection, nextReason: "MD simulates atomic motion — but what drives it? Newton’s second law F = ma governs each atom’s trajectory. The force comes from the interatomic potential (force field or DFT), connecting Chapter 3’s force fields to real dynamics." },
+  { id: "intro", block: "foundations", label: "What is MD?", color: T.md_main, Component: MDIntroSection, nextReason: "MD simulates atomic motion — but what drives it? Newton’s second law F = ma governs each atom’s trajectory. The force comes from the interatomic potential (force field or DFT), connecting the force fields of the Force Fields chapter to real dynamics." },
   { id: "newton", block: "foundations", label: "Equations of Motion", color: T.md_newton, Component: MDNewtonSection, nextReason: "Continuous equations of motion must be discretized for a computer. The Velocity Verlet integrator advances positions and velocities by finite time steps while conserving total energy — the algorithmic heart of every MD code." },
   { id: "verlet", block: "foundations", label: "Integration", color: T.md_newton, Component: MDVerletSection, nextReason: "Basic Verlet integrates the NVE ensemble (constant number, volume, energy). Real experiments run at constant temperature or pressure. Thermostats and barostats couple the system to a heat/pressure bath, enabling NVT and NPT ensembles." },
   { id: "ensembles", block: "methods", label: "Ensembles", color: T.md_thermo, Component: MDEnsemblesSection, nextReason: "Ensembles give thermodynamic control. Ab Initio MD takes this further by computing forces on-the-fly from DFT — no force field needed, capturing bond breaking and electronic effects at the cost of much higher computation." },
-  { id: "aimd", block: "methods", label: "Ab Initio MD", color: T.md_aimd, Component: MDAimdSection, nextReason: "AIMD is accurate but limited to ~100 atoms and ~10 ps. Classical MD uses pre-fitted force fields (Chapter 3) for nanosecond simulations of millions of atoms — the scale needed for grain boundaries, phase transitions, and thermal transport." },
-  { id: "classical", block: "methods", label: "Classical MD", color: T.md_class, Component: MDClassicalSection, nextReason: "Trajectories are generated. Now we extract physical observables: radial distribution function, mean-squared displacement, diffusion coefficient, vibrational spectrum, viscosity — connecting atomic trajectories to measurable material properties." },
+  { id: "aimd", block: "methods", label: "Ab Initio MD", color: T.md_aimd, Component: MDAimdSection, nextReason: "AIMD is accurate but limited to ~100 atoms and ~10 ps. Classical MD uses pre-fitted force fields (see the Force Fields chapter) for nanosecond simulations of millions of atoms — the scale needed for grain boundaries, phase transitions, and thermal transport." },
+  { id: "classical", block: "methods", label: "Classical MD", color: T.md_class, Component: MDClassicalSection, nextReason: "Trajectories are generated. Now we extract physical observables: the radial distribution function, the mean-squared displacement and diffusion coefficient, and the temperature from kinetic energy — connecting atomic trajectories to measurable material properties." },
   { id: "properties", block: "analysis", label: "Properties", color: T.md_prop, Component: MDPropertiesSection, nextReason: "Properties defined. MD in practice requires choosing timestep, cutoff radius, equilibration length, production length, and analysis protocols — the engineering decisions that determine whether results are reliable and reproducible." },
-  { id: "practice", block: "analysis", label: "MD in Practice", color: T.md_main, Component: MDPracticeSection, nextReason: "Abstract protocols become concrete in the 16-atom CdTe example: initialization, energy minimization, NVT equilibration, production run, and extraction of the radial distribution function — all shown step by step with real numbers." },
+  { id: "practice", block: "analysis", label: "MD in Practice", color: T.md_main, Component: MDPracticeSection, nextReason: "Abstract protocols become concrete in the 16-atom copper example: lattice positions, Maxwell-Boltzmann velocities, Morse forces, one Velocity Verlet step, then NVE, NVT and NPT runs — all shown step by step with real numbers." },
   { id: "example16", block: "examples", label: "16-Atom Example", color: T.md_class, Component: MDExample16Section, nextReason: "Theory and practice covered. The MD movie ties everything together — animated scenes of atoms moving, forces computing, integrators stepping, and properties emerging from atomic trajectories." },
-  { id: "md_movie", block: "examples", label: "MD Movie", color: T.md_main, Component: MDMovieSection, nextReason: "MD mastered. Chapter 5 (Monte Carlo) offers an alternative sampling strategy: instead of time evolution, stochastic trial moves sample configuration space — especially powerful for equilibrium thermodynamics and rare-event problems inaccessible to MD." },
+  { id: "md_movie", block: "examples", label: "MD Movie", color: T.md_main, Component: MDMovieSection, nextReason: "The movie replays the chapter in one pass. The questions that follow go deeper into points the topics only touch, such as periodic boundaries, Ewald sums and free energies." },
   { id: "md_faq", block: "examples", label: "Big Questions", color: T.md_thermo, Component: MDFAQSection, nextReason: "The deep conceptual questions are answered. This ends the MD chapter; the 16-Atom Example section earlier shows every concept in real numbers — initialization, forces, integration, ensembles, and property extraction." },
 ];
 
@@ -14082,9 +14091,9 @@ function CHOverviewSection() {
       <Card collapsible title={"Types of Computational Phase Diagrams"} color={CH.hull}>
         <div style={{ fontSize: 13, lineHeight: 1.8, color: T.ink }}>
           {[
-            { type: "Convex Hull (Energy vs. Composition)", desc: "Plots formation energy against composition. The lower envelope identifies which phases are thermodynamically stable at T = 0 K. Phases on the hull are stable; phases above it will decompose.", color: CH.hull, topics: "Topics 2–6 in this chapter" },
-            { type: "Chemical Potential Diagram (μ_A vs. μ_B)", desc: "Maps stability regions in chemical potential space. Each region corresponds to conditions (atmosphere, precursor ratios) where a specific phase is stable. Essential for guiding experimental synthesis.", color: CH.warm, topics: "Topics 9–11 in this chapter" },
-            { type: "Temperature–Composition (T–x) Diagram", desc: "Extends the hull to finite temperature by including entropy and free energy corrections. Shows phase boundaries as a function of temperature — the classic experimentalist’s phase diagram.", color: CH.accent, topics: "Topic 7 (Thermodynamics)" },
+            { type: "Convex Hull (Energy vs. Composition)", desc: "Plots formation energy against composition. The lower envelope identifies which phases are thermodynamically stable at T = 0 K. Phases on the hull are stable; phases above it will decompose.", color: CH.hull, topics: "Topics 2–7 in this chapter" },
+            { type: "Chemical Potential Diagram (μ_A vs. μ_B)", desc: "Maps stability regions in chemical potential space. Each region corresponds to conditions (atmosphere, precursor ratios) where a specific phase is stable. Essential for guiding experimental synthesis.", color: CH.warm, topics: "Topics 10–15 in this chapter" },
+            { type: "Temperature–Composition (T–x) Diagram", desc: "Extends the hull to finite temperature by including entropy and free energy corrections. Shows phase boundaries as a function of temperature — the classic experimentalist’s phase diagram.", color: CH.accent, topics: "Topics 8–9 (Thermodynamics)" },
           ].map(({ type, desc, color, topics }) => (
             <div key={type} style={{
               marginBottom: 10, padding: "12px 16px", borderRadius: 10,
@@ -14146,7 +14155,7 @@ function CHOverviewSection() {
             <div style={{ fontSize: 14.5, lineHeight: 1.8, color: T.ink }}>
               {[
                 { block: "Convex Hull Analysis", desc: "Build the energy-composition hull from DFT data (Cu-S system)", color: CH.hull },
-                { block: "Results & Thermodynamics", desc: "Analyze stability, add temperature corrections, introduce chemical potentials", color: CH.accent },
+                { block: "Thermodynamics", desc: "Add free energy and temperature corrections to the 0 K hull", color: CH.accent },
                 { block: "Chemical Potential Diagrams", desc: "Construct full stability maps; CZTS quaternary example", color: CH.warm },
               ].map(({ block, desc, color }) => (
                 <div key={block} style={{
@@ -15831,7 +15840,7 @@ function CHChemConstructSection() {
           </div>
           <div style={{ padding: "14px 18px", marginTop: 12 }}>
             <strong style={{ color: CH.stable }}>Result:</strong> From 5 DFT numbers, we built the complete stability diagram.
-            Cu₂S is stable in a 0.23 eV window. CuS and CuS₂ each steal part of the line. This is the <strong>exact same method</strong> used for CZTS — just with more dimensions and more competing phases.
+            Cu₂S is stable in a 0.23 eV window. CuS and CuS₂ each steal part of the line. The <strong>same method</strong> is used for CZTS in the next topic — just with more dimensions and more competing phases.
           </div>
         </div>
       </Card>
@@ -17129,38 +17138,38 @@ function CHBigQuestionsSection() {
 
 const CH_BLOCKS = [
   { id: "overview", label: "Introduction", color: T.ch_main },
-  { id: "thermo", label: "Thermodynamics", color: T.ch_accent },
   { id: "convexhull", label: "Convex Hull Analysis", color: T.ch_hull },
+  { id: "thermo", label: "Thermodynamics", color: T.ch_accent },
   { id: "chempot", label: "Chemical Potential Diagram", color: T.ch_warm },
   { id: "bigq", label: "Big Questions", color: T.ch_unstab },
 ];
 
 const CH_SECTIONS = [
   // Block 1: Introduction
-  { id: "overview", block: "overview", label: "What is a Computational Phase Diagram?", color: T.ch_main, Component: CHOverviewSection, nextReason: "The big picture is clear — computational phase diagrams map stability from DFT. Before we build one, we need to understand the thermodynamic framework: what determines whether a compound is stable or not." },
+  { id: "overview", block: "overview", label: "What is a Computational Phase Diagram?", color: T.ch_main, Component: CHOverviewSection, nextReason: "A computational phase diagram starts from one construction, the convex hull. It compares the energies of all phases of a system at once and shows which ones are stable at 0 K." },
 
-  // Block 2: Thermodynamics (new — before convex hull)
-  { id: "thermo", block: "thermo", label: "Gibbs Free Energy & Stability", color: T.ch_accent, Component: CHThermoSection, nextReason: "Free energy sets the rules of stability. Now we need a specific tool to compare all possible phases at once — the convex hull plots formation energy vs. composition and identifies which phases are thermodynamically stable." },
-  { id: "thermo_form", block: "thermo", label: "Formation Energy", color: T.ch_hull, Component: CHFormSection, nextReason: "Formation energies measure stability relative to pure elements. With these energies in hand, the convex hull construction visually identifies which compounds are stable and which will decompose." },
-
-  // Block 3: Convex Hull Analysis
+  // Block 2: Convex Hull Analysis
   { id: "intro", block: "convexhull", label: "What is a Convex Hull?", color: T.ch_main, Component: CHIntroSection, nextReason: "The concept is clear — a convex hull is the lower boundary of phase stability. Now we need the raw data: DFT-computed total energies for all candidate Cu-S phases to populate it." },
-  { id: "setup", block: "convexhull", label: "DFT Input Data", color: T.ch_main, Component: CHSetupSection, nextReason: "Raw DFT total energies are ready. Now we build the hull — plot formation energy vs. composition and draw the lower convex boundary." },
+  { id: "setup", block: "convexhull", label: "DFT Input Data", color: T.ch_main, Component: CHSetupSection, nextReason: "Raw total energies cannot be compared directly, because each cell holds a different number of atoms. The formation energy per atom puts every phase on the same scale." },
+  { id: "thermo_form", block: "convexhull", label: "Formation Energy", color: T.ch_hull, Component: CHFormSection, nextReason: "Formation energies measure stability relative to pure elements. With these energies in hand, the convex hull construction visually identifies which compounds are stable and which will decompose." },
   { id: "hull", block: "convexhull", label: "Build the Hull", color: T.ch_hull, Component: CHHullSection, nextReason: "The hull is built. The energy above hull quantifies how far each compound lies above it — phases on the hull are stable; those above it are metastable and will tend to decompose into hull phases." },
   { id: "above", block: "convexhull", label: "Energy Above Hull", color: T.ch_unstab, Component: CHAboveSection, nextReason: "Individual stability values computed. The final results panel assembles everything into a comprehensive stability map — all Cu-S phases ranked, colored by stability, showing which are synthesizable." },
   { id: "results", block: "convexhull", label: "Final Results & Plot", color: T.ch_stable, Component: CHResultsSection, nextReason: "The 0 K hull is complete. But real materials are synthesized at high temperature. How does temperature change the hull? Which phases become stable or unstable when you heat up?" },
-  { id: "temp_hull", block: "convexhull", label: "Temperature Effects on Hull", color: T.ch_accent, Component: CHTempHullSection, nextReason: "Temperature effects understood. Chemical potentials now connect the hull to real synthesis conditions — how oxidizing or reducing, how metal-rich or poor — under which a desired phase can grow." },
 
-  // Block 4: Chemical Potential Diagram (separate tab)
+  // Block 3: Thermodynamics (finite temperature)
+  { id: "thermo", block: "thermo", label: "Gibbs Free Energy & Stability", color: T.ch_accent, Component: CHThermoSection, nextReason: "The Gibbs free energy adds zero-point, heat-capacity and entropy terms to the DFT energy. The next topic works these terms out for the Cu-S hull and shows which phases move on or off it as temperature rises." },
+  { id: "temp_hull", block: "thermo", label: "Temperature Effects on Hull", color: T.ch_accent, Component: CHTempHullSection, nextReason: "Temperature effects understood. Chemical potentials now connect the hull to real synthesis conditions — how oxidizing or reducing, how metal-rich or poor — under which a desired phase can grow." },
+
+  // Block 4: Chemical Potential Diagram
   { id: "chempot", block: "chempot", label: "Chemical Potential Basics", color: T.ch_warm, Component: CHChemPotSection, nextReason: "Binary chemical potentials mastered. Now we see what a chemical potential diagram looks like — a 2D map showing which phase is stable under which conditions." },
-  { id: "chemdiagram", block: "chempot", label: "What is a Chem. Pot. Diagram?", color: T.ch_warm, Component: CHChemDiagramSection, nextReason: "The concept is clear. The CZTS example shows the full complexity of a quaternary system with many competing phases." },
-  { id: "czts", block: "chempot", label: "CZTS Example (Cu₂ZnSnS₄)", color: T.ch_accent, Component: CHCZTSSection, nextReason: "CZTS competing phases identified. Now build the chemical potential diagram step by step — from DFT energies to inequality constraints to the final stability polygon." },
-  { id: "chemconstruct", block: "chempot", label: "Build the Diagram", color: T.ch_hull, Component: CHChemConstructSection, nextReason: "Thermodynamics says what is stable. But will it actually form? Kinetics determines how fast — nucleation barriers, diffusion rates, and metastable phases that persist because atoms cannot rearrange fast enough." },
-  { id: "kinetics", block: "chempot", label: "Kinetics & Metastability", color: T.ch_warm, Component: CHKineticsSection, nextReason: "Thermodynamics and kinetics are clear. But how do the abstract chemical potentials Δμ connect to real lab knobs — temperature, pressure, gas flow? The next section bridges computation to experiment." },
-  { id: "chempot_expt", block: "chempot", label: "μ to Experiment (T, P)", color: T.ch_main, Component: CHChemPotExptSection, nextReason: "Chemical potentials are now connected to real experimental conditions. Chapter 5 (Defects in Semiconductors) applies this framework to charged defects — where formation energy becomes Fermi-level dependent." },
+  { id: "chemdiagram", block: "chempot", label: "What is a Chem. Pot. Diagram?", color: T.ch_warm, Component: CHChemDiagramSection, nextReason: "The concept is clear. We now build the diagram for the Cu-S binary step by step, from DFT energies to inequality constraints to the final stability window." },
+  { id: "chemconstruct", block: "chempot", label: "Build the Diagram", color: T.ch_hull, Component: CHChemConstructSection, nextReason: "The binary diagram gives one stability window on a line. The CZTS example applies the same method to a quaternary with many competing phases, where the window becomes a small polygon." },
+  { id: "czts", block: "chempot", label: "CZTS Example (Cu₂ZnSnS₄)", color: T.ch_accent, Component: CHCZTSSection, nextReason: "The CZTS stability polygon is written in chemical potentials. The next topic converts these Δμ values into lab settings: temperature, partial pressure and source temperature." },
+  { id: "chempot_expt", block: "chempot", label: "μ to Experiment (T, P)", color: T.ch_main, Component: CHChemPotExptSection, nextReason: "Thermodynamics says which phase is stable under given conditions. Whether it forms in the time available is a question of kinetics: nucleation barriers, diffusion, and metastable phases that persist." },
+  { id: "kinetics", block: "chempot", label: "Kinetics & Metastability", color: T.ch_warm, Component: CHKineticsSection, nextReason: "Thermodynamics and kinetics together decide what grows in the lab. The questions that follow go back over each idea of this chapter, from formation energy to metastability." },
 
   // Block 5: Big Questions
-  { id: "bigQuestions", block: "chempot", label: "Big Questions", color: T.ch_unstab, Component: CHBigQuestionsSection },
+  { id: "bigQuestions", block: "bigq", label: "Big Questions", color: T.ch_unstab, Component: CHBigQuestionsSection },
 ];
 
 function CHTempHullSection() {
@@ -21324,33 +21333,37 @@ function PLSection() {
 
 const DS_BLOCKS = [
   { id: "thermo",    label: "Thermodynamic Foundations", color: T.eo_core },
-  { id: "formation", label: "Formation Energy",         color: T.eo_e },
+  { id: "formation", label: "Formation Energy & FNV",   color: T.eo_e },
   { id: "entropy",   label: "Entropy Components",       color: T.eo_valence },
   { id: "workflow",  label: "Workflow & Transitions",    color: T.eo_cond },
   { id: "diagrams", label: "Defect Diagrams",            color: T.fnv_accent },
-  { id: "fnvcorr",  label: "FNV Correction",            color: T.fnv_main },
   { id: "exptchar", label: "Experimental Characterization", color: T.fnv_warm },
 ];
 
 const DS_SECTIONS = [
   { id:"gibbs",     block:"thermo",    label:"Gibbs Free Energy",       color:T.eo_core,    Component:GibbsBalanceSection,      nextReason:"The Gibbs balance shows that defects exist at equilibrium. The next step derives the exact equilibrium concentration formula." },
-  { id:"ceq",       block:"thermo",    label:"Equilibrium Concentration", color:T.eo_core,  Component:EqConcentrationSection,   nextReason:<>The equilibrium concentration depends on the prefactor Z<sub>d</sub>/Z<sub>b</sub>. Configurational entropy explains why there are so many ways to arrange defects.</> },
+  { id:"ceq",       block:"thermo",    label:"Equilibrium Concentration", color:T.eo_core,  Component:EqConcentrationSection,   nextReason: "The Gibbs balance used the configurational entropy S = k_B ln W without deriving it. The next topic counts the ways to place defects on lattice sites and shows where that entropy comes from." },
   { id:"config",    block:"thermo",    label:"Configurational Entropy", color:T.eo_core,    Component:ConfigEntropySection,     nextReason:"Configurational entropy counts arrangements. Now we need the formation energy — the energy cost to create each defect." },
-  { id:"formE",     block:"formation", label:"Formation Energy",        color:T.eo_e,       Component:DefectFormationSection,   nextReason:"The formation energy is the central quantity. Charge states make it depend on the Fermi level, creating transition levels." },
-  { id:"charge",    block:"formation", label:"Charge Transitions",      color:T.eo_e,       Component:ChargeTransitionSection,  nextReason:"Formation energy gives the 0 K picture. At finite temperature, entropy corrections become significant." },
+
+  { id:"formE",     block:"formation", label:"Formation Energy",        color:T.eo_e,       Component:DefectFormationSection,   nextReason: "The formation energy formula ends with a correction term E_corr for charged defects. The FNV scheme computes it by removing the spurious interaction between a charged defect and its periodic images." },
+  { id:"fnvcorr",   block:"formation",  label:"FNV Correction",           color:T.fnv_main,   Component:FNVCorrectionModule, nextReason: "With the corrected formation energy, the 0 K picture is complete. At finite temperature, entropy terms also change how many defects form, starting with electronic entropy." },
+
   { id:"elec",      block:"entropy",   label:"Electronic Entropy",      color:T.eo_valence, Component:ElectronicEntropySection, nextReason:"Electronic entropy from energy level degeneracy. Unpaired electrons add spin entropy." },
   { id:"spin",      block:"entropy",   label:"Spin Entropy",            color:T.eo_valence, Component:SpinEntropySection,       nextReason:"Spin entropy from unpaired electrons. Vibrational entropy from modified phonon modes is usually the largest contribution." },
   { id:"vib",       block:"entropy",   label:"Vibrational Entropy",     color:T.eo_valence, Component:VibrationalEntropySection, nextReason:"Vibrational entropy dominates at high T. Orientational entropy from symmetry breaking adds more degeneracy." },
   { id:"orient",    block:"entropy",   label:"Orientational Entropy",   color:T.eo_valence, Component:OrientationalEntropySection, nextReason:"All four entropy contributions are now covered. The summary compares their magnitudes." },
   { id:"summary",   block:"entropy",   label:"Entropy Summary",         color:T.eo_valence, Component:EntropySummarySection,    nextReason:"With all contributions understood, the workflow brings them together into a systematic calculation procedure." },
-  { id:"workflow",  block:"workflow",  label:"Workflow",                 color:T.eo_cond,    Component:DefectWorkflowSection, nextReason:"The workflow establishes the calculation procedure. Now learn to read and interpret the resulting defect diagrams — the primary output of defect calculations." },
+
+  { id:"workflow",  block:"workflow",  label:"Workflow",                 color:T.eo_cond,    Component:DefectWorkflowSection, nextReason: "The workflow gives a formation energy for every charge state of every defect. The next topic shows how these energies change with the Fermi level and where the stable charge state switches." },
+
+  { id:"charge",    block:"diagrams", label:"Charge Transitions",      color:T.eo_e,       Component:ChargeTransitionSection,  nextReason: "Each charge state gives one straight line against the Fermi level. Drawing the lines for all defects on one plot gives the defect formation energy diagram." },
   { id:"defdiag",   block:"diagrams", label:"Defect Diagrams",          color:T.fnv_accent, Component:DefectDiagramSection, nextReason:"You can now read a defect diagram. The kink points where charge-state lines cross define charge-transition levels — the key quantity for classifying defects." },
   { id:"ctl",       block:"diagrams", label:"Charge Transition Levels", color:T.fnv_elec,   Component:ChargTransitionLevelSection, nextReason:"CTLs are identified. Whether a CTL is near a band edge or deep in the gap determines if the defect is shallow (dopant) or deep (recombination center)." },
   { id:"shallowdeep", block:"diagrams", label:"Shallow vs Deep",        color:T.fnv_warm,   Component:ShallowDeepSection, nextReason:"Shallow vs deep classification depends on the host. Chemical potentials (growth conditions) shift which defects dominate — explored next." },
   { id:"chempoteff", block:"diagrams", label:"Chemical Potentials",     color:T.fnv_align,  Component:ChemPotEffectSection, nextReason:"Chemical potentials determine which defects form. Combining native donors and acceptors reveals whether the material can be doped p- or n-type." },
   { id:"dopability", block:"diagrams", label:"Dopability",              color:T.fnv_warn,   Component:DopabilitySection, nextReason:"Dopability windows are established. The final step connects defect formation energies to actual carrier concentrations via the charge neutrality equation." },
-  { id:"carriers",  block:"diagrams", label:"Carrier Concentrations",   color:T.fnv_accent, Component:CarrierConcentrationSection, nextReason:"Carrier concentrations complete the defect picture. The FNV correction ensures the underlying DFT formation energies are accurate for charged defects in periodic supercells." },
-  { id:"fnvcorr",   block:"fnvcorr",  label:"FNV Correction",           color:T.fnv_main,   Component:FNVCorrectionModule, nextReason:"FNV corrections make DFT defect energies reliable. Now see how experiments actually MEASURE these defects — DLTS probes trap depths via capacitance transients, and photoluminescence reveals defect levels from emitted light." },
+  { id:"carriers",  block:"diagrams", label:"Carrier Concentrations",   color:T.fnv_accent, Component:CarrierConcentrationSection, nextReason: "Calculations give defect concentrations and trap levels. Experiments measure them too: DLTS reads trap depth and density from capacitance transients." },
+
   { id:"dlts",      block:"exptchar", label:"DLTS",                     color:T.fnv_warm,   Component:DLTSSection, nextReason:"DLTS identifies trap depths and emission rates from capacitance transients. Photoluminescence provides complementary information — the radiative recombination spectrum reveals defect energy levels directly from emitted photon energies." },
   { id:"pl",        block:"exptchar", label:"Photoluminescence",        color:T.fnv_accent, Component:PLSection },
 ];

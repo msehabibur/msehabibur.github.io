@@ -1711,9 +1711,9 @@ function ElectronOriginsZnTeSection() {
  background: `${tint(T.eo_valence, "11")}`, border: `1px solid ${tint(T.eo_valence, "44")}`,
  borderRadius: 8, padding: 14, fontSize: 16.5, lineHeight: 1.8
  }}>
- <div style={{ fontWeight: "500", color: T.eo_valence, marginBottom: 4 , textAlign: "left" }}>Coming Next: Molecular Orbitals {"→"}</div>
+ <div style={{ fontWeight: "500", color: T.eo_valence, marginBottom: 4 , textAlign: "left" }}>Coming Next: Crystal Symmetry {"→"}</div>
  <div style={{ color: T.ink }}>
- Individual atomic orbitals combine when atoms bond. Molecular orbital theory shows how atomic orbitals merge into bonding and antibonding states — the foundation for understanding electronic structure in solids.
+ When billions of atoms arrange into a crystal, their molecular orbitals merge into bands. But the crystal's symmetry determines which orbital combinations are allowed — and symmetry operations define the repeating unit cell.
  </div>
  </div>
  </div>
@@ -4790,9 +4790,9 @@ function HybridizationSection() {
  background: `${tint(T.eo_valence, "11")}`, border: `1px solid ${tint(T.eo_valence, "44")}`,
  borderRadius: 8, padding: 14, fontSize: 16.5, lineHeight: 1.8
  }}>
- <div style={{ fontWeight: "500", color: T.eo_valence, marginBottom: 4 , textAlign: "left" }}>Coming Next: Electron Origins {"→"}</div>
+ <div style={{ fontWeight: "500", color: T.eo_valence, marginBottom: 4 , textAlign: "left" }}>Coming Next: Molecular Orbitals {"→"}</div>
  <div style={{ color: T.ink }}>
- With bonding and orbital mixing understood, we can now trace where each electron in a real semiconductor comes from {"—"} how each atom contributes its valence electrons to build the crystal{"'"}s electronic structure.
+ Individual atomic orbitals combine when atoms bond. Molecular orbital theory shows how atomic orbitals merge into bonding and antibonding states — the foundation for understanding electronic structure in solids.
  </div>
  </div>
  </div>
@@ -5258,9 +5258,9 @@ function MolecularOrbitalSection() {
  background: `${tint(T.eo_cond, "11")}`, border: `1px solid ${tint(T.eo_cond, "44")}`,
  borderRadius: 8, padding: 14, fontSize: 16.5, lineHeight: 1.8
  }}>
- <div style={{ fontWeight: "500", color: T.eo_cond, marginBottom: 4 , textAlign: "left" }}>Coming Next: Crystal Symmetry {"→"}</div>
+ <div style={{ fontWeight: "500", color: T.eo_cond, marginBottom: 4 , textAlign: "left" }}>Coming Next: Electron Origins {"→"}</div>
  <div style={{ color: T.ink }}>
- When billions of atoms arrange into a crystal, their molecular orbitals merge into bands. But the crystal's symmetry determines which orbital combinations are allowed — and symmetry operations define the repeating unit cell.
+ With bonding and antibonding orbitals in place, we can trace where each electron in a real semiconductor comes from {"—"} how Zn and Te give their valence electrons to the bonding orbitals that become the valence band, while the antibonding orbitals stay empty as the conduction band.
  </div>
  </div>
  </div>
@@ -13447,7 +13447,7 @@ const BLOCKS = [
 const ELECTRON_SECTIONS = [
  // ── Act 1: What is an Atom? ──
  { id: "atomicModels", block: "atom", label: "Atomic Models", color: T.eo_core, Component: AtomicModelsSection },
- { id: "waveDuality", block: "atom", label: "Wave-Particle Duality", color: T.eo_core, Component: WaveDualitySection },
+ { id: "waveDuality", block: "atom", label: "Wave-Particle Duality", color: T.eo_core, Component: WaveDualitySection, nextReason: "If an electron behaves as a wave, it needs a wave equation. The Schrödinger equation gives the allowed waves and their energies for the electron in a hydrogen atom." },
  { id: "schrodinger", block: "atom", label: "Schrödinger Equation", color: T.eo_core, Component: SchrodingerSection },
  { id: "quantumNums", block: "atom", label: "Quantum Numbers", color: T.eo_core, Component: QuantumNumbersSection },
  { id: "aufbau", block: "atom", label: "Aufbau & Pauli", color: T.eo_core, Component: AufbauPrincipleSection },
@@ -13456,28 +13456,28 @@ const ELECTRON_SECTIONS = [
  // ── Act 2: How Atoms Bond ──
  { id: "chemBonding", block: "bonds", label: "Chemical Bonding", color: T.eo_valence, Component: ChemicalBondingSection },
  { id: "hybridization", block: "bonds", label: "Hybridization", color: T.eo_valence, Component: HybridizationSection },
- { id: "electronOrigins", block: "bonds", label: "How Atoms Bond", color: T.eo_valence, Component: ElectronOriginsZnTeSection },
+ { id: "molecularOrb", block: "bonds", label: "Molecular Orbitals", color: T.eo_cond, Component: MolecularOrbitalSection },
 
  // ── Act 3: From Molecules to Crystals ──
- { id: "molecularOrb", block: "crystals", label: "Molecular Orbitals", color: T.eo_cond, Component: MolecularOrbitalSection },
+ { id: "electronOrigins", block: "crystals", label: "Electron Origins", color: T.eo_valence, Component: ElectronOriginsZnTeSection },
  { id: "symmetry", block: "crystals", label: "Crystal Symmetry", color: T.eo_cond, Component: CrystalSymmetrySection },
  { id: "reciprocal", block: "crystals", label: "Reciprocal Space", color: T.eo_cond, Component: ReciprocalSpaceSection },
 
  // ── Act 4: Properties of the Crystal ──
  { id: "bands", block: "properties", label: "Energy Bands", color: T.eo_photon, Component: BandSection },
- { id: "dos", block: "properties", label: "Density of States", color: T.eo_photon, Component: DensityOfStatesSection },
- { id: "materialClasses", block: "properties", label: "Material Classes", color: T.eo_photon, Component: MaterialClassesSection },
- { id: "twoDMaterials", block: "properties", label: "2D Materials", color: T.eo_photon, Component: TwoDMaterialsSection },
+ { id: "dos", block: "properties", label: "Density of States", color: T.eo_photon, Component: DensityOfStatesSection, nextReason: "The size of the gap and the position of the Fermi level decide how well a solid conducts. The same two quantities sort solids into metals, semiconductors and insulators." },
+ { id: "materialClasses", block: "properties", label: "Material Classes", color: T.eo_photon, Component: MaterialClassesSection, nextReason: "These classes describe bulk, three-dimensional solids. When a crystal is thinned to a single layer of atoms, its band gap and its properties change." },
+ { id: "twoDMaterials", block: "properties", label: "2D Materials", color: T.eo_photon, Component: TwoDMaterialsSection, nextReason: "We now know how a crystal is built and how its electrons behave. The next question is whether it can be made: thermodynamics decides which compound is stable under given conditions." },
 
  // ── Act 5: Can We Make It? ──
  { id: "thermoBasics", block: "design", label: "Thermodynamics", color: T.eo_e, Component: ThermodynamicsSection },
  { id: "kinetics", block: "design", label: "Kinetics", color: T.eo_e, Component: KineticsSection },
  { id: "phase", block: "design", label: "Phase Diagrams", color: T.eo_e, Component: PhaseDiagramSection },
  { id: "chemPot", block: "design", label: "Chemical Potential", color: T.eo_e, Component: ChemicalPotentialSection },
- { id: "atomToDevice", block: "design", label: "From Atom to Device", color: T.eo_e, Component: AtomToDeviceSection },
+ { id: "atomToDevice", block: "design", label: "From Atom to Device", color: T.eo_e, Component: AtomToDeviceSection, nextReason: "The questions that follow return to the ideas of this chapter one at a time, from the atom to the density of states." },
 
  // ── Act 6: Big Questions ──
- { id: "bigQuestions", block: "design", label: "Big Questions", color: T.eo_gap, Component: AtomsBigQuestionsSection },
+ { id: "bigQuestions", block: "bigq", label: "Big Questions", color: T.eo_gap, Component: AtomsBigQuestionsSection },
 ];
 
 // ═══════════════════════════════════════════════════════════════════════════

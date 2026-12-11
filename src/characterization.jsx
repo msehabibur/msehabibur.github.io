@@ -8665,33 +8665,39 @@ function APTSection() {
    ════════════════════════════════════════════════════════════════════ */
 
 const CHAR_BLOCKS = [
-  { id: "structural", label: "Structural Techniques", color: C.struct },
+  { id: "structural", label: "Diffraction & Electron Microscopy", color: C.struct },
   { id: "surface", label: "Surface & Composition", color: C.surface },
-  { id: "spectroscopy", label: "Spectroscopy", color: C.spec },
-  { id: "microscopy", label: "Microscopy", color: C.micro },
+  { id: "spectroscopy", label: "Synchrotron & Spectroscopy", color: C.spec },
+  { id: "microscopy", label: "Scanning Probe Microscopy", color: C.micro },
   { id: "advanced", label: "Advanced & In-situ", color: C.adv },
 ];
 
 const CHAR_SECTIONS = [
-  // Block 1: Structural
+  // Block 1: Diffraction & Electron Microscopy
   { id: "xrd", label: "X-ray Diffraction", block: "structural", color: C.struct, Component: XRDSection,
-    nextReason: "Now that we can identify crystal structures, let's map grain orientations with EBSD." },
+    nextReason: "XRD averages over a large area of the sample. To see the grains and surfaces themselves, we image with a focused electron beam in the SEM." },
+  { id: "sem", label: "SEM", block: "structural", color: C.micro, Component: SEMSection,
+    nextReason: "The SEM shows the shape and size of grains. With the sample tilted to 70° and a phosphor screen added, the same microscope becomes EBSD, which maps the orientation of every grain." },
   { id: "ebsd", label: "EBSD", block: "structural", color: C.struct, Component: EBSDSection,
-    nextReason: "EBSD maps orientations in bulk SEM. For thin samples, TEM diffraction gives even more detail." },
+    nextReason: "EBSD reads the surface of a bulk sample in the SEM. A thin sample in the TEM gives electron diffraction patterns from much smaller regions." },
   { id: "tem-diff", label: "TEM Diffraction", block: "structural", color: C.struct, Component: TEMDiffractionSection,
-    nextReason: "Structural techniques done! Next: surface and compositional analysis starting with XPS." },
+    nextReason: "Diffraction mode shows the reciprocal lattice. Switching the same TEM to imaging mode shows atoms, grains and defects in real space." },
+  { id: "tem-img", label: "TEM Imaging", block: "structural", color: C.micro, Component: TEMImagingSection,
+    nextReason: "Electron microscopes show structure. To find which elements sit at the surface and in what chemical state, we turn to XPS." },
 
   // Block 2: Surface & Composition
   { id: "xps", label: "XPS", block: "surface", color: C.surface, Component: XPSSection,
     nextReason: "XPS identifies elements by binding energy. Auger spectroscopy offers even better spatial resolution." },
   { id: "aes", label: "Auger (AES)", block: "surface", color: C.surface, Component: AESSection,
-    nextReason: "AES gives surface composition with nm resolution. For depth profiles, SIMS sputters layer by layer." },
+    nextReason: "AES reads the top 1-3 nm with a focused electron beam. SIMS reaches ppb sensitivity for some elements by sputtering the sample and weighing the ions it removes." },
   { id: "sims", label: "SIMS", block: "surface", color: C.surface, Component: SIMSSection,
     nextReason: "SIMS profiles depth composition. For quick elemental ID in the electron microscope, we use EDS." },
   { id: "eds", label: "EDS", block: "surface", color: C.surface, Component: EDSSection,
-    nextReason: "Surface and composition techniques covered! Moving on to spectroscopy for bonding and electronic structure." },
+    nextReason: "EDS reads X-rays that the sample emits. A synchrotron produces intense, tunable X-ray beams that can be sent into the sample, which opens up absorption spectroscopy." },
 
-  // Block 3: Spectroscopy
+  // Block 3: Synchrotron & Spectroscopy
+  { id: "synchrotron", label: "Synchrotron", block: "spectroscopy", color: C.adv, Component: SynchrotronSection,
+    nextReason: "Synchrotrons provide tunable X-rays. Scanning the energy across an absorption edge gives XANES and EXAFS, which reveal oxidation state and local bonding." },
   { id: "xanes", label: "XANES / EXAFS", block: "spectroscopy", color: C.spec, Component: XANESSection,
     nextReason: "X-ray absorption probes local bonding. Raman uses light scattering for vibrational fingerprints." },
   { id: "raman", label: "Raman", block: "spectroscopy", color: C.spec, Component: RamanSection,
@@ -8699,21 +8705,15 @@ const CHAR_SECTIONS = [
   { id: "pl", label: "Photoluminescence", block: "spectroscopy", color: C.spec, Component: PLSection,
     nextReason: "PL maps radiative recombination. UV-Vis measures optical absorption and extracts bandgaps." },
   { id: "uvvis", label: "UV-Vis / Tauc", block: "spectroscopy", color: C.spec, Component: UVVisSection,
-    nextReason: "Spectroscopy complete! Now for real-space imaging with microscopy techniques." },
+    nextReason: "Optical methods average over the light spot. Scanning probes move a sharp tip across the surface and map it at the nanometre scale, starting with AFM." },
 
-  // Block 4: Microscopy
-  { id: "sem", label: "SEM", block: "microscopy", color: C.micro, Component: SEMSection,
-    nextReason: "SEM images surfaces. For internal structure at atomic resolution, we need TEM." },
-  { id: "tem-img", label: "TEM Imaging", block: "microscopy", color: C.micro, Component: TEMImagingSection,
-    nextReason: "TEM reveals atomic structure. AFM maps topography without electrons, even in air or liquid." },
+  // Block 4: Scanning Probe Microscopy
   { id: "afm", label: "AFM", block: "microscopy", color: C.micro, Component: AFMSection,
     nextReason: "AFM feels the surface with a tip. STM uses quantum tunneling for true atomic resolution on conductors." },
   { id: "stm", label: "STM", block: "microscopy", color: C.micro, Component: STMSection,
-    nextReason: "All microscopy techniques covered! Finally: advanced and in-situ methods pushing the frontier." },
+    nextReason: "The methods so far look at a finished sample. In-situ TEM watches the sample change while it is heated, biased or exposed to gas." },
 
-  // Block 5: Advanced
-  { id: "synchrotron", label: "Synchrotron", block: "advanced", color: C.adv, Component: SynchrotronSection,
-    nextReason: "Synchrotrons provide the light. In-situ TEM uses it (and electrons) to watch reactions in real time." },
+  // Block 5: Advanced & In-situ
   { id: "insitu-tem", label: "In-situ TEM", block: "advanced", color: C.adv, Component: InSituTEMSection,
     nextReason: "In-situ TEM watches dynamics. Atom probe tomography maps composition in 3D, atom by atom." },
   { id: "apt", label: "Atom Probe (APT)", block: "advanced", color: C.adv, Component: APTSection,
