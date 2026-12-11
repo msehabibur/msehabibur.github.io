@@ -932,11 +932,11 @@ function BandSection() {
           <svg viewBox={`0 0 ${BW} 350`} style={{ display: "block", width: "100%", maxWidth: 480, margin: "0 auto" }}>
             <rect width={BW} height={350} fill={T.bg} rx={10} />
             <rect x={20} y={VBtop} width={BW - 72} height={68} rx={4} fill={tint(T.eo_valence, "22")} stroke={T.eo_valence} strokeWidth={1.5} />
-            <text x={32} y={VBtop + 22} fill={T.eo_valence} fontSize={13.5} fontWeight="500">Valence Band</text>
-            <text x={32} y={VBtop + 41} fill={T.muted} fontSize={11.5}>Te 5p character (bonding)</text>
+            <text x={(BW - 32) / 2} y={VBtop + 22} textAnchor="middle" fill={T.eo_valence} fontSize={13.5} fontWeight="500">Valence Band</text>
+            <text x={(BW - 32) / 2} y={VBtop + 41} textAnchor="middle" fill={T.muted} fontSize={11.5}>Te 5p character (bonding)</text>
             <rect x={20} y={24} width={BW - 72} height={62} rx={4} fill={tint(T.eo_cond, "11")} stroke={T.eo_cond} strokeWidth={1.5} />
-            <text x={32} y={48} fill={T.eo_cond} fontSize={13.5} fontWeight="500">Conduction Band</text>
-            <text x={32} y={68} fill={T.muted} fontSize={11.5}>Cd 5s* character (antibonding)</text>
+            <text x={(BW - 32) / 2} y={48} textAnchor="middle" fill={T.eo_cond} fontSize={13.5} fontWeight="500">Conduction Band</text>
+            <text x={(BW - 32) / 2} y={68} textAnchor="middle" fill={T.muted} fontSize={11.5}>Cd 5s* character (antibonding)</text>
             <rect x={20} y={CBbot} width={BW - 72} height={VBtop - CBbot} fill={T.bg} />
             <line x1={20} y1={(CBbot + VBtop) / 2} x2={BW - 52} y2={(CBbot + VBtop) / 2} stroke={T.border} strokeDasharray="4 4" />
             <text x={BW - 36} y={(CBbot + VBtop) / 2 + 4} fill={T.eo_gap} fontSize={12} fontWeight="500">Gap</text>
@@ -1218,10 +1218,10 @@ function DefectSection() {
         <svg viewBox="7 11 352 344" style={{ display: "block", width: "100%", maxWidth: 460, margin: "0 auto" }}>
           <rect width={380} height={355} fill={T.bg} rx={10} />
           <rect x={20} y={24} width={250} height={44} rx={4} fill={tint(T.eo_cond, "11")} stroke={T.eo_cond} strokeWidth={1.5} />
-          <text x={32} y={51} fill={T.eo_cond} fontSize={13.5} fontWeight="500">Conduction Band</text>
+          <text x={145} y={51} textAnchor="middle" fill={T.eo_cond} fontSize={13.5} fontWeight="500">Conduction Band</text>
           <rect x={20} y={VBtop} width={250} height={58} rx={4} fill={tint(T.eo_valence, "22")} stroke={T.eo_valence} strokeWidth={1.5} />
-          <text x={32} y={VBtop + 22} fill={T.eo_valence} fontSize={13.5} fontWeight="500">Valence Band</text>
-          <text x={32} y={VBtop + 42} fill={T.muted} fontSize={11.5}>Te 5p bonding states</text>
+          <text x={145} y={VBtop + 22} textAnchor="middle" fill={T.eo_valence} fontSize={13.5} fontWeight="500">Valence Band</text>
+          <text x={145} y={VBtop + 42} textAnchor="middle" fill={T.muted} fontSize={11.5}>Te 5p bonding states</text>
           <text x={326} y={148} fill={T.eo_gap} fontSize={13} fontWeight="500" textAnchor="middle">Gap</text>
           <text x={326} y={168} fill={T.muted} fontSize={12} textAnchor="middle">1.44 eV</text>
 
@@ -2096,12 +2096,12 @@ function RecombinationSection() {
           {/* Conduction band */}
           <rect x={20} y={24} width={286} height={44} rx={4}
             fill={tint(T.eo_cond, "11")} stroke={T.eo_cond} strokeWidth={1.5} />
-          <text x={32} y={51} fill={T.eo_cond} fontSize={13.5} fontWeight="500">Conduction Band</text>
+          <text x={163} y={51} textAnchor="middle" fill={T.eo_cond} fontSize={13.5} fontWeight="500">Conduction Band</text>
 
           {/* Valence band */}
           <rect x={20} y={244} width={286} height={44} rx={4}
             fill={tint(T.eo_valence, "22")} stroke={T.eo_valence} strokeWidth={1.5} />
-          <text x={32} y={271} fill={T.eo_valence} fontSize={13.5} fontWeight="500">Valence Band</text>
+          <text x={163} y={278} textAnchor="middle" fill={T.eo_valence} fontSize={13.5} fontWeight="500">Valence Band</text>
 
           {/* Gap label */}
           <line x1={322} y1={70} x2={322} y2={242} stroke={T.muted} strokeWidth={1} />

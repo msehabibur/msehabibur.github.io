@@ -6252,30 +6252,31 @@ function BandSection() {
  {/* Valence band */}
  <rect x={20} y={VBtop} width={W - 40} height={68} rx={4}
  fill={tint(T.eo_valence, "22")} stroke={T.eo_valence} strokeWidth={1.5} />
- <text x={30} y={VBtop + 18} fill={T.eo_valence} fontSize={12.5} fontWeight="500">Valence Band</text>
- <text x={30} y={VBtop + 35} fill={T.muted} fontSize={11.5}>All states filled with electrons</text>
- <text x={30} y={VBtop + 50} fill={T.muted} fontSize={11.5}>from Zn and Te atoms</text>
+ <text x={W / 2} y={VBtop + 18} textAnchor="middle" fill={T.eo_valence} fontSize={12.5} fontWeight="500">Valence Band</text>
+ <text x={W / 2} y={VBtop + 35} textAnchor="middle" fill={T.muted} fontSize={11.5}>All states filled with electrons</text>
+ <text x={W / 2} y={VBtop + 50} textAnchor="middle" fill={T.muted} fontSize={11.5}>from Zn and Te atoms</text>
 
  {/* Conduction band */}
  <rect x={20} y={38} width={W - 40} height={58} rx={4}
  fill={tint(T.eo_cond, "11")} stroke={T.eo_cond} strokeWidth={1.5} />
- <text x={30} y={56} fill={T.eo_cond} fontSize={12.5} fontWeight="500">Conduction Band</text>
- <text x={30} y={73} fill={T.muted} fontSize={12}>Empty in pure crystal</text>
- <text x={30} y={89} fill={T.muted} fontSize={12}>Free electrons here = conductivity</text>
+ <text x={W / 2} y={56} textAnchor="middle" fill={T.eo_cond} fontSize={12.5} fontWeight="500">Conduction Band</text>
+ <text x={W / 2} y={73} textAnchor="middle" fill={T.muted} fontSize={12}>Empty in pure crystal</text>
+ <text x={W / 2} y={89} textAnchor="middle" fill={T.muted} fontSize={12}>Free electrons here = conductivity</text>
 
  {/* Band gap */}
  <rect x={20} y={CBbot} width={W - 40} height={VBtop - CBbot} rx={0}
  fill={T.bg} />
- <line x1={20} y1={(CBbot + VBtop) / 2} x2={280} y2={(CBbot + VBtop) / 2}
+ <line x1={20} y1={(CBbot + VBtop) / 2} x2={W - 20} y2={(CBbot + VBtop) / 2}
  stroke={T.border} strokeDasharray="4 4" />
  {/* Gap label with arrow */}
- <line x1={W / 2 + 120} y1={CBbot + 2} x2={W / 2 + 120} y2={VBtop - 2}
+ <line x1={W / 2 + 120} y1={CBbot + 6} x2={W / 2 + 120} y2={VBtop - 6}
  stroke={T.eo_gap} strokeWidth={1.5} />
+ <path d={`M ${W / 2 + 120} ${CBbot} l -4 8 h 8 Z M ${W / 2 + 120} ${VBtop} l -4 -8 h 8 Z`} fill={T.eo_gap} />
 
  {/* Excited electrons */}
  {Array.from({ length: totalExcited }, (_, i) => {
  const isLight = i >= thermalExcited;
- const ex = 50 + i * 35;
+ const ex = W / 2 + (i - (totalExcited - 1) / 2) * 35;
  const eyStart = VBtop;
  const eyEnd = CBbot - 4;
  const progress = ((frame * 0.015 + i * 0.5) % 1);
@@ -6307,7 +6308,7 @@ function BandSection() {
  {/* Filled electrons in VB (dots) */}
  {Array.from({ length: 8 }, (_, i) => (
  <circle key={i}
- cx={35 + i * 33} cy={VBtop + 60}
+ cx={W / 2 + (i - 3.5) * 33} cy={VBtop + 60}
  r={4} fill={T.eo_valence} opacity={0.7} />
  ))}
  </svg>
@@ -11431,13 +11432,13 @@ function DefectSection() {
  {/* Valence band */}
  <rect x={20} y={VBtop} width={220} height={50} rx={4}
  fill={tint(T.eo_valence, "22")} stroke={T.eo_valence} strokeWidth={1.5} />
- <text x={30} y={VBtop + 22} fill={T.eo_valence} fontSize={12} fontWeight="500">Valence Band</text>
- <text x={30} y={VBtop + 38} fill={T.muted} fontSize={12}>fully occupied (from Zn+Te atoms)</text>
+ <text x={130} y={VBtop + 22} textAnchor="middle" fill={T.eo_valence} fontSize={12} fontWeight="500">Valence Band</text>
+ <text x={130} y={VBtop + 38} textAnchor="middle" fill={T.muted} fontSize={12}>fully occupied (from Zn+Te atoms)</text>
 
  {/* Conduction band */}
  <rect x={20} y={40} width={220} height={35} rx={4}
  fill={tint(T.eo_cond, "11")} stroke={T.eo_cond} strokeWidth={1.5} />
- <text x={30} y={60} fill={T.eo_cond} fontSize={12} fontWeight="500">Conduction Band</text>
+ <text x={130} y={60} textAnchor="middle" fill={T.eo_cond} fontSize={12} fontWeight="500">Conduction Band</text>
 
  {/* Gap label */}
  <text x={250} y={170} fill={T.eo_gap} fontSize={12} fontWeight="500">Gap</text>
