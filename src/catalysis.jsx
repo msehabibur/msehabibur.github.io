@@ -1,4 +1,4 @@
-import { useState, useMemo } from "react";
+import { useState, useMemo, useEffect } from "react";
 import { tint } from "./blogPalette.js";
 import ChapterShell from "./chapter_shell.jsx";
 import fx from "./fx.jsx";
@@ -15,19 +15,20 @@ const tst = (dG, temp) => ((KB_EV * temp) / H_EVS) * Math.exp(-dG / (KB_EV * tem
 const sci = (v, d = 1) => {
   if (!Number.isFinite(v) || v === 0) return "0";
   const e = Math.floor(Math.log10(Math.abs(v)));
-  if (e >= -2 && e <= 3) return v.toPrecision(d + 2).replace(/\.?0+$/, "");
+  if (e >= -2 && e <= 3) return String(Number(v.toPrecision(d + 2)));
   return <>{(v / 10 ** e).toFixed(d)} × 10<sup>{minus(e)}</sup></>;
 };
+const p2 = v => String(Number(v.toPrecision(2)));      // two significant figures, never in e-notation here
 const span = v => {     // a time in seconds, in everyday units
-  if (v < 1e-9) return `${(v * 1e12).toPrecision(2)} ps`;
-  if (v < 1e-6) return `${(v * 1e9).toPrecision(2)} ns`;
-  if (v < 1e-3) return `${(v * 1e6).toPrecision(2)} μs`;
-  if (v < 1) return `${(v * 1e3).toPrecision(2)} ms`;
-  if (v < 120) return `${v.toPrecision(2)} s`;
-  if (v < 7200) return `${(v / 60).toPrecision(2)} min`;
-  if (v < 172800) return `${(v / 3600).toPrecision(2)} h`;
-  if (v < 3.156e7 * 2) return `${(v / 86400).toPrecision(2)} days`;
-  if (v < 3.156e7 * 1e6) return `${(v / 3.156e7).toPrecision(2)} years`;
+  if (v < 1e-9) return `${p2(v * 1e12)} ps`;
+  if (v < 1e-6) return `${p2(v * 1e9)} ns`;
+  if (v < 1e-3) return `${p2(v * 1e6)} μs`;
+  if (v < 1) return `${p2(v * 1e3)} ms`;
+  if (v < 120) return `${p2(v)} s`;
+  if (v < 7200) return `${p2(v / 60)} min`;
+  if (v < 172800) return `${p2(v / 3600)} h`;
+  if (v < 3.156e7 * 2) return `${p2(v / 86400)} days`;
+  if (v < 3.156e7 * 1e6) return `${p2(v / 3.156e7)} years`;
   return "longer than a million years";
 };
 // smooth curve through stationary points [x, E]: flat at every point, cosine between them
@@ -1187,7 +1188,557 @@ function CatalysisDFTSection() {
 }
 
 /* ════════════════════════════════════════════════════════════════
-   14 — Electrocatalysis and the computational hydrogen electrode
+   14 — Nudged elastic band
+   ════════════════════════════════════════════════════════════════ */
+// Model energy surface for one atom moving in a plane. Energy in eV, distance in Å.
+const NEB_A = 0.7, NEB_B = 2.0, NEB_C = 0.8, NEB_T = 0.15;
+const nebV = (x, y) => NEB_A * (x * x - 1) ** 2 + NEB_B * (y - NEB_C * (1 - x * x)) ** 2 - NEB_T * x;
+const nebG = (x, y) => {
+  const u = y - NEB_C * (1 - x * x);
+  return [4 * NEB_A * x * (x * x - 1) + 4 * NEB_B * NEB_C * x * u - NEB_T, 2 * NEB_B * u];
+};
+// The stationary points lie on y = c(1 − x²), at the roots of 4A x³ − 4A x − t = 0.
+const nebRoot = x => {
+  for (let i = 0; i < 60; i++) x -= (4 * NEB_A * x ** 3 - 4 * NEB_A * x - NEB_T) / (12 * NEB_A * x * x - 4 * NEB_A);
+  return [x, NEB_C * (1 - x * x)];
+};
+const NEB_I = nebRoot(-1), NEB_S = nebRoot(0), NEB_F = nebRoot(1);
+const NEB_E0 = nebV(NEB_I[0], NEB_I[1]);
+const NEB_EA = nebV(NEB_S[0], NEB_S[1]) - NEB_E0;       // exact forward barrier
+const NEB_DE = nebV(NEB_F[0], NEB_F[1]) - NEB_E0;       // exact reaction energy
+const NEB_ALPHA = 0.025, NEB_MAXMOVE = 0.1, NEB_TOL = 0.01;   // step in Å per eV/Å, largest move in Å, force tolerance in eV/Å
+const nebLine = s => [NEB_I[0] + s * (NEB_F[0] - NEB_I[0]), NEB_I[1] + s * (NEB_F[1] - NEB_I[1])];
+const nebInit = n => Array.from({ length: n + 2 }, (_, i) => nebLine(i / (n + 1)));
+const NEB_LINE = Array.from({ length: 201 }, (_, i) => { const p = nebLine(i / 200); return [(i / 200) * Math.hypot(NEB_F[0] - NEB_I[0], NEB_F[1] - NEB_I[1]), nebV(p[0], p[1]) - NEB_E0]; });
+const NEB_LINE_MAX = Math.max(...NEB_LINE.map(p => p[1]));
+
+// Forces on every image. mode: "plain" = springs and true force without projection, "neb", "ci" = climbing image.
+function nebForces(R, k, mode) {
+  const E = R.map(r => nebV(r[0], r[1])), n = R.length;
+  let imax = 1;
+  for (let i = 1; i < n - 1; i++) if (E[i] > E[imax]) imax = i;
+  const D = R.map((r, i) => {
+    if (i === 0 || i === n - 1) return { F: [0, 0] };
+    const g = nebG(r[0], r[1]);
+    const a = [r[0] - R[i - 1][0], r[1] - R[i - 1][1]], b = [R[i + 1][0] - r[0], R[i + 1][1] - r[1]];
+    const da = Math.hypot(a[0], a[1]), db = Math.hypot(b[0], b[1]);
+    if (mode === "plain") return { g, F: [-g[0] + k * (b[0] - a[0]), -g[1] + k * (b[1] - a[1])] };
+    // tangent toward the higher neighbour; a weighted mix at an extremum of the band
+    let t;
+    if (E[i + 1] > E[i] && E[i] > E[i - 1]) t = b;
+    else if (E[i + 1] < E[i] && E[i] < E[i - 1]) t = a;
+    else {
+      const up = Math.abs(E[i + 1] - E[i]), dn = Math.abs(E[i - 1] - E[i]);
+      const hi = Math.max(up, dn), lo = Math.min(up, dn);
+      t = E[i + 1] > E[i - 1] ? [b[0] * hi + a[0] * lo, b[1] * hi + a[1] * lo] : [b[0] * lo + a[0] * hi, b[1] * lo + a[1] * hi];
+    }
+    const nt = Math.hypot(t[0], t[1]) || 1;
+    t = [t[0] / nt, t[1] / nt];
+    const gp = g[0] * t[0] + g[1] * t[1];                       // ∇V·τ
+    const perp = [-g[0] + gp * t[0], -g[1] + gp * t[1]];        // true force across the band
+    if (mode === "ci" && i === imax) return { g, t, gp, perp, fs: 0, da, db, F: [perp[0] + gp * t[0], perp[1] + gp * t[1]] };
+    const fs = k * (db - da);
+    return { g, t, gp, perp, fs, da, db, F: [perp[0] + fs * t[0], perp[1] + fs * t[1]] };
+  });
+  return { E, imax, D, fmax: Math.max(...D.map(d => Math.hypot(d.F[0], d.F[1]))) };
+}
+const nebMove = (R, D) => R.map((r, i) => {
+  let dx = NEB_ALPHA * D[i].F[0], dy = NEB_ALPHA * D[i].F[1];
+  const d = Math.hypot(dx, dy);
+  if (d > NEB_MAXMOVE) { dx *= NEB_MAXMOVE / d; dy *= NEB_MAXMOVE / d; }
+  return [r[0] + dx, r[1] + dy];
+});
+function nebRelax(n, k, mode, tol = 0.001, maxIt = 20000) {
+  let R = nebInit(n), it = 0, f = nebForces(R, k, mode);
+  while (f.fmax > tol && it < maxIt) { R = nebMove(R, f.D); f = nebForces(R, k, mode); it++; }
+  return { R, it, ...f };
+}
+const nebArc = R => R.reduce((acc, r, i) => { acc.push(i ? acc[i - 1] + Math.hypot(r[0] - R[i - 1][0], r[1] - R[i - 1][1]) : 0); return acc; }, []);
+let nebMepCache = null;
+const nebMep = () => {      // a dense climbing-image band stands in for the exact minimum-energy path
+  if (!nebMepCache) { const b = nebRelax(41, 5, "ci", 0.002); nebMepCache = { R: b.R, s: nebArc(b.R), E: b.E.map(e => e - NEB_E0) }; }
+  return nebMepCache;
+};
+const zf = (v, d = 3) => minus((Math.abs(v) < 0.5 * 10 ** -d ? 0 : v).toFixed(d));     // no “−0.000”
+const pair = (a, d = 3) => `(${zf(a[0], d)}, ${zf(a[1], d)})`;
+
+// Contour line of the surface at one energy, by marching squares on a grid.
+function nebContour(level, x0, x1, y0, y1, nx, ny, X, Y) {
+  const dx = (x1 - x0) / nx, dy = (y1 - y0) / ny;
+  const val = Array.from({ length: ny + 1 }, (_, j) => Array.from({ length: nx + 1 }, (_, i) => nebV(x0 + i * dx, y0 + j * dy) - NEB_E0 - level));
+  let d = "";
+  for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++) {
+    const a = val[j][i], b = val[j][i + 1], c = val[j + 1][i + 1], e = val[j + 1][i], pts = [];
+    if ((a < 0) !== (b < 0)) pts.push([x0 + (i + a / (a - b)) * dx, y0 + j * dy]);
+    if ((b < 0) !== (c < 0)) pts.push([x0 + (i + 1) * dx, y0 + (j + b / (b - c)) * dy]);
+    if ((e < 0) !== (c < 0)) pts.push([x0 + (i + e / (e - c)) * dx, y0 + (j + 1) * dy]);
+    if ((a < 0) !== (e < 0)) pts.push([x0 + i * dx, y0 + (j + a / (a - e)) * dy]);
+    for (let q = 0; q + 1 < pts.length; q += 2) d += `M${X(pts[q][0]).toFixed(1)},${Y(pts[q][1]).toFixed(1)}L${X(pts[q + 1][0]).toFixed(1)},${Y(pts[q + 1][1]).toFixed(1)}`;
+  }
+  return d;
+}
+const NEB_LEVELS = [-0.25, 0.25, 0.5, 0.75, 1, 1.25, 1.5, 1.75, 2, 2.5, 3, 4, 5];
+const NEB_MAP = { W: 560, H: 383, pad: { l: 52, r: 20, t: 34, b: 44 } };
+
+// The energy surface as shading and contour lines, with the plot axes. Children draw on top in data coordinates.
+function SurfaceMap({ x0, x1, y0, y1, clip, children }) {
+  const { W, H, pad } = NEB_MAP;
+  const pw = W - pad.l - pad.r, ph = H - pad.t - pad.b;
+  const ground = useMemo(() => {
+    const X = v => pad.l + ((v - x0) / (x1 - x0)) * pw, Y = v => pad.t + ph - ((v - y0) / (y1 - y0)) * ph;
+    const nx = 64, ny = 40, dx = (x1 - x0) / nx, dy = (y1 - y0) / ny, cells = [];
+    for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++) {
+      const e = nebV(x0 + (i + 0.5) * dx, y0 + (j + 0.5) * dy) - NEB_E0;
+      const o = 0.5 * Math.max(0, 1 - (e + 0.3) / 2.8) ** 1.6;
+      if (o > 0.004) cells.push(<rect key={`${i}-${j}`} x={X(x0 + i * dx)} y={Y(y0 + (j + 1) * dy)} width={pw / nx} height={ph / ny} fill={P.ac} fillOpacity={o.toFixed(3)} />);
+    }
+    return (
+      <g>
+        <g shapeRendering="crispEdges">{cells}</g>
+        {NEB_LEVELS.map(l => <path key={l} d={nebContour(l, x0, x1, y0, y1, 96, 60, X, Y)} fill="none" stroke={T.muted} strokeWidth={0.7} opacity={0.55} />)}
+      </g>
+    );
+  }, [x0, x1, y0, y1]);     // eslint-disable-line react-hooks/exhaustive-deps
+  return (
+    <Axes W={W} H={H} pad={pad} x0={x0} x1={x1} y0={y0} y1={y1} xLabel="x (Å)" yLabel="y (Å)">
+      {({ X, Y }) => (
+        <>
+          <clipPath id={clip}><rect x={pad.l} y={pad.t} width={pw} height={ph} /></clipPath>
+          <g clipPath={`url(#${clip})`}>{ground}</g>
+          {children({ X, Y })}
+        </>
+      )}
+    </Axes>
+  );
+}
+
+const NEB_MODES = [
+  { id: "plain", label: "Elastic band without nudging" },
+  { id: "neb", label: "Nudged elastic band" },
+  { id: "ci", label: "Climbing image" }
+];
+const NEB_MODE_TEXT = {
+  plain: "Without the projection the springs and the surface work against each other. Stiff springs pull the band straight across the bend, so it cuts the corner and the barrier comes out too high. Soft springs let the images slide down into the two valleys, and no image is left near the saddle. Try 10 and then 1 eV/Å².",
+  neb: "With the projection the images settle on the floor of the valley at even spacing, for any spring constant. The highest image is close to the saddle but usually beside it, so the barrier read from the band is a little too low.",
+  ci: "The highest image climbs along the band until it sits on the saddle point. The barrier from the band now agrees with the exact value for any number of images."
+};
+
+function NEBSection() {
+  const [mode, setMode] = useState("neb");
+  const [n, setN] = useState(7);
+  const [k, setK] = useState(5);
+  const [band, setBand] = useState(() => ({ R: nebInit(7), it: 0 }));
+  const [running, setRunning] = useState(false);
+
+  const f = nebForces(band.R, k, mode);
+  const done = f.fmax < NEB_TOL;
+  useEffect(() => {
+    if (!running) return undefined;
+    if (done) { setRunning(false); return undefined; }
+    const id = setInterval(() => setBand(b => {
+      let R = b.R, it = b.it;
+      for (let q = b.it < 60 ? 1 : b.it < 200 ? 3 : 8; q > 0; q--) {
+        const now = nebForces(R, k, mode);
+        if (now.fmax < NEB_TOL) break;
+        R = nebMove(R, now.D); it++;
+      }
+      return { R, it };
+    }), 60);
+    return () => clearInterval(id);
+  }, [running, done, k, mode]);
+
+  const restart = v => { setRunning(false); setBand({ R: nebInit(v), it: 0 }); };
+  const act = id => {
+    if (id === "run") setRunning(r => !r);
+    else if (id === "step") { setRunning(false); if (!done) setBand(b => ({ R: nebMove(b.R, nebForces(b.R, k, mode).D), it: b.it + 1 })); }
+    else restart(n);
+  };
+
+  const mep = nebMep();
+  const s = nebArc(band.R);
+  const rel = f.E.map(e => e - NEB_E0);
+  const barrier = rel[f.imax];
+  const table = useMemo(() => [3, 4, 5, 6, 8].map(m => ({ m, neb: nebRelax(m, 5, "neb"), ci: nebRelax(m, 5, "ci") })), []);
+  const PW = 560, PH = 300, ppad = { l: 62, r: 22, t: 44, b: 46 };
+  const SW = 560, SH = 226;
+  // force sketch: image i on a band that bends; the tangent points to image i + 1, 20° above the horizontal
+  const tx = Math.cos(Math.PI / 9), ty = -Math.sin(Math.PI / 9), ox = 270, oy = 108;
+  const along = d => [ox + d * tx, oy + d * ty], across = d => [ox + d * ty, oy - d * tx];
+  const fTip = [ox - 62 * tx + 78 * ty, oy - 62 * ty - 78 * tx];
+
+  return (
+    <div>
+      <Card color={P.main} title="The lowest pass between two valleys" formula="E_a = E(saddle point) − E(initial state)">
+        <Analogy>
+          A group of hikers wants the easiest route from one valley to the next. They walk in a line, tied together by a rope so that nobody falls behind. Each hiker steps sideways to lower ground, and the rope keeps them spread out along the route. When nobody can step lower, the line follows the valley floor up to the pass and down the other side. The hiker standing highest is at the pass.
+        </Analogy>
+        <Prose>
+          An elementary step takes the atoms from one energy minimum to another. Of all the routes between the two, the minimum-energy path is the one that stays on the valley floor: at every point of it the force points along the path and has no sideways part. Its highest point is a saddle point, a maximum along the path and a minimum in every other direction. The height of the saddle above the initial state is the barrier that enters transition state theory. An ordinary relaxation cannot find the saddle, because a relaxation runs downhill and ends in a minimum.
+        </Prose>
+        <Prose>
+          The nudged elastic band (NEB) method needs only the two end states. A chain of copies of the system, called images, is laid between them, usually by moving every atom along a straight line. Then all images are relaxed together. The figure runs the method on a model surface for one atom moving in a plane, with energies in eV and distances in Å. The straight line between the two minima crosses a ridge {NEB_LINE_MAX.toFixed(2)} eV high. The valley bends around the ridge and crosses a saddle of only {NEB_EA.toFixed(2)} eV.
+        </Prose>
+
+        <Chips color={P.main} value={mode} onChange={setMode} options={NEB_MODES} />
+        <svg viewBox={`0 0 ${NEB_MAP.W} ${NEB_MAP.H}`} style={figStyle(NEB_MAP.W)}>
+          <circle cx={112} cy={17} r={5} fill={P.op} stroke={T.panel} strokeWidth={1.2} />
+          <text x={122} y={21} fontSize={12.5} fill={T.ink}>images</text>
+          <line x1={190} y1={17} x2={216} y2={17} stroke={T.ink} strokeWidth={1.4} strokeDasharray="5 4" />
+          <text x={222} y={21} fontSize={12.5} fill={T.ink}>minimum-energy path</text>
+          <path d="M 378 12 l 10 10 M 388 12 l -10 10" stroke={P.warn} strokeWidth={2.2} />
+          <text x={396} y={21} fontSize={12.5} fill={T.ink}>saddle point</text>
+          <SurfaceMap x0={-1.6} x1={1.6} y0={-0.6} y1={1.4} clip="neb-map">
+            {({ X, Y }) => (
+              <>
+                <path d={path(mep.R.map(r => [X(r[0]), Y(r[1])]))} fill="none" stroke={T.ink} strokeWidth={1.3} strokeDasharray="5 4" opacity={0.75} />
+                <path d={`M ${X(NEB_S[0]) - 6} ${Y(NEB_S[1]) - 6} l 12 12 M ${X(NEB_S[0]) + 6} ${Y(NEB_S[1]) - 6} l -12 12`} stroke={P.warn} strokeWidth={2.4} />
+                <text x={X(NEB_I[0])} y={Y(NEB_I[1]) + 30} textAnchor="middle" fontSize={12.5} fill={T.ink} fontWeight={500}>initial state</text>
+                <text x={X(NEB_F[0])} y={Y(NEB_F[1]) + 30} textAnchor="middle" fontSize={12.5} fill={T.ink} fontWeight={500}>final state</text>
+                <path d={path(band.R.map(r => [X(r[0]), Y(r[1])]))} fill="none" stroke={P.op} strokeWidth={1.6} />
+                {band.R.map((r, i) => {
+                  const end = i === 0 || i === band.R.length - 1, top = mode === "ci" && i === f.imax;
+                  return <circle key={i} cx={X(r[0])} cy={Y(r[1])} r={top ? 7 : 5.5} fill={end ? T.ink : top ? P.warn : P.op} stroke={T.panel} strokeWidth={1.4} />;
+                })}
+              </>
+            )}
+          </SurfaceMap>
+        </svg>
+        <Chips color={P.op} value={running ? "run" : ""} onChange={act} options={[{ id: "run", label: running ? "Pause" : "Relax the band" }, { id: "step", label: "One step" }, { id: "reset", label: "Start again" }]} />
+
+        <svg viewBox={`0 0 ${PW} ${PH}`} style={figStyle(PW)}>
+          <line x1={74} y1={19} x2={100} y2={19} stroke={P.op} strokeWidth={1.8} />
+          <circle cx={87} cy={19} r={4.5} fill={P.op} stroke={T.panel} strokeWidth={1.2} />
+          <text x={106} y={23} fontSize={12.5} fill={T.ink}>band</text>
+          <line x1={160} y1={19} x2={186} y2={19} stroke={T.ink} strokeWidth={1.4} strokeDasharray="5 4" />
+          <text x={192} y={23} fontSize={12.5} fill={T.ink}>minimum-energy path</text>
+          <line x1={352} y1={19} x2={378} y2={19} stroke={P.stone} strokeWidth={1.6} strokeDasharray="2 3" />
+          <text x={384} y={23} fontSize={12.5} fill={T.ink}>straight-line start</text>
+          <Axes W={PW} H={PH} pad={ppad} x0={0} x1={3} y0={-0.5} y1={2} xLabel="distance along the band (Å)" yLabel="energy above the initial state (eV)">
+            {({ X, Y }) => (
+              <>
+                <line x1={X(0)} y1={Y(0)} x2={X(3)} y2={Y(0)} stroke={T.muted} strokeWidth={0.8} />
+                <path d={path(NEB_LINE.map(p => [X(p[0]), Y(p[1])]))} fill="none" stroke={P.stone} strokeWidth={1.6} strokeDasharray="2 3" />
+                <path d={path(mep.s.map((v, i) => [X(v), Y(mep.E[i])]))} fill="none" stroke={T.ink} strokeWidth={1.3} strokeDasharray="5 4" opacity={0.75} />
+                <line x1={X(0)} y1={Y(NEB_EA)} x2={X(3)} y2={Y(NEB_EA)} stroke={P.warn} strokeWidth={0.9} strokeDasharray="3 4" opacity={0.8} />
+                <text x={X(3) - 2} y={Y(NEB_EA) - 7} textAnchor="end" fontSize={12.5} fill={P.warn} fontWeight={500}>exact barrier {NEB_EA.toFixed(3)} eV</text>
+                <path d={path(s.map((v, i) => [X(Math.min(v, 3)), Y(Math.max(-0.5, Math.min(2, rel[i])))]))} fill="none" stroke={P.op} strokeWidth={1.8} />
+                {s.map((v, i) => <circle key={i} cx={X(Math.min(v, 3))} cy={Y(Math.max(-0.5, Math.min(2, rel[i])))} r={mode === "ci" && i === f.imax ? 6.5 : 5} fill={i === 0 || i === s.length - 1 ? T.ink : mode === "ci" && i === f.imax ? P.warn : P.op} stroke={T.panel} strokeWidth={1.3} />)}
+              </>
+            )}
+          </Axes>
+        </svg>
+
+        <div style={two}>
+          <div>
+            <SliderRow label="Images between the end states" value={n} min={3} max={11} step={1} onChange={v => { setN(v); restart(v); }} color={P.op} format={v => v.toFixed(0)} />
+            <SliderRow label="Spring constant k" value={k} min={0.5} max={10} step={0.5} onChange={setK} color={P.plum} unit=" eV/Å²" format={v => v.toFixed(1)} />
+          </div>
+          <div>
+            <CalcRow eq="steps taken" result={`${band.it}`} color={P.stone} />
+            <CalcRow eq="largest force" result={`${f.fmax.toFixed(3)} eV/Å`} color={done ? P.ok : P.heat} />
+            <CalcRow eq="barrier from the band" result={`${minus(barrier.toFixed(3))} eV`} color={P.op} />
+            <CalcRow eq="error in the barrier" result={`${zf(barrier - NEB_EA)} eV`} color={P.warn} />
+          </div>
+        </div>
+        <Note title={done ? "Converged." : "What to look for."}>
+          {NEB_MODE_TEXT[mode]} The run stops when the largest force is below {NEB_TOL} eV/Å. Changing the method or the spring constant keeps the band where it is, so a band relaxed with plain NEB can be continued with the climbing image.
+        </Note>
+      </Card>
+
+      <Card color={P.ac} title="What the nudge is" formula="F_i = F_{⊥} + F_s">
+        <Prose>
+          Two forces act on an image. The true force comes from the energy surface and pulls the image downhill. The spring force comes from its two neighbours and keeps the spacing even. Applied in full, they disturb each other. The part of the true force along the band drags the images down toward the two minima. The part of the spring force across the band pulls the band off the valley floor wherever the path bends. The nudge is a projection that removes these two parts. What remains is the true force across the band, which moves the band onto the minimum-energy path, and the spring force along the band, which spreads the images over it.
+        </Prose>
+        <svg viewBox={`0 0 ${SW} ${SH}`} style={figStyle(SW)}>
+          <line x1={along(175)[0]} y1={along(175)[1]} x2={along(215)[0]} y2={along(215)[1]} stroke={T.muted} strokeWidth={1} strokeDasharray="4 3" />
+          <path d={`M 170 205 L ${ox} ${oy} L ${along(175)[0]} ${along(175)[1]}`} fill="none" stroke={P.op} strokeWidth={1.6} />
+          <line x1={fTip[0]} y1={fTip[1]} x2={across(78)[0]} y2={across(78)[1]} stroke={T.muted} strokeWidth={0.8} strokeDasharray="2 3" />
+          <line x1={fTip[0]} y1={fTip[1]} x2={along(-62)[0]} y2={along(-62)[1]} stroke={T.muted} strokeWidth={0.8} strokeDasharray="2 3" />
+          <Arrow x1={ox} y1={oy} x2={along(-62)[0]} y2={along(-62)[1]} color={P.stone} width={1.8} dash="4 3" />
+          <Arrow x1={ox} y1={oy} x2={fTip[0]} y2={fTip[1]} color={T.ink} width={2.2} />
+          <Arrow x1={ox} y1={oy} x2={across(78)[0]} y2={across(78)[1]} color={P.ok} width={2.6} />
+          <Arrow x1={ox} y1={oy} x2={along(50)[0]} y2={along(50)[1]} color={P.plum} width={2.6} />
+          <circle cx={170} cy={205} r={7} fill={P.op} stroke={T.panel} strokeWidth={1.5} />
+          <circle cx={ox} cy={oy} r={8} fill={P.op} stroke={T.panel} strokeWidth={1.5} />
+          <circle cx={along(175)[0]} cy={along(175)[1]} r={7} fill={P.op} stroke={T.panel} strokeWidth={1.5} />
+          <text x={184} y={210} textAnchor="start" fontSize={12.5} fill={T.muted}>image i − 1</text>
+          <text x={ox + 4} y={oy + 28} textAnchor="middle" fontSize={12.5} fill={T.muted}>image i</text>
+          <text x={along(175)[0] + 12} y={along(175)[1] + 24} textAnchor="start" fontSize={12.5} fill={T.muted}>image i + 1</text>
+          <text x={along(215)[0] + 8} y={along(215)[1] + 3} textAnchor="start" fontSize={13} fill={T.muted}>τ</text>
+          <text x={fTip[0] - 8} y={fTip[1] - 4} textAnchor="end" fontSize={12.5} fill={T.ink} fontWeight={500}>true force −∇V</text>
+          <text x={across(78)[0] + 10} y={across(78)[1] - 6} textAnchor="start" fontSize={12.5} fill={P.ok} fontWeight={500}>kept: across the band</text>
+          <text x={along(-62)[0] - 8} y={along(-62)[1] + 18} textAnchor="end" fontSize={12.5} fill={P.stone} fontWeight={500}>removed: along the band</text>
+          <text x={along(50)[0] + 6} y={along(50)[1] + 24} textAnchor="start" fontSize={12.5} fill={P.plum} fontWeight={500}>kept: spring, along the band</text>
+        </svg>
+        <InfoRow label="Tangent" value="τ_i, the unit vector along the band at image i" />
+        <InfoRow label="True force" value="−∇V(R_i), from DFT or from a force field" />
+        <InfoRow label="True force across the band" value="F_{⊥} = −∇V(R_i) + (∇V(R_i)·τ_i) τ_i" />
+        <InfoRow label="Spring force along the band" value="F_s = k (|R_{i+1} − R_i| − |R_i − R_{i−1}|) τ_i" />
+        <InfoRow label="NEB force on image i" value="F_i = F_{⊥} + F_s" />
+        <div style={{ height: 12 }} />
+        <Prose>
+          The tangent is built from the neighbouring images. In the estimate that current codes use, it points from the image toward the neighbour with the higher energy. At a maximum or minimum of the band it is a mix of the two directions, weighted by the energy differences, so that it turns smoothly from one image to the next. An older estimate, the direction that bisects the two neighbours, could let a band with many images develop kinks.
+        </Prose>
+        <Note>
+          The NEB force is not the slope of any single energy function, because parts of two different forces were removed. An optimiser that compares energies or does a line search along the force therefore fails on a band. Optimisers that use only the force are needed, and this is the usual reason a first NEB run does not converge.
+        </Note>
+      </Card>
+
+      <Card color={P.op} title="The climbing image" formula="F_max = −∇V + 2 (∇V·τ) τ">
+        <Prose>
+          A converged band gives the path, but its images are evenly spaced and the saddle usually falls between two of them. The barrier read from the highest image is then too low. The climbing image removes this error at no extra cost. The highest image feels no springs, and the part of its true force along the band is reversed. It moves uphill along the band and downhill across it, and comes to rest on the saddle point. The band should first be relaxed part of the way with plain NEB, so that the tangent at the highest image is already a fair estimate of the path direction.
+        </Prose>
+        <div style={{ overflowX: "auto", marginBottom: 4 }}>
+          <table style={{ width: "100%", borderCollapse: "collapse", fontSize: 14, textAlign: "left" }}>
+            <thead>
+              <tr style={{ borderBottom: `2px solid ${tint(P.op, "40")}` }}>
+                {["Images", "NEB barrier (eV)", "Error (eV)", "Climbing-image barrier (eV)", "Error (eV)"].map((h, i) => <th key={i} style={{ padding: "8px 10px", textAlign: "left", color: P.op, fontWeight: 500, fontSize: 14 }}>{h}</th>)}
+              </tr>
+            </thead>
+            <tbody>
+              {table.map(r => {
+                const a = r.neb.E[r.neb.imax] - NEB_E0, b = r.ci.E[r.ci.imax] - NEB_E0;
+                return (
+                  <tr key={r.m} style={{ borderBottom: `1px solid ${tint(T.border, "66")}` }}>
+                    <td style={{ padding: "8px 10px", fontWeight: 500, color: T.ink }}>{r.m}</td>
+                    <td style={{ padding: "8px 10px", color: T.ink, fontFamily: "monospace" }}>{a.toFixed(3)}</td>
+                    <td style={{ padding: "8px 10px", color: P.warn, fontFamily: "monospace" }}>{zf(a - NEB_EA)}</td>
+                    <td style={{ padding: "8px 10px", color: T.ink, fontFamily: "monospace" }}>{b.toFixed(3)}</td>
+                    <td style={{ padding: "8px 10px", color: P.ok, fontFamily: "monospace" }}>{zf(b - NEB_EA)}</td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
+        </div>
+        <Note>
+          The table is computed on the model surface with a spring constant of 5 eV/Å² and a force tolerance of 0.001 eV/Å. The exact barrier is {NEB_EA.toFixed(3)} eV. Plain NEB is off by up to a few hundredths of an eV, and the error depends on where the images happen to fall. With the climbing image three images already give the exact value to within the tolerance. In DFT, where every image is a full calculation at every step, this is the reason to use few images with the climbing image.
+        </Note>
+      </Card>
+    </div>
+  );
+}
+
+/* ════════════════════════════════════════════════════════════════
+   15 — NEB worked example
+   ════════════════════════════════════════════════════════════════ */
+// Five images, k = 5 eV/Å², eight steps after the straight-line start: the snapshot the hand calculation uses.
+const NEB_EX = (() => {
+  let R = nebInit(5);
+  for (let q = 0; q < 8; q++) R = nebMove(R, nebForces(R, 5, "neb").D);
+  const f = nebForces(R, 5, "neb");
+  return { R, ...f, next: nebMove(R, f.D) };
+})();
+const NEB_STEPS = [
+  { id: "ends", label: "1. End states", title: "Relax the initial and the final state", text: "Both end states are relaxed with the settings of the production run. The band is attached to these two structures, so an error in either one carries into the whole path. The atoms must appear in the same order in both files, because the images are built by moving atom 1 to atom 1, atom 2 to atom 2, and so on.", rows: [["Same in both", "cell, number of atoms, order of atoms, fixed atoms"], ["Result", "the reaction energy of the step, E(final) − E(initial)"]] },
+  { id: "guess", label: "2. First path", title: "Interpolate the images", text: "The first guess moves every atom along a straight line between its two end positions. For a molecule that rotates or for atoms that swap places, a straight line can push atoms into each other. The image dependent pair potential (IDPP) method interpolates the distances between atoms and gives a first path that is closer to the final one and needs fewer steps.", rows: [["Linear", "simple; fine for a short hop of one atom"], ["IDPP", "avoids atoms that come too close in the first path"]] },
+  { id: "images", label: "3. Images and springs", title: "Choose how many images", text: "Every image is a full DFT calculation at every step, so the cost grows with the number of images. The VASP manual advises to use as few images as possible, even a single one at first, and to add more after that run has converged. The spring constant has little effect on a nudged band. The default in VASP is 5 eV/Å², and very stiff springs slow the convergence.", rows: [["Cost", "images × optimisation steps × one DFT force calculation"], ["Parallel run", "in VASP the number of cores is a multiple of the number of images"]] },
+  { id: "opt", label: "4. Optimiser", title: "Relax the band with a force-based optimiser", text: "Quick-min and FIRE are robust when the forces are large or noisy. L-BFGS and a force-based conjugate gradient are faster once the forces are accurate. The conjugate-gradient relaxation built into VASP (IBRION = 2) uses the energy and usually fails on a band.", rows: [["Far from the path", "quick-min or FIRE"], ["Close to the path", "L-BFGS, optimising all images together"]] },
+  { id: "climb", label: "5. Climbing image", title: "Send the highest image to the saddle", text: "After the band has relaxed part of the way, the climbing image is switched on and the run continues to the force tolerance. If it is switched on while the highest image is still far from the saddle, the images end up unevenly spaced on the two sides.", rows: [["Tolerance", "a largest force of 0.01 to 0.05 eV/Å in the VTST and ASE examples"], ["Result", "the highest image is the transition state structure"]] },
+  { id: "check", label: "6. Checks", title: "Confirm the transition state", text: "A vibrational calculation on the highest image should give exactly one imaginary frequency, with the atoms moving along the path. The same calculation gives the zero-point energy of the transition state, and with the frequencies of the initial state it corrects the barrier. A dip in the energy profile means the path crosses another minimum. The step is then two steps, and each gets its own band.", rows: [["One imaginary mode", "a first-order saddle point, as transition state theory assumes"], ["Corrected barrier", "E_a + ZPE(transition state) − ZPE(initial state)"]] }
+];
+const NEB_INCAR = [
+  ["IMAGES = 5", "five images, in the folders 01 to 05"],
+  ["SPRING = -5", "5 eV/Å²; the minus sign selects the nudged band"],
+  ["LCLIMB = .TRUE.", "climbing image (VTST code)"],
+  ["IBRION = 3", "with POTIM = 0 the VTST optimisers move the atoms"],
+  ["POTIM = 0", ""],
+  ["IOPT = 3", "quick-min; 1 is L-BFGS, 7 is FIRE"],
+  ["EDIFFG = -0.01", "stop when every force is below 0.01 eV/Å"],
+  ["NSW = 100", "largest number of steps"]
+];
+const NEB_ASE = `from ase import io
+from ase.mep import NEB
+from ase.optimize import FIRE
+
+a = io.read('initial.traj')
+b = io.read('final.traj')
+images = [a]
+for i in range(5):
+    images.append(a.copy())
+images.append(b)
+neb = NEB(images, climb=True)
+neb.interpolate(method='idpp')
+# one calculator per image
+for image in images[1:-1]:
+    image.calc = ...
+opt = FIRE(neb)
+opt.run(fmax=0.05)`;
+
+function NEBExampleSection() {
+  const [temp, setTemp] = useState(300);
+  const [step, setStep] = useState("ends");
+  const [code, setCode] = useState("vasp");
+
+  const { R, E, D, next } = NEB_EX;
+  const d = D[2], rel = E.map(e => e - NEB_E0);
+  const scale = 0.2;                         // Å drawn per eV/Å of force
+  const tip = v => [R[2][0] + v[0] * scale, R[2][1] + v[1] * scale];
+  const fin = useMemo(() => nebRelax(5, 5, "ci"), []);
+  const fr = fin.E.map(e => e - NEB_E0), top = fin.imax, last = fin.R.length - 1;
+  const eaF = fr[top], eaR = fr[top] - fr[last], dE = fr[last];
+  const plain = useMemo(() => { const b = nebRelax(5, 5, "neb"); return b.E[b.imax] - NEB_E0; }, []);
+  const kF = tst(eaF, temp), kR = tst(eaR, temp);
+  const S = NEB_STEPS.find(q => q.id === step);
+
+  return (
+    <div>
+      <Card color={P.main} title="One image, one step, by hand" formula="R_i(new) = R_i + α F_i">
+        <Analogy>
+          A recipe is easier to trust after cooking it once by hand. The same holds for an algorithm. This topic takes one image of a band and follows every number of one NEB step, then reads the barrier from the finished band and turns it into a rate.
+        </Analogy>
+        <Prose>
+          The band has five images between the end states of the model surface from the previous topic and a spring constant of 5 eV/Å². It started as a straight line and has taken eight steps. The figure shows the left half of the band, and the arrows are the forces on image 2, drawn at 0.2 Å for every eV/Å.
+        </Prose>
+        <svg viewBox={`0 0 ${NEB_MAP.W} ${NEB_MAP.H}`} style={figStyle(NEB_MAP.W)}>
+          <line x1={84} y1={17} x2={110} y2={17} stroke={T.ink} strokeWidth={2.2} />
+          <text x={116} y={21} fontSize={12.5} fill={T.ink}>true force</text>
+          <line x1={196} y1={17} x2={222} y2={17} stroke={P.ok} strokeWidth={2.6} />
+          <text x={228} y={21} fontSize={12.5} fill={T.ink}>across the band, kept</text>
+          <line x1={378} y1={17} x2={404} y2={17} stroke={P.stone} strokeWidth={1.8} strokeDasharray="4 3" />
+          <text x={410} y={21} fontSize={12.5} fill={T.ink}>along the band, removed</text>
+          <SurfaceMap x0={-1.1} x1={0.5} y0={-0.05} y1={0.95} clip="neb-zoom">
+            {({ X, Y }) => (
+              <>
+                <g clipPath="url(#neb-zoom)">
+                  <path d={path(R.map(r => [X(r[0]), Y(r[1])]))} fill="none" stroke={P.op} strokeWidth={1.6} />
+                  {R.map((r, i) => <circle key={i} cx={X(r[0])} cy={Y(r[1])} r={i === 2 ? 7 : 5.5} fill={i === 0 ? T.ink : P.op} stroke={T.panel} strokeWidth={1.4} />)}
+                </g>
+                <Arrow x1={X(R[2][0])} y1={Y(R[2][1])} x2={X(tip([d.gp * -d.t[0], d.gp * -d.t[1]])[0])} y2={Y(tip([d.gp * -d.t[0], d.gp * -d.t[1]])[1])} color={P.stone} width={1.8} dash="4 3" />
+                <Arrow x1={X(R[2][0])} y1={Y(R[2][1])} x2={X(tip([-d.g[0], -d.g[1]])[0])} y2={Y(tip([-d.g[0], -d.g[1]])[1])} color={T.ink} width={2.2} />
+                <Arrow x1={X(R[2][0])} y1={Y(R[2][1])} x2={X(tip(d.perp)[0])} y2={Y(tip(d.perp)[1])} color={P.ok} width={2.6} />
+                {[0, 1, 2, 3, 4].map(i => <text key={i} x={X(R[i][0]) + (i === 1 || i === 2 ? 12 : 0)} y={Y(R[i][1]) + (i === 1 || i === 2 ? 22 : -14)} textAnchor={i === 1 || i === 2 ? "start" : "middle"} fontSize={12.5} fill={T.ink} fontWeight={500}>{i === 0 ? "initial state" : `image ${i}`}</text>)}
+              </>
+            )}
+          </SurfaceMap>
+        </svg>
+
+        <div style={two}>
+          <div>
+            <div style={{ fontSize: 14.5, fontWeight: 500, color: P.main, margin: "2px 0 4px" }}>Positions (Å) and energies above the initial state</div>
+            <CalcRow eq={`image 1  R_1 = ${pair(R[1])}`} result={`${rel[1].toFixed(3)} eV`} color={P.stone} />
+            <CalcRow eq={`image 2  R_2 = ${pair(R[2])}`} result={`${rel[2].toFixed(3)} eV`} color={P.op} />
+            <CalcRow eq={`image 3  R_3 = ${pair(R[3])}`} result={`${rel[3].toFixed(3)} eV`} color={P.stone} />
+            <div style={{ fontSize: 14.5, fontWeight: 500, color: P.main, margin: "14px 0 4px" }}>Tangent</div>
+            <CalcRow eq="E_3 > E_2 > E_1, so τ points to image 3" result="uphill" color={P.stone} />
+            <CalcRow eq="τ = (R_3 − R_2) / |R_3 − R_2|" result={pair(d.t)} color={P.ac} />
+            <div style={{ fontSize: 14.5, fontWeight: 500, color: P.main, margin: "14px 0 4px" }}>True force (eV/Å)</div>
+            <CalcRow eq="−∇V(R_2)" result={pair([-d.g[0], -d.g[1]])} color={T.ink} />
+            <CalcRow eq="part along the band, (−∇V)·τ" result={minus((-d.gp).toFixed(3))} color={P.stone} />
+            <CalcRow eq="F_{⊥} = −∇V − ((−∇V)·τ) τ" result={pair(d.perp)} color={P.ok} />
+          </div>
+          <div>
+            <div style={{ fontSize: 14.5, fontWeight: 500, color: P.main, margin: "2px 0 4px" }}>Spring force</div>
+            <CalcRow eq="|R_2 − R_1|" result={`${d.da.toFixed(3)} Å`} color={P.stone} />
+            <CalcRow eq="|R_3 − R_2|" result={`${d.db.toFixed(3)} Å`} color={P.stone} />
+            <CalcRow eq={`F_s = 5 × (${d.db.toFixed(3)} − ${d.da.toFixed(3)})`} result={`${minus(d.fs.toFixed(3))} eV/Å`} color={P.plum} />
+            <CalcRow eq="F_s τ" result={pair([d.fs * d.t[0], d.fs * d.t[1]])} color={P.plum} />
+            <div style={{ fontSize: 14.5, fontWeight: 500, color: P.main, margin: "14px 0 4px" }}>NEB force and step</div>
+            <CalcRow eq="F_2 = F_{⊥} + F_s τ" result={pair(d.F)} color={P.op} />
+            <CalcRow eq="|F_2|" result={`${Math.hypot(d.F[0], d.F[1]).toFixed(3)} eV/Å`} color={P.op} />
+            <CalcRow eq={`step = ${NEB_ALPHA} Å²/eV × F_2`} result={`${pair([NEB_ALPHA * d.F[0], NEB_ALPHA * d.F[1]])} Å`} color={P.heat} />
+            <CalcRow eq="new R_2" result={pair(next[2])} color={P.main} />
+          </div>
+        </div>
+        <Note title="Reading the numbers.">
+          The true force on image 2 points toward the valley floor and also back toward the initial state. The part along the band, {minus((-d.gp).toFixed(2))} eV/Å, is removed, so the image is not dragged back down. The spring to image 1 is {(d.da - d.db).toFixed(3)} Å longer than the spring to image 3, so the net spring force pulls image 2 toward image 1 with {Math.abs(d.fs).toFixed(3)} eV/Å, a small correction next to the {Math.hypot(d.perp[0], d.perp[1]).toFixed(2)} eV/Å across the band. The step moves the image {(Math.hypot(d.F[0], d.F[1]) * NEB_ALPHA).toFixed(3)} Å, almost straight toward the valley floor. The same lines are evaluated for every image at every step. Here each step moves an image {NEB_ALPHA} Å for every eV/Å of force, which is the simplest optimiser; production codes use faster ones.
+        </Note>
+      </Card>
+
+      <Card color={P.heat} title="From the finished band to a barrier and a rate" formula="k = (k_B T / h) exp(−E_a / k_B T)">
+        <Prose>
+          With the climbing image the band converges in {fin.it} steps to a largest force below 0.001 eV/Å. The table lists the seven images with their energies above the initial state. Image {top} is the climbing image, and its position agrees with the exact saddle point at {pair(NEB_S)} Å.
+        </Prose>
+        <div style={{ overflowX: "auto", marginBottom: 12 }}>
+          <table style={{ width: "100%", borderCollapse: "collapse", fontSize: 14, textAlign: "left" }}>
+            <thead>
+              <tr style={{ borderBottom: `2px solid ${tint(P.heat, "40")}` }}>
+                {["Image", "Position (Å)", "E − E(0) (eV)"].map(h => <th key={h} style={{ padding: "8px 8px", textAlign: "left", color: P.heat, fontWeight: 500, fontSize: 14 }}>{h}</th>)}
+              </tr>
+            </thead>
+            <tbody>
+              {fin.R.map((r, i) => (
+                <tr key={i} style={{ borderBottom: `1px solid ${tint(T.border, "66")}`, background: i === top ? tint(P.heat, "10") : "transparent" }}>
+                  <td style={{ padding: "7px 8px", fontWeight: 500, color: T.ink, whiteSpace: "nowrap" }}>{i === 0 ? "0 initial" : i === last ? `${i} final` : i === top ? `${i} saddle` : i}</td>
+                  <td style={{ padding: "7px 8px", color: T.muted, fontFamily: "monospace", whiteSpace: "nowrap" }}>{pair(r)}</td>
+                  <td style={{ padding: "7px 8px", color: i === top ? P.heat : T.ink, fontWeight: i === top ? 500 : 400, fontFamily: "monospace", whiteSpace: "nowrap" }}>{zf(fr[i])}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+        <div style={two}>
+          <div>
+            <CalcRow eq={`forward, E(${top}) − E(0)`} result={`${eaF.toFixed(3)} eV`} color={P.heat} />
+            <CalcRow eq={`reverse, E(${top}) − E(${last})`} result={`${eaR.toFixed(3)} eV`} color={P.plum} />
+            <CalcRow eq={`ΔE = E(${last}) − E(0)`} result={`${minus(dE.toFixed(3))} eV`} color={P.ac} />
+            <CalcRow eq="exact barrier" result={`${NEB_EA.toFixed(3)} eV`} color={P.ok} />
+            <div style={{ marginTop: 12 }}>
+              <SliderRow label="Temperature" value={temp} min={200} max={1000} step={10} onChange={setTemp} color={P.heat} unit=" K" format={v => v.toFixed(0)} />
+            </div>
+          </div>
+          <div>
+            <CalcRow eq="k_B T" result={`${(KB_EV * temp).toFixed(4)} eV`} color={P.stone} />
+            <CalcRow eq="forward rate constant" result={<>{sci(kF)} s⁻¹</>} color={P.heat} />
+            <CalcRow eq="time between events" result={span(1 / kF)} color={P.heat} />
+            <CalcRow eq="reverse rate constant" result={<>{sci(kR)} s⁻¹</>} color={P.plum} />
+            <CalcRow eq="forward / reverse rate" result={sci(kF / kR)} color={P.ac} />
+            <CalcRow eq={`rate for ${NEB_LINE_MAX.toFixed(2)} eV`} result={<>{sci(tst(NEB_LINE_MAX, temp))} s⁻¹</>} color={P.stone} />
+          </div>
+        </div>
+        <Note>
+          The barrier sits in an exponent, so small errors matter. The straight-line guess of {NEB_LINE_MAX.toFixed(2)} eV would make the step {sci(kF / tst(NEB_LINE_MAX, temp), 0)} times slower than it is. Plain NEB with the same five images gives {plain.toFixed(3)} eV, which is {((eaF - plain) * 1000).toFixed(0)} meV too low and makes the rate {Math.exp((eaF - plain) / (KB_EV * temp)).toFixed(2)} times too high at this temperature. The prefactor k<sub>B</sub>T/h is the simple choice used throughout this chapter. Vibrational frequencies of the initial state and of the saddle point give a prefactor specific to the step.
+        </Note>
+      </Card>
+
+      <Card color={P.ac} title="The same calculation with DFT">
+        <Prose>
+          On a real surface every image is a slab with the adsorbate on it, the position R<sub>i</sub> holds the coordinates of all atoms, and the true force comes from a DFT calculation of that image. The algorithm is unchanged. The six stages below are the usual order of work.
+        </Prose>
+        <Chips color={P.ac} value={step} onChange={setStep} options={NEB_STEPS.map(q => ({ id: q.id, label: q.label }))} />
+        <div style={{ fontSize: 15.5, fontWeight: 500, color: P.ac, margin: "6px 0" }}>{S.title}</div>
+        <Prose>{S.text}</Prose>
+        {S.rows.map(([a, b]) => <InfoRow key={a} label={a} value={b} />)}
+
+        <div style={{ fontSize: 15.5, fontWeight: 500, color: P.ac, margin: "18px 0 2px" }}>Input for two common codes</div>
+        <Chips color={P.ac} value={code} onChange={setCode} options={[{ id: "vasp", label: "VASP with the VTST code" }, { id: "ase", label: "ASE (Python)" }]} />
+        {code === "vasp" ? (
+          <div style={{ ...mono, fontSize: 13.5, lineHeight: 1.6 }}>
+            {NEB_INCAR.map(([tag, note]) => (
+              <div key={tag} style={{ display: "flex", gap: 14, padding: "3px 0", textAlign: "left" }}>
+                <span style={{ flex: "0 0 148px", whiteSpace: "nowrap" }}>{tag}</span>
+                <span style={{ flex: 1, color: T.muted }}>{note}</span>
+              </div>
+            ))}
+            <div style={{ marginTop: 8, paddingTop: 8, borderTop: `1px solid ${T.border}`, color: T.muted, textAlign: "left" }}>Folders: 00 initial state, 01 to 05 images, 06 final state</div>
+          </div>
+        ) : (
+          <div style={{ ...mono, whiteSpace: "pre-wrap", fontSize: 13.5, lineHeight: 1.7 }}>{NEB_ASE}</div>
+        )}
+        <Note title="About the inputs.">
+          {code === "vasp"
+            ? "The tags follow the VASP manual and the documentation of the VTST code. Plain VASP runs a nudged band with IMAGES and SPRING and one of its own force-based optimisers (IBRION = 1 or 3). The climbing image and the IOPT optimisers belong to the VTST code."
+            : "The lines follow the example in the ASE documentation. ASE advises against quasi-Newton optimisers such as BFGS for a climbing image and names FIRE as a method that works. Its default spring constant is 0.1 eV/Å²."}
+        </Note>
+      </Card>
+
+      <Card color={P.stone} title="When a band does not converge">
+        <InfoRow label="Forces stay large" value="check that the optimiser uses only forces; an energy-based conjugate gradient fails on a band" />
+        <InfoRow label="Images bunch up or drift apart in the first steps" value="take a few cautious steepest-descent steps first, then switch to the faster optimiser" />
+        <InfoRow label="Slow convergence" value="springs that are too stiff; the default of 5 eV/Å² rarely needs a change" />
+        <InfoRow label="Uneven spacing around the saddle" value="the climbing image was switched on too early; relax with plain NEB first" />
+        <InfoRow label="Atoms cross the cell in the first path" value="the two end states list the atoms in a different order" />
+        <InfoRow label="All images slide in one direction" value="when every atom is free, the sum of the atomic positions has to be the same in all images" />
+        <Note>
+          A band relaxes to a minimum-energy path near its first guess. When a step can happen in more than one way, each way needs its own band with its own first path. The route with the lowest barrier is the one the reaction takes most often.
+        </Note>
+      </Card>
+    </div>
+  );
+}
+
+/* ════════════════════════════════════════════════════════════════
+   16 — Electrocatalysis and the computational hydrogen electrode
    ════════════════════════════════════════════════════════════════ */
 function ElectrocatalysisSection() {
   const [gH, setGH] = useState(0.3);
@@ -1268,7 +1819,7 @@ function ElectrocatalysisSection() {
 }
 
 /* ════════════════════════════════════════════════════════════════
-   15 — Big questions
+   17 — Big questions
    ════════════════════════════════════════════════════════════════ */
 const CAT_FAQ = [
   { q: "CQ1. Does a catalyst change how far a reaction can go?", a: [
@@ -1352,6 +1903,10 @@ const CAT_SECTIONS = [
   { id: "cats", block: "methanol", label: "CO₂ to Methanol: Catalysts & Pathways", Component: MethanolCatalystsSection,
     nextReason: "Reaction networks like this one are worked out largely by calculation. The next topic goes through how a catalytic reaction is computed." },
   { id: "dft", block: "compute", label: "Catalysis from DFT", Component: CatalysisDFTSection,
+    nextReason: "The barriers of step 3 come from the nudged elastic band method. The next topic shows how it works, on a surface small enough to follow by eye." },
+  { id: "neb", block: "compute", label: "Nudged Elastic Band", Component: NEBSection,
+    nextReason: "The next topic goes through the numbers: one image moved by hand, then the barrier and the rate read from the finished band." },
+  { id: "nebex", block: "compute", label: "NEB Barrier: Worked Example", Component: NEBExampleSection,
     nextReason: "So far heat and pressure drove the reaction. When the driving force is an electrode potential, the same energies are used in a slightly different way." },
   { id: "electro", block: "compute", label: "Electrocatalysis", Component: ElectrocatalysisSection,
     nextReason: "The last topic collects questions that come up often about catalysts and answers them briefly." },
