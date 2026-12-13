@@ -889,6 +889,23 @@ const SOFTWARE = [
       "Diffusion Pathway Simulator: NEB methods with MLFF acceleration for migration barrier mapping and ion transport prediction",
     ],
   },
+  {
+    name: "Independent Citation Report",
+    subtitle: "An Independent Citation Calculator for Google Scholar Profiles",
+    meta: "Rahman, Md Habibur · Web App, open source (2026)",
+    url: "https://msehabibur.github.io/hacking-citation/",
+    cta: "Open the citation calculator",
+    tags: [
+      { label: "Citation analysis", color: "#2b5c8a" },
+      { label: "OpenAlex and Crossref", color: "#2f6b3a" },
+    ],
+    features: [
+      "Counts the citations of a Google Scholar profile that share no author with the cited paper, with self-citations and coauthor citations left out",
+      "Reads the author list of every paper and every citing paper from OpenAlex and Crossref, in the browser",
+      "Shows the coauthors, research areas, keyword map and paper graph of the profile",
+      "Exports PDF, Excel and CSV reports and an evidence pack for tenure, grant and EB-1A, NIW or O-1 files",
+    ],
+  },
 ];
 
 const YEARS = [...new Set(PUBLICATIONS.map((p) => p.year))].sort((a, b) => Number(b) - Number(a));
