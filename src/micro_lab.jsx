@@ -18,6 +18,7 @@ import CdTeSolarCellModule from "./cdte_solar.jsx";
 import MaterialsSynthesisModule from "./materials_synthesis.jsx";
 import PhononsModule from "./phonons.jsx";
 import CatalysisModule from "./catalysis.jsx";
+import KmcModule from "./kmc.jsx";
 import SiSolarModule from "./si_solar.jsx";
 import MDMovieModule from "./md_movie.jsx";
 import AboutMeModule from "./about_me.jsx";
@@ -331,6 +332,39 @@ const CHAPTER_REFERENCES = {
     "Chanussot, L. et al. Open Catalyst 2020 (OC20) Dataset and Community Challenges. ACS Catal. 11, 6059 (2021)",
     "NIST Chemistry WebBook and Computational Chemistry Comparison and Benchmark Database. webbook.nist.gov, cccbdb.nist.gov",
     "VASP Wiki (Nudged elastic bands, IMAGES, SPRING, EDIFFG), VTST Tools documentation and ASE source (ase.mep.neb). vasp.at/wiki, theory.cm.utexas.edu/vtsttools, gitlab.com/ase/ase",
+  ],
+  kmc: [
+    "Voter, A.F. Introduction to the Kinetic Monte Carlo Method. In Radiation Effects in Solids, NATO Science Series 235, 1 (Springer, 2007)",
+    "Andersen, M., Panosetti, C. & Reuter, K. A Practical Guide to Surface Kinetic Monte Carlo Simulations. Front. Chem. 7, 202 (2019)",
+    "Jansen, A.P.J. An Introduction to Kinetic Monte Carlo Simulations of Surface Reactions. Lecture Notes in Physics 856 (Springer, 2012)",
+    "Bortz, A.B., Kalos, M.H. & Lebowitz, J.L. A New Algorithm for Monte Carlo Simulation of Ising Spin Systems. J. Comput. Phys. 17, 10 (1975)",
+    "Gillespie, D.T. A General Method for Numerically Simulating the Stochastic Time Evolution of Coupled Chemical Reactions. J. Comput. Phys. 22, 403 (1976)",
+    "Fichthorn, K.A. & Weinberg, W.H. Theoretical Foundations of Dynamical Monte Carlo Simulations. J. Chem. Phys. 95, 1090 (1991)",
+    "Metropolis, N., Rosenbluth, A.W., Rosenbluth, M.N., Teller, A.H. & Teller, E. Equation of State Calculations by Fast Computing Machines. J. Chem. Phys. 21, 1087 (1953)",
+    "Eyring, H. The Activated Complex in Chemical Reactions. J. Chem. Phys. 3, 107 (1935)",
+    "Vineyard, G.H. Frequency Factors and Isotope Effects in Solid State Rate Processes. J. Phys. Chem. Solids 3, 121 (1957)",
+    "Hänggi, P., Talkner, P. & Borkovec, M. Reaction-Rate Theory: Fifty Years after Kramers. Rev. Mod. Phys. 62, 251 (1990)",
+    "Henkelman, G., Uberuaga, B.P. & Jónsson, H. A Climbing Image Nudged Elastic Band Method for Finding Saddle Points and Minimum Energy Paths. J. Chem. Phys. 113, 9901 (2000)",
+    "Reuter, K. & Scheffler, M. First-Principles Kinetic Monte Carlo Simulations for Heterogeneous Catalysis: Application to the CO Oxidation at RuO₂(110). Phys. Rev. B 73, 045433 (2006)",
+    "Stamatakis, M. & Vlachos, D.G. Unraveling the Complexity of Catalytic Reactions via Kinetic Monte Carlo Simulation: Current Status and Frontiers. ACS Catal. 2, 2648 (2012)",
+    "Stegelmann, C., Andreasen, A. & Campbell, C.T. Degree of Rate Control: How Much the Energies of Intermediates and Transition States Control Rates. J. Am. Chem. Soc. 131, 8077 (2009)",
+    "Langmuir, I. The Adsorption of Gases on Plane Surfaces of Glass, Mica and Platinum. J. Am. Chem. Soc. 40, 1361 (1918)",
+    "Redhead, P.A. Thermal Desorption of Gases. Vacuum 12, 203 (1962)",
+    "Ziff, R.M., Gulari, E. & Barshad, Y. Kinetic Phase Transitions in an Irreversible Surface-Reaction Model. Phys. Rev. Lett. 56, 2553 (1986)",
+    "Ziff, R.M. & Brosilow, B.J. Investigation of the First-Order Phase Transition in the A–B₂ Reaction Model Using a Constant-Coverage Kinetic Ensemble. Phys. Rev. A 46, 4630 (1992)",
+    "Voigt, C.A. & Ziff, R.M. Epidemic Analysis of the Second-Order Transition in the Ziff-Gulari-Barshad Surface-Reaction Model. Phys. Rev. E 56, R6241 (1997)",
+    "Venables, J.A., Spiller, G.D.T. & Hanbücken, M. Nucleation and Growth of Thin Films. Rep. Prog. Phys. 47, 399 (1984)",
+    "Amar, J.G., Family, F. & Lam, P.-M. Dynamic Scaling of the Island-Size Distribution and Percolation in a Model of Submonolayer Molecular-Beam Epitaxy. Phys. Rev. B 50, 8781 (1994)",
+    "Brune, H. Microscopic View of Epitaxial Metal Growth: Nucleation and Aggregation. Surf. Sci. Rep. 31, 125 (1998)",
+    "Mo, Y.W., Kleiner, J., Webb, M.B. & Lagally, M.G. Activation Energy for Surface Diffusion of Si on Si(001): A Scanning-Tunneling-Microscopy Study. Phys. Rev. Lett. 66, 1998 (1991)",
+    "Chatterjee, A. & Voter, A.F. Accurate Acceleration of Kinetic Monte Carlo Simulations through the Modification of Rate Constants. J. Chem. Phys. 132, 194101 (2010)",
+    "Dybeck, E.C., Plaisance, C.P. & Neurock, M. Generalized Temporal Acceleration Scheme for Kinetic Monte Carlo Simulations of Surface Catalytic Processes by Scaling the Rates of Fast Reactions. J. Chem. Theory Comput. 13, 1525 (2017)",
+    "Henkelman, G. & Jónsson, H. Long Time Scale Kinetic Monte Carlo Simulations without Lattice Approximation and Predefined Event Table. J. Chem. Phys. 115, 9657 (2001)",
+    "Voter, A.F. Hyperdynamics: Accelerated Molecular Dynamics of Infrequent Events. Phys. Rev. Lett. 78, 3908 (1997)",
+    "Stamatakis, M. & Vlachos, D.G. A Graph-Theoretical Kinetic Monte Carlo Framework for On-Lattice Chemical Kinetics. J. Chem. Phys. 134, 214115 (2011)",
+    "Hoffmann, M.J., Matera, S. & Reuter, K. kmos: A Lattice Kinetic Monte Carlo Framework. Comput. Phys. Commun. 185, 2138 (2014)",
+    "Leetmaa, M. & Skorodumova, N.V. KMCLib: A General Framework for Lattice Kinetic Monte Carlo (KMC) Simulations. Comput. Phys. Commun. 185, 2340 (2014)",
+    "Chill, S.T. et al. EON: Software for Long Time Simulations of Atomic Scale Systems. Model. Simul. Mater. Sci. Eng. 22, 055002 (2014)",
   ],
   phonons: [
     "Born, M. & Huang, K. Dynamical Theory of Crystal Lattices. Oxford University Press (1954)",
@@ -21525,12 +21559,13 @@ const MODULE_TABS = [
   { id: "phonons",          chapter: 6,  label: "Phonons",                   color: T.eo_e, desc: "Lattice vibrations, dispersion, density of states, heat capacity and lattice thermal conductivity", topics: 19 },
   { id: "convexhull",       chapter: 7,  label: "Computational Phase Diagram", color: T.eo_e, desc: "Phase stability, convex hull, and chemical potential diagrams", topics: 12 },
   { id: "catalysis",        chapter: 8,  label: "Catalysis",                 color: T.eo_e, desc: "Adsorption, reaction rates, volcano plots, the d-band model and CO₂ hydrogenation to methanol", topics: 17 },
-  { id: "defectsemi",       chapter: 9,  label: "Defects in Semiconductors", color: T.eo_e, desc: "Point defect thermodynamics — formation energy, entropy, equilibrium concentrations, defect diagrams, and FNV correction", topics: 18 },
-  { id: "cdtesolar",        chapter: 10, label: "CdTe Solar Cell",           color: T.eo_e, desc: "CdTe device physics and defect engineering", topics: 15 },
-  { id: "sisolar",          chapter: 11, label: "Silicon Solar Cells",       color: T.eo_e, desc: "Absorption, doping, the p–n junction, recombination, passivation, efficiency limits and degradation of crystalline silicon cells", topics: 16 },
-  { id: "forcefield",       chapter: 12, label: "Force Fields",              color: T.eo_e, desc: "Classical and machine-learned interatomic potentials — from harmonic bonds to ReaxFF and EAM", topics: 12 },
-  { id: "pipeline",         chapter: 13, label: "MLFF Pipeline",             color: T.eo_e, desc: "DefectNet force field: graph neural network step by step", topics: 14 },
-  { id: "mlintro",          chapter: 14, label: "Introduction to ML",        color: T.eo_e, desc: "Machine learning foundations, algorithms, neural networks, and applications in materials science", topics: 20 },
+  { id: "kmc",              chapter: 9,  label: "Kinetic Monte Carlo",       color: T.eo_e, desc: "Rates from transition state theory, random waiting times, the BKL algorithm, and lattice simulations of diffusion, desorption, CO oxidation and film growth", topics: 14 },
+  { id: "defectsemi",       chapter: 10, label: "Defects in Semiconductors", color: T.eo_e, desc: "Point defect thermodynamics — formation energy, entropy, equilibrium concentrations, defect diagrams, and FNV correction", topics: 18 },
+  { id: "cdtesolar",        chapter: 11, label: "CdTe Solar Cell",           color: T.eo_e, desc: "CdTe device physics and defect engineering", topics: 15 },
+  { id: "sisolar",          chapter: 12, label: "Silicon Solar Cells",       color: T.eo_e, desc: "Absorption, doping, the p–n junction, recombination, passivation, efficiency limits and degradation of crystalline silicon cells", topics: 16 },
+  { id: "forcefield",       chapter: 13, label: "Force Fields",              color: T.eo_e, desc: "Classical and machine-learned interatomic potentials — from harmonic bonds to ReaxFF and EAM", topics: 12 },
+  { id: "pipeline",         chapter: 14, label: "MLFF Pipeline",             color: T.eo_e, desc: "DefectNet force field: graph neural network step by step", topics: 14 },
+  { id: "mlintro",          chapter: 15, label: "Introduction to ML",        color: T.eo_e, desc: "Machine learning foundations, algorithms, neural networks, and applications in materials science", topics: 20 },
 ];
 
 // ═══════════════════════════════════════════════════════════════════════════
@@ -21689,6 +21724,7 @@ export default function MicroLab({ initialModule = null, blogMode = false }) {
       {module === "synthesis" && <MaterialsSynthesisModule references={CHAPTER_REFERENCES["synthesis"] || []} />}
       {module === "phonons" && <ErrorBoundary><PhononsModule references={CHAPTER_REFERENCES["phonons"] || []} /></ErrorBoundary>}
       {module === "catalysis" && <ErrorBoundary><CatalysisModule references={CHAPTER_REFERENCES["catalysis"] || []} /></ErrorBoundary>}
+      {module === "kmc" && <ErrorBoundary><KmcModule references={CHAPTER_REFERENCES["kmc"] || []} /></ErrorBoundary>}
 
       <footer className="cs-credit">
         Developed by Habibur Rahman · Lawrence Berkeley National Laboratory ·{" "}

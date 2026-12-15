@@ -87,8 +87,16 @@ const BLOG_CHAPTERS = [
     scope: "Surface reactions & catalyst design",
   },
   {
-    id: "defectsemi",
+    id: "kmc",
     chapter: 9,
+    label: "Kinetic Monte Carlo",
+    category: "simulation",
+    desc: "Rare-event simulation from transition state theory and random waiting times to the BKL algorithm, with lattice models of diffusion, adsorption, desorption, CO oxidation and thin-film growth that run in the browser.",
+    scope: "Rare events & long time scales",
+  },
+  {
+    id: "defectsemi",
+    chapter: 10,
     label: "Defects in Semiconductors",
     category: "semiconductors",
     desc: "Point defect thermodynamics: formation energy, charge transition levels, equilibrium concentrations, and FNV correction.",
@@ -96,7 +104,7 @@ const BLOG_CHAPTERS = [
   },
   {
     id: "cdtesolar",
-    chapter: 10,
+    chapter: 11,
     label: "CdTe Solar Cell",
     category: "semiconductors",
     desc: "CdTe device physics, defect engineering, and thin-film photovoltaic performance optimization.",
@@ -104,7 +112,7 @@ const BLOG_CHAPTERS = [
   },
   {
     id: "sisolar",
-    chapter: 11,
+    chapter: 12,
     label: "Silicon Solar Cells",
     category: "semiconductors",
     desc: "Crystalline silicon photovoltaics from light absorption, doping and the p–n junction to recombination, surface passivation, efficiency limits, cell designs and degradation.",
@@ -112,7 +120,7 @@ const BLOG_CHAPTERS = [
   },
   {
     id: "forcefield",
-    chapter: 12,
+    chapter: 13,
     label: "Force Fields",
     category: "simulation",
     desc: "Classical and machine-learned interatomic potentials from harmonic bonds to ReaxFF and EAM.",
@@ -120,7 +128,7 @@ const BLOG_CHAPTERS = [
   },
   {
     id: "pipeline",
-    chapter: 13,
+    chapter: 14,
     label: "MLFF Pipeline",
     category: "ml_ai",
     desc: "DefectNet force field: graph neural network architecture, active training, and deployment.",
@@ -128,7 +136,7 @@ const BLOG_CHAPTERS = [
   },
   {
     id: "mlintro",
-    chapter: 14,
+    chapter: 15,
     label: "Introduction to ML",
     category: "ml_ai",
     desc: "Machine learning foundations, supervised algorithms, neural networks, and applications in materials science.",
