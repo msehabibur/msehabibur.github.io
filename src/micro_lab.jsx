@@ -19,6 +19,7 @@ import MaterialsSynthesisModule from "./materials_synthesis.jsx";
 import PhononsModule from "./phonons.jsx";
 import CatalysisModule from "./catalysis.jsx";
 import KmcModule from "./kmc.jsx";
+import BatteryModule from "./battery.jsx";
 import SiSolarModule from "./si_solar.jsx";
 import MDMovieModule from "./md_movie.jsx";
 import AboutMeModule from "./about_me.jsx";
@@ -365,6 +366,47 @@ const CHAPTER_REFERENCES = {
     "Hoffmann, M.J., Matera, S. & Reuter, K. kmos: A Lattice Kinetic Monte Carlo Framework. Comput. Phys. Commun. 185, 2138 (2014)",
     "Leetmaa, M. & Skorodumova, N.V. KMCLib: A General Framework for Lattice Kinetic Monte Carlo (KMC) Simulations. Comput. Phys. Commun. 185, 2340 (2014)",
     "Chill, S.T. et al. EON: Software for Long Time Simulations of Atomic Scale Systems. Model. Simul. Mater. Sci. Eng. 22, 055002 (2014)",
+  ],
+  battery: [
+    "Goodenough, J.B. & Park, K.-S. The Li-Ion Rechargeable Battery: A Perspective. J. Am. Chem. Soc. 135, 1167 (2013)",
+    "Dahn, J.R. Phase Diagram of LixC6. Phys. Rev. B 44, 9170 (1991)",
+    "Mizushima, K., Jones, P.C., Wiseman, P.J. & Goodenough, J.B. LixCoO2 (0 < x ≤ 1): A New Cathode Material for Batteries of High Energy Density. Mater. Res. Bull. 15, 783 (1980)",
+    "Tarascon, J.M. & Guyomard, D. Li Metal-Free Rechargeable Batteries Based on Li1+xMn2O4 Cathodes (0 ≤ x ≤ 1) and Carbon Anodes. J. Electrochem. Soc. 138, 2864 (1991)",
+    "Padhi, A.K., Nanjundaswamy, K.S. & Goodenough, J.B. Phospho-olivines as Positive-Electrode Materials for Rechargeable Lithium Batteries. J. Electrochem. Soc. 144, 1188 (1997)",
+    "Peled, E. The Electrochemical Behavior of Alkali and Alkaline Earth Metals in Nonaqueous Battery Systems: The Solid Electrolyte Interphase Model. J. Electrochem. Soc. 126, 2047 (1979)",
+    "Whittingham, M.S. Electrical Energy Storage and Intercalation Chemistry. Science 192, 1126 (1976)",
+    "Yoshino, A. The Birth of the Lithium-Ion Battery. Angew. Chem. Int. Ed. 51, 5798 (2012)",
+    "Goodenough, J.B. & Kim, Y. Challenges for Rechargeable Li Batteries. Chem. Mater. 22, 587 (2010)",
+    "Aydinol, M.K., Kohan, A.F., Ceder, G., Cho, K. & Joannopoulos, J. Ab Initio Study of Lithium Intercalation in Metal Oxides and Metal Dichalcogenides. Phys. Rev. B 56, 1354 (1997)",
+    "Zhou, F., Cococcioni, M., Marianetti, C.A., Morgan, D. & Ceder, G. First-Principles Prediction of Redox Potentials in Transition-Metal Compounds with LDA+U. Phys. Rev. B 70, 235121 (2004)",
+    "Ceder, G., Chiang, Y.-M., Sadoway, D.R., Aydinol, M.K., Jang, Y.-I. & Huang, B. Identification of Cathode Materials for Lithium Batteries Guided by First-Principles Calculations. Nature 392, 694 (1998)",
+    "Obrovac, M.N. & Christensen, L. Structural Changes in Silicon Anodes during Lithium Insertion/Extraction. Electrochem. Solid-State Lett. 7, A93 (2004)",
+    "Reimers, J.N. & Dahn, J.R. Electrochemical and In Situ X-Ray Diffraction Studies of Lithium Intercalation in LixCoO2. J. Electrochem. Soc. 139, 2091 (1992)",
+    "Bai, P., Cogswell, D.A. & Bazant, M.Z. Suppression of Phase Separation in LiFePO4 Nanoparticles During Battery Discharge. Nano Lett. 11, 4890 (2011)",
+    "Wolverton, C. & Zunger, A. First-Principles Prediction of Vacancy Order-Disorder and Intercalation Battery Voltages in LixCoO2. Phys. Rev. Lett. 81, 606 (1998)",
+    "Van der Ven, A., Aydinol, M.K., Ceder, G., Kresse, G. & Hafner, J. First-Principles Investigation of Phase Stability in LixCoO2. Phys. Rev. B 58, 2975 (1998)",
+    "Urban, A., Seo, D.-H. & Ceder, G. Computational Understanding of Li-Ion Batteries. npj Comput. Mater. 2, 16002 (2016)",
+    "Henkelman, G., Uberuaga, B.P. & Jónsson, H. A Climbing Image Nudged Elastic Band Method for Finding Saddle Points and Minimum Energy Paths. J. Chem. Phys. 113, 9901 (2000)",
+    "Malik, R., Burch, D., Bazant, M. & Ceder, G. Particle Size Dependence of the Ionic Diffusivity. Nano Lett. 10, 4123 (2010)",
+    "Van der Ven, A., Ceder, G., Asta, M. & Tepesch, P.D. First-Principles Theory of Ionic Diffusion with Nondilute Carriers. Phys. Rev. B 64, 184307 (2001)",
+    "He, X., Zhu, Y., Epstein, A. & Mo, Y. Statistical Variances of Diffusional Properties from Ab Initio Molecular Dynamics Simulations. npj Comput. Mater. 4, 18 (2018)",
+    "Weppner, W. & Huggins, R.A. Determination of the Kinetic Parameters of Mixed-Conducting Electrodes and Application to the System Li3Sb. J. Electrochem. Soc. 124, 1569 (1977)",
+    "Mo, Y., Ong, S.P. & Ceder, G. First Principles Study of the Li10GeP2S12 Lithium Super Ionic Conductor Material. Chem. Mater. 24, 15 (2012)",
+    "Deng, Z., Zhu, Z., Chu, I.-H. & Ong, S.P. Data-Driven First-Principles Methods for the Study and Design of Alkali Superionic Conductors. Chem. Mater. 29, 281 (2017)",
+    "Murch, G. The Haven Ratio in Fast Ionic Conductors. Solid State Ionics 7, 177 (1982)",
+    "Wang, Y., Richards, W.D., Ong, S.P., Miara, L.J., Kim, J.C., Mo, Y. & Ceder, G. Design Principles for Solid-State Lithium Superionic Conductors. Nat. Mater. 14, 1026 (2015)",
+    "Kamaya, N., Homma, K., Yamakawa, Y., Hirayama, M., Kanno, R., Yonemura, M., Kamiyama, T., Kato, Y., Hama, S., Kawamoto, K. & Mitsui, A. A Lithium Superionic Conductor. Nat. Mater. 10, 682 (2011)",
+    "Van der Ven, A. & Ceder, G. Lithium Diffusion in Layered LixCoO2. Electrochem. Solid-State Lett. 3, 301 (2000)",
+    "Islam, M.S., Driscoll, D.J., Fisher, C.A.J. & Slater, P.R. Atomic-Scale Investigation of Defects, Dopants, and Lithium Transport in the LiFePO4 Olivine-Type Battery Material. Chem. Mater. 17, 5085 (2005)",
+    "Nishimura, S., Kobayashi, G., Ohoyama, K., Kanno, R., Yashima, M. & Yamada, A. Experimental Visualization of Lithium Diffusion in LixFePO4. Nat. Mater. 7, 707 (2008)",
+    "Morgan, D., Van der Ven, A. & Ceder, G. Li Conductivity in LixMPO4 (M = Mn, Fe, Co, Ni) Olivine Materials. Electrochem. Solid-State Lett. 7, A30 (2004)",
+    "Kang, K., Meng, Y.S., Bréger, J., Grey, C.P. & Ceder, G. Electrodes with High Power and High Capacity for Rechargeable Lithium Batteries. Science 311, 977 (2006)",
+    "Thangadurai, V., Narayanan, S. & Pinzaru, D. Garnet-Type Solid-State Fast Li Ion Conductors for Li Batteries: Critical Review. Chem. Soc. Rev. 43, 4714 (2014)",
+    "He, X., Zhu, Y. & Mo, Y. Origin of Fast Ion Diffusion in Super-Ionic Conductors. Nat. Commun. 8, 15893 (2017)",
+    "Bachman, J.C., Muy, S., Grimaud, A., Chang, H.-H., Pour, N., Lux, S.F., Paschos, O., Maglia, F., Lupart, S., Lamp, P., Giordano, L. & Shao-Horn, Y. Inorganic Solid-State Electrolytes for Lithium Batteries: Mechanisms and Properties Governing Ion Conduction. Chem. Rev. 116, 140 (2016)",
+    "Pinson, M.B. & Bazant, M.Z. Theory of SEI Formation in Rechargeable Batteries: Capacity Fade, Accelerated Aging and Lifetime Prediction. J. Electrochem. Soc. 160, A243 (2013)",
+    "Birkl, C.R., Roberts, M.R., McTurk, E., Bruce, P.G. & Howey, D.A. Degradation Diagnostics for Lithium Ion Cells. J. Power Sources 341, 373 (2017)",
+    "Doyle, M., Fuller, T.F. & Newman, J. Modeling of Galvanostatic Charge and Discharge of the Lithium/Polymer/Insertion Cell. J. Electrochem. Soc. 140, 1526 (1993)"
   ],
   phonons: [
     "Born, M. & Huang, K. Dynamical Theory of Crystal Lattices. Oxford University Press (1954)",
@@ -21560,12 +21602,13 @@ const MODULE_TABS = [
   { id: "convexhull",       chapter: 7,  label: "Computational Phase Diagram", color: T.eo_e, desc: "Phase stability, convex hull, and chemical potential diagrams", topics: 12 },
   { id: "catalysis",        chapter: 8,  label: "Catalysis",                 color: T.eo_e, desc: "Adsorption, reaction rates, volcano plots, the d-band model and CO₂ hydrogenation to methanol", topics: 17 },
   { id: "kmc",              chapter: 9,  label: "Kinetic Monte Carlo",       color: T.eo_e, desc: "Rates from transition state theory, random waiting times, the BKL algorithm, and lattice simulations of diffusion, desorption, CO oxidation and film growth", topics: 14 },
-  { id: "defectsemi",       chapter: 10, label: "Defects in Semiconductors", color: T.eo_e, desc: "Point defect thermodynamics — formation energy, entropy, equilibrium concentrations, defect diagrams, and FNV correction", topics: 18 },
-  { id: "cdtesolar",        chapter: 11, label: "CdTe Solar Cell",           color: T.eo_e, desc: "CdTe device physics and defect engineering", topics: 15 },
-  { id: "sisolar",          chapter: 12, label: "Silicon Solar Cells",       color: T.eo_e, desc: "Absorption, doping, the p–n junction, recombination, passivation, efficiency limits and degradation of crystalline silicon cells", topics: 16 },
-  { id: "forcefield",       chapter: 13, label: "Force Fields",              color: T.eo_e, desc: "Classical and machine-learned interatomic potentials — from harmonic bonds to ReaxFF and EAM", topics: 12 },
-  { id: "pipeline",         chapter: 14, label: "MLFF Pipeline",             color: T.eo_e, desc: "DefectNet force field: graph neural network step by step", topics: 14 },
-  { id: "mlintro",          chapter: 15, label: "Introduction to ML",        color: T.eo_e, desc: "Machine learning foundations, algorithms, neural networks, and applications in materials science", topics: 20 },
+  { id: "battery",          chapter: 10, label: "Batteries & Ion Diffusion", color: T.eo_e, desc: "How a lithium-ion cell works, voltage and capacity, voltage profiles, ion hopping, diffusion from MD and lattice models, electrode and electrolyte materials, and ageing", topics: 14 },
+  { id: "defectsemi",       chapter: 11, label: "Defects in Semiconductors", color: T.eo_e, desc: "Point defect thermodynamics — formation energy, entropy, equilibrium concentrations, defect diagrams, and FNV correction", topics: 18 },
+  { id: "cdtesolar",        chapter: 12, label: "CdTe Solar Cell",           color: T.eo_e, desc: "CdTe device physics and defect engineering", topics: 15 },
+  { id: "sisolar",          chapter: 13, label: "Silicon Solar Cells",       color: T.eo_e, desc: "Absorption, doping, the p–n junction, recombination, passivation, efficiency limits and degradation of crystalline silicon cells", topics: 16 },
+  { id: "forcefield",       chapter: 14, label: "Force Fields",              color: T.eo_e, desc: "Classical and machine-learned interatomic potentials — from harmonic bonds to ReaxFF and EAM", topics: 12 },
+  { id: "pipeline",         chapter: 15, label: "MLFF Pipeline",             color: T.eo_e, desc: "DefectNet force field: graph neural network step by step", topics: 14 },
+  { id: "mlintro",          chapter: 16, label: "Introduction to ML",        color: T.eo_e, desc: "Machine learning foundations, algorithms, neural networks, and applications in materials science", topics: 20 },
 ];
 
 // ═══════════════════════════════════════════════════════════════════════════
@@ -21725,6 +21768,7 @@ export default function MicroLab({ initialModule = null, blogMode = false }) {
       {module === "phonons" && <ErrorBoundary><PhononsModule references={CHAPTER_REFERENCES["phonons"] || []} /></ErrorBoundary>}
       {module === "catalysis" && <ErrorBoundary><CatalysisModule references={CHAPTER_REFERENCES["catalysis"] || []} /></ErrorBoundary>}
       {module === "kmc" && <ErrorBoundary><KmcModule references={CHAPTER_REFERENCES["kmc"] || []} /></ErrorBoundary>}
+      {module === "battery" && <ErrorBoundary><BatteryModule references={CHAPTER_REFERENCES["battery"] || []} /></ErrorBoundary>}
 
       <footer className="cs-credit">
         Developed by Habibur Rahman · Lawrence Berkeley National Laboratory ·{" "}
