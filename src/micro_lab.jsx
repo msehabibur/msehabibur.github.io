@@ -18,6 +18,7 @@ import CdTeSolarCellModule from "./cdte_solar.jsx";
 import MaterialsSynthesisModule from "./materials_synthesis.jsx";
 import PhononsModule from "./phonons.jsx";
 import CatalysisModule from "./catalysis.jsx";
+import SiSolarModule from "./si_solar.jsx";
 import MDMovieModule from "./md_movie.jsx";
 import AboutMeModule from "./about_me.jsx";
 import _baseFx from "./fx.jsx";
@@ -201,6 +202,44 @@ const CHAPTER_REFERENCES = {
     "Wei, S.-H. & Zhang, S.B. Chemical Trends of Defect Formation and Doping Limits in II-VI Semiconductors. Phys. Rev. B 66, 155211 (2002)",
     "Yang, J. et al. Review on First-Principles Study of Defect Properties of CdTe as a Solar Cell Absorber. Semicond. Sci. Technol. 31, 083002 (2016)",
     "Burst, J.M. et al. CdTe Solar Cells with Open-Circuit Voltage Breaking the 1 V Barrier. Nat. Energy 1, 16015 (2016)",
+  ],
+  sisolar: [
+    "Honsberg, C.B. & Bowden, S.G. Photovoltaics Education Website (PVEducation): Design and Manufacturing of Silicon Solar Cells. pveducation.org",
+    "Ioffe Institute. New Semiconductor Materials: Characteristics and Properties, Silicon (Si). ioffe.ru/SVA/NSM/Semicond/Si",
+    "ASTM G173-03. Standard Tables for Reference Solar Spectral Irradiances: Direct Normal and Hemispherical on 37° Tilted Surface. ASTM International",
+    "Hall, R.N. Electron-Hole Recombination in Germanium. Phys. Rev. 87, 387 (1952)",
+    "Shockley, W. & Read, W.T. Statistics of the Recombinations of Holes and Electrons. Phys. Rev. 87, 835 (1952)",
+    "Chapin, D.M., Fuller, C.S. & Pearson, G.L. A New Silicon p-n Junction Photocell for Converting Solar Radiation into Electrical Power. J. Appl. Phys. 25, 676 (1954)",
+    "Shockley, W. & Queisser, H.J. Detailed Balance Limit of Efficiency of p-n Junction Solar Cells. J. Appl. Phys. 32, 510 (1961)",
+    "Green, M.A. Solar Cell Fill Factors: General Graph and Empirical Expressions. Solid-State Electron. 24, 788 (1981)",
+    "Yablonovitch, E. Statistical Ray Optics. J. Opt. Soc. Am. 72, 899 (1982)",
+    "Tiedje, T., Yablonovitch, E., Cody, G.D. & Brooks, B.G. Limiting Efficiency of Silicon Solar Cells. IEEE Trans. Electron Devices 31, 711 (1984)",
+    "Blakers, A.W. et al. 22.8% Efficient Silicon Solar Cell. Appl. Phys. Lett. 55, 1363 (1989)",
+    "Sproul, A.B. Dimensionless Solution of the Equation Describing the Effect of Surface Recombination on Carrier Decay in Semiconductors. J. Appl. Phys. 76, 2851 (1994)",
+    "Green, M.A. & Keevers, M.J. Optical Properties of Intrinsic Silicon at 300 K. Prog. Photovolt. 3, 189 (1995)",
+    "Kerr, M.J. & Cuevas, A. General Parameterization of Auger Recombination in Crystalline Silicon. J. Appl. Phys. 91, 2473 (2002)",
+    "Altermatt, P.P. et al. Reassessment of the Intrinsic Carrier Density in Crystalline Silicon in View of Band-Gap Narrowing. J. Appl. Phys. 93, 1598 (2003)",
+    "Macdonald, D. & Geerligs, L.J. Recombination Activity of Interstitial Iron and Other Transition Metal Point Defects in p- and n-Type Crystalline Silicon. Appl. Phys. Lett. 85, 4061 (2004)",
+    "Bothe, K. & Schmidt, J. Electronically Activated Boron-Oxygen-Related Recombination Centers in Crystalline Silicon. J. Appl. Phys. 99, 013701 (2006)",
+    "Hoex, B. et al. Ultralow Surface Recombination of c-Si Substrates Passivated by Plasma-Assisted Atomic Layer Deposited Al₂O₃. Appl. Phys. Lett. 89, 042112 (2006)",
+    "Pingel, S. et al. Potential Induced Degradation of Solar Cells and Panels. 35th IEEE Photovoltaic Specialists Conference, 2817 (2010)",
+    "Dingemans, G. & Kessels, W.M.M. Status and Prospects of Al₂O₃-Based Surface Passivation Schemes for Silicon Solar Cells. J. Vac. Sci. Technol. A 30, 040802 (2012)",
+    "Richter, A., Glunz, S.W., Werner, F., Schmidt, J. & Cuevas, A. Improved Quantitative Description of Auger Recombination in Crystalline Silicon. Phys. Rev. B 86, 165202 (2012)",
+    "Jordan, D.C. & Kurtz, S.R. Photovoltaic Degradation Rates: An Analytical Review. Prog. Photovolt. 21, 12 (2013)",
+    "Köntges, M. et al. Review of Failures of Photovoltaic Modules. Report IEA-PVPS T13-01:2014 (IEA PVPS, 2014)",
+    "Richter, A., Hermle, M. & Glunz, S.W. Reassessment of the Limiting Efficiency for Crystalline Silicon Solar Cells. IEEE J. Photovolt. 3, 1184 (2013)",
+    "Feldmann, F. et al. Passivated Rear Contacts for High-Efficiency n-Type Si Solar Cells Providing High Interface Passivation Quality and Excellent Transport Characteristics. Sol. Energy Mater. Sol. Cells 120, 270 (2014)",
+    "Naumann, V. et al. Explanation of Potential-Induced Degradation of the Shunting Type by Na Decoration of Stacking Faults in Si Solar Cells. Sol. Energy Mater. Sol. Cells 120, 383 (2014)",
+    "Kersten, F. et al. Degradation of Multicrystalline Silicon Solar Cells and Modules after Illumination at Elevated Temperature. Sol. Energy Mater. Sol. Cells 142, 83 (2015)",
+    "Battaglia, C., Cuevas, A. & De Wolf, S. High-Efficiency Crystalline Silicon Solar Cells: Status and Perspectives. Energy Environ. Sci. 9, 1552 (2016)",
+    "Rühle, S. Tabulated Values of the Shockley–Queisser Limit for Single Junction Solar Cells. Sol. Energy 130, 139 (2016)",
+    "Luo, W. et al. Potential-Induced Degradation in Photovoltaic Modules: A Critical Review. Energy Environ. Sci. 10, 43 (2017)",
+    "Yoshikawa, K. et al. Silicon Heterojunction Solar Cell with Interdigitated Back Contacts for a Photoconversion Efficiency over 26%. Nat. Energy 2, 17032 (2017)",
+    "Andreani, L.C., Bozzola, A., Kowalczewski, P., Liscidini, M. & Redorici, L. Silicon Solar Cells: Toward the Efficiency Limits. Adv. Phys. X 4, 1548305 (2019)",
+    "Richter, A. et al. Design Rules for High-Efficiency Both-Sides-Contacted Silicon Solar Cells with Balanced Charge Carrier Transport and Recombination Losses. Nat. Energy 6, 429 (2021)",
+    "Ballif, C., Haug, F.-J., Boccard, M., Verlinden, P.J. & Hahn, G. Status and Perspectives of Crystalline Silicon Photovoltaics in Research and Industry. Nat. Rev. Mater. 7, 597 (2022)",
+    "Niewelt, T. et al. Reassessment of the Intrinsic Bulk Recombination in Crystalline Silicon. Sol. Energy Mater. Sol. Cells 235, 111467 (2022)",
+    "Lin, H. et al. Silicon Heterojunction Solar Cells with up to 26.81% Efficiency Achieved by Electrically Optimized Nanocrystalline-Silicon Hole Contact Layers. Nat. Energy 8, 789 (2023)",
   ],
   forcefield: [
     "Tersoff, J. Modeling Solid-State Chemistry: Interatomic Potentials for Multicomponent Systems. Phys. Rev. B 39, 5566 (1989)",
@@ -21488,9 +21527,10 @@ const MODULE_TABS = [
   { id: "catalysis",        chapter: 8,  label: "Catalysis",                 color: T.eo_e, desc: "Adsorption, reaction rates, volcano plots, the d-band model and CO₂ hydrogenation to methanol", topics: 17 },
   { id: "defectsemi",       chapter: 9,  label: "Defects in Semiconductors", color: T.eo_e, desc: "Point defect thermodynamics — formation energy, entropy, equilibrium concentrations, defect diagrams, and FNV correction", topics: 18 },
   { id: "cdtesolar",        chapter: 10, label: "CdTe Solar Cell",           color: T.eo_e, desc: "CdTe device physics and defect engineering", topics: 15 },
-  { id: "forcefield",       chapter: 11, label: "Force Fields",              color: T.eo_e, desc: "Classical and machine-learned interatomic potentials — from harmonic bonds to ReaxFF and EAM", topics: 12 },
-  { id: "pipeline",         chapter: 12, label: "MLFF Pipeline",             color: T.eo_e, desc: "DefectNet force field: graph neural network step by step", topics: 14 },
-  { id: "mlintro",          chapter: 13, label: "Introduction to ML",        color: T.eo_e, desc: "Machine learning foundations, algorithms, neural networks, and applications in materials science", topics: 20 },
+  { id: "sisolar",          chapter: 11, label: "Silicon Solar Cells",       color: T.eo_e, desc: "Absorption, doping, the p–n junction, recombination, passivation, efficiency limits and degradation of crystalline silicon cells", topics: 16 },
+  { id: "forcefield",       chapter: 12, label: "Force Fields",              color: T.eo_e, desc: "Classical and machine-learned interatomic potentials — from harmonic bonds to ReaxFF and EAM", topics: 12 },
+  { id: "pipeline",         chapter: 13, label: "MLFF Pipeline",             color: T.eo_e, desc: "DefectNet force field: graph neural network step by step", topics: 14 },
+  { id: "mlintro",          chapter: 14, label: "Introduction to ML",        color: T.eo_e, desc: "Machine learning foundations, algorithms, neural networks, and applications in materials science", topics: 20 },
 ];
 
 // ═══════════════════════════════════════════════════════════════════════════
@@ -21636,6 +21676,7 @@ export default function MicroLab({ initialModule = null, blogMode = false }) {
       {module === "electrons" && <ElectronsModule />}
       {module === "pipeline" && <ErrorBoundary><PipelineModule /></ErrorBoundary>}
       {module === "cdtesolar" && <CdTeSolarCellModule references={CHAPTER_REFERENCES["cdtesolar"] || []} />}
+      {module === "sisolar" && <ErrorBoundary><SiSolarModule references={CHAPTER_REFERENCES["sisolar"] || []} /></ErrorBoundary>}
       {module === "forcefield" && <ErrorBoundary><ForceFieldModule /></ErrorBoundary>}
       {module === "convexhull" && <ErrorBoundary><ConvexHullModule /></ErrorBoundary>}
       {module === "dft" && <ErrorBoundary><DFTBasicsModule /></ErrorBoundary>}

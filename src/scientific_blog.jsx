@@ -103,8 +103,16 @@ const BLOG_CHAPTERS = [
     scope: "Thin-film photovoltaics",
   },
   {
-    id: "forcefield",
+    id: "sisolar",
     chapter: 11,
+    label: "Silicon Solar Cells",
+    category: "semiconductors",
+    desc: "Crystalline silicon photovoltaics from light absorption, doping and the p–n junction to recombination, surface passivation, efficiency limits, cell designs and degradation.",
+    scope: "Wafer-based photovoltaics",
+  },
+  {
+    id: "forcefield",
+    chapter: 12,
     label: "Force Fields",
     category: "simulation",
     desc: "Classical and machine-learned interatomic potentials from harmonic bonds to ReaxFF and EAM.",
@@ -112,7 +120,7 @@ const BLOG_CHAPTERS = [
   },
   {
     id: "pipeline",
-    chapter: 12,
+    chapter: 13,
     label: "MLFF Pipeline",
     category: "ml_ai",
     desc: "DefectNet force field: graph neural network architecture, active training, and deployment.",
@@ -120,7 +128,7 @@ const BLOG_CHAPTERS = [
   },
   {
     id: "mlintro",
-    chapter: 13,
+    chapter: 14,
     label: "Introduction to ML",
     category: "ml_ai",
     desc: "Machine learning foundations, supervised algorithms, neural networks, and applications in materials science.",
