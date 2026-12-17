@@ -2226,9 +2226,6 @@ export default function AboutMeModule({ dark, onToggleDark }) {
                   />
                   <div>
                     <h1 className="sbb-lead-title">Habibur Rahman</h1>
-                    <p className="sbb-role">
-                      Postdoctoral Researcher, Lawrence Berkeley National Laboratory
-                    </p>
                   </div>
                 </div>
 
