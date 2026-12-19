@@ -5,7 +5,6 @@ import {
   ChevronDown,
   ChevronUp,
   ExternalLink,
-  Mail,
   Moon,
   SlidersHorizontal,
   Sun,
@@ -2942,13 +2941,8 @@ export default function AboutMeModule({ dark, onToggleDark }) {
 
       {/* Editorial footer (SBB .site-footer) */}
       <footer className="sbb-footer">
-        <span>Habibur Rahman · Lawrence Berkeley National Laboratory</span>
+        <span>Habibur Rahman</span>
         <span className="sbb-footer-links">
-          <a href="mailto:mhrahman@lbl.gov" title="mhrahman@lbl.gov">
-            <Mail size={13} strokeWidth={1.8} />
-            <span>mhrahman@lbl.gov</span>
-          </a>
-          <span>·</span>
           <a href="https://github.com/msehabibur" target="_blank" rel="noopener noreferrer">
             GitHub
           </a>

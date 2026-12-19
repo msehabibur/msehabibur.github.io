@@ -21771,8 +21771,7 @@ export default function MicroLab({ initialModule = null, blogMode = false }) {
       {module === "battery" && <ErrorBoundary><BatteryModule references={CHAPTER_REFERENCES["battery"] || []} /></ErrorBoundary>}
 
       <footer className="cs-credit">
-        Developed by Habibur Rahman · Lawrence Berkeley National Laboratory ·{" "}
-        <a href="mailto:mhrahman@lbl.gov">mhrahman@lbl.gov</a>
+        Developed by Habibur Rahman
       </footer>
     </div>
   );
