@@ -26,6 +26,23 @@ const VALID_TABS = new Set(TABS.filter((t) => t.id !== "blog").map((t) => t.id))
 const PUBLICATIONS = [
   // 2026
   {
+    id: "defectnet-charged-2026",
+    authors: "Rahman, Md Habibur, Yang, Y., DeCost, B., Mannodi-Kanakkithodi, A.",
+    title: "A machine-learned potential for charged defects in chalcogenide semiconductors",
+    journal: "arXiv:2612.29862",
+    year: "2026",
+    citations: 0,
+    topics: ["defects", "ml_ai", "photovoltaics"],
+    link: "https://arxiv.org/abs/2612.29862",
+    abstract: "Charged point defects control doping and carrier recombination in chalcogenide solar absorbers, but density functional theory (DFT) calculations of their many charge states and configurations are expensive. Here, we present DefectNet, a charge-aware machine-learned interatomic potential fine-tuned from the TECE foundation model on a DFT library of 7,184 bulk structures of II-VI, I-III-VI\u2082, and I\u2082-II-IV-VI\u2084 chalcogenide semiconductors, and a total of 15,853 defect charge states. One set of weights takes the total charge through a charge embedding and a charge-equilibration head, and the level of theory through six output heads. Starting from rattled structures, DefectNet relaxations reproduce the defect formation energies and charge transition levels of the PBEsol generalized gradient approximation (GGA) with root-mean-square errors of 0.34 eV and 0.22 eV and vacancy migration energy barriers with an error of 0.08 eV. The same model yields configuration-coordinate diagrams and charge-resolved phonons of a Bi defect complex in CdSe\u2080.\u2080\u2086Te\u2080.\u2089\u2084 and screens 76 defect types involving 101,580 relaxations across CdSe\u2093Te\u2081\u208B\u2093 and Cd1-yZnyTe alloys. DefectNet could be used to reduce the number of DFT calculations by screening all candidate defects first, followed by targeted DFT and targeted experiments on the dopants, alloy compositions, and annealing conditions that it selects.",
+    highlights: [
+      "Presents DefectNet, a charge-aware machine-learned interatomic potential fine-tuned on 7,184 bulk chalcogenide structures and 15,853 defect charge states",
+      "Handles the total charge through a charge embedding and a charge-equilibration head, with six output heads for the level of theory",
+      "Reproduces PBEsol defect formation energies and charge transition levels with root-mean-square errors of 0.34 eV and 0.22 eV, and vacancy migration barriers within 0.08 eV",
+      "Screens 76 defect types with 101,580 relaxations across CdSe\u2093Te\u2081\u208B\u2093 and Cd1-yZnyTe alloys",
+    ],
+  },
+  {
     id: "defectleveldb-2026",
     authors: "Rahman, Md Habibur, Yang, Y., Mannodi-Kanakkithodi, A.",
     title: "A large language model mined database of defect levels in semiconductors",
