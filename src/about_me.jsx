@@ -43,6 +43,23 @@ const PUBLICATIONS = [
     ],
   },
   {
+    id: "pv-degradation-2026",
+    authors: "Li, B., Jordan, D., Springer, M., Daxini, R., Chin, D., Rahman, Md Habibur, Jain, A.",
+    title: "Global Photovoltaic Field Degradation Analysis from an Open Dataset Built by Large Language Model Literature Mining",
+    journal: "arXiv:2612.19371",
+    year: "2026",
+    citations: 0,
+    topics: ["photovoltaics", "ml_ai"],
+    link: "https://arxiv.org/abs/2612.19371",
+    abstract: "Field degradation determines the long-term energy yield, economics, and reliability of photovoltaic (PV) systems. However, existing studies have limited geographic coverage, rely partly on proprietary data, and offer limited insight into the factors associated with degradation. We develop a large language model (LLM)-enabled literature mining and validation pipeline to establish an open-source PV field degradation dataset of 2,113 records from 655 publications across 77 countries and regions, the broadest geographic coverage to date. Each record contains 65 fields covering installation, module, system, field performance, and failure information. Extraction accuracy, evaluated against a reference dataset curated through independent LLM-based re-extraction and manual correction, averages 97.5% across key fields. For studies longer than one year without reversible losses, the median degradation rate is -0.97%/year (mean -1.36%/year), with similar medians for module-level and system-level studies. After adjusting for other factors, PV technology, reported faults, and climate show the clearest associations with degradation rate, whereas study duration, mounting type, and study scope show weak or no association. Thin-film technologies (CIGS and CdTe) exhibit substantially higher median degradation rates (-1.6 to -1.7%/year) than crystalline silicon (-0.7 to -0.8%/year), and PID and cracking are associated with the most negative rates among reported faults. Across PV degradation climate zones, median rates become more negative from -0.49%/year in temperature zone T3 to -1.40%/year in T7. The dataset provides a global evidence base for benchmarking PV degradation across technologies, climates, and fault conditions, supporting PV system planning and reliability assessment.",
+    highlights: [
+      "Builds an open PV field degradation dataset of 2,113 records from 655 publications across 77 countries and regions",
+      "Mines and validates the literature with a large language model pipeline, averaging 97.5% extraction accuracy across key fields",
+      "Finds a median field degradation rate of -0.97%/year, with PV technology, reported faults, and climate as the clearest factors",
+      "Shows thin-film CIGS and CdTe degrading faster than crystalline silicon, with PID and cracking linked to the most negative rates",
+    ],
+  },
+  {
     id: "defect-ff-2026",
     authors: "Rahman, Md Habibur, Biswas, M., Mannodi-Kanakkithodi, A.",
     title: "DeFecT-FF: a machine learning force field framework for high throughput defect modeling in CdTe-based solar cells",
