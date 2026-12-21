@@ -111,6 +111,21 @@ const PUBLICATIONS = [
     ],
   },
   {
+    id: "knowledge-infrastructure-2026",
+    authors: "Roy, A., Shen, K., MacBride, A., ... Rahman, Md Habibur, et al. (96 authors)",
+    title: "Knowledge Infrastructure: Building Better Ways to Know in Materials Science and Chemistry with Large Language Models",
+    journal: "Digital Discovery (in press)",
+    year: "2026",
+    citations: 0,
+    topics: ["ml_ai"],
+    link: "https://doi.org/10.1039/D6DD00815A",
+    abstract: "In the third LLM Hackathon for Applications in Materials Science and Chemistry, with more than 120 teams across four continents, the authors observed a striking maturation of projects that strengthen the knowledge infrastructure of materials science and chemistry with large language models.",
+    highlights: [
+      "Reviews projects from the third LLM Hackathon for Applications in Materials Science and Chemistry, with more than 120 teams across four continents",
+      "Focuses on projects that build knowledge infrastructure for materials science and chemistry with large language models",
+    ],
+  },
+  {
     id: "llm-hackathon-2026",
     authors: "Roy, A., Shen, K., MacBride, A., ... Rahman, Md Habibur, et al. (353 authors)",
     title: "From Knowledge to Action: Outcomes of the 2025 Large Language Model (LLM) Hackathon for Applications in Materials Science and Chemistry",
